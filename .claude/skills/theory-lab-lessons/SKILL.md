@@ -5,7 +5,7 @@ description: How to write, edit and register Theory Lab lessons (theory-lab/less
 
 # Theory Lab lessons
 
-Theory Lab is the repo's education site: 176 full lessons, each with a `-micro` slide-deck twin, plus hub, paths,
+Theory Lab is the repo's education site: 204 full lessons, each with a `-micro` slide-deck twin, plus hub, paths,
 glossary, stories and capstones. Lessons are hand-written static HTML on shared CSS. Consistency comes from copying the
 house skeleton exactly and passing the checks, so follow the workflow below rather than inventing structure.
 
@@ -36,6 +36,11 @@ reference pair.**
    sliders and quiz, checking for console errors. The checks can't tell you whether it actually works.
 
 ## House rules that matter most
+
+- **Length: 3,000 to 5,000 visible words** (owner 2026-12-27, who found the 7,000-word lessons too long). Say each point once and keep every
+  component. Trimming the nine Core lessons for repetition alone only saved 2 to 10%: the length is in the components, so plan it short from the start.
+- **One desk verdict, stated once.** Quote the ledger in the `data-evidence` box and nowhere else on the page, and never put "not built or tested" in a
+  badge above one. When a ledger verdict changes, rewrite the boxes that cite it in the same change (`js/lessonEvidence.test.mjs` fails otherwise).
 
 - **Honesty over polish.** "CONCEPT" means explained, not built or validated. A null or negative desk result is a red
   or amber takeaway, never softened, with the ledger's numbers unrounded. Verdicts judge the desk's test of a trading

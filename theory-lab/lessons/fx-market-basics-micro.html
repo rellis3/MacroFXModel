@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Currency Pairs, Pips, Spreads &amp; Sessions — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Currency Pairs, Pips, Spreads &amp; Sessions — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">16</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the worked arithmetic, a break-even chart, and a 5-question self-test?<a href="fx-market-basics.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 1 · Trader Foundations</div>
+      <h1 class="sl-h1">Pairs, Pips, Spreads &amp; Sessions, or <em>What a Trade Costs Before It Starts</em></h1>
+      <p class="sl-lede">Four words carry every later lesson: pair, pip, spread and session. This deck shows how to read a currency quote, what one pip is worth in money, why every trade starts slightly underwater, and why the hour you trade changes the bill. No trading experience is assumed.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+
+      <div class="sl-kicker">The whole idea</div>
+
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top: the quote EUR/USD 1.1000 bid and 1.1001 ask. EUR is the base currency, USD is the quote currency, you sell at the bid and buy at the ask, and the gap of one pip costs 10 dollars on a standard lot. Bottom: a 24-hour strip in New York time with three session bars, Asia from 7pm to 4am, London from 3am to noon and New York from 8am to 5pm, with the London and New York overlap from 8am to noon marked as the deepest hours and 5pm marked as the roll.">
+      <text class="tlp-text" x="300" y="30" text-anchor="middle" font-size="22" font-weight="700">EUR / USD</text>
+      <text class="tlp-blue" x="232" y="50" text-anchor="middle" font-size="12">base: what you buy or sell</text>
+      <text class="tlp-purple" x="392" y="50" text-anchor="middle" font-size="12">quote: what the price is in</text>
+      <rect class="tlp-box red" x="120" y="62" width="150" height="50" rx="6"/>
+      <rect class="tlp-box green" x="330" y="62" width="150" height="50" rx="6"/>
+      <text class="tlp-red" x="195" y="84" text-anchor="middle" font-size="12">bid · you sell here</text>
+      <text class="tlp-text" x="195" y="104" text-anchor="middle" font-size="18" font-weight="700">1.1000</text>
+      <text class="tlp-green" x="405" y="84" text-anchor="middle" font-size="12">ask · you buy here</text>
+      <text class="tlp-text" x="405" y="104" text-anchor="middle" font-size="18" font-weight="700">1.1001</text>
+      <line class="tlp-line amber thick" x1="274" y1="87" x2="326" y2="87"/>
+      <text class="tlp-amber" x="300" y="80" text-anchor="middle" font-size="12" font-weight="700">spread</text>
+      <text class="tlp-amber" x="300" y="132" text-anchor="middle" font-size="13" font-weight="700">1 pip = $10 on a standard lot, paid on every round trip</text>
+      <text class="tlp-text3" x="40" y="158" font-size="12">the trading day, New York time</text>
+      <rect class="tlp-box blue" x="83.3" y="166" width="195" height="18" rx="4"/>
+      <text class="tlp-blue" x="180.8" y="179" text-anchor="middle" font-size="11">Asia 7pm–4am</text>
+      <rect class="tlp-box purple" x="256.7" y="190" width="195" height="18" rx="4"/>
+      <text class="tlp-purple" x="310" y="203" text-anchor="middle" font-size="11">London 3am–noon</text>
+      <rect class="tlp-box green" x="365" y="214" width="195" height="18" rx="4"/>
+      <text class="tlp-green" x="506" y="227" text-anchor="middle" font-size="11">New York 8am–5pm</text>
+      <rect class="tlp-box amber" x="365" y="186" width="86.7" height="50" rx="4" opacity=".4"/>
+      <text class="tlp-amber" x="408" y="180" text-anchor="middle" font-size="11" font-weight="700">overlap: deepest</text>
+      <line class="tlp-line red dash" x1="560" y1="150" x2="560" y2="238"/>
+      <text class="tlp-red" x="556" y="162" text-anchor="end" font-size="11" font-weight="700">5pm roll: thinnest</text>
+      <line class="tlp-line" x1="40" y1="238" x2="560" y2="238"/>
+      <text class="tlp-text3" x="40" y="254" text-anchor="middle" font-size="11">5pm</text>
+      <text class="tlp-text3" x="148.3" y="254" text-anchor="middle" font-size="11">10pm</text>
+      <text class="tlp-text3" x="256.7" y="254" text-anchor="middle" font-size="11">3am</text>
+      <text class="tlp-text3" x="365" y="254" text-anchor="middle" font-size="11">8am</text>
+      <text class="tlp-text3" x="451.7" y="254" text-anchor="middle" font-size="11">noon</text>
+      <text class="tlp-text3" x="560" y="254" text-anchor="middle" font-size="11">5pm</text>
+    </svg>
+    <figcaption>One quote, two prices: you buy at the higher and sell at the lower, and the gap is your cost. That cost is narrow when London and New York overlap and wide around the 5pm New York roll.</figcaption>
+  </figure>
+
+      <section class="tl-listen" data-minutes="4">
+    <div class="tl-listen-head">🎧 Listen · the four-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">A friend opens a trading app and sees euro dollar at one point one zero zero zero. What is that number?</p>
+      <p data-who="Quant">A price. The euro is the thing being priced, and the dollar is what the price is in. One euro costs one dollar ten.</p>
+      <p data-who="Trader">But the app shows two numbers, slightly apart.</p>
+      <p data-who="Quant">Always. The lower one is the bid, where you sell. The higher one is the ask, where you buy. The gap is the spread, and it is how the dealer gets paid.</p>
+      <p data-who="Trader">So if I buy and sell straight back, I lose the gap.</p>
+      <p data-who="Quant">Yes. Every trade starts slightly underwater. Price has to move the width of the spread in your favour just to get you back to zero.</p>
+      <p data-who="Trader">And the width is counted in pips.</p>
+      <p data-who="Quant">A pip is the fourth decimal place for most pairs, and the second for pairs priced in yen. On a standard lot, one hundred thousand units, a pip of euro dollar is worth ten dollars.</p>
+      <p data-who="Trader">Ten dollars a round trip sounds small.</p>
+      <p data-who="Quant">Aim for ten pips with a one pip spread, and a tenth of the profit is gone before you start. Trade twice a day for a year and you have paid five hundred pips.</p>
+      <p data-who="Trader">Is the spread always the same?</p>
+      <p data-who="Quant">No. There is no exchange, only dealers quoting. They quote tightly when London and New York are both open. The worst time is five in the afternoon in New York, when one trading day rolls into the next.</p>
+      <p data-who="Trader">Has the spread ever just disappeared?</p>
+      <p data-who="Quant">The fifteenth of January twenty fifteen. The Swiss National Bank dropped its floor of one point two zero under euro Swiss. Dealers pulled their quotes, and the pair traded as low as about zero point eight five within minutes.</p>
+      <p data-who="Trader">So the one-line version?</p>
+      <p data-who="Quant">A quote is two prices, the gap is your cost, and the gap is only small while dealers are willing to quote.</p>
+    </div>
+  </section>
+
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">A pair is one price</h2>
+      <p class="sl-sub">You cannot buy "the euro" on its own, only against something else.</p>
+      <div class="sl-row"><div class="sl-box blue">EUR</div><div class="sl-arrow">/</div><div class="sl-box purple">USD</div><div class="sl-arrow">=</div><div class="sl-box green">1.1000</div></div>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🅱</div><div><h4>Base: the first currency</h4><p>The thing being bought or sold. Here, one euro.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">💵</div><div><h4>Quote: the second currency</h4><p>What the price is in. One euro costs 1.1000 dollars.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📈</div><div><h4>Up means the base is stronger</h4><p>EUR/USD from 1.1000 to 1.1100: the euro rose, the dollar fell. Buying the pair is "going long", selling it is "going short".</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🌍</div><div><h4>Majors and crosses</h4><p>The seven majors have the dollar on one side (EUR/USD, USD/JPY, GBP/USD…). A cross, like EUR/GBP, has no dollar in it.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">There is no exchange</h2>
+      <p class="sl-sub">Shares trade on an exchange with one price. Currencies trade "over the counter": dealers each quote their own.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">Who trades</span>
+          <ul>
+            <li>Banks and other dealers, quoting to clients and to each other</li>
+            <li>Funds, central banks, companies paying for imports</li>
+            <li>A small retail slice, reaching the market through a broker's price</li>
+          </ul>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">How big (BIS survey, April 2025)</span>
+          <ul>
+            <li>$9.6 trillion a day</li>
+            <li>The dollar on one side of 89% of trades</li>
+            <li>38% dealt in the United Kingdom, 19% in the United States</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl-quote">No exchange means no single price. A price is a dealer's quote, and it is only as good as the dealer's willingness to stand behind it.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Two prices, and the gap is your cost</h2>
+      <p class="sl-sub">Like an airport currency booth: "we buy at one price, we sell at a higher one".</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-tabs" id="fxm-ba-tabs">
+          <button class="sl-tab active" data-panel="fxm-ba-1">You sell</button>
+          <button class="sl-tab" data-panel="fxm-ba-2">You buy</button>
+          <button class="sl-tab" data-panel="fxm-ba-3">Buy, then sell straight back</button>
+        </div>
+        <div class="sl-panel active" id="fxm-ba-1">
+          <div class="sl-row"><div class="sl-box red">bid 1.1000</div></div>
+          <div class="sl-verdict">The <strong>bid</strong> is what the dealer will pay you. It is always the lower price.</div>
+        </div>
+        <div class="sl-panel" id="fxm-ba-2">
+          <div class="sl-row"><div class="sl-box green">ask 1.1001</div></div>
+          <div class="sl-verdict">The <strong>ask</strong> (or offer) is what the dealer charges you. It is always the higher price.</div>
+        </div>
+        <div class="sl-panel" id="fxm-ba-3">
+          <div class="sl-row"><div class="sl-box green">buy 1.1001</div><div class="sl-arrow">→</div><div class="sl-box red">sell 1.1000</div><div class="sl-arrow">=</div><div class="sl-box amber">−0.0001</div></div>
+          <div class="sl-verdict">Nothing moved and you lost the gap. That gap is the <strong>spread</strong>, and you pay it on every round trip.</div>
+        </div>
+      </div>
+      <p class="sl-p">The spread pays the dealer for the risk of holding what you just sold until someone else wants it. Many dealers competing means a narrow spread. Few dealers, or nervous ones, means a wide one.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Pips and lots: the units of counting</h2>
+      <p class="sl-sub">A pip counts how far price moved. A lot counts how much you traded.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">📏</div><div><h4>The pip: 0.0001</h4><p>The fourth decimal place for most pairs. EUR/USD from 1.1000 to 1.1001 is one pip.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🇯🇵</div><div><h4>The yen exception: 0.01</h4><p>One yen is a much smaller unit, so for pairs quoted in yen the pip is the second decimal. USD/JPY from 150.00 to 150.01.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🔬</div><div><h4>The pipette</h4><p>The extra decimal your platform shows: a tenth of a pip.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📦</div><div><h4>Lots</h4><p>Standard = 100,000 base units (1.00). Mini = 10,000 (0.10). Micro = 1,000 (0.01).</p></div></div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>A 50-pip move in USD/JPY is 0.50, not 0.0050. Using the wrong pip size makes a position 100 times too big or too small.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">What one pip is worth</h2>
+      <p class="sl-sub">Pip size × units gives the pip's value in the quote currency. Convert if that is not your account currency.</p>
+      <div class="sl-quote">V = p × N × r &nbsp;·&nbsp; cost = S × V &nbsp;·&nbsp; break-even = S + c ÷ V</div>
+      <div class="sl-row"><div class="sl-box blue">p: pip size</div><div class="sl-box purple">N: base units</div><div class="sl-box amber">r: your money per quote unit</div><div class="sl-box red">S: spread in pips</div><div class="sl-box">c: commission</div></div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Three trades in a dollar account</div>
+        <div class="sl-tabs" id="fxm-we-tabs">
+          <button class="sl-tab active" data-panel="fxm-we-1">EUR/USD</button>
+          <button class="sl-tab" data-panel="fxm-we-2">USD/JPY</button>
+          <button class="sl-tab" data-panel="fxm-we-3">EUR/GBP</button>
+        </div>
+        <div class="sl-panel active" id="fxm-we-1">
+          <div class="sl-verdict">0.5 lots, quote 1.1000 / 1.1001 (1 pip). V = 0.0001 × 50,000 = <strong>$5</strong>. Round trip = 1 × $5 = <strong>$5</strong>. Hold for 20 pips and you keep 19 × $5 = $95 of the $100.</div>
+        </div>
+        <div class="sl-panel" id="fxm-we-2">
+          <div class="sl-verdict">2 lots, quote 150.000 / 150.015 (1.5 pips, because a pip is 0.01). One pip = 0.01 × 200,000 = 2,000 yen = 2,000 ÷ 150 = <strong>$13.33</strong>. Round trip = 1.5 × 13.33 = <strong>$20.00</strong>.</div>
+        </div>
+        <div class="sl-panel" id="fxm-we-3">
+          <div class="sl-verdict">0.3 lots, quote 0.8500 / 0.8502 (2 pips). One pip = 0.0001 × 30,000 = 3 pounds. With GBP/USD at 1.2500, V = 3 × 1.25 = <strong>$3.75</strong>. Round trip = 2 × 3.75 = <strong>$7.50</strong>.</div>
+        </div>
+      </div>
+      <p class="sl-note">Round rates chosen for the arithmetic, not market levels.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Your own trade: pip value and round-trip cost</h2>
+      <p class="sl-sub">A dollar account. Change the pair, the size or the spread and every number recalculates.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it — cost calculator</div>
+        <div class="sl-calc-row">
+          <div class="sl-calc-field"><label for="fxm-pair">Pair</label>
+            <select class="sl-input" id="fxm-pair">
+              <option value="eurusd" selected>EUR/USD</option>
+              <option value="usdjpy">USD/JPY at 150.00</option>
+              <option value="eurgbp">EUR/GBP (GBP/USD 1.2500)</option>
+            </select></div>
+          <div class="sl-calc-field"><label for="fxm-lots">Lots</label><input type="number" class="sl-input" id="fxm-lots" value="1" step="0.1" min="0.01"></div>
+          <div class="sl-calc-field"><label for="fxm-spread">Spread (pips)</label><input type="number" class="sl-input" id="fxm-spread" value="1" step="0.1" min="0"></div>
+          <div class="sl-calc-op">→</div>
+          <div class="sl-calc-result">
+            <div class="sl-calc-result-label">Round-trip cost</div>
+            <div class="sl-calc-result-val" id="fxm-cost">$10.00</div>
+          </div>
+        </div>
+        <div class="sl-calc-steps">
+          <div>One pip in the quote currency: <b id="fxm-pvq">10.00 USD</b></div>
+          <div>One pip in dollars: <b id="fxm-pv">$10.00</b></div>
+          <div>Two round trips a day for 250 days: <b id="fxm-year">$5,000.00</b> a year</div>
+        </div>
+        <button type="button" class="sl-reset-btn" id="fxm-reset">Reset to EUR/USD, 1 lot, 1 pip</button>
+        <div class="sl-note" id="fxm-warn"></div>
+      </div>
+      <p class="sl-p">The yearly line is the one beginners never compute. The spread is charged per trade, so trading more often raises the bill whether the trades win or lose.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">Every trade starts below zero</h2>
+      <p class="sl-sub">Drag the sliders. The blue line is what you keep; the dashed line is a world with no spread.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of net result in pips against the price move in your favour, from minus 10 to plus 40 pips. A dashed line through the origin is a trade with no costs. A solid blue line, lower by the spread, is the real trade. It crosses zero at the break-even move, equal to the spread. A marker shows the chosen target.">
+            <line x1="60" y1="20" x2="60" y2="230" style="stroke:var(--border2);stroke-width:1"/>
+            <line x1="60" y1="188" x2="620" y2="188" style="stroke:var(--border2);stroke-width:1"/>
+            <line x1="172" y1="20" x2="172" y2="230" style="stroke:var(--border2);stroke-width:1;stroke-dasharray:2,4"/>
+            <text x="54" y="192" text-anchor="end" style="fill:var(--text3);font-size:10px;font-family:'DM Mono',monospace">0</text>
+            <text x="172" y="244" text-anchor="middle" style="fill:var(--text3);font-size:10px;font-family:'DM Mono',monospace">0</text>
+            <text x="396" y="244" text-anchor="middle" style="fill:var(--text3);font-size:10px;font-family:'DM Mono',monospace">+20</text>
+            <text x="620" y="244" text-anchor="middle" style="fill:var(--text3);font-size:10px;font-family:'DM Mono',monospace">+40</text>
+            <path id="fxm-free" d="M60,230 L620,20" style="fill:none;stroke:var(--text3);stroke-width:1.5;stroke-dasharray:5,4"/>
+            <path id="fxm-net" d="M71.2,230.0 L620.0,24.2" style="fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round"/>
+            <line id="fxm-tline" x1="284" y1="20" x2="284" y2="230" style="stroke:var(--green);stroke-width:1;stroke-dasharray:3,3"/>
+            <circle id="fxm-tdot" cx="284" cy="150.2" r="5" style="fill:var(--green)"/>
+            <circle id="fxm-bedot" cx="183.2" cy="188" r="5" style="fill:var(--amber);stroke:var(--bg);stroke-width:2"/>
+            <text x="340" y="258" text-anchor="middle" style="fill:var(--text3);font-size:11px;font-family:'DM Mono',monospace">price move in your favour (pips)</text>
+            <text x="22" y="125" text-anchor="middle" transform="rotate(-90 22 125)" style="fill:var(--text3);font-size:11px;font-family:'DM Mono',monospace">net result (pips)</text>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Spread</span><span class="sl-live" id="fxm-s-val">1.0 pips</span></div>
+        <input type="range" class="sl-slider" id="fxm-s" min="0.1" max="10" step="0.1" value="1">
+        <div class="sl-sliderhead"><span>Target</span><span class="sl-live" id="fxm-t-val">10 pips</span></div>
+        <input type="range" class="sl-slider" id="fxm-t" min="2" max="40" step="1" value="10">
+        <div class="sl-verdict" id="fxm-verdict">Break-even at 1.0 pips. Of a 10-pip move you keep 9.0 pips: the spread took 10.0%.</div>
+      </div>
+      <p class="sl-p">The same spread is a small tax on a trade that aims far and a large one on a trade that aims near. Lot size changes the dollars, never the share.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">The trading day follows the sun</h2>
+      <p class="sl-sub">Sunday 5pm to Friday 5pm, New York time. Three sessions, approximate hours.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🌏</div><div><h4>Asia · about 7pm–4am</h4><p>Tokyo, Singapore, Sydney. Usually the quietest. Yen and Australian dollar pairs are most active.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🇬🇧</div><div><h4>London · about 3am–noon</h4><p>The largest centre. Spreads narrow as it opens.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🗽</div><div><h4>New York · about 8am–5pm</h4><p>Most major US data arrives at 8:30am.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🤝</div><div><h4>The overlap · about 8am–noon</h4><p>London and New York both open: the most dealers and the narrowest spreads.</p></div></div>
+      </div>
+      <div class="sl-quote">Liquidity is just how many dealers are awake and willing to quote. The clock decides that before you do.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">When spreads widen: the 5pm roll, news, and the swap</h2>
+      <div class="sl-compare">
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">10am New York</span>
+          <ul>
+            <li>London and New York both open</li>
+            <li>GBP/USD spread 1 pip: $10 a standard lot</li>
+            <li>About 7% of a 15-pip trade</li>
+          </ul>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">5:02pm New York</span>
+          <ul>
+            <li>New York gone home, Tokyo not yet in, banks rebooking</li>
+            <li>Same broker quotes 6 pips: $60</li>
+            <li>40% of the same 15-pip trade</li>
+          </ul>
+        </div>
+      </div>
+      <p class="sl-note">Illustrative spreads. Check your own broker's at both hours.</p>
+      <p class="sl-p"><strong>News</strong> does the same thing: around a major data release or central bank decision nobody knows the next price, so dealers quote wide or not at all.</p>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>A position still open at 5pm New York is rolled to the next day. You earn interest on the currency you hold and pay it on the one you owe; the net, the <strong>swap</strong>, is credited or debited each night, and normally three times on Wednesdays. The detail is in The Carry Trade.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 10 · It actually happened</div>
+      <h2 class="sl-h2">15 January 2015: the day the quote disappeared</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened</div>
+        <p>On 6 September 2011 the Swiss National Bank set a floor of 1.20 francs per euro and promised to defend it by buying foreign currency "in unlimited quantities". For over three years EUR/CHF sat just above 1.20. At 10:30am Zurich time on 15 January 2015, without warning, it dropped the floor. Dealers withdrew their bids. EUR/CHF traded as low as roughly 0.85 within minutes, almost 30% lower, before ending the day near parity. The broker FXCM said clients owed it about $225 million; Alpari UK announced its insolvency the next day.</p>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link"><b>Calm years</b>Pinned above 1.20</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link shock"><b>Shock</b>The SNB drops the floor</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ This lesson · the spread</b>Dealers pull their bids</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>Stops</b>Fill far below their levels</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>Low near 0.85</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">Where beginners go wrong</h2>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Where the textbook version breaks</div>
+        <p>The cost formula assumes you can always trade at the bid or ask you see. That holds for small sizes in a major pair in busy hours. When the market is thin or news makes dealers step back, you get a worse price than you expected. That gap is <strong>slippage</strong>.</p>
+      </div>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🔄</div><div><h4>Reading the pair backwards</h4><p>USD/JPY rising means the dollar is rising and the yen is falling.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">💷</div><div><h4>Assuming a pip is always $10</h4><p>Only for a standard lot of a dollar-quoted pair. Crosses and yen pairs need the conversion.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🏷</div><div><h4>Trusting "zero commission"</h4><p>The cost is in the spread, and often the swap. Compare brokers on break-even pips.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🧾</div><div><h4>Judging a method before costs</h4><p>A method that makes 2 pips a trade on paper loses money at a 2-pip spread.</p></div></div>
+      </div>
+      <div class="sl-quote">None of this is an edge. It is the entry fee. In 2018 the European regulator ESMA reported that 74% to 89% of retail accounts in leveraged products lost money.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 12</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>GBP/USD is 1.2500 bid, 1.2502 ask. At what price do you buy?</h4>
+        <button class="sl-quiz-opt">1.2500</button>
+        <button class="sl-quiz-opt" data-correct="true">1.2502</button>
+        <button class="sl-quiz-opt">1.2501, the middle</button>
+        <div class="sl-quiz-explain">You buy at the ask, the higher price, and sell at the bid. The 2-pip gap is the spread.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>USD/JPY moves from 150.00 to 150.25. How many pips?</h4>
+        <button class="sl-quiz-opt" data-correct="true">25</button>
+        <button class="sl-quiz-opt">2,500</button>
+        <button class="sl-quiz-opt">0.25</button>
+        <div class="sl-quiz-explain">When the yen is the quote currency a pip is 0.01, so 0.25 is 25 pips.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>In a dollar account, what does a 1.2-pip spread cost on 3 mini lots of EUR/USD?</h4>
+        <button class="sl-quiz-opt">$36.00</button>
+        <button class="sl-quiz-opt">$1.20</button>
+        <button class="sl-quiz-opt" data-correct="true">$3.60</button>
+        <div class="sl-quiz-explain">Three mini lots are 30,000 euros: 0.0001 × 30,000 = $3 a pip, and 1.2 × $3 = $3.60.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>When are spreads in the major pairs usually narrowest?</h4>
+        <button class="sl-quiz-opt" data-correct="true">When London and New York are both open</button>
+        <button class="sl-quiz-opt">At 5pm New York, when the day rolls</button>
+        <button class="sl-quiz-opt">In the seconds before a major data release</button>
+        <div class="sl-quiz-explain">The overlap has the most dealers competing. The 5pm roll and news are when dealers step back and spreads widen.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>Why did stop orders just under 1.20 not protect EUR/CHF traders on 15 January 2015?</h4>
+        <button class="sl-quiz-opt">The stops were cancelled by the central bank</button>
+        <button class="sl-quiz-opt" data-correct="true">A stop sells at the next available price, and there were no bids near 1.20</button>
+        <button class="sl-quiz-opt">Stops only work on exchange-traded markets</button>
+        <div class="sl-quiz-explain">Once touched, a stop becomes an order to sell at the best bid available. Dealers had pulled their bids, so that price was hundreds or thousands of pips lower.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="15">
+
+      <div class="sl-kicker">Your call</div>
+
+      <div class="tl-drill" data-date="2015-01-15">
+    <div class="tl-drill-label">Scenario drill · 15 January 2015, 9:00am London, half an hour before</div>
+    <h3>Long EUR/CHF above a floor everyone trusts</h3>
+    <p>You are long one standard lot of EUR/CHF at 1.2010, in an account worth 10,000 francs. The spread is 2 pips. The SNB has defended 1.20 for over three years, and three days ago its vice-chairman called the floor the cornerstone of its policy. Your stop order is at 1.1990. What is the most you can lose?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">About 2 pips: the spread is the cost of getting out.<div class="tl-drill-why">That is the cost of leaving in normal conditions, not at the moment you need to leave.</div></li>
+      <li data-verdict="bad">20 pips, or 200 francs: the stop at 1.1990 caps it.<div class="tl-drill-why">A stop is not a guaranteed price. Once touched it sells at the best bid available, and that bid can be anywhere.</div></li>
+      <li data-verdict="good">Unknown, and possibly more than the account: size the trade for a gap far below the stop.<div class="tl-drill-why">If a policy is holding the price and the policy ends, there will be no bids near the old level. A smaller position survives a gap that a full lot does not.</div></li>
+      <li data-verdict="ok">Close before any scheduled central bank meeting, and hold otherwise.<div class="tl-drill-why">A sensible habit, but this announcement was unscheduled.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> At 10:30am Zurich time (9:30am London) the SNB discontinued the minimum rate. Bids vanished and EUR/CHF traded as low as about 0.85 before settling near parity. As an illustration, a one-lot stop at 1.1990 filled at 1.0000 lost 2,010 pips: 20,100 francs, twice the account, against the 200 francs the stop seemed to promise. Actual fills varied between brokers.</p><p class="tl-drill-sources">Sources: Swiss National Bank press releases, "Swiss National Bank sets minimum exchange rate at CHF 1.20 per euro", 6 September 2011, and "Swiss National Bank discontinues minimum exchange rate and lowers interest rate to −0.75%", 15 January 2015; FXCM Inc. press release, 15 January 2015; Reuters report of Jean-Pierre Danthine's interview with Swiss broadcaster RTS, 12 January 2015.</p></div>
+  </div>
+
+    </section>
+
+    <section class="sl-slide" data-slide="16">
+      <div class="sl-kicker">Section 13</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>A pair is one price: quote units per base unit. EUR/USD up means the euro is up and the dollar is down.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>You buy at the ask and sell at the bid. The spread between them is paid on every round trip.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>A pip is 0.0001, or 0.01 for yen pairs. Its value is pip size × units × conversion: $10 per standard lot of a dollar-quoted pair.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Break-even is the spread plus commission, in pips. Compare it with the move you are aiming for.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Liquidity follows the clock: narrowest in the London–New York overlap, widest at the 5pm New York roll and around news.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>The quoted spread is not a promise. On 15 January 2015 dealers stopped quoting EUR/CHF and stops filled thousands of pips away.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Read any currency quote, say which side you trade on, work out what a pip is worth in your own money, and know the break-even move before you place a trade. That is not an edge. It is what stops you paying for one you do not have.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Leverage, Margin &amp; Order Types</h3>
+        <p>How a small account controls a standard lot, what the broker holds as margin, and what a stop order really is.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="leverage-margin-order-types-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="fx-market-basics.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // pip size p and r = dollars per one unit of the quote currency (fixed illustrative rates)
+  var PAIRS = { eurusd: { p: 0.0001, r: 1, q: 'USD' }, usdjpy: { p: 0.01, r: 1 / 150, q: 'JPY' }, eurgbp: { p: 0.0001, r: 1.25, q: 'GBP' } };
+  function money(v){ return (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  // Cost calculator: pair, lots, spread -> pip value and round-trip cost.
+  (function(){
+    var pairEl = document.getElementById('fxm-pair');
+    if (!pairEl) return;
+    var lotsEl = document.getElementById('fxm-lots'), spEl = document.getElementById('fxm-spread');
+    var costOut = document.getElementById('fxm-cost'), pvqOut = document.getElementById('fxm-pvq'), pvOut = document.getElementById('fxm-pv');
+    var yearOut = document.getElementById('fxm-year'), warn = document.getElementById('fxm-warn'), reset = document.getElementById('fxm-reset');
+    function recompute(){
+      var pr = PAIRS[pairEl.value], lots = parseFloat(lotsEl.value), S = parseFloat(spEl.value);
+      if (!isFinite(lots) || !isFinite(S) || lots <= 0 || S < 0) {
+        costOut.textContent = '—'; pvqOut.textContent = '—'; pvOut.textContent = '—'; yearOut.textContent = '—';
+        warn.textContent = 'Lots must be above zero and the spread cannot be negative.'; return;
+      }
+      var vq = pr.p * lots * 100000;      // one pip in the quote currency
+      var V = vq * pr.r;                  // V = p × N × r
+      var cost = S * V;                   // cost = S × V
+      pvqOut.textContent = vq.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + pr.q;
+      pvOut.textContent = money(V);
+      costOut.textContent = money(cost);
+      yearOut.textContent = money(cost * 2 * 250);
+      warn.textContent = pr.r === 1 ? '' : 'The quote currency is not dollars, so the pip is converted: × ' + (pr.q === 'JPY' ? '1/150' : '1.25') + '.';
+    }
+    [pairEl, lotsEl, spEl].forEach(function(el){ el.addEventListener('input', recompute); el.addEventListener('change', recompute); });
+    reset.addEventListener('click', function(){ pairEl.value = 'eurusd'; lotsEl.value = 1; spEl.value = 1; recompute(); });
+    recompute();
+  })();
+
+  // Break-even chart: net pips = move − spread.
+  (function(){
+    var sEl = document.getElementById('fxm-s');
+    if (!sEl) return;
+    var tEl = document.getElementById('fxm-t'), sVal = document.getElementById('fxm-s-val'), tVal = document.getElementById('fxm-t-val');
+    var net = document.getElementById('fxm-net'), tline = document.getElementById('fxm-tline'), tdot = document.getElementById('fxm-tdot');
+    var bedot = document.getElementById('fxm-bedot'), verdict = document.getElementById('fxm-verdict');
+    var X0 = 60, X1 = 620, YT = 20, YB = 230, LO = -10, HI = 40;
+    function xAt(m){ return X0 + (m - LO) / (HI - LO) * (X1 - X0); }
+    function yAt(n){ return YB - (n - LO) / (HI - LO) * (YB - YT); }
+    function update(){
+      var S = parseFloat(sEl.value), T = parseFloat(tEl.value);
+      sVal.textContent = S.toFixed(1) + ' pips'; tVal.textContent = T.toFixed(0) + ' pips';
+      var mLo = Math.max(LO, LO + S);
+      net.setAttribute('d', 'M' + xAt(mLo).toFixed(1) + ',' + yAt(mLo - S).toFixed(1) + ' L' + xAt(HI).toFixed(1) + ',' + yAt(HI - S).toFixed(1));
+      bedot.setAttribute('cx', xAt(S).toFixed(1));
+      var tx = xAt(T), ty = Math.min(YB, yAt(T - S));
+      tline.setAttribute('x1', tx.toFixed(1)); tline.setAttribute('x2', tx.toFixed(1));
+      tdot.setAttribute('cx', tx.toFixed(1)); tdot.setAttribute('cy', ty.toFixed(1));
+      var keep = T - S, share = 100 * S / T;
+      verdict.textContent = 'Break-even at ' + S.toFixed(1) + ' pips. ' + (keep > 0
+        ? 'Of a ' + T.toFixed(0) + '-pip move you keep ' + keep.toFixed(1) + ' pips: the spread took ' + share.toFixed(1) + '%.'
+        : 'A ' + T.toFixed(0) + '-pip move does not cover the spread: you lose ' + Math.abs(keep).toFixed(1) + ' pips even though you were right.');
+    }
+    sEl.addEventListener('input', update); tEl.addEventListener('input', update);
+    update();
+  })();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+</body>
+</html>

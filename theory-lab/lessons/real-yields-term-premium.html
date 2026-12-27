@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Yields &amp; the Term Premium — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Macro &amp; FX Theory / Real Yields &amp; the Term Premium</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Macro &amp; FX Theory · Lesson 7 of 10</div>
+  <h1 class="tl-title">Real Yields &amp; the Term Premium</h1>
+  <p class="tl-dek">A 10-year government bond yield is one number with several things inside it. This lesson takes it apart two ways: into a real yield plus inflation compensation, and into the expected path of policy rates plus a term premium. It shows which pieces you can read off a screen and which exist only inside a model.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — a way to read a bond yield, not a trading signal</span>
+    <span>~17 min read</span>
+    <span>Prereqs: <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>, <a href="yield-curve-growth-expectations.html">What the Yield Curve Says About Growth</a>, <a href="inflation-cpi-pce-data-releases.html">Inflation: CPI, PCE &amp; Reading a Data Release</a> (helpful)</span>
+  </div>
+
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="real-yields-term-premium-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=real-yields-term-premium">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 10 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li><strong>Split one: who eats the yield.</strong> Nominal yield = real yield + expected inflation + an inflation risk premium.</li>
+      <li><strong>You can see the real yield.</strong> Inflation-linked bonds (TIPS in the US, index-linked gilts in the UK) trade at a real yield. Nominal minus TIPS yield is the <em>breakeven</em>, which is not a clean inflation forecast.</li>
+      <li><strong>Split two: path and premium.</strong> A long yield = the average short rate expected over the bond's life + a <em>term premium</em>, the extra pay for holding a long bond whose price swings.</li>
+      <li><strong>You cannot see the term premium.</strong> It is the yield minus a model's guess at the rate path, and the two standard models often disagree on its sign.</li>
+      <li><strong>Gold and the dollar.</strong> "Real yields up, gold down" held for years, then failed from 2022 to 2024.</li>
+      <li><strong>Real-world episode:</strong> the 2013 taper tantrum. The US 10-year rose from 1.66% to 2.98% in four months. The real yield rose 1.56 points while the breakeven <em>fell</em> 0.24.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The US 10-year yield on 19 October 2023 drawn as two horizontal bars. The first bar splits the 4.98 percent market yield into a 2.49 percent real yield, taken from inflation-linked bonds, and a 2.49 percent breakeven. The second bar splits the New York Fed model's fitted 5.05 percent yield into a 4.60 percent expected path of short rates and a 0.45 percent term premium.">
+      <text class="tlp-text" x="30" y="30" font-size="14" font-weight="700">Split 1 · seen in the market</text>
+      <text class="tlp-text3" x="570" y="30" text-anchor="end" font-size="12">10-year 4.98%</text>
+      <rect class="tlp-box purple" x="30" y="42" width="268" height="50" rx="5"/>
+      <rect class="tlp-box amber" x="298" y="42" width="268" height="50" rx="5"/>
+      <text class="tlp-purple" x="164" y="64" text-anchor="middle" font-size="14" font-weight="700">real yield 2.49%</text>
+      <text class="tlp-text3" x="164" y="82" text-anchor="middle" font-size="12">the TIPS yield</text>
+      <text class="tlp-amber" x="432" y="64" text-anchor="middle" font-size="14" font-weight="700">breakeven 2.49%</text>
+      <text class="tlp-text3" x="432" y="82" text-anchor="middle" font-size="12">inflation pay, premiums included</text>
+      <line class="tlp-line dash" x1="30" y1="118" x2="570" y2="118"/>
+      <text class="tlp-text" x="30" y="148" font-size="14" font-weight="700">Split 2 · inside a model</text>
+      <text class="tlp-text3" x="570" y="148" text-anchor="end" font-size="12">model's fitted 10-year 5.05%</text>
+      <rect class="tlp-box blue" x="30" y="160" width="492" height="50" rx="5"/>
+      <rect class="tlp-box green" x="522" y="160" width="48" height="50" rx="5"/>
+      <text class="tlp-blue" x="276" y="182" text-anchor="middle" font-size="14" font-weight="700">expected path of short rates 4.60%</text>
+      <text class="tlp-text3" x="276" y="200" text-anchor="middle" font-size="12">the average policy rate expected over ten years</text>
+      <text class="tlp-green" x="566" y="232" text-anchor="end" font-size="13" font-weight="700">term premium 0.45%</text>
+      <line class="tlp-line green" x1="546" y1="212" x2="546" y2="219"/>
+    </svg>
+    <figcaption>One yield, cut two ways, on 19 October 2023. The top cut comes straight from two traded bonds. The bottom cut is the New York Fed's ACM model: it prices its own fitted curve, which is why its total is 5.05% and not 4.98%.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">The ten-year yield is close to five percent. What is that number made of?</p>
+      <p data-who="Quant">You can cut it two ways. In the first, part of it only replaces what inflation takes. The rest is the real yield, what the lender keeps in buying power.</p>
+      <p data-who="Trader">Can I see the real yield, or is it a guess?</p>
+      <p data-who="Quant">You can see it. Inflation-linked bonds pay you inflation on top, so their yield is a real yield. On the nineteenth of October twenty twenty-three the ordinary ten-year yielded four point nine eight percent and the linked one two point four nine. The gap, two point four nine, is called the breakeven.</p>
+      <p data-who="Trader">So the market expected two and a half percent inflation.</p>
+      <p data-who="Quant">Roughly. The gap also holds a fee for inflation risk, and linked bonds are harder to sell in a panic. In March twenty twenty the breakeven fell to half a percent, because people were dumping the less liquid bond.</p>
+      <p data-who="Trader">And the second cut?</p>
+      <p data-who="Quant">Part of the yield is the average short rate people expect over the ten years. The rest is the term premium, the extra pay for holding a bond whose price can swing a lot.</p>
+      <p data-who="Trader">Where do I read the term premium?</p>
+      <p data-who="Quant">You don't. A model guesses the expected rate path, and the premium is the yield minus that guess. The two best-known models often disagree, even about whether it is above or below zero.</p>
+      <p data-who="Trader">Then what use is it?</p>
+      <p data-who="Quant">Direction. Between the end of July and the nineteenth of October twenty twenty-three, both models said the premium rose while the expected path barely moved. One said it rose by one point one, the other by about half a point.</p>
+      <p data-who="Trader">And gold? I was told gold falls when real yields rise.</p>
+      <p data-who="Quant">It often did. Then real yields rose more than three points between the end of twenty twenty-one and the end of twenty twenty-four, and gold rose about forty-four percent.</p>
+      <p data-who="Trader">So the takeaway?</p>
+      <p data-who="Quant">Before you explain a move in yields, ask which piece moved. Two of the pieces you can check on a screen. The other two are estimates, so treat them as a range.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a> showed what a yield is, and
+    <a href="yield-curve-growth-expectations.html">What the Yield Curve Says About Growth</a> introduced the idea that a
+    long yield is an expected rate path plus a premium. This lesson opens that up. The same half-point rise in the
+    10-year yield can mean three different things: more inflation expected, more rate rises expected, or investors
+    demanding more pay to hold long bonds. Each matters differently for shares, gold and currencies, and "yields rose"
+    does not say which one happened.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>Lending a friend £100 for ten years</h3>
+    <p>
+      You would ask for three things. First, enough to cover rising prices, so the money buys as much when it comes
+      back. Second, something on top for going without it: that is the <strong>real yield</strong>. Third, a little
+      extra because ten years is a long time and you might need the money back early at a bad moment: that is the
+      <strong>term premium</strong>.
+    </p>
+    <p style="margin-bottom:0">
+      A government bond yield bundles all three into one number. Some of the parts can be measured. Others can only be estimated.
+    </p>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You lend your friend 10 sweets for a year. Next year sweets will be smaller, so you ask for 11 back just to stay even. You ask for one more as a thank-you. And because a year is a long wait, you ask for one more still. Twelve or thirteen sweets back: part for shrinking sweets, part thank-you, part for the wait.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>Split one: real yield plus inflation</h2>
+
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">From Fisher's equation to the breakeven you see on a screen</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ y^{\text{nom}} = \color{#fbbf24}{r} + \color{#fbbf24}{\pi^{e}} \]</div>
+      <p>Irving Fisher's version (1930): the yield you are quoted is a real return plus the inflation lenders expect.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ y^{\text{nom}} = r + \pi^{e} + \color{#fbbf24}{\text{IRP}} \]</div>
+      <p>Inflation is uncertain, so lenders ask a little more for bearing that risk: the inflation risk premium.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{\text{BE}} = y^{\text{nom}} - y^{\text{TIPS}} \]</div>
+      <p>What you can measure: the gap between an ordinary bond and an inflation-linked one. This is the breakeven.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{\text{BE} = \pi^{e} + \text{IRP} - \text{LP}} \]</div>
+      <p>What that gap contains: expected inflation, plus the risk premium, minus the extra yield linked bonds pay for being harder to sell.</p>
+    </div>
+  </div>
+
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>y^nom</code><span>the nominal yield: the ordinary quoted yield on a government bond</span></div>
+    <div class="tl-eq-chip c2"><code>r</code><span>the real yield: the return after inflation</span></div>
+    <div class="tl-eq-chip c3"><code>π^e</code><span>the average inflation expected over the bond's life</span></div>
+    <div class="tl-eq-chip c4"><code>IRP</code><span>inflation risk premium: pay for not knowing what inflation will be</span></div>
+    <div class="tl-eq-chip c1"><code>y^TIPS</code><span>the yield on an inflation-linked bond of the same maturity</span></div>
+    <div class="tl-eq-chip c2"><code>BE</code><span>breakeven inflation: nominal yield minus linked yield</span></div>
+    <div class="tl-eq-chip c3"><code>LP</code><span>liquidity premium: extra yield on linked bonds because they are harder to trade</span></div>
+  </div>
+
+  <h3>The bonds that make the real yield visible</h3>
+  <p>
+    An <strong>inflation-linked bond</strong> raises its principal in line with a price index, so its coupons and its
+    final repayment keep their buying power. The UK has issued index-linked gilts since 1981, tied to the Retail Prices
+    Index. The US Treasury has issued TIPS (Treasury Inflation-Protected Securities) since 1997, tied to the Consumer
+    Price Index, the series covered in <a href="inflation-cpi-pce-data-releases.html">Inflation: CPI, PCE &amp; Reading a
+    Data Release</a>. Because inflation is paid on top, the yield these bonds trade at is a real yield, quoted every day.
+  </p>
+  <p>
+    The name "breakeven" is literal: if inflation averages exactly that rate, the two bonds return the same.
+  </p>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example</div>
+    <h3>A breakeven you can trust, and one you cannot</h3>
+    <div class="tl-steps">
+      <div class="tl-step">
+        <div class="tl-step-num">1</div>
+        <div class="tl-step-body">
+          <h4>19 October 2023: an ordinary day's arithmetic</h4>
+          <p>10-year Treasury 4.98%, 10-year TIPS 2.49%. Breakeven \(= 4.98 - 2.49 = 2.49\%\).</p>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step-num">2</div>
+        <div class="tl-step-body">
+          <h4>19 February 2020: before the panic</h4>
+          <p>Treasury 1.56%, TIPS −0.09%. Breakeven \(= 1.56 - (-0.09) = 1.65\%\).</p>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step-num">3</div>
+        <div class="tl-step-body">
+          <h4>19 March 2020: the distortion</h4>
+          <p>Treasury 1.12%, TIPS +0.62%. Breakeven \(= 1.12 - 0.62 = 0.50\%\). The TIPS yield had been −0.57% on 6 March, so it rose 1.19 points in nine trading days while the ordinary yield rose 0.38.</p>
+        </div>
+      </div>
+    </div>
+    <p style="margin-bottom:0">Read as a forecast, 0.50% says inflation would average half a percent for ten years. What happened is that investors scrambling for cash sold what they could, and TIPS, the thinner market, fell hardest: the \(\text{LP}\) term widened. The Fed announced open-ended bond purchases on 23 March, and by 31 March the breakeven was back at 0.87%.</p>
+  </div>
+
+  <div class="tl-solid red">
+    <strong>The trap:</strong> quoting the breakeven as "what the market expects inflation to be". It is expected inflation plus one premium minus another, and in stressed markets the premiums dominate.
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Split two: the expected path plus the term premium</h2>
+  <p>
+    The second cut asks why a 10-year bond yields more, or less, than rolling over short-term deposits for ten years.
+  </p>
+  <div class="tl-math">
+    \[ y_n \;=\; \underbrace{\frac{1}{n}\sum_{i=0}^{n-1} E_t\!\left[\,i_{t+i}\,\right]}_{\text{expected path}} \;+\; TP_n \]
+  </div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>y_n</code><span>the yield today on a bond with n years to run</span></div>
+    <div class="tl-eq-chip c2"><code>i_{t+i}</code><span>the one-year interest rate i years from now, set largely by the central bank</span></div>
+    <div class="tl-eq-chip c3"><code>E_t[ ]</code><span>what investors expect today, on average</span></div>
+    <div class="tl-eq-chip c4"><code>TP_n</code><span>the term premium: everything in the yield that the expected path does not explain</span></div>
+  </div>
+  <div class="tl-formula-parts">
+    <div class="tl-fp blue"><div class="tl-fp-term">\(y_n\)</div><div class="tl-fp-name">The yield</div><div class="tl-fp-desc">Observed. Quoted all day.</div></div>
+    <div class="tl-fp purple"><div class="tl-fp-term">\(\frac{1}{n}\sum E_t[i]\)</div><div class="tl-fp-name">Expected path</div><div class="tl-fp-desc">Not observed. A model or a survey supplies it.</div></div>
+    <div class="tl-fp amber"><div class="tl-fp-term">\(TP_n\)</div><div class="tl-fp-name">Term premium</div><div class="tl-fp-desc">Whatever is left over. It inherits every error in the path.</div></div>
+  </div>
+
+  <h3>What the term premium is</h3>
+  <p>
+    A long bond's price moves a lot when yields move; <a href="duration-convexity.html">Duration &amp; Convexity</a>
+    puts numbers on it. An investor who might have to sell before maturity is carrying that risk, and the term premium
+    is the pay for carrying it. It can be negative. If long bonds tend to rise when shares fall, they work as insurance,
+    and investors will accept a lower yield to own them.
+  </p>
+  <h3>Why nobody can observe it</h3>
+  <p>
+    Nobody publishes what investors expect short rates to average over ten years, so the split needs a model of that
+    path. Two estimates are standard, both from the Federal Reserve system:
+  </p>
+  <ul>
+    <li><strong>ACM</strong> (Adrian, Crump and Moench, 2013), published by the New York Fed. It summarises the yield curve with five statistical factors and uses regressions to work out how much extra return investors have required for holding each.</li>
+    <li><strong>Kim–Wright</strong> (Kim and Wright, 2005), published by the Federal Reserve Board. It uses three hidden factors and also feeds in survey forecasts of future short rates.</li>
+  </ul>
+  <p>
+    They rise and fall together, and they disagree on the level. On the published daily series for 2012 to 2024 the two
+    10-year estimates sat about half a percentage point apart on average and had opposite signs on roughly 47% of days.
+    On 30 June 2022, ACM said −0.35% and Kim–Wright said +0.39%. Both are re-estimated as data arrive, so the figures
+    here (downloaded December 2026) can shift slightly. <a href="reading-macro-research.html">Reading Macro
+    Research</a> covers the general problem: a premium over a model is the model's leftover.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You know how heavy your school bag is. You guess how heavy the books are. Whatever is left must be the lunchbox. If your guess about the books is wrong, your answer for the lunchbox is wrong too, and you never got to weigh the lunchbox by itself. The term premium is the lunchbox.</p>
+  </div>
+
+  <h3>What moves it</h3>
+  <div class="tl-icard-grid">
+    <div class="tl-icard">
+      <div class="tl-icon-badge blue">🏦</div>
+      <h4>Central-bank buying and selling</h4>
+      <p>When a central bank buys long bonds (QE), private investors hold less price risk and the premium falls. Running the holdings down (QT) works the other way. See <a href="qe-qt-balance-sheet.html">QE and QT</a>.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge amber">📜</div>
+      <h4>How much the government issues</h4>
+      <p>More long-dated borrowing means more price risk for investors to absorb. Auction sizes are announced in advance, in the US at the Treasury's quarterly refunding.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge red">🌡️</div>
+      <h4>Inflation uncertainty</h4>
+      <p>The less sure investors are about inflation ten years out, the more they ask. This is where split one and split two meet: the inflation risk premium is part of the term premium.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge purple">⚖️</div>
+      <h4>Whether bonds hedge shares</h4>
+      <p>From about 2000 to 2020 bonds mostly rose when shares fell. In 2022 both fell together. A bond that no longer insures a share portfolio has to pay more (Campbell, Sunderam and Viceira, 2017).</p>
+    </div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example</div>
+    <h3>Summer to autumn 2023: which piece moved?</h3>
+    <p>The ACM model's own 10-year numbers on two dates:</p>
+    <div class="tl-steps">
+      <div class="tl-step">
+        <div class="tl-step-num">1</div>
+        <div class="tl-step-body">
+          <h4>31 July 2023</h4>
+          <p>Fitted yield 3.97%, expected path 4.61%. Term premium \(= 3.97 - 4.61 = -0.64\%\).</p>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step-num">2</div>
+        <div class="tl-step-body">
+          <h4>19 October 2023</h4>
+          <p>Fitted yield 5.05%, expected path 4.60%. Term premium \(= 5.05 - 4.60 = +0.45\%\).</p>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step-num">3</div>
+        <div class="tl-step-body">
+          <h4>The change</h4>
+          <p>Yield \(+1.08\). Expected path \(4.60 - 4.61 = -0.01\). Term premium \(0.45 - (-0.64) = +1.09\). On this model the whole rise was premium.</p>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step-num">4</div>
+        <div class="tl-step-body">
+          <h4>Check against the other model</h4>
+          <p>Kim–Wright: \(+0.15\%\) on 31 July, \(+0.66\%\) on 19 October, a rise of \(0.51\). Same direction, less than half the size.</p>
+        </div>
+      </div>
+    </div>
+    <p style="margin-bottom:0">A cruder check needs no model. The 2-year yield, which tracks the expected policy path closely, rose only from 4.88% to 5.14% over the same dates. The honest summary: the premium rose by somewhere between half a point and a point, and the expected path hardly moved.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>Build a 10-year yield yourself</h2>
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Three inputs, one yield, two ways to cut it</div>
+    <div class="tl-predict" data-answer="0.5" data-tol="0.05" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> Investors expect the policy rate to average 3.0% over ten years, the term premium is −0.5% and expected inflation is 2.0%. What is the 10-year real yield? Lock in a guess, then set the three sliders to check.</div>
+      <div class="tl-predict-reveal"><p><strong>0.5%.</strong> Nominal yield \(= 3.0 + (-0.5) = 2.5\%\). Real yield \(= 2.5 - 2.0 = 0.5\%\). Now move the premium up to +1.0 and leave the rest: the nominal and the real yield both rise 1.5 points though nothing about the Fed or inflation changed.</p></div>
+    </div>
+    <svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two stacked bars building the 10-year nominal yield from three sliders. The left bar stacks the expected policy-rate path and the term premium. The right bar splits the same nominal yield into a real yield and expected inflation. A dashed line marks the nominal yield across both bars.">
+      <g id="ry-grid"></g>
+      <rect id="ry-path" x="130" width="110" y="0" height="0" rx="3" style="fill:var(--blue);opacity:.85"/>
+      <rect id="ry-tp" x="130" width="110" y="0" height="0" rx="3" style="fill:var(--green);opacity:.85"/>
+      <rect id="ry-real" x="390" width="110" y="0" height="0" rx="3" style="fill:var(--purple);opacity:.85"/>
+      <rect id="ry-infl" x="390" width="110" y="0" height="0" rx="3" style="fill:var(--amber);opacity:.85"/>
+      <line id="ry-nomline" x1="70" x2="610" y1="0" y2="0" style="stroke:var(--text);stroke-width:1.4;stroke-dasharray:5,4"/>
+      <text id="ry-nom-t" x="610" y="0" text-anchor="end" font-size="11" font-family="'DM Mono',monospace" fill="var(--text)"></text>
+      <text id="ry-path-t" x="248" y="0" font-size="11" font-family="'DM Mono',monospace" fill="var(--blue)"></text>
+      <text id="ry-tp-t" x="248" y="0" font-size="11" font-family="'DM Mono',monospace" fill="var(--green)"></text>
+      <text id="ry-real-t" x="508" y="0" font-size="11" font-family="'DM Mono',monospace" fill="var(--purple)"></text>
+      <text id="ry-infl-t" x="508" y="0" font-size="11" font-family="'DM Mono',monospace" fill="var(--amber)"></text>
+      <text x="185" y="300" text-anchor="middle" font-size="11" font-family="'DM Sans',sans-serif" fill="var(--text3)">Split 2: path + term premium</text>
+      <text x="445" y="300" text-anchor="middle" font-size="11" font-family="'DM Sans',sans-serif" fill="var(--text3)">Split 1: real yield + inflation</text>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Expected average policy rate, 10 years</span><span class="tl-live" id="ry-p-val">3.50%</span></div>
+        <input type="range" id="ry-p" min="0" max="6" step="0.1" value="3.5">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Term premium</span><span class="tl-live" id="ry-t-val">+0.50%</span></div>
+        <input type="range" id="ry-t" min="-1.5" max="2" step="0.1" value="0.5">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Expected inflation, 10 years</span><span class="tl-live" id="ry-i-val">2.30%</span></div>
+        <input type="range" id="ry-i" min="0" max="5" step="0.1" value="2.3">
+        <div class="tl-hint">The chart treats the breakeven as pure expected inflation. Section 02 explains what else sits in it.</div>
+      </div>
+    </div>
+    <div class="tl-readout">10-year nominal = <b id="ry-nom">4.00%</b> · real yield = <b id="ry-realv">1.70%</b> · <span id="ry-note">Path 3.50 + premium 0.50; less inflation 2.30.</span></div>
+    <div class="tl-chart-caption">
+      The two bars always reach the same dashed line, because they are the same yield cut two ways. Raise expected
+      inflation alone and the nominal yield does not change in this chart: only the real yield shrinks (in practice the expected policy path
+      would usually rise with it). Raise the term premium alone and the real yield rises one for one.
+    </div>
+  </div>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same arithmetic, less help each round</div>
+    <p>Two subtractions: breakeven \(=\) nominal yield \(-\) linked yield, and term premium \(=\) yield \(-\) expected path. Everything in percent.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>The 10-year nominal yield is 4.20% and the 10-year linked yield is 1.90%. Breakeven \(= 4.20 - 1.90 =\) <span class="tl-blank" data-answer="2.30" data-tol="0.005" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>The 10-year yields 3.80%. A model puts the expected path at 4.10%, and the linked bond yields 1.35%. Term premium <span class="tl-blank" data-answer="-0.30" data-tol="0.005" data-unit="%"></span>; breakeven <span class="tl-blank" data-answer="2.45" data-tol="0.005" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>Over a quarter the 10-year rises from 3.50% to 4.30%. The model's expected path rises from 3.40% to 3.60%. The term premium went from <span class="tl-blank" data-answer="0.10" data-tol="0.005" data-unit="%"></span> to <span class="tl-blank" data-answer="0.70" data-tol="0.005" data-unit="%"></span>, so the premium explains <span class="tl-blank" data-answer="75" data-tol="0.5" data-unit="%"></span> of the rise in the yield.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>Real yields, gold and the dollar</h2>
+  <p>
+    Gold pays no interest. So when real yields are high, holding gold means giving up a good safe return, and
+    gold should fall; when they are low or negative, gold costs little to hold. For years the data looked that way
+    (Erb and Harvey, 2013, discuss the link and how unstable it is over longer history).
+  </p>
+  <p>
+    Then it broke, visibly. At the end of 2021 the 10-year TIPS yield was −1.04% and gold was about $1,830 an ounce. At
+    the end of 2022 the yield was +1.58% and gold was about where it started. At the end of 2024 the yield was +2.24%
+    and gold was about $2,640. Over the three years the real yield rose 3.28 points and gold rose about 44%. A commonly
+    offered explanation is central-bank buying: the World Gold Council reported net purchases above 1,000 tonnes in each
+    of 2022, 2023 and 2024. That explanation came after the fact.
+  </p>
+  <p>
+    For currencies the reasoning is the one in <a href="interest-rate-parity.html">Interest Rate Parity</a>, applied
+    after inflation: a rise in one country's real yields relative to others tends to support its currency. It is a
+    tendency with long exceptions, and the relative move is what matters.
+  </p>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict context" data-evidence="which-gold" data-evidence-date="2026-09-21">
+    <span class="tl-verdict-tag">Desk data: base rate</span>
+    <span><strong>which-gold (CONTEXT): real yields drive gold only some of the time.</strong> Rolling 60-session regressions of gold on real yields and the broad dollar, 689 windows 2010-2026: rates gold 19% of windows, dollar gold 18%, both 16%, neither 45%, the wrong sign 3%. 2022 rates 36% + both 16%; 2025 neither 96%.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>It actually happened: the taper tantrum, 2013</h2>
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>May to September 2013: a rise in yields with no inflation in it</h3>
+    <p>
+      In spring 2013 the Federal Reserve was buying $85 billion of bonds a month. On 22 May, Chairman Ben Bernanke told
+      Congress the Fed could slow those purchases "in the next few meetings", and on 19 June he set out a possible
+      timetable. Nothing was said about raising the policy rate, which stayed near zero.
+    </p>
+    <p>
+      On 1 May the 10-year Treasury yielded 1.66% and the 10-year TIPS −0.64%: a breakeven of 2.30%. On 5 September
+      the Treasury yielded 2.98% and the TIPS +0.92%: a breakeven of 2.06%. The nominal yield rose 1.32 points. The
+      real yield rose 1.56. The breakeven <em>fell</em> 0.24. Both term-premium models put most of the move in the
+      premium: Kim–Wright went from −0.17% to +0.60%, ACM from +0.26% to +1.57%.
+    </p>
+    <p style="margin-bottom:0">
+      Gold fell from about $1,450 on 1 May to about $1,220 at the end of June. On 18 September the Fed surprised
+      markets by not slowing its purchases, and the 10-year fell from 2.86% to 2.69% in a day. It began slowing them in
+      December.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>Shock</b>22 May 2013: the Fed hints it will buy fewer bonds</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Who holds the risk</b>Private investors expect to hold more long bonds themselves</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson · term premium</b>Models: up 0.8 to 1.3 points by September</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Real yield</b>10-year TIPS −0.64% to +0.92%; breakeven down 0.24</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>10-year 1.66% to 2.98%; gold down about 15% by end-June</div>
+  </div>
+  <p>
+    The two cuts make the episode readable: a real-yield move with no inflation in it, and a premium move with no
+    change in the policy rate.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>How practitioners actually use this</h2>
+  <div class="tl-icard-grid">
+    <div class="tl-icard">
+      <div class="tl-icon-badge blue">✂️</div>
+      <h4>Cut every big move in two</h4>
+      <p>Put the change in the nominal yield beside the change in the TIPS yield. The difference is the breakeven change. It takes a minute and uses only traded prices.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge green">📏</div>
+      <h4>Read the 2-year beside the 10-year</h4>
+      <p>The 2-year mostly tracks the expected policy path. A 10-year that moves a lot while the 2-year barely moves points at the premium, with no model needed.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge amber">↔️</div>
+      <h4>Quote the premium as a range</h4>
+      <p>Look at both models. Trust the direction when they agree. Do not hang an argument on the level, or on whether it is above zero.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge purple">🗓️</div>
+      <h4>Know the supply calendar</h4>
+      <p>Refunding announcements and changes to central-bank bond holdings are dated in advance. They are when news about the premium tends to arrive.</p>
+    </div>
+  </div>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>Two mornings that look the same on the headline (illustrative)</h3>
+    <p>
+      On both mornings the 10-year yield is up 0.15 points after an inflation report. On morning A the TIPS yield is up
+      0.03, so the breakeven is up 0.12: the market has marked up inflation and the real return is almost unchanged. On
+      morning B the TIPS yield is up 0.14 and the breakeven 0.01: investors now expect tighter policy or want more pay,
+      and the real cost of money has risen.
+    </p>
+    <p style="margin-bottom:0">
+      Morning B is the one that tends to support the dollar. The split does not tell you what to trade. It tells you
+      which explanation to test first.
+    </p>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where this goes wrong</h3>
+    <ul>
+            <li><strong>Treating a term-premium series as data.</strong> It is a model output. Change the model and the number, sometimes the sign, changes.</li>
+      <li><strong>"The premium is positive, so bonds are cheap."</strong> The estimate has no timing in it, and a positive premium was normal for decades.</li>
+      <li><strong>Subtracting last year's inflation.</strong> A real yield looks forward: it uses expected inflation over the bond's life, not the latest annual CPI figure.</li>
+      <li><strong>Assuming gold must follow real yields.</strong> It did for long stretches and did not from 2022 to 2024.</li>
+    </ul>
+  </div>
+
+  <div class="tl-drill" data-date="2023-10-19">
+    <div class="tl-drill-label">Scenario drill · 19 October 2023</div>
+    <h3>The 10-year closes at 4.98%, its highest since 2007</h3>
+    <p>It is the evening of Thursday 19 October 2023. The US 10-year yield has closed at 4.98%, up from 3.97% on 31 July. The 2-year is at 5.14%, up from 4.88%. The 10-year TIPS yield is 2.49%, up from 1.60%, and the breakeven is 2.49%, up from 2.37%. The Fed's policy rate has been 5.25–5.50% since July and it left it there in September. On 2 August the Treasury raised its auction sizes; its next refunding announcement is due on 1 November. How do you read the move?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">The market now expects the Fed to raise rates much further. Position for more rate rises.<div class="tl-drill-why">The 2-year, which tracks the expected policy path, rose 0.26 points against 1.01 for the 10-year. Most of the move is not about the path.</div></li>
+      <li data-verdict="ok">It is a real-yield move, not an inflation scare: the TIPS yield rose 0.89 and the breakeven only 0.12.<div class="tl-drill-why">Correct, and it is the first cut done properly. It does not say why the real yield rose, which is where the second cut comes in.</div></li>
+      <li data-verdict="good">Mostly term premium: the long end has moved far more than the 2-year. Watch the 1 November refunding and treat any estimate of the premium as a range.<div class="tl-drill-why">This uses both cuts, names a dated event that bears on the supply of long bonds, and stays honest about what can be measured.</div></li>
+      <li data-verdict="bad">The term premium has turned positive, so yields are too high and must fall. Buy long bonds with confidence.<div class="tl-drill-why">A positive premium was the normal state for decades and carries no timing. Yields did fall afterwards, but this reasoning would have said the same thing at any positive reading.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The ACM estimate of the 10-year term premium was +0.45% that day, having turned positive on 25 September for the first time since June 2021; Kim–Wright was +0.66%. On 1 November the Treasury slowed the pace of increases in its longer-dated auctions and the Fed held rates again; the 10-year closed at 4.77%. It was 4.44% on 14 November and 3.88% on 29 December. By then ACM was at −0.35% and Kim–Wright at +0.09%: opposite signs again.</p><p class="tl-drill-sources">Sources: FRED daily series <a href="https://fred.stlouisfed.org/series/DGS10">DGS10</a>, <a href="https://fred.stlouisfed.org/series/DGS2">DGS2</a>, <a href="https://fred.stlouisfed.org/series/DFII10">DFII10</a> and <a href="https://fred.stlouisfed.org/series/T10YIE">T10YIE</a> (yields and breakeven on 31 July, 19 October, 1 and 14 November, 29 December 2023); <a href="https://www.newyorkfed.org/research/data_indicators/term-premia-tabs">New York Fed, Treasury Term Premia (ACM)</a>; <a href="https://fred.stlouisfed.org/series/THREEFYTP10">FRED THREEFYTP10 (Kim–Wright)</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20231101a.htm">FOMC statement, 1 November 2023</a>; <a href="https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding">US Treasury quarterly refunding documents</a> (August and November 2023).</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 08</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cut one is observable.</strong> Nominal yield minus linked-bond yield is the breakeven. The linked-bond yield is the real yield.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cut two needs a model.</strong> Yield = expected path of short rates + term premium. The premium is the pay for holding a long bond's price risk, and it is whatever the model's path leaves over.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Ask which piece moved before explaining a move.</strong> In 2013 the 10-year rose 1.32 points: real yield +1.56, breakeven −0.24.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The breakeven is not a clean forecast.</strong> It fell to 0.50% on 19 March 2020 because TIPS were being sold for cash.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The two standard term-premium models disagree on the level.</strong> About half a point apart on average in 2012–2024. Use the direction, quote a range.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Real yields up, gold down" is not a law.</strong> End-2021 to end-2024: 10-year real yield +3.28 points, gold about +44%.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 09</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. The 10-year Treasury yields 4.40% and the 10-year TIPS yields 2.10%. What is the breakeven, and what three things does it contain?</summary>
+    <div class="tl-answer">4.40 − 2.10 = 2.30%. It contains the inflation investors expect over ten years, plus an inflation risk premium, minus the liquidity premium that makes TIPS yields a little higher than they would otherwise be.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. Why did the 10-year breakeven fall to 0.50% on 19 March 2020, and why was that not a forecast of 0.5% inflation?</summary>
+    <div class="tl-answer">Investors were selling anything they could to raise cash, and TIPS are a thinner market than ordinary Treasuries. The TIPS yield rose from −0.57% to +0.62% in nine trading days while the ordinary yield rose far less, which crushed the gap between them. The move was in the liquidity term.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. A model says the expected path of short rates over ten years is 3.90% and the 10-year yields 4.25%. What is the term premium, and what happens to it if the model's path is wrong by 0.30?</summary>
+    <div class="tl-answer">4.25 − 3.90 = +0.35%. The premium is a leftover, so an error in the path goes straight into it: if the true expected path were 4.20%, the premium would be +0.05%; if 3.60%, it would be +0.65%.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. Name three things that tend to raise the term premium.</summary>
+    <div class="tl-answer">Any three of: a central bank shrinking its bond holdings (QT) or signalling fewer purchases; more long-dated government issuance; more uncertainty about future inflation; bonds ceasing to rise when shares fall, so they no longer work as insurance.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. The 10-year rises 1.00 point in three months and the 2-year rises 0.25. Without any model, what does that suggest, and how sure can you be?</summary>
+    <div class="tl-answer">It suggests most of the move is not a change in the expected policy path, because the 2-year tracks that path closely. That leaves the term premium, or a change in rates expected far in the future. It is a rough check, not a measurement.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>Irving Fisher, <em>The Theory of Interest</em>, Macmillan, 1930 — the nominal rate as a real rate plus expected inflation.</li>
+    <li>Tobias Adrian, Richard K. Crump and Emanuel Moench, "Pricing the Term Structure with Linear Regressions," <em>Journal of Financial Economics</em> 110(1), 2013 — the ACM model behind the New York Fed's term-premium series.</li>
+    <li>Don H. Kim and Jonathan H. Wright, "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates," Federal Reserve Board Finance and Economics Discussion Series 2005-33, 2005.</li>
+    <li>Stefania D'Amico, Don H. Kim and Min Wei, "Tips from TIPS: The Informational Content of Treasury Inflation-Protected Security Prices," <em>Journal of Financial and Quantitative Analysis</em> 53(1), 2018 — separating expected inflation from the risk and liquidity premia in breakevens.</li>
+    <li>John Y. Campbell, Adi Sunderam and Luis M. Viceira, "Inflation Bets or Deflation Hedges? The Changing Risks of Nominal Bonds," <em>Critical Finance Review</em> 6(2), 2017 — why the stock–bond correlation matters for bond risk premia.</li>
+    <li>Joseph Gagnon, Matthew Raskin, Julie Remache and Brian Sack, "The Financial Market Effects of the Federal Reserve's Large-Scale Asset Purchases," <em>International Journal of Central Banking</em> 7(1), 2011 — evidence that bond purchases lowered the term premium.</li>
+    <li>Claude B. Erb and Campbell R. Harvey, "The Golden Dilemma," <em>Financial Analysts Journal</em> 69(4), 2013 — gold, real yields and how fragile the relationship is.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a> <span>· what a yield is and why price falls when it rises</span></li>
+        <li><a href="yield-curve-growth-expectations.html">What the Yield Curve Says About Growth</a> <span>· the curve as an expected rate path</span></li>
+        <li><a href="inflation-cpi-pce-data-releases.html">Inflation: CPI, PCE &amp; Reading a Data Release</a> <span>· the index that linked bonds follow</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="positioning-cot-report.html">Positioning &amp; the COT Report</a> <span>· who is already holding the trade</span></li>
+        <li><a href="qe-qt-balance-sheet.html">QE and QT: The Fed's Balance Sheet</a> <span>· the largest single mover of the premium</span></li>
+        <li><a href="nelson-siegel-svensson.html">Curve Fitting: Nelson-Siegel &amp; Svensson</a> <span>· the level, slope and curvature factors term-premium models start from</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> "yields rose" is the start of an explanation, and the two cuts tell you whether inflation, the policy path or the price of risk did the moving.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="balance-of-payments-terms-of-trade.html">← Balance of Payments &amp; Terms of Trade</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="positioning-cot-report.html">Positioning &amp; the COT Report →</a>
+  </div>
+</div>
+<script>
+(function(){
+  // Stacked bars: 10-year nominal = expected path + term premium; real = nominal - expected inflation.
+  var sp = document.getElementById('ry-p');
+  if (!sp) return;
+  var st = document.getElementById('ry-t'), si = document.getElementById('ry-i');
+  var V_MIN = -2, V_MAX = 8, Y_TOP = 24, Y_BOT = 274;
+  function yOf(v){ return Y_BOT - (v - V_MIN) / (V_MAX - V_MIN) * (Y_BOT - Y_TOP); }
+  function $(id){ return document.getElementById(id); }
+  var grid = '', v;
+  for (v = V_MIN; v <= V_MAX; v += 2){
+    grid += '<line x1="70" x2="610" y1="' + yOf(v) + '" y2="' + yOf(v) + '" style="stroke:var(--text3);stroke-width:' + (v === 0 ? 1.2 : 0.4) + ';opacity:' + (v === 0 ? 1 : 0.5) + '"/>' +
+      '<text x="62" y="' + (yOf(v) + 4) + '" text-anchor="end" font-size="10" font-family="\'DM Mono\',monospace" fill="var(--text3)">' + v + '%</text>';
+  }
+  $('ry-grid').innerHTML = grid;
+  function rect(id, a, b){
+    var el = $(id), top = yOf(Math.max(a, b)), bot = yOf(Math.min(a, b));
+    el.setAttribute('y', top.toFixed(1)); el.setAttribute('height', Math.max(0, bot - top).toFixed(1));
+  }
+  function label(id, mid, text){ var el = $(id); el.setAttribute('y', (yOf(mid) + 4).toFixed(1)); el.textContent = text; }
+  function sgn(x){ return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2); }
+  function pct(x){ return (x < 0 ? '−' : '') + Math.abs(x).toFixed(2) + '%'; }
+  function apart(idLow, idHigh){   // keep two labels from overlapping
+    var a = $(idLow), b = $(idHigh), ya = parseFloat(a.getAttribute('y')), yb = parseFloat(b.getAttribute('y'));
+    if (Math.abs(ya - yb) < 14) b.setAttribute('y', (ya - 14).toFixed(1));
+  }
+  function update(){
+    var P = parseFloat(sp.value), T = parseFloat(st.value), I = parseFloat(si.value);
+    var N = Math.round((P + T) * 100) / 100, R = Math.round((N - I) * 100) / 100;
+    $('ry-p-val').textContent = pct(P); $('ry-t-val').textContent = sgn(T) + '%'; $('ry-i-val').textContent = pct(I);
+    // Left bar: the path, then the premium on top (green) or cut out of the top (red).
+    rect('ry-path', 0, P); rect('ry-tp', P, N);
+    $('ry-tp').style.fill = T >= 0 ? 'var(--green)' : 'var(--red)';
+    $('ry-tp-t').setAttribute('fill', T >= 0 ? 'var(--green)' : 'var(--red)');
+    label('ry-path-t', P / 2, 'path ' + pct(P));
+    label('ry-tp-t', (P + N) / 2, 'premium ' + sgn(T));
+    apart('ry-path-t', 'ry-tp-t');
+    // Right bar: real yield from zero (below the line when negative), inflation on top of it up to the nominal.
+    rect('ry-real', 0, R); rect('ry-infl', Math.max(R, 0), Math.max(N, 0));
+    $('ry-real').style.fill = R >= 0 ? 'var(--purple)' : 'var(--red)';
+    $('ry-real-t').setAttribute('fill', R >= 0 ? 'var(--purple)' : 'var(--red)');
+    label('ry-real-t', R / 2, 'real ' + pct(R));
+    label('ry-infl-t', (Math.max(R, 0) + Math.max(N, 0)) / 2, 'inflation ' + pct(I));
+    apart('ry-real-t', 'ry-infl-t');
+    var yn = yOf(N);
+    $('ry-nomline').setAttribute('y1', yn); $('ry-nomline').setAttribute('y2', yn);
+    $('ry-nom-t').setAttribute('y', (yn - 6).toFixed(1)); $('ry-nom-t').textContent = 'nominal ' + pct(N);
+    $('ry-nom').textContent = pct(N); $('ry-realv').textContent = pct(R);
+    var note = 'Path ' + P.toFixed(2) + (T >= 0 ? ' + premium ' : ' − premium ') + Math.abs(T).toFixed(2) + '; less inflation ' + I.toFixed(2) + '.';
+    if (T < 0) note += ' Negative premium: the bond yields less than the expected path.';
+    if (R < 0) note += ' Negative real yield: the lender expects to lose buying power, as the 10-year TIPS yield implied at the end of 2021 (−1.04%).';
+    $('ry-note').textContent = note;
+  }
+  [sp, st, si].forEach(function(s){ s.addEventListener('input', update); });
+  update();
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '✓ Simple mode on' : "🧒 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+</body>
+</html>

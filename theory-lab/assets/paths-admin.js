@@ -7,6 +7,12 @@
   if (!D) return;
   var ADD = {
  "stages": {
+  "trader": [
+   "action-trade-plan",
+   "action-expected-value",
+   "action-edge-after-costs",
+   "action-vol-to-size"
+  ],
   "plumbing": [
    "action-base-rates",
    "action-combining-signals",
@@ -73,7 +79,7 @@
   },
   "action-expected-value": {
    "t": "Thinking in Expected Value",
-   "min": 20,
+   "min": 28,
    "micro": true
   },
   "action-vol-to-size": {

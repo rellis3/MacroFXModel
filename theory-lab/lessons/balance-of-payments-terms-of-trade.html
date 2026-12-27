@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balance of Payments &amp; Terms of Trade — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Macro &amp; FX Theory / Balance of Payments &amp; Terms of Trade</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Macro &amp; FX Theory · Lesson 6 of 10</div>
+  <h1 class="tl-title">Balance of Payments &amp; Terms of Trade</h1>
+  <p class="tl-dek">A country's dealings with the world sit in one set of books that always balances. This lesson reads those books, shows why a deficit only hurts a currency when lenders ask a higher price, and explains how the price of a country's exports moves its currency over years.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — a slow-moving backdrop for a currency, not a timing signal</span>
+    <span>~17 min read</span>
+    <span>Prereqs: <a href="purchasing-power-parity.html">Purchasing Power Parity</a>, <a href="interest-rate-parity.html">Interest Rate Parity</a></span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="balance-of-payments-terms-of-trade-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=balance-of-payments-terms-of-trade">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 11 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li><strong>The balance of payments is double-entry bookkeeping.</strong> The current account (trade, income, transfers) and the capital and financial account (who bought whose assets) sum to zero, apart from errors and omissions.</li>
+      <li><strong>A deficit is financed, never "paid".</strong> \(CA = S - I\): a country that invests more than it saves gets the difference from foreigners, who end up holding more claims on it.</li>
+      <li><strong>What matters for the currency is who finances it and at what price.</strong> The United States borrows cheaply in its own currency. A country leaning on short-term foreign money can suffer a sudden stop.</li>
+      <li><strong>Terms of trade = export prices ÷ import prices.</strong> When they fall the country earns less for the same work, and its currency tends to weaken over time.</li>
+      <li><strong>None of this times a trade.</strong> Fundamentals have not reliably beaten "no change" at horizons up to a year (Meese and Rogoff, 1983).</li>
+      <li><strong>Real-world episode:</strong> Brent crude fell from $115 in June 2014 to $45 in January 2015, and the currencies of Norway, Russia and Canada fell with it.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: two boxes that cancel. A current account of minus 70 sits beside financing of plus 70, and together they equal zero. Right: two bars, export prices at 90 and import prices at 108, giving terms of trade of 100 times 90 divided by 108, which is 83.">
+      <text class="tlp-text" x="150" y="26" text-anchor="middle" font-size="13" font-weight="700">The books always balance</text>
+      <rect class="tlp-box red" x="26" y="50" width="112" height="100" rx="8"/>
+      <text class="tlp-text" x="82" y="88" text-anchor="middle" font-size="12">Current account</text>
+      <text class="tlp-red" x="82" y="122" text-anchor="middle" font-size="24" font-weight="700">−70</text>
+      <text class="tlp-text" x="150" y="108" text-anchor="middle" font-size="20">+</text>
+      <rect class="tlp-box green" x="162" y="50" width="112" height="100" rx="8"/>
+      <text class="tlp-text" x="218" y="88" text-anchor="middle" font-size="12">Financing</text>
+      <text class="tlp-green" x="218" y="122" text-anchor="middle" font-size="24" font-weight="700">+70</text>
+      <text class="tlp-text" x="150" y="184" text-anchor="middle" font-size="18" font-weight="700">= 0</text>
+      <text class="tlp-text3" x="150" y="208" text-anchor="middle" font-size="12">spend 70 more than you earn,</text>
+      <text class="tlp-text3" x="150" y="225" text-anchor="middle" font-size="12">and foreigners hold 70 more of your assets</text>
+      <line class="tlp-line dash" x1="300" y1="14" x2="300" y2="238"/>
+      <text class="tlp-text" x="450" y="26" text-anchor="middle" font-size="13" font-weight="700">Terms of trade</text>
+      <text class="tlp-text3" x="450" y="44" text-anchor="middle" font-size="12">export prices ÷ import prices</text>
+      <line class="tlp-line" x1="330" y1="190" x2="570" y2="190"/>
+      <rect class="tlp-box blue" x="360" y="100" width="60" height="90"/>
+      <text class="tlp-blue" x="390" y="92" text-anchor="middle" font-size="13" font-weight="700">90</text>
+      <text class="tlp-text3" x="390" y="208" text-anchor="middle" font-size="12">export prices</text>
+      <rect class="tlp-box amber" x="480" y="82" width="60" height="108"/>
+      <text class="tlp-amber" x="510" y="74" text-anchor="middle" font-size="13" font-weight="700">108</text>
+      <text class="tlp-text3" x="510" y="208" text-anchor="middle" font-size="12">import prices</text>
+      <text class="tlp-text" x="450" y="234" text-anchor="middle" font-size="13" font-weight="700">100 × 90 ÷ 108 = 83</text>
+    </svg>
+    <figcaption>Left: a current-account deficit is always matched by financing from abroad, so the question is "on what terms". Right: the terms of trade compare the price of what a country sells with the price of what it buys. Both use the worked examples below.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A builder and an economist talk it through, with no symbols.</p>
+    <div class="tl-listen-script">
+      <p data-who="Builder">People tell me a country with a trade deficit has a weak currency. Is that right?</p>
+      <p data-who="Economist">Not by itself. Every pound a country spends abroad beyond what it earns comes from somewhere. A foreigner lends it, or buys a share, a bond or a building.</p>
+      <p data-who="Builder">So the deficit is always covered.</p>
+      <p data-who="Economist">Always. The live question is the price. If foreigners want your assets, you can run a deficit for decades. If they lose their appetite, your currency or your interest rates move until they come back.</p>
+      <p data-who="Builder">Who has it easy?</p>
+      <p data-who="Economist">The United States. The world wants dollars, so it borrows cheaply in its own money. A small country borrowing short-term in someone else's currency can face a sudden stop.</p>
+      <p data-who="Builder">And terms of trade?</p>
+      <p data-who="Economist">The price of what you sell divided by the price of what you buy. Between June twenty fourteen and January twenty fifteen Brent crude fell from a hundred and fifteen dollars to forty-five. Norway and Canada cut rates, Russia raised its rate to seventeen percent, and all three currencies fell.</p>
+      <p data-who="Builder">So I watch oil and trade the Canadian dollar.</p>
+      <p data-who="Economist">No. Over the same months the euro fell just as far, and the euro area buys its oil. The dollar was rising against everything. These forces are real over years. Over weeks, nobody has shown they reliably beat a coin toss.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    <a href="purchasing-power-parity.html">Purchasing Power Parity</a> gave a currency a long-run anchor in prices, and
+    <a href="interest-rate-parity.html">Interest Rate Parity</a> tied it to interest rates. This lesson adds the third
+    piece: money flowing across the border. Headlines about "record deficits" and "commodity currencies" come from
+    here, and most skip the step that matters: how the gap gets funded.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A country is a household with a bank statement</h3>
+    <p>
+      A household that spends more than it earns has borrowed, or sold something it owned. Its bank statement still adds
+      up. Whether that is a problem depends on what the money bought, how much it already owes, and whether the lender
+      will roll the loan over.
+    </p>
+    <p style="margin-bottom:0">
+      A country is the same. The <strong>balance of payments</strong> is its statement. The <strong>terms of trade</strong>
+      are its wage rate: how much it can buy from the world for each unit of what it sells.
+    </p>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You swap stickers with friends. If you take more than you give, you write an IOU. Friends hold your IOUs while they trust you. If they stop, you have to offer two IOUs for one sticker. That worse deal is a weaker currency.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>The books: two accounts that sum to zero</h2>
+  <p>
+    The balance of payments records every transaction between a country's residents and everyone else. The
+    <strong>current account</strong> records what was earned and spent. The <strong>capital and financial
+    account</strong> records the assets that changed hands to settle the difference.
+  </p>
+
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the identity build</div>
+    <div class="tl-eqbuild-title">From trade to the full set of books</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{X - M} \]</div>
+      <p>Start with trade: exports of goods and services minus imports. This is the headline number.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ CA = (X - M) + \color{#fbbf24}{\text{primary income} + \text{secondary income}} \]</div>
+      <p>Add income. Primary income is interest, dividends and wages crossing the border. Secondary income is transfers with nothing given back, such as remittances and aid.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ CA + \color{#fbbf24}{KA + FA + EO} = 0 \]</div>
+      <p>Every gap in the current account is matched by assets changing hands, so the whole sums to zero.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{CA = S - I} \]</div>
+      <p>The same gap seen from inside the country: what it saves minus what it invests at home.</p>
+    </div>
+  </div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>CA</code><span>current account: trade in goods and services, plus primary and secondary income</span></div>
+    <div class="tl-eq-chip c2"><code>X − M</code><span>exports minus imports</span></div>
+    <div class="tl-eq-chip c3"><code>KA</code><span>capital account: small one-off transfers such as debt forgiveness</span></div>
+    <div class="tl-eq-chip c4"><code>FA</code><span>financial account: net foreign buying of the country's assets (direct investment, shares and bonds, loans, central-bank reserves)</span></div>
+    <div class="tl-eq-chip c1"><code>EO</code><span>errors and omissions: what the statisticians failed to measure</span></div>
+    <div class="tl-eq-chip c2"><code>S, I</code><span>national saving and domestic investment</span></div>
+  </div>
+  <p>
+    On signs: here money flowing <em>in</em> is a plus. Official tables follow the IMF manual, which records the
+    financial account the other way round. The content is identical.
+  </p>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example</div>
+    <h3>One year of an invented country, in billions</h3>
+    <div class="tl-symbols"><table>
+      <tr><td>Goods exports</td><td>+400</td></tr>
+      <tr><td>Goods imports</td><td>−480</td></tr>
+      <tr><td>Services, net</td><td>+30</td></tr>
+      <tr><td>Primary income, net</td><td>−15 (interest, dividends)</td></tr>
+      <tr><td>Secondary income, net</td><td>−5 (remittances, aid)</td></tr>
+      <tr><td><strong>Current account</strong></td><td><strong>−70</strong></td></tr>
+      <tr><td>Capital account</td><td>+1</td></tr>
+      <tr><td>Direct investment</td><td>+25 (factories, firms)</td></tr>
+      <tr><td>Portfolio investment</td><td>+30 (shares, bonds)</td></tr>
+      <tr><td>Bank loans</td><td>+9</td></tr>
+      <tr><td>Reserves</td><td>+3 (the central bank sold foreign currency)</td></tr>
+      <tr><td><strong>Financial account</strong></td><td><strong>+67</strong></td></tr>
+      <tr><td>Errors and omissions</td><td>+2</td></tr>
+    </table></div>
+    <div class="tl-math">\[ -70 + 1 + 67 + 2 = 0 \]</div>
+    <p>The country spent 70 more than it earned, and foreigners ended the year owning 67 more of its assets.</p>
+    <p style="margin-bottom:0">The inside view agrees. With output of 2,000, national saving of 380 and investment of 450, \(S - I = 380 - 450 = -70\), which is 3.5% of output.</p>
+  </div>
+
+  <h3>Why a deficit is financed, not paid</h3>
+  <p>
+    Nothing in that table is a bill left unpaid. Every import was paid for on the day. The deficit means the country
+    handed over assets or IOUs instead of goods. A fast-growing economy borrowing to build factories runs one for sound
+    reasons. A country borrowing to fund consumption runs the same number for worse ones.
+  </p>
+  <p>
+    \(CA = S - I\) also gives the <strong>twin deficits</strong> idea. National saving includes the government's. If the
+    government borrows more and nobody else saves more, the current account widens. In practice the two deficits move
+    together loosely, not one for one.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Count the stickers you gave and got. Then count the IOUs. The counts always match, because every missing sticker has an IOU. Nobody asks "does it add up". They ask "will your friends keep taking IOUs".</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Who finances it, and at what price</h2>
+  <p>
+    Add up every past deficit and surplus, adjust for changes in asset prices and exchange rates, and you get the
+    <strong>net international investment position</strong> (NIIP): everything residents own abroad minus everything
+    foreigners own at home. The current account is the flow; the NIIP is the stock. In the example, a starting −600 plus
+    the year's −70 and a valuation gain of 20 gives −650, or 32.5% of output.
+  </p>
+  <p>
+    A currency feels a deficit through foreigners' willingness to keep adding to that stock. Three cases cover most of
+    what you will read.
+  </p>
+  <div class="tl-icard-grid">
+    <div class="tl-icard">
+      <div class="tl-icon-badge green">👑</div>
+      <h4>The "exorbitant privilege"</h4>
+      <p>The United States ran a current-account deficit of $1.13 trillion in 2024, 3.9% of GDP, with a NIIP of −$26.23 trillion at year-end. It borrows in dollars, which the world wants to hold. The phrase is from Valéry Giscard d'Estaing, French finance minister in the 1960s.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge red">🛑</div>
+      <h4>The sudden stop</h4>
+      <p>The opposite case, a term made standard by Guillermo Calvo (1998). Foreign money stops arriving. The books must balance, so the deficit closes at once, through a collapse in imports and usually in the currency. Short-term borrowers in foreign currency are most exposed.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge amber">🏗️</div>
+      <h4>What kind of money</h4>
+      <p>Direct investment in factories is slow to leave. Bank loans and bond holdings can leave in a week. That is why the financial-account rows matter more than the headline.</p>
+    </div>
+  </div>
+  <div class="tl-solid red"><strong>The trap:</strong> "this country has a deficit, so its currency will fall". The dollar has risen through decades of deficits. A deficit makes a currency vulnerable if confidence changes. It does not forecast that it will.</div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>Terms of trade: the price of what you sell</h2>
+  <p>
+    The terms of trade explain one big reason the money flows change: prices.
+  </p>
+  <div class="tl-math">\[ \text{ToT} = 100 \times \frac{P_X}{P_M} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>ToT</code><span>terms of trade, an index; 100 in the base year</span></div>
+    <div class="tl-eq-chip c2"><code>P_X</code><span>an index of the prices the country receives for its exports</span></div>
+    <div class="tl-eq-chip c4"><code>P_M</code><span>an index of the prices it pays for its imports</span></div>
+  </div>
+  <p>
+    A rising index means each unit of exports buys more imports. A falling index is a pay cut for the whole country.
+  </p>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example</div>
+    <h3>A commodity exporter in a bad year</h3>
+    <p>Last year the export price index was 120 and the import price index 105. This year export prices are 90 and import prices 108.</p>
+    <div class="tl-math">\[ \text{ToT}_0 = 100 \times \frac{120}{105} = 114.3 \qquad \text{ToT}_1 = 100 \times \frac{90}{108} = 83.3 \]</div>
+    <p>The change is \(83.3 / 114.3 - 1 = -27.1\%\). If volumes do not change, exports worth 400 become \(400 \times 90/120 = 300\) and imports worth 480 become \(480 \times 108/105 = 493.7\). The goods balance goes from −80 to −193.7 without a single extra container moving.</p>
+    <p style="margin-bottom:0">Volumes do adjust in time, and a weaker currency helps: it makes imports dearer at home and the country's other exports cheaper abroad.</p>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">A stylised exporter: move the prices, watch the books</div>
+    <div class="tl-predict" data-answer="-12" data-tol="1" data-unit="% of GDP">
+      <div class="tl-predict-q"><strong>Predict first.</strong> A country exports and imports goods worth 30% of GDP each. Export prices fall 40%, import prices stay put, and volumes do not change. What is the new trade balance, in % of the original GDP? Lock in a guess (a deficit is negative), then set the export slider to 60.</div>
+      <div class="tl-predict-reveal"><p><strong>−12% of GDP.</strong> Exports are now worth \(30 \times 0.6 = 18\) and imports are still 30, so \(18 - 30 = -12\).</p></div>
+    </div>
+    <svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three horizontal bars that grow left or right from a centre line as the sliders move: the change in the terms of trade in percent, the trade balance in percent of GDP, and an illustrative shift in the currency's fair value in percent. The readout below the chart gives the three numbers.">
+      <line x1="340" y1="28" x2="340" y2="270" style="stroke:var(--text3);stroke-width:1;stroke-dasharray:3,3"/>
+      <text x="100" y="50" font-size="12" font-family="'DM Sans',sans-serif" fill="var(--text2)">Terms of trade, % change from 100</text>
+      <rect x="100" y="58" width="480" height="30" style="fill:var(--s2)"/>
+      <rect id="bp-b1" x="340" y="58" width="0" height="30" style="fill:var(--blue)"/>
+      <text x="100" y="102" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">−80%</text>
+      <text x="580" y="102" text-anchor="end" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">+80%</text>
+      <text x="100" y="130" font-size="12" font-family="'DM Sans',sans-serif" fill="var(--text2)">Trade balance, % of GDP (volumes fixed)</text>
+      <rect x="100" y="138" width="480" height="30" style="fill:var(--s2)"/>
+      <rect id="bp-b2" x="340" y="138" width="0" height="30" style="fill:var(--green)"/>
+      <text x="100" y="182" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">−20%</text>
+      <text x="580" y="182" text-anchor="end" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">+20%</text>
+      <text x="100" y="210" font-size="12" font-family="'DM Sans',sans-serif" fill="var(--text2)">Illustrative fair-value shift in the currency, %</text>
+      <rect x="100" y="218" width="480" height="30" style="fill:var(--s2)"/>
+      <rect id="bp-b3" x="340" y="218" width="0" height="30" style="fill:var(--amber)"/>
+      <text x="100" y="262" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">−80%</text>
+      <text x="580" y="262" text-anchor="end" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">+80%</text>
+      <text x="340" y="20" text-anchor="middle" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">0</text>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Export price index</span><span class="tl-live" id="bp-px-val">100</span></div>
+        <input type="range" id="bp-px" min="60" max="140" step="1" value="100">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Import price index</span><span class="tl-live" id="bp-pm-val">100</span></div>
+        <input type="range" id="bp-pm" min="80" max="120" step="1" value="100">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Pass-through to the currency (your assumption)</span><span class="tl-live" id="bp-pt-val">0.50</span></div>
+        <input type="range" id="bp-pt" min="0" max="1" step="0.05" value="0.5">
+        <div class="tl-hint">Exports and imports are each 30% of GDP at index 100, volumes fixed. Fair-value shift = pass-through × the % change in the terms of trade. The pass-through is your choice, not an estimate.</div>
+      </div>
+    </div>
+    <div class="tl-readout">Terms of trade <b id="bp-tot">100.0</b> · trade balance <b id="bp-tb">0.0</b>% of GDP · illustrative fair-value shift <b id="bp-fv">0.0</b>%</div>
+    <div class="tl-chart-caption">
+      Illustrative only. The first two bars are arithmetic. The third is an assumption: at 0 the currency ignores the
+      shock, at 1 it moves one for one. Real economies sit in between and take years to get there.
+    </div>
+  </div>
+
+  <h3>Commodity currencies and Dutch disease</h3>
+  <p>
+    When one or two raw materials dominate a country's exports, a world price sets its terms of trade. The Australian,
+    Canadian, New Zealand and Norwegian currencies are the usual examples. Chen and Rogoff (2003) tested three.
+    For Australia and New Zealand, the world price of their commodity exports had a strong and stable link to the
+    <em>real</em> exchange rate, the rate after adjusting for inflation (see
+    <a href="purchasing-power-parity.html">Purchasing Power Parity</a>). For Canada the link was less robust.
+  </p>
+  <p>
+    The same force has a cost. A resource boom pushes the currency up, which makes every other exporter less
+    competitive, so factories shrink while the resource sector grows. <em>The Economist</em> named this
+    <strong>Dutch disease</strong> in 1977, after what followed the Netherlands' discovery of natural gas at Groningen
+    in 1959.
+  </p>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same sums, less help each round</div>
+    <p>Two formulas: \(\text{ToT} = 100 \times P_X / P_M\), and \(CA = S - I\).</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>Export prices are 110 and import prices 100. \(\text{ToT} = 100 \times 110/100\) = <span class="tl-blank" data-answer="110" data-tol="0.5"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>Export prices fall to 90 and import prices rise to 120. The terms of trade are now <span class="tl-blank" data-answer="75" data-tol="0.5"></span>, a change from 100 of <span class="tl-blank" data-answer="-25" data-tol="0.5" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>A country saves 21% of its output and invests 24%. Its current account is <span class="tl-blank" data-answer="-3" data-tol="0.05" data-unit="% of output"></span>. With output of 800 billion, that is <span class="tl-blank" data-answer="-24" data-tol="0.5" data-unit=" billion"></span>, and foreigners must add that much to their holdings of its assets this year.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>It actually happened: the oil collapse, 2014–15</h2>
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>Brent from $115 to $45 in seven months</h3>
+    <p>
+      On 19 June 2014 Brent crude traded at $115.19 a barrel. On 27 November OPEC left its production target unchanged.
+      By 13 January 2015 Brent was at $45.13, down 61%. For oil exporters this was the terms-of-trade shock of
+      Section 04, and three central banks answered it.
+    </p>
+    <p>
+      Norway's central bank cut its rate from 1.50% to 1.25% on 11 December. Russia, also under sanctions, raised its rate from 10.5% to 17%
+      in the early hours of 16 December, and the rouble still traded beyond 70 per dollar that day, from about 34 in
+      June. On 21 January 2015 the Bank of Canada cut from 1.00% to 0.75%, which markets had not expected, and the US
+      dollar rose 2.4% against the Canadian dollar that day, from 1.2085 to 1.2377.
+    </p>
+    <p style="margin-bottom:0">
+      From 19 June 2014 to 30 January 2015 the Canadian dollar lost 14.8% against the US dollar and the Norwegian krone
+      21.0%.
+    </p>
+  </div>
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>Shock</b>Brent $115 → $45</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson · terms of trade</b>Export income falls; the trade balance worsens</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Policy</b>Norway and Canada cut; Russia hikes to defend</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>CAD −14.8%, NOK −21.0% against the dollar</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>The euro fell just as far</h3>
+    <p>
+      Over the same seven months the euro lost 17.1% against the dollar, more than the Canadian dollar, and the euro
+      area imports its oil. The dollar was rising against almost everything, so most of Canada's 14.8% cannot be put
+      down to oil. The terms-of-trade effect shows in the gaps <em>between</em> currencies: the krone fell further than the euro, and the rouble
+      much further.
+    </p>
+    <p style="margin-bottom:0">
+      Meese and Rogoff (1983) tested the leading exchange-rate models of the 1970s on data
+      they had not been fitted to. At one to twelve months, none beat the forecast "the rate stays where it is", even
+      when given the true future values of their inputs. The evidence is at longer horizons: Gourinchas and Rey (2007)
+      found that a measure combining US net exports and net foreign assets helped predict the dollar from a quarter
+      ahead out to several years.
+    </p>
+  </div>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict underpowered" data-evidence="market-drivers" data-evidence-date="2026-12-26">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>market-drivers: does adding a commodity help explain a commodity currency's day?</strong> Underpowered,
+    pre-registered. Adding oil to the 2-year yield, the dollar and risk mood explained more of USD/CAD's same-day moves
+    on unseen sessions: +3.8 points [+1.2, +6.3] against a bar of +2.0, with a gain of +6.5 in 2017-21 and +0.4 since
+    2022. Copper for AUD/USD: +5.1 [+1.2, +9.0] (Holm 0.059). Copper for NZD/USD: +1.3 [-0.7, +3.2]. This is same-day
+    co-movement. It does not say the commodity moves first.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>How practitioners actually use this</h2>
+  <p>
+    Three uses, none of them a signal. As a <strong>map of vulnerability</strong>: a large deficit funded by short-term
+    foreign money marks the currencies that fall hardest when risk appetite turns, without saying when. As a
+    <strong>slow fair-value input</strong>: long-run valuation models add the terms of trade and net foreign assets to
+    the PPP anchor. And <strong>through the central bank</strong>: a terms-of-trade shock changes growth and inflation,
+    so it changes rate expectations, which is the fast channel (see <a href="central-bank-policy.html">Central Bank
+    Policy</a>).
+  </p>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>"The trade deficit just hit a record. Sell the currency?"</h3>
+    <p>
+      A trade release shows the widest deficit on record, and the currency barely moves. Before calling that a market
+      mistake, read the rest of the books. Was it expected? Is it funded by direct investment or short-term loans?
+    </p>
+    <p style="margin-bottom:0">
+      The honest position is usually that this raises the currency's sensitivity to a loss of confidence and changes
+      nothing about this week. For a trade, ask whether the central bank's next decision changes.
+    </p>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where reading the external accounts goes wrong</h3>
+    <ul>
+      <li><strong>Reading a deficit as a debt overdue.</strong> It was financed as it happened.</li>
+      <li><strong>Stopping at the trade balance.</strong> Income flows and the make-up of the financing often matter more.</li>
+      <li><strong>Using it to time a trade.</strong> These are quarterly, revised, slow numbers.</li>
+      <li><strong>Crediting the commodity for a dollar move.</strong> Compare against a currency with no stake in the commodity first.</li>
+    </ul>
+  </div>
+
+  <div class="tl-drill" data-date="2022-09-23">
+    <div class="tl-drill-label">Scenario drill · 23 September 2022</div>
+    <h3>Britain announces a large unfunded tax cut</h3>
+    <p>It is the morning of Friday 23 September 2022. The pound was about $1.127 yesterday. UK inflation is 9.9%, and the Bank of England raised its rate to 2.25% yesterday. Britain has run a current-account deficit every year since 1984. The Chancellor is about to announce around £45 billion of tax cuts paid for by borrowing, with no independent forecast alongside. How do you read the risk to the pound?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">No risk. A country that borrows in its own currency cannot have a funding problem.<div class="tl-drill-why">It cannot be forced to default, but foreign buyers can still ask a lower price. The adjustment lands on the currency and bond yields.</div></li>
+      <li data-verdict="ok">Sell the pound: big deficits always mean a falling currency.<div class="tl-drill-why">Right direction, wrong rule. Britain ran this deficit for decades with the pound both rising and falling. Deficits bite when the financing is questioned.</div></li>
+      <li data-verdict="good">The deficit means Britain depends on foreign buyers. More borrowing with no forecast raises the price they ask, so the pound and gilts could fall together. Size and timing are unknown.<div class="tl-drill-why">This names the mechanism from Section 03 and the limits of what the books can tell you.</div></li>
+      <li data-verdict="bad">Buy the pound: higher UK bond yields will pull money in.<div class="tl-drill-why">Yields rising because lenders want more compensation for risk are not an attraction. A currency and its bonds falling together marks a funding scare.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The pound was at $1.0921 by noon in New York that day, down 3.1%, and $1.0703 on Monday 26 September. Thirty-year gilt yields rose above 5% on 28 September, and the Bank of England announced temporary purchases of long-dated gilts, with auctions running until 14 October. The pound was back at $1.1446 on 4 October, and most of the tax cuts were reversed on 17 October. The trigger was fiscal, and a pension-fund squeeze made it worse. The deficit is why the pound was exposed.</p><p class="tl-drill-sources">Sources: <a href="https://fred.stlouisfed.org/series/DEXUSUK">FRED DEXUSUK, US dollars per pound, noon New York</a> (22 Sep to 4 Oct 2022); <a href="https://www.bankofengland.co.uk/news/2022/september/bank-of-england-announces-gilt-market-operation">Bank of England, gilt market operation, 28 Sep 2022</a>; <a href="https://www.gov.uk/government/publications/the-growth-plan-2022-documents">HM Treasury, The Growth Plan 2022</a>; Office for National Statistics, balance of payments and consumer price releases.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The balance of payments sums to zero.</strong> A deficit is always financed.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>\(CA = S - I\).</strong> A country investing more than it saves, with foreigners supplying the difference.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Terms of trade = 100 × export prices ÷ import prices.</strong> A fall is a national pay cut.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A deficit makes a currency vulnerable; it does not forecast a fall.</strong> Who finances it, in what currency and for how long decides.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Check against a control.</strong> In 2014–15 the euro fell 17.1% against the dollar while the Canadian dollar fell 14.8%.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>This is not a timing tool.</strong> Fundamentals have not reliably beaten "no change" at horizons under a year (Meese and Rogoff, 1983).</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 08</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. A country's current account is −50 and its capital account is 0. With no errors and omissions, what is its financial account, and what does that mean in words?</summary>
+    <div class="tl-answer">+50 on this lesson's sign convention. Foreigners added 50 to their net holdings of the country's assets: shares, bonds, loans, firms, or foreign currency sold by the central bank.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. National saving is 18% of output and investment is 23%. What is the current account, and does the number tell you whether the country is in trouble?</summary>
+    <div class="tl-answer">\(18 - 23 = -5\%\) of output. No. A deficit funding investment with long-term money is very different from one funding consumption with short-term loans, and the number cannot tell them apart.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. Export prices go from 100 to 80 and import prices from 100 to 110. What happens to the terms of trade?</summary>
+    <div class="tl-answer">\(100 \times 80/110 = 72.7\), a fall of 27.3%. Each unit of exports now buys about a quarter less in imports.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. Why can the United States run a large deficit for decades when a small emerging economy often cannot?</summary>
+    <div class="tl-answer">The world wants to hold dollars, so the United States borrows cheaply in its own currency. A small economy often borrows short-term in foreign currency. If lenders stop, the deficit must close at once through fewer imports and a weaker currency: a sudden stop.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. Oil fell 61% in 2014–15 and the Canadian dollar fell 14.8% against the US dollar. Why is that weak evidence that oil drove the Canadian dollar?</summary>
+    <div class="tl-answer">The euro, whose economy imports oil, fell 17.1% against the dollar over the same dates. Most of the move was the dollar rising against everything. The terms-of-trade effect is in the gap between currencies.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>R. Meese and K. Rogoff, "Empirical exchange rate models of the seventies: Do they fit out of sample?", <em>Journal of International Economics</em> 14, 1983.</li>
+    <li>Y. Chen and K. Rogoff, "Commodity currencies", <em>Journal of International Economics</em> 60, 2003.</li>
+    <li>G. Calvo, "Capital flows and capital-market crises: the simple economics of sudden stops", <em>Journal of Applied Economics</em> 1, 1998.</li>
+    <li>P.-O. Gourinchas and H. Rey, "International financial adjustment", <em>Journal of Political Economy</em> 115, 2007.</li>
+    <li>W. M. Corden and J. P. Neary, "Booming sector and de-industrialisation in a small open economy", <em>The Economic Journal</em> 92, 1982. The standard model of Dutch disease.</li>
+    <li>International Monetary Fund, <em>Balance of Payments and International Investment Position Manual</em>, sixth edition, 2009.</li>
+    <li>US Bureau of Economic Analysis, international transactions and investment position releases for 2024 (March 2025), as first published.</li>
+    <li>Section 05: Brent spot price and Federal Reserve noon exchange rates via FRED (DCOILBRENTEU, DEXCAUS, DEXNOUS, DEXUSEU).</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="purchasing-power-parity.html">Purchasing Power Parity</a> <span>· the price anchor and the real exchange rate</span></li>
+        <li><a href="interest-rate-parity.html">Interest Rate Parity</a> <span>· how interest rates tie spot and forward rates</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="real-yields-term-premium.html">Real Yields &amp; the Term Premium</a> <span>· the price foreign lenders ask</span></li>
+        <li><a href="fx-intervention.html">FX Intervention</a> <span>· what the reserves row is for</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> "deficit" and "commodity currency" are in the news every week, and this bookkeeping tells you which of those stories can move a currency, and how slowly.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="inflation-cpi-pce-data-releases.html">← Inflation: CPI, PCE &amp; Reading a Data Release</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="real-yields-term-premium.html">Real Yields &amp; the Term Premium →</a>
+  </div>
+</div>
+<script>
+(function(){
+  // Stylised exporter: exports and imports are each 30% of GDP at index 100; volumes fixed.
+  var px = document.getElementById('bp-px');
+  if (!px) return;
+  var pm = document.getElementById('bp-pm'), pt = document.getElementById('bp-pt');
+  var X0 = 340, HALF = 240, SHARE = 30;
+  function fmt(v){ var r = Math.round(v * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(1); }
+  function bar(id, v, lim, pos, neg){
+    var b = document.getElementById(id), w = Math.min(Math.abs(v), lim) / lim * HALF;
+    b.setAttribute('width', w.toFixed(1));
+    b.setAttribute('x', (v >= 0 ? X0 : X0 - w).toFixed(1));
+    b.style.fill = v >= 0 ? pos : neg;
+  }
+  function update(){
+    var x = parseFloat(px.value), m = parseFloat(pm.value), p = parseFloat(pt.value);
+    var tot = 100 * x / m;                    // terms of trade index
+    var dTot = tot - 100;                     // % change from the base of 100
+    var tb = SHARE * x / 100 - SHARE * m / 100; // trade balance, % of base GDP
+    var fv = p * dTot;                        // illustrative fair-value shift, %
+    document.getElementById('bp-px-val').textContent = x.toFixed(0);
+    document.getElementById('bp-pm-val').textContent = m.toFixed(0);
+    document.getElementById('bp-pt-val').textContent = p.toFixed(2);
+    document.getElementById('bp-tot').textContent = tot.toFixed(1);
+    document.getElementById('bp-tb').textContent = fmt(tb);
+    document.getElementById('bp-fv').textContent = fmt(fv);
+    bar('bp-b1', dTot, 80, 'var(--blue)', 'var(--red)');
+    bar('bp-b2', tb, 20, 'var(--green)', 'var(--red)');
+    bar('bp-b3', fv, 80, 'var(--amber)', 'var(--amber)');
+  }
+  [px, pm, pt].forEach(function(el){ el.addEventListener('input', update); });
+  update();
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '✓ Simple mode on' : "🧒 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+</body>
+</html>

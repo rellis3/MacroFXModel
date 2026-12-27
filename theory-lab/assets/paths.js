@@ -22,7 +22,7 @@
   function done(slug) { return pct(slug) >= 90; }
   function path(id) { for (var i = 0; i < D.paths.length; i++) if (D.paths[i].id === id) return D.paths[i]; return null; }
   // A path's full reading order: the shared core first, then its own stages.
-  function stages(p) { return [{ name: 'Core (shared by every path)', lessons: D.core.lessons }].concat(p.stages); }
+  function stages(p) { var core = [{ name: 'Core (shared by every path)', lessons: D.core.lessons }]; return p.ownFirst ? p.stages.concat(core) : core.concat(p.stages); }
   function order(p) { var o = []; stages(p).forEach(function (s) { s.lessons.forEach(function (l) { if (D.lessons[l] && o.indexOf(l) < 0) o.push(l); }); }); return o; }
   function onPath(p, slug) { return order(p).indexOf(slug) >= 0; }
   function stats(p) { var o = order(p), n = 0; o.forEach(function (l) { if (done(l)) n++; }); return { done: n, total: o.length }; }

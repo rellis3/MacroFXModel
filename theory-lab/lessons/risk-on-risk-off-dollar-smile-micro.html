@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk-On, Risk-Off &amp; the Dollar Smile — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Risk-On, Risk-Off &amp; the Dollar Smile — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">14</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the full story, a carry calculator with practice rounds, and a 5-question self-test?<a href="risk-on-risk-off-dollar-smile.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 4 · Trader Foundations</div>
+      <h1 class="sl-h1">Risk-On, Risk-Off, or <em>Why Everything Falls at Once</em></h1>
+      <p class="sl-lede">Two labels and one curve that every market report uses. They describe how markets move together, why the yen, the franc and the dollar tend to rise on bad days, and they stop short of telling you what happens next.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+
+      <div class="sl-kicker">The whole idea</div>
+
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A U-shaped curve, the dollar smile. On the left, global stress, the dollar is strong. In the middle, calm and steady world growth, the dollar is weak. On the right, the US economy outperforming, the dollar is strong again.">
+      <rect class="tlp-box red" x="60" y="20" width="150" height="190" rx="6" opacity=".3"/>
+      <rect class="tlp-box amber" x="210" y="20" width="200" height="190" rx="6" opacity=".3"/>
+      <rect class="tlp-box green" x="410" y="20" width="150" height="190" rx="6" opacity=".3"/>
+      <line class="tlp-line dash" x1="60" y1="120" x2="560" y2="120"/>
+      <polyline class="tlp-line purple thick" points="60.0,32.0 70.0,42.3 80.0,52.3 90.0,61.8 100.0,70.9 110.0,79.5 120.0,87.8 130.0,95.6 140.0,103.0 150.0,109.9 160.0,116.5 170.0,122.6 180.0,128.3 190.0,133.6 200.0,138.4 210.0,142.9 220.0,146.9 230.0,150.5 240.0,153.7 250.0,156.4 260.0,158.7 270.0,160.6 280.0,162.1 290.0,163.2 300.0,163.8 310.0,164.0 320.0,163.8 330.0,163.3 340.0,162.4 350.0,161.2 360.0,159.6 370.0,157.7 380.0,155.4 390.0,152.7 400.0,149.7 410.0,146.4 420.0,142.7 430.0,138.7 440.0,134.3 450.0,129.5 460.0,124.4 470.0,118.9 480.0,113.1 490.0,107.0 500.0,100.5 510.0,93.6 520.0,86.4 530.0,78.8 540.0,70.9 550.0,62.6 560.0,54.0"/>
+      <circle class="tlp-red" cx="60" cy="32" r="6"/>
+      <circle class="tlp-amber" cx="310" cy="164" r="6"/>
+      <circle class="tlp-green" cx="560" cy="54" r="6"/>
+      <text class="tlp-red" x="72" y="200" font-size="14" font-weight="700">global stress</text>
+      <text class="tlp-amber" x="310" y="200" text-anchor="middle" font-size="14" font-weight="700">calm, world growing</text>
+      <text class="tlp-green" x="548" y="200" text-anchor="end" font-size="14" font-weight="700">US outperforms</text>
+      <text class="tlp-text2" x="120" y="22" font-size="13">dollar up: cash is needed</text>
+      <text class="tlp-text2" x="310" y="98" text-anchor="middle" font-size="13">dollar down: money seeks return</text>
+      <text class="tlp-text2" x="544" y="22" text-anchor="end" font-size="13">dollar up: US assets pay more</text>
+      <text class="tlp-text3" x="54" y="124" text-anchor="end" font-size="12">0</text>
+      <text class="tlp-text3" x="66" y="16" font-size="12">dollar ↑</text>
+    </svg>
+    <figcaption>The dollar smile, a sketch of a tendency and not a fitted line: strong at both edges for two different reasons, weak in the middle.</figcaption>
+  </figure>
+
+      <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A learner and a trader talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Learner">I keep reading that markets are "risk-off today". What does that mean?</p>
+      <p data-who="Trader">It's shorthand for lots of markets moving together in the nervous direction. Shares down, corporate bonds down, the Australian dollar down. Government bonds, the yen and the Swiss franc up.</p>
+      <p data-who="Learner">Why the yen? Japan isn't booming.</p>
+      <p data-who="Trader">It isn't about Japan. The yen has been cheap to borrow for decades, so people borrow yen and buy something that pays more. That's a carry trade. In a panic they close it, and to repay a yen loan you have to buy yen.</p>
+      <p data-who="Learner">Is that a big risk?</p>
+      <p data-who="Trader">Say the trade earns four percent a year and the currency falls ten percent. That's two and a half years of interest gone.</p>
+      <p data-who="Learner">And the dollar?</p>
+      <p data-who="Trader">The world borrows in dollars. In a real cash scramble everyone needs them at once. In March 2020 the dollar index went from about ninety-five to nearly one hundred and three in under two weeks.</p>
+      <p data-who="Trader">It also rises when America is doing better than everyone else, because money flows in. Strong at both ends, weak in the middle. Draw it and it's a smile.</p>
+      <p data-who="Learner">So I buy dollars when I see risk-off.</p>
+      <p data-who="Trader">No. The label describes what already happened. In April 2025 shares fell more than ten percent in two days and the dollar fell too, because the worry was about America itself.</p>
+      <p data-who="Learner">Then what is the label for?</p>
+      <p data-who="Trader">It tells you which of your positions are really the same bet. And it gives you a morning check: are markets behaving the way the label says?</p>
+    </div>
+  </section>
+
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">Two words for "everything moved together"</h2>
+      <p class="sl-sub">Neither word has a formula. Each names a pattern you can see across many markets on the same day.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">Risk-on</span>
+          <ul>
+            <li>Investors feel safe and go looking for return</li>
+            <li>Shares and corporate bonds rise</li>
+            <li>High-interest currencies rise: Australian dollar, emerging markets</li>
+            <li>Havens drift lower</li>
+          </ul>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Risk-off</span>
+          <ul>
+            <li>Something frightens investors and they head for the exits</li>
+            <li>Shares and corporate bonds fall</li>
+            <li>High-interest currencies fall</li>
+            <li>The safest government bonds, the yen, the franc and usually the dollar rise</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl-quote">There are many interesting corners in the room and only a few exits. That is why the safe assets jump on bad days, and why everything else falls together.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">Why it matters to you: three positions can be one bet</h2>
+      <p class="sl-sub">An illustrative account with three positions, each risking 1%.</p>
+      <div class="sl-row">
+        <div class="sl-box">Long a US share index</div>
+        <div class="sl-arrow">+</div>
+        <div class="sl-box">Long Australian dollar against yen</div>
+        <div class="sl-arrow">+</div>
+        <div class="sl-box">Long Mexican peso against dollar</div>
+        <div class="sl-arrow">=</div>
+        <div class="sl-box red">One risk-on bet, close to 3%</div>
+      </div>
+      <p class="sl-p">All three sit on the risk-on team. On a risk-off day they lose together. The label's first use is bookkeeping: sort every position into "gains in risk-on" or "gains in risk-off", then add up each side.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Why the yen and the franc? Follow the borrowed money</h2>
+      <p class="sl-sub">Japan and Switzerland have had very low interest rates for decades, so their currencies are the cheapest to borrow.</p>
+      <div class="sl-row">
+        <div class="sl-box blue">Borrow yen at a low rate</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box green">Hold a currency that pays more: the carry trade</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box amber">Fright: everyone closes at once</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box red">To repay yen you must buy yen: the yen jumps</div>
+      </div>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">💴</div><div><h4>Funding currencies</h4><p>The yen and franc rise because loans in them are being repaid, not because of good news at home.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🌍</div><div><h4>Net creditors</h4><p>Both countries own more abroad than foreigners own of them. In stress some of that money comes home.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📄</div><div><h4>The evidence</h4><p>Ranaldo &amp; Söderlind (2010) measured the pattern. Habib &amp; Stracca (2012) found net foreign assets the most consistent marker of a haven.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">The carry sum: small and steady against large and sudden</h2>
+      <p class="sl-sub">Return ≈ leverage × (carry + currency move). Edit any field.</p>
+      <div class="sl-quote">R ≈ L × [ (i_H − i_L) + Δs ]</div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it — carry against a currency move</div>
+        <div class="sl-calc-row">
+          <div class="sl-calc-field"><label>High rate (%)</label><input type="number" class="sl-input" id="rsm-hi" value="4.5" step="0.25"></div>
+          <div class="sl-calc-field"><label>Funding rate (%)</label><input type="number" class="sl-input" id="rsm-lo" value="0.5" step="0.25"></div>
+          <div class="sl-calc-field"><label>Currency move (%)</label><input type="number" class="sl-input" id="rsm-fx" value="-10" step="1"></div>
+          <div class="sl-calc-field"><label>Leverage</label><input type="number" class="sl-input" id="rsm-lev" value="5" step="1" min="1"></div>
+          <div class="sl-calc-op">→</div>
+          <div class="sl-calc-result">
+            <div class="sl-calc-result-label">On your own money</div>
+            <div class="sl-calc-result-val" id="rsm-total">−30.00%</div>
+          </div>
+        </div>
+        <div class="sl-calc-steps">
+          <div>Carry, i_H − i_L: <b id="rsm-carry">4.00%</b> a year</div>
+          <div>Unleveraged return: <b id="rsm-unlev">−6.00%</b></div>
+          <div>Years of carry this move cancels: <b id="rsm-years">2.50</b></div>
+        </div>
+        <button type="button" class="sl-reset-btn" id="rsm-reset">Reset to 4.5%, 0.5%, −10%, 5×</button>
+        <div class="sl-note" id="rsm-warn"></div>
+      </div>
+      <p class="sl-p">A 10% fall is not far-fetched: the Australian dollar went from about 104 yen in July 2008 to about 55 yen in late October 2008. Carry currencies gain slowly and crash suddenly (Brunnermeier, Nagel &amp; Pedersen, 2008).</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Why the dollar is in a category of its own</h2>
+      <p class="sl-sub">The yen and franc are havens because of who borrowed them. The dollar is one because of how much of the world runs on it.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🔁</div><div><h4>Most trades</h4><p>On one side of 89% of currency trades in the BIS survey of April 2025.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🏦</div><div><h4>Most reserves</h4><p>A little under 60% of disclosed central-bank reserves at the end of 2024 (IMF data).</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🧾</div><div><h4>The world's debts</h4><p>Companies and banks far from the US owe dollars and must find dollars to repay them.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🚰</div><div><h4>Dollar shortage</h4><p>In a crisis, lenders pull back and borrowers outside the US cannot print dollars. They buy them at any price.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">The dollar smile</h2>
+      <p class="sl-sub">Stephen Jen, Morgan Stanley, early 2000s: the dollar is strong at both ends and weak in the middle. Drag across it, then lower the trust slider.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A stylised chart of the dollar against the state of the world, from global stress on the left to US outperformance on the right. With full trust in the dollar as a shelter the curve is a smile. As trust is lowered the left end drops until the dollar falls in stress.">
+            <line x1="60" y1="20" x2="60" y2="230" style="stroke:var(--border2);stroke-width:1"/>
+            <line x1="60" y1="125" x2="600" y2="125" style="stroke:var(--border2);stroke-width:1;stroke-dasharray:3,3"/>
+            <text x="54" y="129" text-anchor="end" font-size="10" style="fill:var(--text3);font-family:'DM Mono',monospace">0</text>
+            <text x="150" y="250" text-anchor="middle" style="fill:var(--red);font-size:11px;font-family:'DM Mono',monospace">global stress</text>
+            <text x="330" y="250" text-anchor="middle" style="fill:var(--amber);font-size:11px;font-family:'DM Mono',monospace">calm, world growing</text>
+            <text x="510" y="250" text-anchor="middle" style="fill:var(--green);font-size:11px;font-family:'DM Mono',monospace">US outperforms</text>
+            <text x="24" y="125" text-anchor="middle" transform="rotate(-90 24 125)" style="fill:var(--text3);font-size:11px;font-family:'DM Mono',monospace">dollar (stylised)</text>
+            <path id="rsm-ghost" d="" style="fill:none;stroke:var(--text3);stroke-width:1.5;stroke-dasharray:4,4"/>
+            <path id="rsm-path" d="M60,29 L330,173 L600,53" style="fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round"/>
+            <circle id="rsm-dot" cx="60" cy="29" r="5.5" style="fill:var(--amber);stroke:var(--bg);stroke-width:2"/>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>State of the world</span><span class="sl-live" id="rsm-state-val">deep global stress</span></div>
+        <input type="range" class="sl-slider" id="rsm-state" min="-100" max="100" step="5" value="-100">
+        <div class="sl-sliderhead"><span>Is the dollar trusted as the shelter?</span><span class="sl-live" id="rsm-trust-val">100%</span></div>
+        <input type="range" class="sl-slider" id="rsm-trust" min="0" max="100" step="5" value="100">
+        <div class="sl-verdict" id="rsm-verdict">Stylised dollar move +8.0. Left side of the smile: stress, dollar bid.</div>
+      </div>
+      <p class="sl-note">An illustration, not a model fitted to data: two half-parabolas meeting at −4, right end +6, left end 8 × (2 × trust − 1). Only the left side is risk-off. The right side is a strong dollar in a good mood.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7 · It actually happened</div>
+      <h2 class="sl-h2">The dash for dollars, March 2020</h2>
+      <div class="sl-chain">
+        <div class="sl-chain-link shock"><b>Shock</b>Pandemic and oil collapse: US shares fall more than 7% on 9 March</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>Risk-off</b>Yen jumps to about 101 per dollar; carry trades closed</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>Cash scramble</b>Everyone needs dollars; even gold and the yen are sold</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ Left side of the smile</b>Dollar index about 95 to nearly 103, 9 to 20 March</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>Fed swap lines widened 19 March; dollar peaks next day</div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened</div>
+        <p>Over those nine trading days the S&amp;P 500 fell about 16%, the Australian dollar went from about 66 to about 58 US cents, gold fell about 12% (9 to 19 March), and the yen weakened to about 111 per dollar. Risk-off came in two stages with different winners: first the yen, then only the dollar.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">When the smile failed: April 2025</h2>
+      <p class="sl-sub">Broad US import tariffs were announced after the close on 2 April 2025.</p>
+      <div class="sl-row">
+        <div class="sl-box red">S&amp;P 500: about −10.5% in two days</div>
+        <div class="sl-arrow">but</div>
+        <div class="sl-box red">Dollar index: about 104 to about 98 by 21 April</div>
+        <div class="sl-arrow">and</div>
+        <div class="sl-box green">Franc and yen: up strongly</div>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Where the textbook version breaks</div>
+        <p>The stress was about the United States itself, so its currency was not the shelter. Investors abroad also rushed to hedge their dollar assets, which means selling dollars (Shin, Wooldridge &amp; Xia, BIS, 2025). The label "risk-off" did not tell you which way the dollar would go.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">A description, not a signal</h2>
+      <p class="sl-sub">Nobody rings a bell to announce a regime. Somebody applies the label after looking at what moved.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">What the label is good for</span>
+          <ul>
+            <li>Seeing which of your positions are the same bet</li>
+            <li>A morning consistency check: are markets moving the way the label says?</li>
+            <li>Spotting the one market that is not, which is where something specific is happening</li>
+          </ul>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">What it cannot do</span>
+          <ul>
+            <li>Forecast: by the time it is obvious, the move has happened</li>
+            <li>Tell you the mood from "dollar up" alone: the smile has two strong sides</li>
+            <li>Promise the same havens every time: the links change</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="12">
+
+      <div class="sl-kicker">Your call</div>
+
+      <div class="tl-drill" data-date="2025-04-03">
+    <div class="tl-drill-label">Scenario drill · 3 April 2025</div>
+    <h3>Tariffs overnight, shares sharply lower: what about the dollar?</h3>
+    <p>It is the morning of Thursday 3 April 2025. Last night the US government announced broad import tariffs, and share futures are down several percent. You have learned that risk-off means havens up, the dollar above all. But on your screen the euro, the franc and the yen are all rising against the dollar. What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Buy dollars against the euro. Stress always lifts the dollar, so the market will correct.<div class="tl-drill-why">This trades the label against the tape. "Stress lifts the dollar" is a tendency with exceptions, and the price says this is one.</div></li>
+      <li data-verdict="good">Note that the dollar is not behaving as the label says, and stay small or out until you understand why.<div class="tl-drill-why">The consistency check did its job. When one market breaks from the usual line-up, the label has stopped describing the day.</div></li>
+      <li data-verdict="ok">Buy francs and yen against the dollar: the stress is about the US, so the other havens will carry it.<div class="tl-drill-why">This matched what happened and follows the tape. It is still one morning's view on one explanation, so it deserves a small size and a stop.</div></li>
+      <li data-verdict="bad">Buy the Australian dollar. The US dollar is falling, so this must be risk-on.<div class="tl-drill-why">A falling dollar is not risk-on. Shares were falling hard, and the Australian dollar fell to about 0.60 US dollars within days, its lowest since 2020.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The S&amp;P 500 fell about 4.8% on 3 April and about 6% on 4 April. The dollar index fell about 1.7% on 3 April and kept falling: under 100 by 11 April and about 98 by 21 April. A dollar bought about 0.88 Swiss francs on 2 April and about 0.82 by 10 April. On 9 April the US paused most of the higher tariffs for 90 days and shares rebounded. The dollar did not.</p><p class="tl-drill-sources">Sources: <a href="https://www.bis.org/publ/bisbull105.htm">Shin, Wooldridge and Xia, "US dollar's slide in April 2025: the role of FX hedging", BIS Bulletin 105, 2025</a>; daily closing prices for the S&amp;P 500, the ICE US Dollar Index and USD/CHF (approximate, rounded).</p></div>
+  </div>
+
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>What does "a risk-off day" describe?</h4>
+        <button class="sl-quiz-opt">A day the central bank raises interest rates</button>
+        <button class="sl-quiz-opt" data-correct="true">Many markets moving together in the cautious direction</button>
+        <button class="sl-quiz-opt">A signal that shares will fall tomorrow</button>
+        <div class="sl-quiz-explain">It names a pattern already seen across markets: shares, credit and high-interest currencies down, havens up. It is not a cause and not a forecast.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>Why does the yen tend to rise in a panic?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Yen loans are repaid and money held abroad comes home, and both mean buying yen</button>
+        <button class="sl-quiz-opt">Japan's economy grows fastest in a crisis</button>
+        <button class="sl-quiz-opt">Japan pays the highest interest rates</button>
+        <div class="sl-quiz-explain">It is plumbing. The yen is a cheap funding currency and Japan is a large net creditor, so stress produces yen buying.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>Carry of 4% a year, 5× leverage, and the currency falls 10%. Return on your own money?</h4>
+        <button class="sl-quiz-opt">+20%</button>
+        <button class="sl-quiz-opt">−6%</button>
+        <button class="sl-quiz-opt" data-correct="true">−30%</button>
+        <div class="sl-quiz-explain">5 × (4 − 10) = −30. Leverage multiplies the carry and the currency move alike.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>The dollar, US shares and US yields are all rising. Which side of the smile?</h4>
+        <button class="sl-quiz-opt">The left: global stress</button>
+        <button class="sl-quiz-opt">The middle</button>
+        <button class="sl-quiz-opt" data-correct="true">The right: the US outperforming, which is not risk-off</button>
+        <div class="sl-quiz-explain">Shares are rising, so the mood is good. A strong dollar on its own does not mean risk-off.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>What did April 2025 show about the smile?</h4>
+        <button class="sl-quiz-opt" data-correct="true">The left side can fail: shares fell hard and the dollar fell too</button>
+        <button class="sl-quiz-opt">The dollar always rises when shares fall</button>
+        <button class="sl-quiz-opt">The franc and yen stopped being havens</button>
+        <div class="sl-quiz-explain">The stress was about the US itself. The franc and yen did act as havens; the dollar did not.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Risk-on and risk-off name a pattern of markets moving together: shares, credit and high-interest currencies against the havens.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>The yen and franc rise through plumbing: carry trades are closed and money held abroad comes home.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>R ≈ L × [(i_H − i_L) + Δs]. A 10% fall cancels 2.5 years of a 4% carry.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>The world owes dollars, so a cash scramble lifts the dollar above everything: about 95 to nearly 103 on the dollar index, 9 to 20 March 2020.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>The dollar smile: strong in global stress and in US outperformance, soft in the calm middle.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>The label is a description applied after the move. In April 2025 shares and the dollar fell together.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Read the first paragraph of a market report and know what it is describing. Sort your own positions into two teams and see how much you really have on each. And notice the day a market stops behaving as the label says.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Trend Following &amp; Momentum</h3>
+        <p>If a label cannot tell you what happens next, can the price itself? The next lesson looks at the oldest rule in trading: buy what has been rising.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="trend-following-momentum-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="risk-on-risk-off-dollar-smile.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Carry calculator: R = L * ((iH - iL) + ds)
+  (function(){
+    var hi = document.getElementById('rsm-hi'); if (!hi) return;
+    var lo = document.getElementById('rsm-lo'), fx = document.getElementById('rsm-fx'), lev = document.getElementById('rsm-lev');
+    var carryOut = document.getElementById('rsm-carry'), unlevOut = document.getElementById('rsm-unlev'), totalOut = document.getElementById('rsm-total');
+    var yearsOut = document.getElementById('rsm-years'), warn = document.getElementById('rsm-warn'), reset = document.getElementById('rsm-reset');
+    var DEFAULTS = { hi: 4.5, lo: 0.5, fx: -10, lev: 5 };
+    function pct(v){ return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%'; }
+    function recompute(){
+      var h = parseFloat(hi.value), l = parseFloat(lo.value), s = parseFloat(fx.value), L = parseFloat(lev.value);
+      if (!isFinite(h) || !isFinite(l) || !isFinite(s) || !isFinite(L) || L <= 0) {
+        carryOut.textContent = unlevOut.textContent = totalOut.textContent = yearsOut.textContent = '—';
+        warn.textContent = 'Fill in all four fields; leverage must be above 0.'; return;
+      }
+      var carry = h - l, unlev = carry + s, total = L * unlev, msg = '';
+      carryOut.textContent = pct(carry); unlevOut.textContent = pct(unlev); totalOut.textContent = pct(total);
+      if (carry <= 0) { yearsOut.textContent = '—'; msg = 'No positive carry: the high rate must be above the funding rate.'; }
+      else if (s >= 0) { yearsOut.textContent = '0.00'; msg = 'The currency did not fall, so no carry was cancelled.'; }
+      else yearsOut.textContent = (-s / carry).toFixed(2);
+      if (total <= -100) msg = 'A loss of 100% or more: the account is wiped out before this point.';
+      warn.textContent = msg;
+    }
+    [hi, lo, fx, lev].forEach(function(el){ el.addEventListener('input', recompute); });
+    reset.addEventListener('click', function(){ hi.value = DEFAULTS.hi; lo.value = DEFAULTS.lo; fx.value = DEFAULTS.fx; lev.value = DEFAULTS.lev; recompute(); });
+    recompute();
+  })();
+
+  // Dollar smile: two half-parabolas, low point -4, right end +6, left end 8*(2*trust-1).
+  (function(){
+    var st = document.getElementById('rsm-state'); if (!st) return;
+    var tr = document.getElementById('rsm-trust'), path = document.getElementById('rsm-path'), ghost = document.getElementById('rsm-ghost');
+    var dot = document.getElementById('rsm-dot'), verdict = document.getElementById('rsm-verdict');
+    var stVal = document.getElementById('rsm-state-val'), trVal = document.getElementById('rsm-trust-val');
+    var LOW = -4, LEFT = 8, RIGHT = 6;
+    function D(x, trust){ var end = x < 0 ? LEFT * (2 * trust - 1) : RIGHT; return LOW + (end - LOW) * x * x; }
+    function px(x){ return 60 + (x + 1) * 270; }
+    function py(d){ return 125 - 12 * d; }
+    function curve(trust){
+      var pts = [];
+      for (var i = 0; i <= 60; i++){ var x = -1 + 2 * i / 60; pts.push(px(x).toFixed(1) + ',' + py(D(x, trust)).toFixed(1)); }
+      return 'M' + pts.join(' L');
+    }
+    function fmt(v){ return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1); }
+    function update(){
+      var x = parseInt(st.value, 10) / 100, trust = parseInt(tr.value, 10) / 100, d = D(x, trust);
+      path.setAttribute('d', curve(trust)); ghost.setAttribute('d', trust < 1 ? curve(1) : '');
+      dot.setAttribute('cx', px(x)); dot.setAttribute('cy', py(d));
+      trVal.textContent = Math.round(trust * 100) + '%';
+      stVal.textContent = x <= -0.67 ? 'deep global stress' : x < -0.33 ? 'some stress' : x <= 0.33 ? 'calm, world growing' : x < 0.67 ? 'US pulling ahead' : 'US clearly outperforming';
+      var s;
+      if (x < -0.33) s = d > 0.05 ? 'Left side of the smile: stress, dollar bid.' : d < -0.05 ? 'Stress, but the dollar falls: the smile does not describe this.' : 'Stress, and the dollar goes nowhere.';
+      else if (x <= 0.33) s = 'The middle: calm, dollar soft.';
+      else s = d > 0 ? 'Right side of the smile: US strength, dollar bid.' : 'US pulling ahead, but not yet enough to lift the dollar.';
+      verdict.textContent = 'Stylised dollar move ' + fmt(d) + '. ' + s;
+    }
+    st.addEventListener('input', update); tr.addEventListener('input', update);
+    update();
+  })();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+</body></html>

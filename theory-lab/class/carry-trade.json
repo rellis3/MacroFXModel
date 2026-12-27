@@ -1,0 +1,1624 @@
+{
+ "slug": "carry-trade",
+ "title": "The carry trade, from scratch",
+ "lesson": "lessons/carry-trade.html",
+ "minutes": 11,
+ "blurb": "Borrow a low-rate currency, hold a high-rate one, collect the gap each night: what it pays, why theory says it should not, and how three days in October 1998 took two years of it back.",
+ "sources": [
+  "lessons/carry-trade.html",
+  "Federal Reserve H.10 noon rates via FRED (DEXJPUS, DEXSZUS, DEXUSEU)",
+  "Fama 1984; Lustig & Verdelhan 2007; Brunnermeier, Nagel & Pedersen 2008; Bussière, Chinn, Ferrara & Heipertz 2022",
+  "BIS 69th Annual Report, 1999"
+ ],
+ "scenes": [
+  {
+   "title": "Borrow cheap, hold dear",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your broker pays you a few dollars every night for holding a position. This class is about where that money comes from, and what it can cost you.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the carry trade",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "c",
+       "name": "cash",
+       "x": 350,
+       "y": 90,
+       "s": 1.0,
+       "tone": "green",
+       "sym": "$",
+       "label": "a few dollars a night"
+      }
+     ]
+    },
+    {
+     "say": "Every currency has an interest rate. Suppose you can borrow Japanese yen at 0.5% a year.",
+     "speak": "Every currency has an interest rate. Suppose you can borrow Japanese yen at half a percent a year.",
+     "do": [
+      {
+       "hide": "c"
+      },
+      {
+       "icon": "jp",
+       "name": "bank",
+       "x": 90,
+       "y": 110,
+       "s": 1.2,
+       "tone": "blue",
+       "sym": "¥",
+       "label": "borrow yen · 0.5%"
+      }
+     ]
+    },
+    {
+     "say": "And suppose a deposit in Australian dollars pays 4.5%.",
+     "speak": "And suppose a deposit in Australian dollars pays four and a half percent.",
+     "do": [
+      {
+       "icon": "au",
+       "name": "bank",
+       "x": 590,
+       "y": 110,
+       "s": 1.2,
+       "tone": "green",
+       "sym": "$",
+       "label": "hold AUD · 4.5%"
+      }
+     ]
+    },
+    {
+     "say": "You borrow the yen, swap them for Australian dollars, and hold those. You receive 4.5%, you pay 0.5%, and you keep 4%. That gap is the carry.",
+     "speak": "You borrow the yen, swap them for Australian dollars, and hold those. You receive four and a half percent, you pay a half, and you keep four. That gap is the carry.",
+     "do": [
+      {
+       "arrow": [
+        "jp",
+        "au"
+       ],
+       "label": "swap yen for AUD",
+       "tone": "amber"
+      },
+      {
+       "note": "g",
+       "x": 400,
+       "y": 300,
+       "text": "you keep the gap: 4% a year",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The currency you borrow is the funding currency. The one you hold is the target. For about thirty years the usual funding currencies have been the yen and the Swiss franc.",
+     "do": [
+      {
+       "chip": "f",
+       "x": 150,
+       "y": 370,
+       "text": "funding: yen, Swiss franc",
+       "tone": "blue"
+      },
+      {
+       "chip": "tg",
+       "x": 650,
+       "y": 370,
+       "text": "target: the higher rate",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The swap is the daily cash flow",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The gap is paid a little each day. A position still open at five p.m. New York time is rolled to the next day, and one day of the gap is credited to you. That payment is called the swap, or the rollover.",
+     "do": [
+      {
+       "box": "sw",
+       "x": 160,
+       "y": 40,
+       "w": 480,
+       "h": 90,
+       "text": "swap / rollover",
+       "size": 28,
+       "tone": "blue",
+       "sub": "one day of the rate gap, every night"
+      }
+     ]
+    },
+    {
+     "say": "Take a position of $50,000 and a gap of 4%. That is $2,000 a year.",
+     "speak": "Take a position of fifty thousand dollars and a gap of four percent. That is two thousand dollars a year.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 210,
+       "size": 40,
+       "parts": [
+        [
+         "$50,000",
+         "p",
+         "blue"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "4%",
+         "g",
+         "green"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "$2,000 a year",
+         "y",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Divide by 365 and you get about $5.48 a night.",
+     "speak": "Divide by three hundred and sixty-five and you get about five dollars forty-eight a night.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 280,
+       "text": "÷ 365 ≈ $5.48 a night",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two cautions. On Wednesdays you usually get three days at once, to cover the weekend. And a retail broker keeps a markup, so you are paid less than the full gap. Check the broker's swap table before you count on it.",
+     "do": [
+      {
+       "box": "w",
+       "x": 60,
+       "y": 340,
+       "w": 320,
+       "h": 80,
+       "text": "Wednesday",
+       "size": 24,
+       "tone": "amber",
+       "sub": "three days at once"
+      },
+      {
+       "box": "m",
+       "x": 420,
+       "y": 340,
+       "w": 320,
+       "h": 80,
+       "text": "broker markup",
+       "size": 24,
+       "tone": "red",
+       "sub": "you get less than the gap"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two parts to the return",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the catch. You owe yen, and you hold Australian dollars. If the Australian dollar falls against the yen, what you hold is worth less than what you owe.",
+     "do": [
+      {
+       "icon": "d",
+       "name": "down",
+       "x": 40,
+       "y": 30,
+       "s": 0.9,
+       "tone": "red",
+       "label": "the pair falls"
+      }
+     ]
+    },
+    {
+     "say": "So your return has two parts. The first is the rate gap, which you know today.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 450,
+       "y": 80,
+       "size": 36,
+       "parts": [
+        [
+         "return",
+         "r"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "rate gap",
+         "g",
+         "green"
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "price move",
+         "m",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "g",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The second is the price move, which nobody knows. It can be up or down, and over a year it is often several times the gap.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "pl",
+        "m"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "m",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now add leverage. If your position is five times your own money, both parts are multiplied by five.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "lv",
+       "x": 450,
+       "y": 140,
+       "text": "× leverage, on both parts",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Use real numbers. You have $10,000, the position is $50,000, and the gap is 4%. The pair falls 3% over the year. 4 minus 3 is 1%, times five is plus 5%.",
+     "speak": "Use real numbers. You have ten thousand dollars, the position is fifty thousand, and the gap is four percent. The pair falls three percent over the year. Four minus three is one percent, times five is plus five percent.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 200,
+       "w": 330,
+       "h": 90,
+       "text": "pair −3% in a year",
+       "size": 22,
+       "tone": "blue",
+       "sub": "5 × (4% − 3%) = +5%"
+      }
+     ]
+    },
+    {
+     "say": "Now a bad week. The pair falls 12% in five days. What happens to your account? Pause and work it out.",
+     "speak": "Now a bad week. The pair falls twelve percent in five days. What happens to your account? Pause and work it out.",
+     "ask": {
+      "q": "A $10,000 account, 5× leverage, and the pair falls 12% in a week. What do you lose?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 200,
+       "w": 330,
+       "h": 90,
+       "text": "pair −12% in a week",
+       "size": 22,
+       "tone": "red",
+       "sub": "5 × −12% = ?"
+      }
+     ]
+    },
+    {
+     "say": "You lose 60% of it: $6,000. The carry pays $2,000 a year, so one week took three years of it.",
+     "speak": "You lose sixty percent of it: six thousand dollars. The carry pays two thousand dollars a year, so one week took three years of it.",
+     "do": [
+      {
+       "sub": "b",
+       "text": "5 × −12% = −60%"
+      },
+      {
+       "note": "y3",
+       "x": 400,
+       "y": 340,
+       "text": "three years of carry, in one week",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One more thing. You make nothing when the pair falls by exactly the gap, here 4%. Leverage doesn't move that break-even. It only makes both sides bigger.",
+     "speak": "One more thing. You make nothing when the pair falls by exactly the gap, here four percent. Leverage doesn't move that break-even. It only makes both sides bigger.",
+     "do": [
+      {
+       "note": "be",
+       "x": 400,
+       "y": 400,
+       "text": "break-even fall = the rate gap, at any leverage",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Should it pay at all?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If this were easy money, everyone would do it. Economists have a theory that says it should pay nothing. It is called uncovered interest parity.",
+     "do": [
+      {
+       "box": "u",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 80,
+       "text": "uncovered interest parity",
+       "size": 26,
+       "tone": "blue",
+       "sub": "a 4% higher rate → the currency should fall about 4% a year"
+      }
+     ]
+    },
+    {
+     "say": "The idea is that the high-rate currency should fall by the gap each year, on average. The fall cancels the carry.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 190,
+       "size": 36,
+       "parts": [
+        [
+         "+4% gap",
+         "g",
+         "green"
+        ],
+        [
+         "  ",
+         "s"
+        ],
+        [
+         "−4% fall",
+         "f",
+         "red"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "0",
+         "z",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In 1984 Eugene Fama tested it. The high-rate currencies did not fall by the gap. Often they rose.",
+     "speak": "In nineteen eighty-four Eugene Fama tested it. The high-rate currencies did not fall by the gap. Often they rose.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 250,
+       "w": 330,
+       "h": 80,
+       "text": "Fama, 1984",
+       "size": 24,
+       "tone": "green",
+       "sub": "they did not fall by the gap"
+      }
+     ]
+    },
+    {
+     "say": "Later studies sorted currencies by interest rate, and the high-rate group kept earning more than the low-rate group. So for decades, carry paid.",
+     "speak": "Later studies sorted currencies by interest rate, and the high-rate group kept earning more than the low-rate group. So for decades, carry paid.",
+     "do": [
+      {
+       "box": "l",
+       "x": 410,
+       "y": 250,
+       "w": 330,
+       "h": 80,
+       "text": "Lustig & Verdelhan, 2007",
+       "size": 22,
+       "tone": "green",
+       "sub": "high-rate group earned more"
+      }
+     ]
+    },
+    {
+     "say": "But the theory is not a law, and its failure is not free money. Nothing lets you lock the gap in without holding the exchange-rate risk. The pay is for a risk, and the next part shows which one.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "pay for a risk, not free money",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pennies in front of a steamroller",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is a made-up account, not history. It holds a carry trade at three times leverage for twenty years. Most months it earns a little.",
+     "speak": "This is a made-up account, not history. It holds a carry trade at three times leverage for twenty years. Most months it earns a little.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 50,
+       "w": 720,
+       "h": 380,
+       "title": "A simulated carry account, 20 years (starts at 100)",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        1.85,
+        3.0
+       ],
+       "yt": [
+        [
+         2,
+         "100"
+        ],
+        [
+         2.301,
+         "200"
+        ],
+        [
+         2.699,
+         "500"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         5,
+         "5 yrs"
+        ],
+        [
+         10,
+         "10 yrs"
+        ],
+        [
+         15,
+         "15 yrs"
+        ],
+        [
+         20,
+         "20 yrs"
+        ]
+       ],
+       "pl": 52,
+       "pr": 28
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         2.0
+        ],
+        [
+         0.17,
+         2.053
+        ],
+        [
+         0.33,
+         2.058
+        ],
+        [
+         0.5,
+         2.004
+        ],
+        [
+         0.67,
+         2.071
+        ],
+        [
+         0.83,
+         2.08
+        ],
+        [
+         1,
+         1.989
+        ],
+        [
+         1.17,
+         2.034
+        ],
+        [
+         1.33,
+         1.98
+        ],
+        [
+         1.5,
+         2.035
+        ],
+        [
+         1.67,
+         2.043
+        ],
+        [
+         1.83,
+         2.048
+        ],
+        [
+         2,
+         1.999
+        ],
+        [
+         2.17,
+         1.997
+        ],
+        [
+         2.33,
+         2.009
+        ],
+        [
+         2.5,
+         1.963
+        ],
+        [
+         2.67,
+         1.915
+        ],
+        [
+         2.83,
+         2.014
+        ],
+        [
+         3,
+         2.022
+        ],
+        [
+         3.17,
+         2.054
+        ],
+        [
+         3.33,
+         2.044
+        ],
+        [
+         3.5,
+         2.057
+        ],
+        [
+         3.67,
+         2.132
+        ],
+        [
+         3.83,
+         2.18
+        ],
+        [
+         4,
+         2.313
+        ],
+        [
+         4.17,
+         2.382
+        ],
+        [
+         4.33,
+         2.304
+        ],
+        [
+         4.5,
+         2.294
+        ],
+        [
+         4.67,
+         2.274
+        ],
+        [
+         4.83,
+         2.338
+        ],
+        [
+         5,
+         2.332
+        ],
+        [
+         5.17,
+         2.336
+        ],
+        [
+         5.33,
+         2.352
+        ],
+        [
+         5.5,
+         2.385
+        ],
+        [
+         5.67,
+         2.429
+        ],
+        [
+         5.83,
+         2.405
+        ],
+        [
+         6,
+         2.407
+        ],
+        [
+         6.17,
+         2.45
+        ],
+        [
+         6.33,
+         2.485
+        ],
+        [
+         6.5,
+         2.493
+        ],
+        [
+         6.67,
+         2.474
+        ],
+        [
+         6.83,
+         2.578
+        ],
+        [
+         7,
+         2.601
+        ],
+        [
+         7.17,
+         2.6
+        ],
+        [
+         7.33,
+         2.572
+        ],
+        [
+         7.5,
+         2.568
+        ],
+        [
+         7.67,
+         2.632
+        ],
+        [
+         7.83,
+         2.678
+        ],
+        [
+         8,
+         2.707
+        ],
+        [
+         8.17,
+         2.73
+        ],
+        [
+         8.33,
+         2.702
+        ],
+        [
+         8.5,
+         2.662
+        ],
+        [
+         8.67,
+         2.707
+        ],
+        [
+         8.83,
+         2.618
+        ],
+        [
+         9,
+         2.669
+        ],
+        [
+         9.17,
+         2.71
+        ],
+        [
+         9.33,
+         2.686
+        ],
+        [
+         9.5,
+         2.703
+        ]
+       ],
+       "ms": 1800,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then, in one month, the pair drops 15%. At three times leverage, close to half the account is gone.",
+     "speak": "Then, in one month, the pair drops fifteen percent. At three times leverage, close to half the account is gone.",
+     "do": [
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         9.5,
+         2.703
+        ],
+        [
+         9.67,
+         2.401
+        ],
+        [
+         9.83,
+         2.452
+        ]
+       ],
+       "ms": 700,
+       "tone": "red"
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        9.67,
+        2.401
+       ],
+       "text": "crash",
+       "tone": "red",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "It climbs again for years, and then it happens again.",
+     "do": [
+      {
+       "series": "c2",
+       "chart": "c",
+       "pts": [
+        [
+         9.83,
+         2.452
+        ],
+        [
+         10,
+         2.435
+        ],
+        [
+         10.17,
+         2.407
+        ],
+        [
+         10.33,
+         2.477
+        ],
+        [
+         10.5,
+         2.502
+        ],
+        [
+         10.67,
+         2.478
+        ],
+        [
+         10.83,
+         2.438
+        ],
+        [
+         11,
+         2.428
+        ],
+        [
+         11.17,
+         2.44
+        ],
+        [
+         11.33,
+         2.461
+        ],
+        [
+         11.5,
+         2.448
+        ],
+        [
+         11.67,
+         2.428
+        ],
+        [
+         11.83,
+         2.472
+        ],
+        [
+         12,
+         2.492
+        ],
+        [
+         12.17,
+         2.572
+        ],
+        [
+         12.33,
+         2.614
+        ],
+        [
+         12.5,
+         2.655
+        ],
+        [
+         12.67,
+         2.634
+        ],
+        [
+         12.83,
+         2.631
+        ],
+        [
+         13,
+         2.584
+        ],
+        [
+         13.17,
+         2.576
+        ],
+        [
+         13.33,
+         2.532
+        ],
+        [
+         13.5,
+         2.555
+        ],
+        [
+         13.67,
+         2.552
+        ],
+        [
+         13.83,
+         2.57
+        ],
+        [
+         14,
+         2.611
+        ],
+        [
+         14.17,
+         2.583
+        ],
+        [
+         14.33,
+         2.605
+        ],
+        [
+         14.5,
+         2.548
+        ],
+        [
+         14.67,
+         2.624
+        ],
+        [
+         14.83,
+         2.655
+        ],
+        [
+         15,
+         2.576
+        ],
+        [
+         15.17,
+         2.599
+        ],
+        [
+         15.33,
+         2.628
+        ],
+        [
+         15.5,
+         2.608
+        ],
+        [
+         15.67,
+         2.591
+        ],
+        [
+         15.83,
+         2.642
+        ],
+        [
+         16,
+         2.35
+        ],
+        [
+         16.17,
+         2.369
+        ],
+        [
+         16.33,
+         2.362
+        ],
+        [
+         16.5,
+         2.387
+        ],
+        [
+         16.67,
+         2.42
+        ],
+        [
+         16.83,
+         2.413
+        ],
+        [
+         17,
+         2.427
+        ],
+        [
+         17.17,
+         2.411
+        ],
+        [
+         17.33,
+         2.403
+        ],
+        [
+         17.5,
+         2.44
+        ],
+        [
+         17.67,
+         2.368
+        ],
+        [
+         17.83,
+         2.349
+        ],
+        [
+         18,
+         2.362
+        ],
+        [
+         18.17,
+         2.337
+        ],
+        [
+         18.33,
+         2.275
+        ],
+        [
+         18.5,
+         2.262
+        ],
+        [
+         18.67,
+         2.335
+        ],
+        [
+         18.83,
+         2.332
+        ],
+        [
+         19,
+         2.388
+        ],
+        [
+         19.17,
+         2.388
+        ],
+        [
+         19.33,
+         2.388
+        ],
+        [
+         19.5,
+         2.419
+        ],
+        [
+         19.67,
+         2.463
+        ],
+        [
+         19.83,
+         2.441
+        ],
+        [
+         20,
+         2.373
+        ]
+       ],
+       "ms": 1800,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Traders call this going up by the stairs and coming down by the lift. The statistic for it is negative skew: many small gains, and a few very large losses.",
+     "do": [
+      {
+       "note": "sk",
+       "x": 230,
+       "y": 110,
+       "text": "negative skew",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "red"
+      },
+      {
+       "note": "sk2",
+       "x": 230,
+       "y": 140,
+       "text": "many small gains, a few huge losses",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 2008, Brunnermeier, Nagel and Pedersen showed that real carry returns have this shape. The crashes come when markets panic and leveraged traders all close the same trade together.",
+     "speak": "In two thousand and eight, Brunnermeier, Nagel and Pedersen showed that real carry returns have this shape. The crashes come when markets panic and leveraged traders all close the same trade together.",
+     "do": [
+      {
+       "note": "b",
+       "x": 560,
+       "y": 395,
+       "text": "Brunnermeier, Nagel & Pedersen, 2008",
+       "size": 18,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the carry trader is selling insurance. You collect a small premium in quiet times, and you pay out when volatility jumps. Picking up pennies in front of a steamroller.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "It happened: the yen, October 1998",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is a real one. In 1998 you could borrow yen at about 0.25% and hold dollars at about 5.25%. The gap was roughly 5 points a year.",
+     "speak": "Here is a real one. In nineteen ninety-eight you could borrow yen at about a quarter of a percent and hold dollars at about five and a quarter. The gap was roughly five points a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "yen per dollar, autumn 1998",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "g",
+       "x": 220,
+       "y": 70,
+       "w": 360,
+       "h": 70,
+       "text": "gap ≈ 5 points a year",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then Russia defaulted in August, and in September a big hedge fund, Long-Term Capital Management, had to be rescued. Funds that had borrowed heavily were cutting risk everywhere.",
+     "do": [
+      {
+       "hide": "g"
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 360,
+       "title": "US dollar in yen, daily (Federal Reserve noon rates)",
+       "xd": [
+        0.5,
+        10.5
+       ],
+       "yd": [
+        114,
+        140
+       ],
+       "yt": [
+        [
+         120,
+         "120"
+        ],
+        [
+         130,
+         "130"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "28 Sep"
+        ],
+        [
+         6,
+         "5 Oct"
+        ],
+        [
+         9,
+         "8 Oct"
+        ]
+       ],
+       "pl": 52,
+       "pr": 28
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         135.7
+        ],
+        [
+         2,
+         133.9
+        ],
+        [
+         3,
+         136.59
+        ],
+        [
+         4,
+         135.75
+        ],
+        [
+         5,
+         135.6
+        ],
+        [
+         6,
+         134.54
+        ]
+       ],
+       "ms": 1200,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To close a yen carry trade you sell dollars and buy back yen. In the first week of October, many did it at once. On Monday the 5th the dollar bought 134.54 yen.",
+     "speak": "To close a yen carry trade you sell dollars and buy back yen. In the first week of October, many did it at once. On Monday the fifth the dollar bought a hundred and thirty-four and a half yen.",
+     "do": [
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        6,
+        134.54
+       ],
+       "text": "134.54",
+       "tone": "blue",
+       "dx": 0,
+       "dy": -22
+      }
+     ]
+    },
+    {
+     "say": "By Thursday the 8th it bought 118.85. That is 11.7% in three trading days.",
+     "speak": "By Thursday the eighth it bought a hundred and eighteen point eight five. That is eleven point seven percent in three trading days.",
+     "do": [
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         6,
+         134.54
+        ],
+        [
+         7,
+         131.15
+        ],
+        [
+         8,
+         123.97
+        ],
+        [
+         9,
+         118.85
+        ]
+       ],
+       "ms": 1200,
+       "tone": "red"
+      },
+      {
+       "dot": "d8",
+       "chart": "c",
+       "at": [
+        9,
+        118.85
+       ],
+       "text": "118.85",
+       "tone": "red",
+       "dx": -12,
+       "dy": 8,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "The rate gap had hardly changed. It still paid about 5% a year. Three days took more than two years of it, and at five times leverage, 58% of the account.",
+     "speak": "The rate gap had hardly changed. It still paid about five percent a year. Three days took more than two years of it, and at five times leverage, fifty-eight percent of the account.",
+     "do": [
+      {
+       "note": "n",
+       "x": 250,
+       "y": 330,
+       "text": "−11.7% in 3 days",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 250,
+       "y": 365,
+       "text": "≈ 2.3 years of carry",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice what did not happen. Japan did not raise rates. A carry crash doesn't need the carry to change. It needs the holders to leave together.",
+     "do": [
+      {
+       "series": "c2",
+       "chart": "c",
+       "pts": [
+        [
+         9,
+         118.85
+        ],
+        [
+         10,
+         117.0
+        ]
+       ],
+       "ms": 500,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What kills it, and a rough screen",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three things end carry trades. The first is a jump in volatility, because risk limits and margin are set from it.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 40,
+       "w": 230,
+       "h": 90,
+       "text": "volatility spikes",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The second is a funding squeeze: lenders pull back, and leveraged holders are forced out whatever they believe.",
+     "do": [
+      {
+       "box": "b",
+       "x": 285,
+       "y": 40,
+       "w": 230,
+       "h": 90,
+       "text": "funding squeezes",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The third is a policy surprise. In January 2015 the Swiss central bank dropped its cap on the franc without warning, and the euro lost about 19% against it in two days.",
+     "speak": "The third is a policy surprise. In January twenty fifteen the Swiss central bank dropped its cap on the franc without warning, and the euro lost about nineteen percent against it in two days.",
+     "do": [
+      {
+       "box": "c",
+       "x": 530,
+       "y": 40,
+       "w": 230,
+       "h": 90,
+       "text": "policy surprises",
+       "size": 22,
+       "tone": "red",
+       "sub": "Swiss franc, Jan 2015"
+      }
+     ]
+    },
+    {
+     "say": "A rough screen helps. Divide the rate gap by how much the pair moves in a year, its volatility. This is called carry to vol.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 200,
+       "size": 38,
+       "parts": [
+        [
+         "carry-to-vol",
+         "c",
+         "blue"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "rate gap",
+         "g",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "volatility",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A gap of 5 points on a pair that moves 12% a year scores 0.42. A gap of 3 points on a pair that moves 6% scores 0.5. The smaller carry is the better ratio.",
+     "speak": "A gap of five points on a pair that moves twelve percent a year scores nought point four two. A gap of three points on a pair that moves six percent scores nought point five. The smaller carry is the better ratio.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 260,
+       "w": 330,
+       "h": 80,
+       "text": "5 ÷ 12 = 0.42",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 260,
+       "w": 330,
+       "h": 80,
+       "text": "3 ÷ 6 = 0.50",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A gap of 6 points with volatility at 10% scores 0.6. Volatility triples to 30%. What is the score now, and what would you do with the position?",
+     "speak": "A gap of six points with volatility at ten percent scores nought point six. Volatility triples to thirty percent. What is the score now, and what would you do with the position?",
+     "ask": {
+      "q": "Gap 6 points. Volatility goes from 10% to 30%. New carry-to-vol, and what do you do?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "e",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It falls to 0.2. The income is the same and the risk has tripled, so a trader who sizes by risk cuts to about a third. But treat the ratio as a screen, not a forecast: volatility is at its lowest just before a crash.",
+     "speak": "It falls to nought point two. The income is the same and the risk has tripled, so a trader who sizes by risk cuts to about a third. But treat the ratio as a screen, not a forecast: volatility is at its lowest just before a crash.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 400,
+       "text": "a screen, not a forecast: vol is lowest before the crash",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Since 2008, and what to keep",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One honest caveat. Most of the evidence that carry pays comes from before 2008. For much of 2009 to 2021 the big central banks held rates near zero, so there was little gap to collect, and studies of that period find the old pattern much weaker.",
+     "speak": "One honest caveat. Most of the evidence that carry pays comes from before two thousand and eight. For much of two thousand and nine to twenty twenty-one the big central banks held rates near zero, so there was little gap to collect, and studies of that period find the old pattern much weaker.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 40,
+       "w": 720,
+       "h": 80,
+       "text": "since 2008: much weaker in the big currencies",
+       "size": 24,
+       "tone": "amber",
+       "sub": "rates near zero → little gap to collect"
+      }
+     ]
+    },
+    {
+     "say": "So here is what to keep. Carry is borrow low, hold high, and the swap is its daily cash flow.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 140,
+       "w": 350,
+       "h": 70,
+       "text": "borrow low, hold high",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Your return is leverage times the rate gap plus the price move. The gap is small and known. The price move is neither.",
+     "do": [
+      {
+       "box": "c",
+       "x": 410,
+       "y": 140,
+       "w": 350,
+       "h": 70,
+       "text": "L × (gap + price move)",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It has paid on average because it loses badly in a panic. A smooth track record is not evidence of low risk.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 230,
+       "w": 350,
+       "h": 70,
+       "text": "pay for crash risk",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And size it so that a fall of 15 or 20% in the pair is survivable, because history has several.",
+     "speak": "And size it so that a fall of fifteen or twenty percent in the pair is survivable, because history has several.",
+     "do": [
+      {
+       "box": "e",
+       "x": 410,
+       "y": 230,
+       "w": 350,
+       "h": 70,
+       "text": "survive a 15–20% fall",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the simulator, the evidence and a drill from October 2008. Thanks for watching.",
+     "speak": "The full lesson has the simulator, the evidence and a drill from October two thousand and eight. Thanks for watching.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "full lesson: The Carry Trade",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leverage, Margin &amp; Order Types — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Trader Foundations / Leverage, Margin &amp; Order Types</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Trader Foundations · Lesson 2 of 6</div>
+  <h1 class="tl-title">Leverage, Margin &amp; Order Types</h1>
+  <p class="tl-dek">How a small deposit controls a large position, the arithmetic that closes it for you, and what each order type does and does not promise.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — how the account mechanics work, not a way to make money</span>
+    <span>~16 min read</span>
+    <span>Prereqs: <a href="fx-market-basics.html">Currency Pairs, Pips, Spreads &amp; Sessions</a></span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="leverage-margin-order-types-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=leverage-margin-order-types">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 11 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li><strong>Leverage</strong> is position size divided by your own money. At 30:1 a 3.3% move against you is the whole account.</li>
+      <li><strong>Margin</strong> is a deposit the broker holds while the trade is open. It is not a fee and it is not the most you can lose.</li>
+      <li><strong>Margin level</strong> is equity divided by margin held. Under about 100% you get a margin call; at the stop-out level (50% under EU and UK retail rules) the broker closes the position for you.</li>
+      <li>A <strong>stop order</strong> is a trigger, not a price. Once touched it deals at the next price available, which in a gap can be far away.</li>
+      <li><strong>Real-world episode:</strong> on 15 January 2015 the Swiss National Bank dropped its 1.20 floor under EUR/CHF. Stops filled far below their levels, FXCM reported about $225 million of client negative balances, and Alpari (UK) became insolvent.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A short green bar, your 5,000 dollars, sits under a bar twenty-four times as long, the 120,000 dollar position it controls. Below, a scale of price moves against you: a margin call at minus 0.83 percent, the stop-out at minus 2.5 percent, and the account at zero at minus 4.17 percent.">
+      <rect class="tlp-box blue" x="40" y="38" width="520" height="30" rx="5"/>
+      <text class="tlp-blue" x="300" y="58" text-anchor="middle" font-size="14" font-weight="700">the position: €100,000 at 1.2000 = $120,000</text>
+      <rect class="tlp-box green" x="40" y="78" width="22" height="30" rx="4"/>
+      <text class="tlp-green" x="70" y="98" font-size="14" font-weight="700">your money: $5,000 (24:1)</text>
+      <text class="tlp-text3" x="40" y="26" font-size="12">Both bars are drawn to the same scale</text>
+      <line class="tlp-line" x1="40" y1="170" x2="560" y2="170"/>
+      <line class="tlp-line green thick" x1="40" y1="170" x2="140" y2="170"/>
+      <line class="tlp-line amber thick" x1="140" y1="170" x2="340" y2="170"/>
+      <line class="tlp-line red thick" x1="340" y1="170" x2="540" y2="170"/>
+      <circle class="tlp-text2" cx="40" cy="170" r="5"/>
+      <circle class="tlp-amber" cx="140" cy="170" r="6"/>
+      <circle class="tlp-red" cx="340" cy="170" r="6"/>
+      <circle class="tlp-red" cx="540" cy="170" r="6"/>
+      <text class="tlp-text2" x="40" y="214" font-size="12">entry 1.2000</text>
+      <text class="tlp-amber" x="140" y="150" text-anchor="middle" font-size="13" font-weight="700">margin call</text>
+      <text class="tlp-red" x="340" y="150" text-anchor="middle" font-size="13" font-weight="700">stop-out</text>
+      <text class="tlp-red" x="540" y="150" text-anchor="middle" font-size="13" font-weight="700">account at zero</text>
+      <text class="tlp-text3" x="140" y="192" text-anchor="middle" font-size="12">−100 pips · −0.83%</text>
+      <text class="tlp-text3" x="340" y="192" text-anchor="middle" font-size="12">−300 pips · −2.5%</text>
+      <text class="tlp-text3" x="540" y="192" text-anchor="middle" font-size="12">−500 pips · −4.17%</text>
+      <text class="tlp-text3" x="300" y="224" text-anchor="middle" font-size="12">price moving against you →</text>
+    </svg>
+    <figcaption>The loss is counted on the long bar and paid from the short one. A 4.17% move in the price is 100% of the account.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">My broker says I can trade thirty to one. What does that mean?</p>
+      <p data-who="Quant">Every dollar of yours can control thirty dollars of currency. The profit or loss is counted on the thirty, and paid from the one.</p>
+      <p data-who="Trader">So a small move is a big deal.</p>
+      <p data-who="Quant">A move of three point three percent against you is the whole account.</p>
+      <p data-who="Trader">And margin is the fee for borrowing?</p>
+      <p data-who="Quant">No. Margin is a deposit. The broker sets it aside while the trade is open and gives it back when you close. It is not the limit of your loss.</p>
+      <p data-who="Trader">Numbers?</p>
+      <p data-who="Quant">Five thousand dollars buys one hundred thousand euros at one dollar twenty. That is a hundred and twenty thousand dollars of position, and the broker holds four thousand as margin. Each pip is worth ten dollars.</p>
+      <p data-who="Trader">And if it falls?</p>
+      <p data-who="Quant">A hundred pips down, you have four thousand left, the same as the margin. That is the margin call. Three hundred pips down, you have half the margin, and the broker closes the trade for you. Five hundred pips and there is nothing left.</p>
+      <p data-who="Trader">That is why I use a stop loss. It caps the loss.</p>
+      <p data-who="Quant">Only if the market trades at your level. A stop is a trigger. Once touched, it sells at the next price available, and after a jump that can be a long way off.</p>
+      <p data-who="Trader">Has that happened?</p>
+      <p data-who="Quant">The fifteenth of January 2015. The Swiss National Bank dropped its floor under the euro against the franc. The rate fell from one twenty to below parity in minutes. Stops filled far below their levels, and one large broker reported about two hundred and twenty-five million dollars owed by its clients.</p>
+      <p data-who="Trader">So the one-line version?</p>
+      <p data-who="Quant">Choose the size from what you can afford to lose if the stop fails. The broker's maximum is a ceiling, not a suggestion.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Currencies move little: a 1% day in a major pair is a big one. So brokers let you hold positions far larger
+    than your account. That is leverage, and it is why new traders lose everything on moves that barely make the
+    news. This lesson covers what you set on every trade: how big, and how you
+    get in and out.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A house with a small deposit</h3>
+    <p>
+      You buy a $300,000 house with a $10,000 deposit and a loan for the rest. The house falls 3.3%, to $290,000.
+      The fall is $10,000: the house barely moved, and your money is gone.
+    </p>
+    <p>
+      Leveraged trading is the same, with two differences. The price is checked every second. And when your
+      deposit is nearly used up, the broker sells the house without asking, because the rest of the money at risk
+      is theirs.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>Leverage and margin, step by step</h2>
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">Margin level, the one number your broker watches, one piece at a time</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{\text{position} = \text{units} \times \text{price}} \]</div>
+      <p>Start with the size of the position in money. 100,000 euros at 1.2000 dollars each is $120,000. This is the <strong>notional</strong>.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \text{margin} = \color{#fbbf24}{\frac{\text{position}}{\text{maximum leverage}}} \]</div>
+      <p>The broker holds a slice of it as a deposit. At a maximum of 30:1 that is $120,000 ÷ 30 = $4,000.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{\text{equity} = \text{balance} + \text{open profit or loss}} \]</div>
+      <p>Equity is what the account is worth right now. It moves with every tick while a trade is open.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{\text{margin level} = \frac{\text{equity}}{\text{margin}} \times 100\%} \]</div>
+      <p>Divide one by the other. $5,000 of equity over $4,000 of margin is 125%. As losses eat the equity, this number falls towards the levels where the broker acts.</p>
+    </div>
+  </div>
+
+  <p>
+    <strong>Notional</strong> \(N\) is the size your profit and loss is counted on. One standard lot in FX is
+    100,000 units of the first currency in the pair. <strong>Margin</strong> \(M\) is the fraction of it the broker
+    holds back, set by its maximum leverage \(L_{max}\) for the instrument. Quoted as a margin rate, 30:1 is 3.33%,
+    50:1 is 2% and 100:1 is 1%.
+  </p>
+  <p>
+    Whatever is not held is <strong>free margin</strong>, \(E - M\), where equity \(E\) is balance plus open
+    profit or loss. Margin is fixed at the entry price here; many brokers recalculate it at the current price.
+  </p>
+  <div class="tl-math">\[ \text{margin level} = \frac{E}{M} \times 100\% \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c3"><code>E</code><span>equity: balance plus open profit or loss</span></div>
+    <div class="tl-eq-chip c1"><code>M</code><span>used margin</span></div>
+    <div class="tl-eq-chip c4"><code>100% / 50%</code><span>typical margin-call and stop-out levels; check your broker's terms</span></div>
+  </div>
+
+  <p>
+    A <strong>margin call</strong> means equity has fallen to the margin held: no new trades, and a request to add
+    money or cut the position. At the <strong>stop-out</strong> level the broker closes positions without asking,
+    at whatever price the market offers.
+  </p>
+  <p>
+    <strong>Effective leverage.</strong> The broker's maximum is a ceiling. What decides your fate is the leverage
+    you actually use, and its inverse is the price move that takes the account to zero:
+  </p>
+  <div class="tl-math">\[ L = \frac{N}{E} \qquad\qquad \text{wipe-out move} = \frac{1}{L} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>L</code><span>effective leverage: position divided by your own money</span></div>
+    <div class="tl-eq-chip c4"><code>1 / L</code><span>the adverse move that equals the whole account: 3.33% at 30:1, 10% at 10:1</span></div>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You borrow a friend's bike and leave your pocket money with them in case you scratch it. That is the margin: you get it back if the bike comes home fine. If the scratches cost nearly as much as the pocket money, your friend takes the bike back straight away.</p>
+  </div>
+
+  <div class="tl-solid red">
+    <strong>The trap: margin is not your maximum loss.</strong> The loss is counted on the whole position and
+    keeps growing until it is closed, at whatever price that turns out to be.
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative price)</div>
+    <h3>$5,000, one lot of EUR/USD, and three prices that matter</h3>
+    <p>You buy one standard lot, €100,000, at 1.2000. The broker's maximum is 30:1. A pip on one lot is $10.</p>
+    <div class="tl-math">\[ N = 100{,}000 \times 1.2000 = \$120{,}000 \qquad M = \frac{120{,}000}{30} = \$4{,}000 \]</div>
+    <p>
+      Free margin is \(5{,}000 - 4{,}000 = \$1{,}000\). Margin level is \(5{,}000 / 4{,}000 = 125\%\). Effective
+      leverage is \(120{,}000 / 5{,}000 = 24\), so the wipe-out move is \(1/24 = 4.17\%\). Now let the price fall:
+    </p>
+    <div class="tl-symbols">
+      <table>
+        <tr><td>1.1900</td><td>−100 pips, −$1,000. Equity $4,000, margin level 100%: <strong>margin call</strong>. A 0.83% move.</td></tr>
+        <tr><td>1.1700</td><td>−300 pips, −$3,000. Equity $2,000, margin level 50%: <strong>stop-out</strong>. A 2.5% move has taken 60% of the account.</td></tr>
+        <tr><td>1.1500</td><td>−500 pips, −$5,000. Equity zero, if the position were somehow still open. A 4.17% move.</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">
+      <strong>And if the price gaps?</strong> Suppose the market closes on Friday at 1.1720 and reopens at 1.1400.
+      The stop-out fires at the first price available: 600 pips, $6,000, on a $5,000 account. The balance is
+      <strong>−$1,000</strong>. Whether you owe it depends on your regulator (Section 05).
+    </p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Pick a leverage, then move the price against it</h3>
+    <div class="tl-predict" data-answer="5" data-tol="0.1" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> The chart below starts at 20:1. What percentage move against you equals the whole account? Lock in a guess, then drag the second slider.</div>
+      <div class="tl-predict-reveal"><p><strong>5%.</strong> One divided by the leverage: \(1/20 = 5\%\). The broker closes you earlier, at 3.33%, with a third of the account left. Now try 5:1.</p></div>
+    </div>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Account equity as the price moves against you</div>
+    <svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of account equity, as a percentage of the starting balance, against the adverse price move from zero to twelve percent. Equity falls in a straight line whose slope is the leverage. Markers show the margin call, the stop-out where the broker closes the position, and the point where a price gap would take equity below zero.">
+      <rect x="70" y="190" width="540" height="90" style="fill:var(--red);opacity:.08"/>
+      <line x1="70" y1="30" x2="70" y2="280" style="stroke:var(--border)"/>
+      <line x1="70" y1="190" x2="610" y2="190" style="stroke:var(--text3)"/>
+      <line x1="70" y1="40" x2="610" y2="40" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="115" x2="610" y2="115" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <g font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)">
+        <text x="64" y="44" text-anchor="end">100%</text><text x="64" y="119" text-anchor="end">50%</text>
+        <text x="64" y="194" text-anchor="end">0</text><text x="64" y="269" text-anchor="end">−50%</text>
+        <text x="70" y="296" text-anchor="middle">0%</text><text x="160" y="296" text-anchor="middle">2%</text>
+        <text x="250" y="296" text-anchor="middle">4%</text><text x="340" y="296" text-anchor="middle">6%</text>
+        <text x="430" y="296" text-anchor="middle">8%</text><text x="520" y="296" text-anchor="middle">10%</text>
+        <text x="610" y="296" text-anchor="middle">12%</text>
+        <text x="604" y="274" text-anchor="end" fill="var(--red)">below zero: the account owes money</text>
+        <text x="340" y="308" text-anchor="middle">price move against you</text>
+      </g>
+      <text x="22" y="150" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace" transform="rotate(-90 22 150)">equity, % of start</text>
+      <path id="lm-gap" d="" style="stroke:var(--red);stroke-width:2;fill:none;stroke-dasharray:6,5"/>
+      <path id="lm-flat" d="" style="stroke:var(--green);stroke-width:2.5;fill:none"/>
+      <path id="lm-line" d="" style="stroke:var(--blue);stroke-width:2.8;fill:none;stroke-linecap:round"/>
+      <line id="lm-cursor" x1="115" y1="30" x2="115" y2="280" style="stroke:var(--text2);stroke-dasharray:3,3"/>
+      <circle id="lm-call" cx="0" cy="0" r="5" fill="var(--amber)"/>
+      <circle id="lm-stop" cx="0" cy="0" r="5.5" fill="var(--red)"/>
+      <circle id="lm-you" cx="0" cy="0" r="5" fill="var(--blue)" stroke="var(--bg)" stroke-width="1.5"/>
+      <text id="lm-call-t" x="0" y="0" font-size="10.5" font-family="'DM Mono',monospace" fill="var(--amber)">margin call</text>
+      <text id="lm-stop-t" x="0" y="0" font-size="10.5" font-family="'DM Mono',monospace" fill="var(--red)">stop-out</text>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Leverage you use (position ÷ your money)</span><span class="tl-live" id="lm-lev-val">20:1</span></div>
+        <input type="range" id="lm-lev" min="1" max="30" step="1" value="20">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Price move against you</span><span class="tl-live" id="lm-move-val">1.0%</span></div>
+        <input type="range" id="lm-move" min="0" max="12" step="0.1" value="1">
+      </div>
+    </div>
+    <div class="tl-readout">
+      On $10,000: position <b id="lm-notional">$200,000</b> · margin held <b id="lm-margin">$6,667</b> · equity <b id="lm-equity">$8,000</b> · margin level <b id="lm-level">120%</b>
+    </div>
+    <div class="tl-readout"><b id="lm-status">Open. Margin call at a 1.67% move, stop-out at 3.33%, account at zero at 5.00%.</b></div>
+    <div class="tl-hint">Assumes a 30:1 broker maximum, margin call at 100%, stop-out at 50%. Blue: the open position. Green: what is left after an orderly stop-out. Dashed red: where equity lands if the price jumps straight past it.</div>
+    <div class="tl-chart-caption">
+      The slope of the line is the leverage. At 30:1 there is no free margin: the margin call is immediate and the
+      stop-out comes after 1.67%. At 5:1 the same account has room for an 18% move.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var lev = document.getElementById('lm-lev');
+    if (!lev) return;
+    var mv = document.getElementById('lm-move');
+    var $ = function(id){ return document.getElementById(id); };
+    var ACCOUNT = 10000, LMAX = 30, CALL = 1.0, STOP = 0.5;
+    var X0 = 70, X1 = 610, M_MAX = 12, Y100 = 40, Y0 = 190, E_MIN = -60;
+    function x(m){ return X0 + (X1 - X0) * m / M_MAX; }
+    function y(e){ return Y0 - (Y0 - Y100) * e / 100; }
+    function money(v){ var s = Math.round(Math.abs(v)).toLocaleString('en-US'); return (v < 0 ? '−$' : '$') + s; }
+    function pct(v){ return v.toFixed(2) + '%'; }
+    function update(){
+      var L = parseInt(lev.value, 10), m = parseFloat(mv.value);
+      // All moves in percent of price. Equity as % of start: e(m) = 100 - L*m.
+      var mCall = Math.max(0, 100 * (1 / L - CALL / LMAX));   // margin level = 100%
+      var mStop = 100 * (1 / L - STOP / LMAX);                // margin level = 50%
+      var mZero = 100 / L;
+      var eStop = 100 - L * mStop;                            // equity left after an orderly stop-out
+      var notional = ACCOUNT * L, margin = notional / LMAX;
+      function e(mm){ return 100 - L * mm; }
+      var mEnd = Math.min(mStop, M_MAX);
+      $('lm-line').setAttribute('d', 'M' + x(0) + ',' + y(100) + ' L' + x(mEnd).toFixed(1) + ',' + y(e(mEnd)).toFixed(1));
+      if (mStop < M_MAX){
+        $('lm-flat').setAttribute('d', 'M' + x(mStop).toFixed(1) + ',' + y(eStop).toFixed(1) + ' L' + x(M_MAX) + ',' + y(eStop).toFixed(1));
+        var mLow = Math.min(M_MAX, (100 - E_MIN) / L);
+        $('lm-gap').setAttribute('d', 'M' + x(mStop).toFixed(1) + ',' + y(eStop).toFixed(1) + ' L' + x(mLow).toFixed(1) + ',' + y(e(mLow)).toFixed(1));
+      } else { $('lm-flat').setAttribute('d', ''); $('lm-gap').setAttribute('d', ''); }
+      function place(dot, label, mm, dy){
+        var on = mm <= M_MAX;
+        dot.style.display = label.style.display = on ? '' : 'none';
+        if (!on) return;
+        dot.setAttribute('cx', x(mm).toFixed(1)); dot.setAttribute('cy', y(e(mm)).toFixed(1));
+        label.setAttribute('x', (x(mm) + 9).toFixed(1)); label.setAttribute('y', (y(e(mm)) + dy).toFixed(1));
+      }
+      place($('lm-call'), $('lm-call-t'), mCall, -6);
+      place($('lm-stop'), $('lm-stop-t'), mStop, -6);
+      var stopped = m >= mStop - 1e-9;
+      var eNow = stopped ? eStop : e(m);
+      $('lm-cursor').setAttribute('x1', x(m)); $('lm-cursor').setAttribute('x2', x(m));
+      $('lm-you').setAttribute('cx', x(m)); $('lm-you').setAttribute('cy', y(eNow).toFixed(1));
+      $('lm-lev-val').textContent = L + ':1';
+      $('lm-move-val').textContent = m.toFixed(1) + '%';
+      $('lm-notional').textContent = money(notional);
+      $('lm-margin').textContent = stopped ? '$0 (closed)' : money(margin);
+      $('lm-equity').textContent = money(ACCOUNT * eNow / 100);
+      $('lm-level').textContent = stopped ? 'closed' : Math.round(100 * (ACCOUNT * e(m) / 100) / margin) + '%';
+      var s;
+      if (stopped){
+        var gapEq = ACCOUNT * e(m) / 100;
+        s = 'Stopped out at a ' + pct(mStop) + ' move with ' + money(ACCOUNT * eStop / 100) + ' left, if the market traded there. If the price jumped straight to ' + m.toFixed(1) + '%, the account holds ' + money(gapEq) + (gapEq < 0 ? ': a negative balance.' : '.');
+      } else if (m >= mCall - 1e-9){
+        s = 'Margin call: equity is at or below the margin held. No new trades. Stop-out at ' + pct(mStop) + ', account at zero at ' + pct(mZero) + '.';
+      } else {
+        s = 'Open. Margin call at a ' + pct(mCall) + ' move, stop-out at ' + pct(mStop) + ', account at zero at ' + pct(mZero) + '.';
+      }
+      $('lm-status').textContent = s;
+    }
+    lev.addEventListener('input', update);
+    mv.addEventListener('input', update);
+    update();
+  })();
+  </script>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>\(N = \text{units} \times \text{price}\), \(M = N / L_{max}\), margin level \(= E / M\). One lot is 100,000 units; a pip on it is $10.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>$10,000 account, one lot at 1.2500, broker maximum 20:1. Notional is \(100{,}000 \times 1.25 = \$125{,}000\). Margin is \(125{,}000 / 20 = \$6{,}250\). The price falls 150 pips, a loss of $1,500, so equity is $8,500. Margin level is \(8{,}500 / 6{,}250 =\) <span class="tl-blank" data-answer="136" data-tol="0.5" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>$6,000 account, one lot at 1.2000, maximum 30:1. Margin is <span class="tl-blank" data-answer="4000" data-tol="1" data-unit="$"></span>, so free margin is <span class="tl-blank" data-answer="2000" data-tol="1" data-unit="$"></span>. After a 120-pip fall, equity is $4,800 and the margin level is <span class="tl-blank" data-answer="120" data-tol="0.5" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>$8,000 account, two lots at 1.0500, maximum 30:1 (a pip is now $20). Margin <span class="tl-blank" data-answer="7000" data-tol="1" data-unit="$"></span>; opening margin level <span class="tl-blank" data-answer="114.3" data-tol="0.3" data-unit="%"></span>; pips of loss to the 50% stop-out <span class="tl-blank" data-answer="225" data-tol="1"></span>. That is a 2.1% move: this position was too big before the price moved at all.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Order types: how you get in and out</h2>
+  <p>
+    An order is an instruction to a broker. You can be sure of the <em>price</em> or sure of being
+    <em>filled</em>, and no ordinary order gives you both.
+  </p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Market</td><td>Deal now at the best price available. Sure to fill, not sure of the price.</td></tr>
+      <tr><td>Limit</td><td>Buy at this price or lower; sell at this price or higher. Sure of the price, not sure to fill.</td></tr>
+      <tr><td>Stop</td><td>A sleeping market order. It wakes when the price touches your level, then deals at the next price available. Used to cut a loss (a stop-loss) or to enter on a break.</td></tr>
+      <tr><td>Stop-limit</td><td>A stop that wakes a limit order instead. It will not fill beyond the limit, so in a gap it may not fill at all.</td></tr>
+      <tr><td>Take-profit</td><td>A limit order that closes a winning position at a target.</td></tr>
+      <tr><td>Trailing stop</td><td>A stop that follows the price at a fixed distance when the trade moves your way, and stays put when it does not.</td></tr>
+      <tr><td>OCO</td><td>"One cancels the other": two linked orders, usually a stop-loss and a take-profit. When one fills, the other is cancelled.</td></tr>
+    </table>
+  </div>
+  <p>
+    <strong>Slippage</strong> is the difference between the price you expected and the price you got. On a calm day
+    in a major pair it is a fraction of a pip. Around a data release, a central-bank surprise or a weekend, the
+    price can jump over your level without trading at it, and a stop fills on the far side. A limit order cannot be
+    slipped against you; the cost is that it sometimes does not fill.
+  </p>
+  <p>
+    Some brokers sell a <strong>guaranteed stop</strong> for an extra charge and take the gap risk themselves. It
+    is a separate product, not how a normal stop behaves.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>A stop is like telling a friend, "if the ice-cream price hits £2, buy me one straight away." If the price jumps from £1.90 to £3 while they are looking, they still buy one straight away, at £3. You told them when to act. You never told them what to pay.</p>
+  </div>
+
+  <h3>When is a lot "too big"?</h3>
+  <p>
+    A position is too big when one ordinary loss takes a share of the account you cannot shrug off. Measure it as
+    a percentage:
+  </p>
+  <div class="tl-math">\[ \text{risk per trade} = \frac{\text{stop distance in pips} \times \text{pip value} \times \text{lots}}{\text{account}} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>stop distance</code><span>pips from entry to your stop</span></div>
+    <div class="tl-eq-chip c2"><code>pip value</code><span>$10 a pip per standard lot when the dollar is the second currency</span></div>
+    <div class="tl-eq-chip c4"><code>account</code><span>your equity, not the margin held</span></div>
+  </div>
+  <p>
+    One lot with a 50-pip stop on $5,000 risks \(50 \times 10 \times 1 = \$500\), 10% a trade. Four losers in a
+    row, which any method produces sooner or later, cost about a third of the account. A common rule of thumb is
+    1% or less: $50 here, which is 0.1 lots. That is a habit, not a law. The
+    <a href="stops-volatility-targeting.html">next lesson</a> sets the stop distance and the size together.
+  </p>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>Buying a breakout with a bracket</h3>
+    <p>
+      EUR/USD has sat between 1.1950 and 1.2000 all morning (illustrative). You have $5,000 and think a break
+      higher will run. You place a <strong>buy stop</strong> at 1.2005 for 0.1 lots, with an OCO pair attached: a
+      stop-loss at 1.1955 and a take-profit at 1.2105.
+    </p>
+    <p style="margin-bottom:0">
+      A pip on 0.1 lots is $1, so the stop risks 50 pips, $50, 1% of the account, against a 100-pip target.
+      Margin held is about $400 and leverage used is 2.4:1. The orders define the plan. They do not make the
+      breakout more likely.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>It actually happened: the Swiss franc, 15 January 2015</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>The day stops did not stop</h3>
+    <p>
+      On 6 September 2011 the Swiss National Bank (SNB) said it would no longer tolerate a euro worth less than 1.20
+      francs, and would buy foreign currency in unlimited quantities to enforce it. For more than three years
+      EUR/CHF sat just above 1.20. Buying it there with high leverage and a stop just below looked like a trade
+      with a small, known loss.
+    </p>
+    <p>
+      At 10:30 Central European Time on 15 January 2015 the SNB announced, without warning, that it was
+      discontinuing the minimum rate. Buyers vanished. Within minutes EUR/CHF traded below 1.00, with brief prints
+      reported near 0.85, and it ended the day close to parity.
+    </p>
+    <p>
+      With almost no prices between 1.20 and where trading resumed, stops filled far below their levels, and
+      highly leveraged accounts lost many times their balance. That evening the US broker FXCM said
+      its clients had generated negative equity balances of approximately $225 million; it took a $300 million
+      rescue loan from Leucadia National the next day.
+    </p>
+    <p style="margin-bottom:0">
+      On 16 January Alpari (UK) announced that it had entered insolvency, saying that where a client could not
+      cover a loss it was passed on to the firm.
+    </p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative fill, not a real account)</div>
+    <h3>A 20-pip stop that lost 2,010 pips</h3>
+    <p style="margin-bottom:0">
+      Long €100,000 of EUR/CHF at 1.2010 with a stop at 1.1990: a planned loss of 20 pips, 200 francs. Suppose the
+      stop fills at 1.0000. The loss is \(100{,}000 \times (1.2010 - 1.0000) = 20{,}100\) francs, a hundred times
+      the plan, against margin of about €2,000 at 50:1.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link"><b>A floor</b>EUR/CHF held at 1.20 since September 2011: tiny daily moves</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson: leverage</b>Small moves invite big positions, with stops just under 1.20</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link shock"><b>15 Jan 2015</b>The SNB removes the floor with no warning</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>A gap</b>No buyers between 1.20 and parity; stops fill far below</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>Negative balances: about $225m at FXCM; Alpari (UK) insolvent</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>The arithmetic assumes there is always a price</h3>
+    <p style="margin-bottom:0">
+      Margin calls, stop-outs and stop-losses all assume the market trades at every level on the way down. On
+      ordinary days it does. It fails when the price jumps: pegs and floors breaking, surprise policy decisions,
+      weekend news, thin hours. Those are the days of the largest moves, so the protection is weakest when it is
+      needed most.
+    </p>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Lots of people stood on a frozen pond that had held for three years, each planning to step off at the first crack. The ice went all at once. There was no first crack.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>How practitioners use this, and what the rules say</h2>
+  <p>
+    Experienced traders work backwards: the loss they will accept, then the stop distance, and the size falls out
+    of those two. The leverage that results is usually in single digits. They also ask what happens if the stop
+    fails, which is why sizes shrink before announcements and weekends.
+  </p>
+  <p>
+    <strong>Retail leverage is capped by regulators, and the caps differ by country.</strong> In the European Union,
+    ESMA limited leverage on contracts for difference sold to retail clients from 1 August 2018: 30:1 on major
+    currency pairs, 20:1 on other pairs, gold and major indices, down to 2:1 on cryptocurrencies. The same measures
+    require a stop-out at 50% of required margin and <strong>negative balance protection</strong>: a retail client
+    cannot lose more than the money in the account. The UK made its version permanent from 1 August 2019. In the
+    United States the retail FX limit has been 50:1 on major pairs since 2010. Brokers regulated elsewhere may
+    offer 500:1 with no such protection, so check which entity your account is with.
+  </p>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where new accounts go wrong</h3>
+    <p><strong>Sizing from the margin.</strong> "I have $5,000 so I can afford a lot" uses the broker's ceiling as a plan. Size from the loss at your stop.</p>
+    <p><strong>Treating the stop as a guarantee.</strong> Ask what you lose if it fills 5% away.</p>
+    <p><strong>Adding money to meet a margin call.</strong> That keeps open a position that was too large from the start. Cutting it is usually cheaper.</p>
+    <p style="margin-bottom:0"><strong>Several trades that are really one.</strong> Long EUR/USD, GBP/USD and AUD/USD is three bets against the dollar on one pot of margin.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2016-10-06">
+    <div class="tl-drill-label">Scenario drill · 6 October 2016</div>
+    <h3>Long sterling into the quietest hour of the day</h3>
+    <p>It is late on Thursday 6 October 2016 in London. Sterling has fallen all week, since the Prime Minister said on 2 October that Britain would start leaving the EU by March 2017. You are long GBP/USD from 1.2620: two standard lots on a $10,000 account, with a stop-loss at 1.2560 (an illustrative position). Trading is passing to Asia, the thinnest hours of the day. What do you do before bed?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Leave it. The stop limits the loss to 60 pips, $1,200.<div class="tl-drill-why">Two lots on $10,000 is about 25:1, and $1,200 is 12% of the account even on a perfect fill. In thin hours the fill is whatever comes next.</div></li>
+      <li data-verdict="bad">Swap the stop for a stop-limit at 1.2560, so it cannot be slipped.<div class="tl-drill-why">If the price jumps past 1.2560 a stop-limit never fills, and you hold the full position all the way down.</div></li>
+      <li data-verdict="good">Cut the position to about 0.2 lots and keep the stop.<div class="tl-drill-why">You cannot control the fill, only the size. At 0.2 lots the planned loss is $120, about 1%, and a fill hundreds of pips beyond the stop hurts without ending the account.</div></li>
+      <li data-verdict="ok">Move the stop up to 1.2600 to shrink the risk.<div class="tl-drill-why">A smaller planned loss, the same gap risk: a tighter stop fills at the same next available price, and ordinary noise hits it more often.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> Shortly after midnight London time on 7 October, sterling fell about 9% against the dollar within minutes, from around 1.26 to prints below 1.15 on one major platform, then recovered much of the fall. The official review found no single cause: a thin time of day, with stop-loss orders and option hedging adding to the move. A stop filled at 1.2000, well above the low, would have cost 620 pips: $12,400 on two lots, more than the account, or $1,240 on 0.2 lots.</p><p class="tl-drill-sources">Sources: <a href="https://www.bis.org/publ/mktc09.htm">Bank for International Settlements, Markets Committee, The sterling "flash event" of 7 October 2016, January 2017</a>; Theresa May, speech to the Conservative Party conference, Birmingham, 2 October 2016.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Leverage is position ÷ your money.</strong> One divided by it is the price move that takes the whole account: 3.33% at 30:1, 10% at 10:1.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Margin is a deposit,</strong> not a fee and not a cap on the loss. Margin level is equity ÷ margin held; at the stop-out level the broker closes you without asking.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Size from the loss, not from the ceiling.</strong> Stop distance × pip value × lots, as a share of the account. One percent or less is a common habit.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A stop is a trigger, not a price.</strong> A limit is sure of its price, not its fill; a market or stop order is the reverse.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The rules depend on where your broker is regulated.</strong> EU and UK retail accounts have had 30:1 caps on major pairs and negative balance protection since 2018; many other places have neither.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Gaps break every safeguard at once.</strong> On 15 January 2015 stops under 1.20 in EUR/CHF filled far below, and one broker's clients ended about $225 million below zero.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. An account uses 25:1 leverage. What price move against it equals the whole account?</summary>
+    <div class="tl-answer">\(1/25 = 4\%\). The broker should close the position earlier, at its stop-out level, unless the price gaps there.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. Why is "the most I can lose is my margin" wrong?</summary>
+    <div class="tl-answer">Margin is a deposit; the loss is counted on the full notional. The stop-out usually closes the trade while some equity remains, but if the price jumps past it the fill can take the whole account, or more where there is no negative balance protection.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. What is the difference between a stop order and a stop-limit order when the price gaps through the level?</summary>
+    <div class="tl-answer">A stop becomes a market order and fills at the next available price, however far away: you get out, at a bad price. A stop-limit will not fill beyond its limit: you keep your price and may not get out at all.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. A $4,000 account wants to risk 1% on a trade with a 40-pip stop in EUR/USD. How many lots?</summary>
+    <div class="tl-answer">1% of $4,000 is $40. Over 40 pips that is $1 a pip. A standard lot is $10 a pip, so the size is 0.1 lots (10,000 euros). At 1.2000 that is a $12,000 position, leverage of 3:1.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>European Securities and Markets Authority, <em>Decision (EU) 2018/796 of 22 May 2018 to temporarily restrict contracts for differences in the Union</em>, Official Journal L 136, 1 June 2018 — the leverage limits, 50% close-out rule and negative balance protection.</li>
+    <li>Financial Conduct Authority, <em>PS19/18: Restricting contract for difference products sold to retail clients</em>, July 2019 — the permanent UK rules.</li>
+    <li>Swiss National Bank, <em>"Swiss National Bank discontinues minimum exchange rate and lowers interest rate to –0.75%"</em>, press release, 15 January 2015; FXCM Inc., press release, 15 January 2015; Alpari (UK) Limited, statement, 16 January 2015.</li>
+    <li>Bank for International Settlements, Markets Committee, <em>The sterling "flash event" of 7 October 2016</em>, January 2017 — a 9% move in minutes, reviewed.</li>
+    <li>Larry Harris, <em>Trading and Exchanges: Market Microstructure for Practitioners</em>, Oxford University Press, 2003 — the standard text on order types.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="fx-market-basics.html">Currency Pairs, Pips, Spreads &amp; Sessions</a> <span>· pairs, pips, lots and the spread</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="stops-volatility-targeting.html">Stops, Position Size &amp; Volatility Targeting</a> <span>· where the stop goes and how big to trade</span></li>
+        <li><a href="drawdowns-risk-of-ruin.html">Drawdowns, Risk of Ruin, and Why Good Systems Get Abandoned</a> <span>· what a run of losses does to an account</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> every later lesson assumes you know what a position can cost you and what your orders do in a fast market.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="fx-market-basics.html">← Currency Pairs, Pips, Spreads &amp; Sessions</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="stops-volatility-targeting.html">Stops, Position Size &amp; Volatility Targeting →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+</body>
+</html>

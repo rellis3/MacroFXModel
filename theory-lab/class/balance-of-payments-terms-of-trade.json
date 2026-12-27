@@ -1,0 +1,1125 @@
+{
+ "slug": "balance-of-payments-terms-of-trade",
+ "title": "Balance of payments and terms of trade, from scratch",
+ "lesson": "lessons/balance-of-payments-terms-of-trade.html",
+ "minutes": 11,
+ "blurb": "A country's books always balance, so a deficit is financed, not paid: who lends, and at what price. Then the terms of trade, commodity currencies, and the 2014 oil collapse.",
+ "sources": [
+  "lessons/balance-of-payments-terms-of-trade.html",
+  "js/deskEvidence.js: market-drivers"
+ ],
+ "scenes": [
+  {
+   "title": "A country's bank statement",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The headline says a country has a record trade deficit. What does that do to its currency?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a record trade deficit",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 350,
+       "y": 90,
+       "s": 1.0,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of a household first. If it spends more than it earns this year, it has borrowed, or sold something it owned. Its bank statement still adds up.",
+     "do": [
+      {
+       "hide": "g"
+      },
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 80,
+       "y": 110,
+       "s": 1.2,
+       "tone": "amber",
+       "label": "a household"
+      },
+      {
+       "note": "h1",
+       "x": 480,
+       "y": 150,
+       "text": "spends more than it earns",
+       "size": 24,
+       "anchor": "middle"
+      },
+      {
+       "note": "h2",
+       "x": 480,
+       "y": 200,
+       "text": "= borrowed, or sold something",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A country is the same. Its statement is called the balance of payments.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 270,
+       "w": 330,
+       "h": 90,
+       "text": "Balance of payments",
+       "size": 24,
+       "tone": "blue",
+       "sub": "the country's statement"
+      }
+     ]
+    },
+    {
+     "say": "This class reads that statement. Then it looks at a second idea, the terms of trade: the price of what a country sells, compared with the price of what it buys.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 270,
+       "w": 330,
+       "h": 90,
+       "text": "Terms of trade",
+       "size": 24,
+       "tone": "green",
+       "sub": "sell price ÷ buy price"
+      }
+     ]
+    },
+    {
+     "say": "One warning before we start. This is a slow backdrop for a currency. It will not tell you what to do this week.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 410,
+       "text": "a slow backdrop, not a timing tool",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two accounts that sum to zero",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The books have two halves. The first is the current account. It records what the country earned from the world, and what it spent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the current account: earned and spent",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take an invented country, in billions. It sold goods worth 400 and bought goods worth 480. Services brought in another 30.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 60,
+       "y": 90,
+       "text": "goods sold  +400",
+       "tone": "green"
+      },
+      {
+       "chip": "c2",
+       "x": 60,
+       "y": 140,
+       "text": "goods bought  −480",
+       "tone": "red"
+      },
+      {
+       "chip": "c3",
+       "x": 60,
+       "y": 190,
+       "text": "services  +30",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then income. It paid out 15 more in interest and dividends than it received, and it sent 5 abroad as remittances and aid.",
+     "do": [
+      {
+       "chip": "c4",
+       "x": 60,
+       "y": 240,
+       "text": "interest and dividends  −15",
+       "tone": "red"
+      },
+      {
+       "chip": "c5",
+       "x": 60,
+       "y": 290,
+       "text": "remittances and aid  −5",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Add those five numbers. What is the current account? Pause and work it out.",
+     "ask": {
+      "q": "Goods +400 and −480, services +30, income −15, transfers −5. What is the current account?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 560,
+       "y": 190,
+       "text": "400 − 480 + 30 − 15 − 5 = ?",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Minus 70. The country spent 70 more than it earned.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "ca",
+       "x": 430,
+       "y": 130,
+       "w": 310,
+       "h": 110,
+       "text": "Current account",
+       "size": 26,
+       "tone": "red",
+       "sub": "−70"
+      }
+     ]
+    },
+    {
+     "say": "Now the other half, which records who bought whose assets. Foreigners bought firms for 25 and shares and bonds for 30. They lent 9, and the central bank sold 3 of its foreign currency. Add 1 of transfers and 2 that the statisticians missed, and you get plus 70.",
+     "do": [
+      {
+       "box": "fa",
+       "x": 430,
+       "y": 260,
+       "w": 310,
+       "h": 110,
+       "text": "Financing",
+       "size": 26,
+       "tone": "green",
+       "sub": "+25 +30 +9 +3 +1 +2 = +70"
+      }
+     ]
+    },
+    {
+     "say": "Minus 70 and plus 70. The two halves always sum to zero.",
+     "do": [
+      {
+       "note": "z",
+       "x": 585,
+       "y": 415,
+       "text": "−70 + 70 = 0",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Financed, not paid",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So a deficit is never a bill left unpaid. Every import was paid for on the day. The deficit means the country handed over assets or IOUs instead of goods.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a deficit is financed, not paid",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "icon": "s",
+       "name": "ship",
+       "x": 90,
+       "y": 90,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "goods in"
+      },
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 610,
+       "y": 90,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "IOUs out"
+      },
+      {
+       "arrow": [
+        "s",
+        "sc"
+       ],
+       "label": "paid with assets",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There is a second way to see the same number. The current account equals what a country saves, minus what it invests at home.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 270,
+       "size": 40,
+       "parts": [
+        [
+         "current account",
+         "ca",
+         "red"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "saving",
+         "s",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "investment",
+         "i",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Our invented country saved 380 and invested 450. 380 minus 450 is minus 70 again.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 330,
+       "text": "380 − 450 = −70",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That is why a deficit is not good or bad on sight. A growing economy that borrows to build factories runs one. So does a country that borrows to pay for a shopping spree.",
+     "do": [
+      {
+       "hide": "s"
+      },
+      {
+       "hide": "sc"
+      },
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 150,
+       "y": 90,
+       "s": 1.0,
+       "tone": "green",
+       "label": "borrow to build"
+      },
+      {
+       "icon": "p",
+       "name": "cash",
+       "x": 550,
+       "y": 90,
+       "s": 1.0,
+       "tone": "red",
+       "label": "borrow to spend"
+      }
+     ]
+    },
+    {
+     "say": "It also explains the phrase twin deficits. Government saving is part of the total. When a government borrows more and nobody else saves more, the gap with the rest of the world widens.",
+     "do": [
+      {
+       "note": "tw",
+       "x": 400,
+       "y": 400,
+       "text": "government borrows more → saving falls → deficit widens",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who finances it, and at what price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Add up every past deficit and you get a pile of claims held by foreigners. The books show it as the net international investment position: what the country owns abroad, minus what foreigners own in it, so a debtor's number is negative.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "who finances it, and at what price",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "ni",
+       "x": 200,
+       "y": 75,
+       "w": 400,
+       "h": 80,
+       "text": "Net international investment position",
+       "size": 20,
+       "tone": "blue",
+       "sub": "what you own abroad − what foreigners own here"
+      }
+     ]
+    },
+    {
+     "say": "A currency feels a deficit through one thing. Are foreigners willing to keep adding to that pile, and what price do they ask?",
+     "do": [
+      {
+       "pulse": "ni"
+      }
+     ]
+    },
+    {
+     "say": "The United States has it easy. In 2024 its deficit was 1.13 trillion dollars, and it owed the world a net 26 trillion. But the world wants dollars, so it borrows cheaply in its own money. That is called the exorbitant privilege.",
+     "speak": "The United States has it easy. In 2024 its deficit was one point one three trillion dollars, and it owed the world a net twenty-six trillion. But the world wants dollars, so it borrows cheaply in its own money. That is called the exorbitant privilege.",
+     "do": [
+      {
+       "box": "us",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 120,
+       "text": "The exorbitant privilege",
+       "size": 22,
+       "tone": "green",
+       "sub": "US 2024: deficit $1.13trn\nnet owed $26trn"
+      }
+     ]
+    },
+    {
+     "say": "A small country that borrows short-term in someone else's currency has it hard. If the lenders stop, the deficit has to close at once. Imports collapse, and usually the currency does too. Economists call that a sudden stop.",
+     "do": [
+      {
+       "box": "ss",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 120,
+       "text": "The sudden stop",
+       "size": 22,
+       "tone": "red",
+       "sub": "lenders stop →\nimports and currency fall"
+      }
+     ]
+    },
+    {
+     "say": "So the kind of money matters. A factory is slow to leave. A bank loan can leave in a week.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 345,
+       "text": "factory: slow to leave  ·  bank loan: gone in a week",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The trap is the sentence: it has a deficit, so its currency will fall. A deficit makes a currency vulnerable. It does not tell you when, or whether.",
+     "do": [
+      {
+       "note": "tr",
+       "x": 400,
+       "y": 405,
+       "text": "deficit = vulnerable, not a forecast",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Terms of trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second idea. The terms of trade are the price of what a country sells, divided by the price of what it buys, times a hundred.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "terms of trade",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "green"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 36,
+       "parts": [
+        [
+         "100 × ",
+         "h"
+        ],
+        [
+         "export prices",
+         "x",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "import prices",
+         "m",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If the index rises, each thing the country exports buys more imports. If it falls, the whole country has taken a pay cut.",
+     "do": [
+      {
+       "note": "up",
+       "x": 230,
+       "y": 185,
+       "text": "rises: exports buy more",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "green"
+      },
+      {
+       "note": "dn",
+       "x": 570,
+       "y": 185,
+       "text": "falls: a national pay cut",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Try one. Last year export prices stood at 120 and import prices at 105. 120 divided by 105, times a hundred, is about 114.",
+     "do": [
+      {
+       "box": "y0",
+       "x": 60,
+       "y": 225,
+       "w": 320,
+       "h": 100,
+       "text": "Last year",
+       "size": 24,
+       "tone": "blue",
+       "sub": "100 × 120 ÷ 105 ≈ 114"
+      }
+     ]
+    },
+    {
+     "say": "This year export prices fall to 90, and import prices rise to 108. What are the terms of trade now? Pause and work it out.",
+     "ask": {
+      "q": "Export prices fall to 90 and import prices rise to 108. What are the terms of trade now?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "y1",
+       "x": 420,
+       "y": 225,
+       "w": 320,
+       "h": 100,
+       "text": "This year",
+       "size": 24,
+       "tone": "amber",
+       "sub": "100 × 90 ÷ 108 = ?"
+      }
+     ]
+    },
+    {
+     "say": "90 divided by 108, times a hundred, is about 83. From 114 down to 83 is a fall of 27 percent.",
+     "do": [
+      {
+       "sub": "y1",
+       "text": "100 × 90 ÷ 108 ≈ 83"
+      },
+      {
+       "note": "f",
+       "x": 400,
+       "y": 370,
+       "text": "114 → 83: down 27%",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Nothing extra was shipped. Only the prices moved, and the country's export income dropped by a quarter.",
+     "do": [
+      {
+       "note": "f2",
+       "x": 400,
+       "y": 415,
+       "text": "same goods, a quarter less income",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Commodity currencies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "When one or two raw materials dominate a country's exports, a world price sets its terms of trade. Think of Australia and iron ore, Canada and Norway and oil, New Zealand and dairy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "commodity currencies",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 85,
+       "w": 170,
+       "h": 90,
+       "text": "Australia",
+       "size": 22,
+       "sub": "iron ore, coal"
+      },
+      {
+       "box": "c",
+       "x": 225,
+       "y": 85,
+       "w": 170,
+       "h": 90,
+       "text": "Canada",
+       "size": 22,
+       "sub": "oil"
+      },
+      {
+       "box": "n",
+       "x": 410,
+       "y": 85,
+       "w": 170,
+       "h": 90,
+       "text": "Norway",
+       "size": 22,
+       "sub": "oil, gas"
+      },
+      {
+       "box": "z",
+       "x": 595,
+       "y": 85,
+       "w": 170,
+       "h": 90,
+       "text": "New Zealand",
+       "size": 22,
+       "sub": "dairy"
+      }
+     ]
+    },
+    {
+     "say": "Two economists, Chen and Rogoff, tested this in 2003. For Australia and New Zealand, commodity prices had a strong and stable link to the currency's value after inflation. For Canada the link was weaker.",
+     "do": [
+      {
+       "pulse": "a"
+      },
+      {
+       "pulse": "z"
+      },
+      {
+       "note": "cr",
+       "x": 400,
+       "y": 215,
+       "text": "Chen & Rogoff 2003: strong for Australia and New Zealand, weaker for Canada",
+       "size": 19,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "There is a cost, called Dutch disease. A resource boom pushes the currency up, and that makes every other exporter in the country less competitive. Factories shrink while the mines grow.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "barrel",
+       "x": 120,
+       "y": 260,
+       "s": 0.9,
+       "tone": "amber",
+       "label": "boom"
+      },
+      {
+       "icon": "u",
+       "name": "up",
+       "x": 350,
+       "y": 260,
+       "s": 0.9,
+       "tone": "green",
+       "label": "currency up"
+      },
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 580,
+       "y": 260,
+       "s": 0.9,
+       "tone": "red",
+       "label": "factories shrink"
+      },
+      {
+       "arrow": [
+        "b",
+        "u"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "u",
+        "f"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The name comes from the Netherlands, after it found natural gas in 1959.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 425,
+       "text": "Dutch disease: the Netherlands, gas found in 1959",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: oil, 2014",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In June 2014 a barrel of Brent crude oil cost 115 dollars. By January 2015 it cost 45. That is a fall of 61 percent.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 20,
+       "w": 740,
+       "h": 250,
+       "title": "Brent crude, dollars a barrel",
+       "xd": [
+        0,
+        7.4
+       ],
+       "yd": [
+        30,
+        125
+       ],
+       "yt": [
+        [
+         40,
+         "40"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "Jun 2014"
+        ],
+        [
+         3.4,
+         "Oct"
+        ],
+        [
+         5.3,
+         "Dec"
+        ],
+        [
+         6.8,
+         "Jan 2015"
+        ]
+       ],
+       "pl": 48,
+       "pr": 28
+      },
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         115.19
+        ],
+        [
+         0.4,
+         111.03
+        ],
+        [
+         1.4,
+         104
+        ],
+        [
+         2.4,
+         101
+        ],
+        [
+         3.4,
+         94
+        ],
+        [
+         4.4,
+         85
+        ],
+        [
+         5.25,
+         77.39
+        ],
+        [
+         5.3,
+         71.89
+        ],
+        [
+         6.4,
+         55.27
+        ],
+        [
+         6.6,
+         49.06
+        ],
+        [
+         6.8,
+         45.13
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        0,
+        115.19
+       ],
+       "text": "$115",
+       "tone": "amber",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start"
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        6.8,
+        45.13
+       ],
+       "text": "$45",
+       "tone": "red",
+       "dx": -12,
+       "dy": -14,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "For oil exporters that was a pay cut, and their central banks answered. Norway cut its interest rate in December. Russia raised its rate to 17 percent to stop money leaving.",
+     "do": [
+      {
+       "chip": "no",
+       "x": 60,
+       "y": 290,
+       "text": "Norway: cuts to 1.25%, 11 Dec",
+       "tone": "blue"
+      },
+      {
+       "chip": "ru",
+       "x": 420,
+       "y": 290,
+       "text": "Russia: hikes to 17%, 16 Dec",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the 21st of January 2015 the Bank of Canada cut its rate, which almost nobody expected. The Canadian dollar fell more than 2 percent against the US dollar that day.",
+     "do": [
+      {
+       "chip": "ca",
+       "x": 60,
+       "y": 335,
+       "text": "Canada: surprise cut to 0.75%, 21 Jan",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Over the seven months the Canadian dollar lost about 15 percent against the US dollar, and the Norwegian krone 21 percent.",
+     "speak": "Over the seven months the Canadian dollar lost about fifteen percent against the US dollar, and the Norwegian krone twenty-one percent.",
+     "do": [
+      {
+       "note": "r1",
+       "x": 230,
+       "y": 400,
+       "text": "Canadian dollar −14.8%",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r2",
+       "x": 570,
+       "y": 400,
+       "text": "Norwegian krone −21.0%",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here is the catch. Over the same months the euro lost 17 percent against the dollar, and the euro area buys its oil. What does that tell you? Pause and think.",
+     "ask": {
+      "q": "The euro, an oil importer, fell 17% against the dollar over the same months. What does that tell you about the Canadian dollar's 15%?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "r3",
+       "x": 400,
+       "y": 435,
+       "text": "euro −17.1%  (an oil importer)",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The dollar was rising against everything. So most of Canada's fall cannot be pinned on oil. The oil effect is in the gap between currencies, like the krone falling further than the euro.",
+     "do": [
+      {
+       "pulse": "r3"
+      },
+      {
+       "pulse": "r2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A slow backdrop, not a timing tool",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That catch is the general rule. In 1983 two economists, Meese and Rogoff, tested the best exchange rate models of their day. Out to a year ahead, none of them beat the simplest forecast of all: the rate stays where it is.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a slow backdrop, not a timing tool",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "red"
+      },
+      {
+       "box": "mr",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "Meese & Rogoff, 1983",
+       "size": 22,
+       "tone": "red",
+       "sub": "up to a year ahead:\nnothing beat \"no change\""
+      }
+     ]
+    },
+    {
+     "say": "The evidence for these forces is at longer horizons. In 2007 Gourinchas and Rey found that America's external imbalances did help predict the dollar, from a quarter ahead out to several years.",
+     "do": [
+      {
+       "box": "gr",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "Gourinchas & Rey, 2007",
+       "size": 22,
+       "tone": "green",
+       "sub": "a quarter to several years:\nimbalances helped"
+      }
+     ]
+    },
+    {
+     "say": "Our own test of this came out underpowered, which means too small to tell. Adding oil explained more of the Canadian dollar's same-day moves on unseen days, by 3.8 points against a bar of 2.0, with a range from 1.2 to 6.3. But the gain was 6.5 in 2017 to 2021, and only 0.4 since 2022.",
+     "speak": "Our own test of this came out underpowered, which means too small to tell. Adding oil explained more of the Canadian dollar's same-day moves on unseen days, by three point eight points against a bar of two point nought, with a range from one point two to six point three. But the gain was six point five in 2017 to 2021, and only nought point four since 2022.",
+     "do": [
+      {
+       "note": "dk",
+       "x": 400,
+       "y": 225,
+       "text": "our test (market-drivers): UNDERPOWERED · USD/CAD +3.8 [+1.2, +6.3], bar +2.0",
+       "size": 17,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So how do people use it? As a map of which currencies are vulnerable when confidence turns. As a slow input to fair value. And through the central bank, which is the fast channel.",
+     "do": [
+      {
+       "chip": "u1",
+       "x": 50,
+       "y": 265,
+       "text": "a map of vulnerability",
+       "tone": "blue"
+      },
+      {
+       "chip": "u2",
+       "x": 300,
+       "y": 265,
+       "text": "a slow fair-value input",
+       "tone": "green"
+      },
+      {
+       "chip": "u3",
+       "x": 555,
+       "y": 265,
+       "text": "the central bank",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Recap. The balance of payments always sums to zero, so a deficit is financed, not paid. What matters is who finances it, and at what price.",
+     "do": [
+      {
+       "note": "k1",
+       "x": 400,
+       "y": 335,
+       "text": "1. financed, not paid: who, and at what price?",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The terms of trade are export prices over import prices, and a fall is a national pay cut. None of it times a trade. Next comes real yields: the price that lenders ask.",
+     "do": [
+      {
+       "note": "k2",
+       "x": 400,
+       "y": 380,
+       "text": "2. terms of trade fall = a national pay cut",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      },
+      {
+       "note": "k3",
+       "x": 400,
+       "y": 425,
+       "text": "3. years, not weeks",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

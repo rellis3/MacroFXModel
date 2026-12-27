@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cross-Currency Basis — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Macro &amp; FX Theory / Cross-Currency Basis</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Macro &amp; FX Theory · Lesson 10 of 10</div>
+  <h1 class="tl-title">The Cross-Currency Basis</h1>
+  <p class="tl-dek">The extra price the world pays to borrow dollars through the currency market, why it stopped being zero in 2007, and what it does to the yield a foreign investor really earns on a US bond.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — a description of what dollar funding costs, not a signal for where a currency goes</span>
+    <span>~17 min read</span>
+    <span>Prereqs: <a href="interest-rate-parity.html">Interest Rate Parity</a>, <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>, <a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a>, <a href="shadow-banking-repo-chain.html">Shadow Banking &amp; the Repo Chain</a> (helpful)</span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="cross-currency-basis-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=cross-currency-basis">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 12 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li>An <strong>FX swap</strong> is a loan of one currency secured by another: hand over euros for dollars today, and reverse it later at a rate fixed today.</li>
+      <li>The swap has a dollar interest rate hidden inside it, the <strong>synthetic dollar rate</strong>. The <strong>basis</strong> is the direct dollar rate minus that synthetic rate, so a <strong>negative basis means dollars cost extra through the swap</strong>.</li>
+      <li>Worked example: spot 1.1000, three-month forward 1.1060, dollars at 5.00%, euros at 3.00%. The swap's dollar rate is 5.20%, so the basis is about <strong>−20bp</strong>: $49,545 extra per quarter on $100 million.</li>
+      <li>Before 2007 the basis sat near zero because banks arbitraged it away (<a href="interest-rate-parity.html">covered interest parity</a>). Since then the arbitrage has cost banks scarce balance sheet, so the gap stays open and jumps at quarter-ends.</li>
+      <li>A foreign buyer of US bonds who hedges the currency pays the rate gap <em>and</em> the basis. With dollars at 4.30%, yen at 0.50% and a −30bp basis, a 4.20% Treasury yields a yen investor about <strong>0.10%</strong> after hedging.</li>
+      <li><strong>Real-world episode:</strong> in March 2020 the euro and yen basis widened several-fold in days. The Federal Reserve made its swap lines cheaper on 15 March and wider on 19 March, other central banks drew $448.9 billion by 27 May, and the gap closed.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two routes to borrow one hundred million dollars for three months. The top route borrows dollars directly at 5.00 percent. The bottom route borrows euros at 3.00 percent and swaps them into dollars through an FX swap, which works out at 5.20 percent. The gap between the two routes, minus 20 basis points, is the cross-currency basis.">
+      <rect class="tlp-box" x="20" y="90" width="120" height="60" rx="6"/>
+      <text class="tlp-text" x="80" y="116" text-anchor="middle" font-size="14" font-weight="700">A bank that</text>
+      <text class="tlp-text" x="80" y="134" text-anchor="middle" font-size="14" font-weight="700">needs dollars</text>
+      <line class="tlp-line blue thick" x1="140" y1="105" x2="250" y2="50"/>
+      <line class="tlp-line amber thick" x1="140" y1="135" x2="250" y2="190"/>
+      <rect class="tlp-box green" x="250" y="22" width="200" height="56" rx="6" opacity=".35"/>
+      <text class="tlp-blue" x="350" y="45" text-anchor="middle" font-size="14" font-weight="700">Route 1: borrow dollars</text>
+      <text class="tlp-text2" x="350" y="65" text-anchor="middle" font-size="13">directly, at 5.00%</text>
+      <rect class="tlp-box red" x="250" y="162" width="200" height="56" rx="6" opacity=".35"/>
+      <text class="tlp-amber" x="350" y="185" text-anchor="middle" font-size="14" font-weight="700">Route 2: borrow euros,</text>
+      <text class="tlp-text2" x="350" y="205" text-anchor="middle" font-size="13">swap them: costs 5.20%</text>
+      <line class="tlp-line dash" x1="350" y1="80" x2="350" y2="160"/>
+      <text class="tlp-red" x="362" y="116" font-size="13" font-weight="700">the gap is the basis:</text>
+      <text class="tlp-red" x="362" y="136" font-size="13" font-weight="700">5.00 − 5.20 = −0.20%</text>
+      <line class="tlp-line blue thick" x1="450" y1="50" x2="520" y2="105"/>
+      <line class="tlp-line amber thick" x1="450" y1="190" x2="520" y2="135"/>
+      <text class="tlp-text" x="555" y="116" text-anchor="middle" font-size="14" font-weight="700">$100m for</text>
+      <text class="tlp-text" x="555" y="134" text-anchor="middle" font-size="14" font-weight="700">3 months</text>
+    </svg>
+    <figcaption>Both routes end with the same dollars for the same three months. In a textbook they would cost the same. Since 2007 the swap route has usually cost more, and that gap is the cross-currency basis.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A builder and a rates trader talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Builder">I keep seeing "the basis" in research notes about dollar funding. What is it?</p>
+      <p data-who="Trader">Start with who needs dollars. A Japanese insurer buying US bonds, or a European bank making dollar loans. They hold yen or euros, so they swap for dollars. Hand over euros today, get dollars today, and agree now on the rate to reverse it in three months. That is an FX swap: a dollar loan with your euros as the security.</p>
+      <p data-who="Builder">Where is the interest?</p>
+      <p data-who="Trader">Hidden in the two exchange rates. You get one point one zero dollars per euro today, and pay one point one zero six to get each euro back. Work that through and you have paid a dollar interest rate of five point two percent.</p>
+      <p data-who="Builder">And borrowing dollars directly?</p>
+      <p data-who="Trader">Five percent. The gap is the basis. We write it as direct minus swap, so it is minus twenty basis points. Negative means dollars cost extra through the swap.</p>
+      <p data-who="Builder">Why doesn't someone arbitrage that away? Borrow at five, lend at five point two.</p>
+      <p data-who="Trader">Before 2007 banks did exactly that, and the gap was close to zero. Now every loan a bank makes needs capital behind it, even a safe one, and a fifth of a percent isn't worth it. So the gap stays.</p>
+      <p data-who="Builder">Who feels it?</p>
+      <p data-who="Trader">Anyone who buys US assets and hedges the currency. A yen investor pays the gap between dollar and yen rates, plus the basis. A Treasury yielding four point two percent can come out near zero after the hedge.</p>
+      <p data-who="Builder">And when it blows out?</p>
+      <p data-who="Trader">March 2020. Everyone wanted dollars at once and the basis widened several times over in days. The Federal Reserve lent other central banks nearly four hundred and fifty billion dollars through swap lines, and the gap closed.</p>
+      <p data-who="Builder">So it's a stress gauge.</p>
+      <p data-who="Trader">It is a price of dollars. It also jumps at every quarter-end, so compare a reading with the same date in other years before calling it stress.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Most of the world's trade, commodity pricing and cross-border lending is in dollars, but most of the world's
+    savings are not. Banks, insurers and pension funds outside the United States hold euros, yen or francs and need
+    dollars for months or years at a time. They get most of them through the currency market. FX swaps were 51% of
+    the $7.5 trillion traded in currencies each day in April 2022, more than spot trading (BIS Triennial Survey).
+  </p>
+  <p>
+    The cross-currency basis is the price tag on that route: what dollars cost when you swap another currency
+    for them, compared with borrowing them outright. It decides whether a Japanese insurer earns anything on a
+    hedged US Treasury, and it is where a shortage of dollars shows up first.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A pawnbroker who lends dollars against euros</h3>
+    <p>
+      Picture a pawnbroker who lends dollars. You hand over your euros as security, walk out with dollars, and
+      agree today on what you will pay to get the euros back in three months. Both ends are fixed on day one, so
+      nobody is betting on the exchange rate.
+    </p>
+    <p style="margin-bottom:0">
+      The charge is built into the buy-back price. If it matches the interest on an ordinary dollar loan, the
+      basis is zero. If the pawnbroker charges more, because many people want dollars and few have them to lend,
+      the extra is the basis.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>The mechanics, step by step</h2>
+  <p>
+    <strong>An FX swap has two legs.</strong> Today you sell euros for dollars at the spot rate \(S\). At the same
+    moment you agree to buy the euros back on a fixed later date at the forward rate \(F\). It is a spot trade and
+    a forward trade done as one deal, usually for a week to a year.
+  </p>
+  <p>
+    <strong>A cross-currency basis swap is the long-dated version</strong>, for one to thirty years. The two sides
+    exchange principal at the start, pay each other floating interest every quarter (the overnight dollar rate one
+    way, the overnight euro rate plus a spread the other), and hand the principal back at the end at the original
+    exchange rate. That spread is the basis, quoted directly. At −20bp, the
+    side that handed over euros to get dollars receives 20bp less on those euros than the market rate.
+  </p>
+  <p>
+    Why the two routes should cost the same is covered interest parity, derived in
+    <a href="interest-rate-parity.html">Interest Rate Parity</a>. This lesson starts where that one stops: with
+    the forward the market actually quotes.
+  </p>
+
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">Finding the dollar interest rate hidden inside an FX swap</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{1 + r_f\,\tau} \]</div>
+      <p>Borrow one euro for a fraction \(\tau\) of a year at the euro rate \(r_f\). At the end you owe \(1 + r_f\tau\) euros.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{S}\ \text{dollars today} \quad\text{for}\quad \color{#fbbf24}{F}\,(1 + r_f\,\tau)\ \text{dollars later} \]</div>
+      <p>Sell the euro at spot and you hold \(S\) dollars today. Buy back the euros you will owe at the forward rate, and you must pay \(F(1 + r_f\tau)\) dollars at the end.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ 1 + \color{#fbbf24}{r_{syn}}\,\tau = \frac{F}{S}\,(1 + r_f\,\tau) \]</div>
+      <p>Dollars in today, more dollars out later: that is a dollar loan. The interest rate on it is the synthetic dollar rate, \(r_{syn}\).</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{b = r_{\$} - r_{syn}} \]</div>
+      <p>The basis compares the two routes: the direct dollar rate minus the synthetic one. With \(S = 1.1000\), \(F = 1.1060\), \(r_f = 3\%\) and \(r_\$ = 5\%\) over three months, \(r_{syn} = 5.20\%\) and \(b \approx -0.20\%\).</p>
+    </div>
+  </div>
+
+  <div class="tl-math">\[ r_{syn} = \frac{1}{\tau}\left[\frac{F}{S}\,(1 + r_f\,\tau) - 1\right], \qquad b = r_{\$} - r_{syn} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>r_syn</code><span>the dollar rate you pay by swapping: the synthetic dollar rate</span></div>
+    <div class="tl-eq-chip c2"><code>F / S</code><span>forward over spot: what the swap charges to reverse the exchange</span></div>
+    <div class="tl-eq-chip c3"><code>r_f</code><span>the interest rate on the other currency (euros here)</span></div>
+    <div class="tl-eq-chip c4"><code>b</code><span>the basis: direct dollar rate minus synthetic dollar rate</span></div>
+  </div>
+
+  <div class="tl-formula-parts">
+    <div class="tl-fp blue">
+      <div class="tl-fp-term">r<sub>$</sub></div>
+      <div class="tl-fp-name">Direct route</div>
+      <div class="tl-fp-desc">What a plain dollar loan costs for the same period</div>
+    </div>
+    <div class="tl-fp amber">
+      <div class="tl-fp-term">r<sub>syn</sub></div>
+      <div class="tl-fp-name">Swap route</div>
+      <div class="tl-fp-desc">What dollars cost when you borrow another currency and swap it</div>
+    </div>
+    <div class="tl-fp purple">
+      <div class="tl-fp-term">b</div>
+      <div class="tl-fp-name">The basis</div>
+      <div class="tl-fp-desc">Direct minus swap. Zero in the textbook; usually negative since 2007</div>
+    </div>
+  </div>
+
+  <div class="tl-symbols">
+    <table>
+      <tr><td>\(S\)</td><td>Spot exchange rate, in dollars per one unit of the other currency (1.1000 dollars per euro).</td></tr>
+      <tr><td>\(F\)</td><td>Forward exchange rate agreed today for the end date, quoted the same way.</td></tr>
+      <tr><td>\(\tau\)</td><td>Length of the swap as a fraction of a year. Three months is 0.25. (Real markets count exact days; the lesson rounds.)</td></tr>
+      <tr><td>\(r_\$\)</td><td>The direct dollar interest rate for that period, as a yearly rate.</td></tr>
+      <tr><td>\(r_f\)</td><td>The other currency's interest rate for that period.</td></tr>
+      <tr><td>\(r_{syn}\)</td><td>The synthetic dollar rate: the dollar interest rate implied by the swap.</td></tr>
+      <tr><td>\(b\)</td><td>The cross-currency basis, usually quoted in basis points (1bp = 0.01%).</td></tr>
+    </table>
+  </div>
+
+  <div class="tl-solid red">
+    <strong>The sign, stated once.</strong> In this lesson \(b = r_\$ - r_{syn}\). A <em>negative</em> basis means the
+    swap route is dearer: dollars cost extra. "The basis widened" means it became more negative. This matches the
+    market's quotes and the research cited below.
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You can rent a bike from the shop for £5. Or you can lend your friend your scooter and borrow his bike, and he asks for £5.20 on top. Same bike, same afternoon. The extra 20p is the basis. It exists because lots of children want bikes and not many have one to lend.</p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative prices)</div>
+    <h3>A European bank needs $100 million for three months</h3>
+    <p>
+      Spot is 1.1000 dollars per euro. The three-month forward is 1.1060. Three-month dollars cost 5.00% a year and
+      three-month euros 3.00%.
+    </p>
+    <p>
+      <strong>Route 1, direct.</strong> Borrow $100,000,000 at 5.00% for a quarter. Repay
+      \(100{,}000{,}000 \times (1 + 0.05 \times 0.25) = \$101{,}250{,}000\).
+    </p>
+    <p>
+      <strong>Route 2, through the swap.</strong> Borrow €90,909,090.91 at 3.00% (that is $100 million ÷ 1.1000).
+      Sell the euros at spot for $100,000,000. In three months the bank owes
+      \(90{,}909{,}090.91 \times 1.0075 = €91{,}590{,}909.09\), which it has already agreed to buy at 1.1060:
+    </p>
+    <div class="tl-math">\[ 91{,}590{,}909.09 \times 1.1060 = \$101{,}299{,}545.45 \]</div>
+    <div class="tl-eq-break">
+      <div class="tl-eq-chip c2"><code>€91.59m</code><span>euros owed at the end: principal plus a quarter's interest at 3%</span></div>
+      <div class="tl-eq-chip c3"><code>1.1060</code><span>the forward rate, fixed on day one</span></div>
+      <div class="tl-eq-chip c1"><code>$101.30m</code><span>dollars paid to finish the swap</span></div>
+    </div>
+    <p>
+      The swap route turned $100,000,000 into a debt of $101,299,545.45: interest of 1.2995% for the quarter, or
+      \(1.2995\% \times 4 = 5.198\%\) a year. That is the synthetic dollar rate.
+    </p>
+    <div class="tl-math">\[ b = 5.000\% - 5.198\% = -0.198\% \approx -20\text{bp} \]</div>
+    <div class="tl-eq-break">
+      <div class="tl-eq-chip c1"><code>5.000%</code><span>direct dollar rate</span></div>
+      <div class="tl-eq-chip c2"><code>5.198%</code><span>synthetic dollar rate from the swap</span></div>
+      <div class="tl-eq-chip c4"><code>−20bp</code><span>the basis: dollars cost 0.20% a year more via the swap</span></div>
+    </div>
+    <p style="margin-bottom:0">
+      In money: \(101{,}299{,}545.45 - 101{,}250{,}000 = \$49{,}545.45\) extra for the quarter. If the forward had
+      been 1.10546, the rate covered parity predicts, the two routes would have cost the same and the basis would be zero.
+    </p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Recompute the synthetic dollar rate and the basis</h3>
+    <p>Starts on the worked example's numbers. Edit any field and the result recalculates.</p>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Spot S</span></div>
+        <input type="number" id="ccb-s" class="tl-scratch-input" value="1.1000" step="0.0001" min="0">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Forward F</span></div>
+        <input type="number" id="ccb-f" class="tl-scratch-input" value="1.1060" step="0.0001" min="0">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Dollar rate (%)</span></div>
+        <input type="number" id="ccb-rd" class="tl-scratch-input" value="5" step="0.05">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Other rate (%)</span></div>
+        <input type="number" id="ccb-rf" class="tl-scratch-input" value="3" step="0.05">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Months</span></div>
+        <input type="number" id="ccb-m" class="tl-scratch-input" value="3" step="1" min="1" max="12">
+      </div>
+    </div>
+    <div class="tl-readout tl-scratch-readout">
+      Synthetic dollar rate = <b id="ccb-syn">5.198%</b>&emsp;Basis = <b id="ccb-b">−19.8 bp</b>
+    </div>
+    <div class="tl-readout">
+      Extra cost on $100 million over the period: <b id="ccb-extra">$49,545</b>
+      <span id="ccb-note" class="tl-scratch-note"></span>
+    </div>
+    <button type="button" id="ccb-reset" class="tl-scratch-reset-btn">Reset to worked-example numbers</button>
+  </div>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>Three-month swaps, so \(\tau = 0.25\). Rates in percent, the basis in basis points with its sign.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>Spot 1.2500, forward 1.2560, other rate 2.80%, dollar rate 4.50%. \(F/S = 1.0048\). Multiply by \(1 + 0.028 \times 0.25 = 1.0070\) to get 1.011834. Subtract 1 and multiply by 4: \(r_{syn} = 4.733\%\). The basis is \(4.500 - 4.733 =\) <span class="tl-blank" data-answer="-23.3" data-tol="0.6" data-unit="bp"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>Spot 1.0800, forward 1.0868, other rate 2.90%, dollar rate 5.20%. \(F/S = 1.006296\). The synthetic dollar rate is <span class="tl-blank" data-answer="5.437" data-tol="0.01" data-unit="%"></span> and the basis is <span class="tl-blank" data-answer="-23.7" data-tol="0.6" data-unit="bp"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>Spot 1.3000, forward 1.3040, other rate 3.00%, dollar rate 4.00%. Synthetic dollar rate <span class="tl-blank" data-answer="4.24" data-tol="0.01" data-unit="%"></span>; basis <span class="tl-blank" data-answer="-24" data-tol="0.6" data-unit="bp"></span>.</p>
+    </div>
+  </div>
+
+  <h3>From the basis to a hedged yield</h3>
+  <p>
+    A foreign investor who buys a US bond without wanting currency risk hedges by rolling FX swaps. Each roll
+    costs the synthetic dollar rate and earns the home rate, so the yearly hedging cost is the rate gap, plus the
+    basis when it is negative:
+  </p>
+  <div class="tl-math">\[ \text{hedge cost} = (r_{\$} - r_f) - b, \qquad y_{hedged} \approx y_{US} - (r_{\$} - r_f) + b \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>y_US</code><span>the yield on the US bond</span></div>
+    <div class="tl-eq-chip c2"><code>r_$ − r_f</code><span>the short-rate gap between dollars and the home currency</span></div>
+    <div class="tl-eq-chip c4"><code>b</code><span>the basis: negative, so it lowers the hedged yield further</span></div>
+    <div class="tl-eq-chip c3"><code>y_hedged</code><span>what the investor earns in home currency after the hedge</span></div>
+  </div>
+  <p>
+    The approximation ignores compounding and assumes each renewal costs what today's does. It will not: the
+    bond's yield is fixed for ten years and the hedge cost resets every quarter.
+  </p>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario (illustrative numbers)</div>
+    <h3>A Tokyo life insurer looks at a 4.20% Treasury</h3>
+    <p>
+      The insurer can buy a 10-year Japanese government bond at 1.50% or a 10-year US Treasury at 4.20%. Its
+      liabilities are in yen, so it hedges. Three-month dollars cost 4.30%, three-month yen 0.50%, and the
+      three-month dollar-yen basis is −30bp.
+    </p>
+    <p>
+      Hedge cost: \((4.30 - 0.50) - (-0.30) = 3.80 + 0.30 = 4.10\%\) a year. Hedged yield:
+      \(4.20 - 4.10 = 0.10\%\). The Treasury that looked 2.70 points better than the home bond is 1.40 points
+      <em>worse</em> once hedged. Of the 4.10% cost, 3.80 is the rate gap and 0.30 is the basis.
+    </p>
+    <p style="margin-bottom:0">
+      The insurer's real choices are the home bond, the Treasury unhedged with the currency risk, or riskier
+      dollar credit to earn back the hedge cost. Hedging costs, not only bond yields, drive what foreign investors buy.
+    </p>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">What a 4.20% Treasury earns after the currency hedge</div>
+    <div class="tl-predict" data-answer="0.4" data-tol="0.06" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> The chart starts on the insurer's numbers: dollars 4.30%, yen 0.50%, basis −30bp, hedged yield 0.10%. If the basis closed to zero and nothing else moved, what would the hedged yield be? Lock in a guess, then drag the basis slider to 0.</div>
+      <div class="tl-predict-reveal"><p><strong>0.40%.</strong> The basis took 0.30 points; removing it gives them back. The hedged Treasury still earns far less than the 1.50% home bond, because the rate gap takes 3.80 points. The basis is the smaller part of the hedge cost in normal times and the part that moves fastest in a squeeze.</p></div>
+    </div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Waterfall chart. The first bar is the US Treasury yield of 4.20 percent. The second bar subtracts the gap between the dollar and home short rates. The third bar subtracts the basis. The fourth bar is the hedged yield that is left. A dashed line marks the 1.50 percent yield on the investor's home bond.">
+      <line x1="60" y1="20" x2="60" y2="280" style="stroke:var(--border)"/>
+      <line id="ccb-zero" x1="60" y1="150" x2="610" y2="150" style="stroke:var(--text3)"/>
+      <text x="52" y="154" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">0%</text>
+      <text x="52" y="94" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">4%</text>
+      <text x="52" y="34" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">8%</text>
+      <text x="52" y="214" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">−4%</text>
+      <line id="ccb-home" x1="60" y1="127.5" x2="610" y2="127.5" style="stroke:var(--text2);stroke-dasharray:4,4"/>
+      <text id="ccb-home-t" x="606" y="122" text-anchor="end" fill="var(--text2)" font-size="10.5" font-family="'DM Mono',monospace">home bond 1.50%</text>
+      <rect id="ccb-bar1" x="90" y="87" width="80" height="63" style="fill:var(--blue);opacity:.75"/>
+      <rect id="ccb-bar2" x="220" y="87" width="80" height="57" style="fill:var(--red);opacity:.75"/>
+      <rect id="ccb-bar3" x="350" y="144" width="80" height="4.5" style="fill:var(--amber);opacity:.9"/>
+      <rect id="ccb-bar4" x="480" y="148.5" width="80" height="1.5" style="fill:var(--purple);opacity:.85"/>
+      <text id="ccb-l1" x="130" y="80" text-anchor="middle" fill="var(--blue)" font-size="11.5" font-family="'DM Mono',monospace">4.20%</text>
+      <text id="ccb-l2" x="260" y="80" text-anchor="middle" fill="var(--red)" font-size="11.5" font-family="'DM Mono',monospace">−3.80</text>
+      <text id="ccb-l3" x="390" y="137" text-anchor="middle" fill="var(--amber)" font-size="11.5" font-family="'DM Mono',monospace">−0.30</text>
+      <text id="ccb-l4" x="520" y="141" text-anchor="middle" fill="var(--purple)" font-size="11.5" font-family="'DM Mono',monospace">0.10%</text>
+      <text x="130" y="296" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">Treasury yield</text>
+      <text x="260" y="296" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">rate gap</text>
+      <text x="390" y="296" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">basis</text>
+      <text x="520" y="296" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">hedged yield</text>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>3-month dollar rate</span><span class="tl-live" id="ccb-us-val">4.30%</span></div>
+        <input type="range" id="ccb-us" min="0" max="6" step="0.05" value="4.3">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>3-month home-currency rate</span><span class="tl-live" id="ccb-fx-val">0.50%</span></div>
+        <input type="range" id="ccb-fx" min="-0.5" max="4" step="0.05" value="0.5">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Basis</span><span class="tl-live" id="ccb-bs-val">−30 bp</span></div>
+        <input type="range" id="ccb-bs" min="-150" max="20" step="5" value="-30">
+      </div>
+    </div>
+    <div class="tl-readout">
+      Synthetic dollar cost = <b id="ccb-o-syn">4.60%</b> · Hedge cost = <b id="ccb-o-cost">4.10%</b> · Hedged yield = <b id="ccb-o-hy">0.10%</b> · Pickup over the home bond = <b id="ccb-o-pick">−1.40</b> points
+    </div>
+    <div class="tl-hint">The Treasury yield (4.20%) and the home bond yield (1.50%) are held fixed. Push the basis to −120bp to see a squeeze: the hedged yield goes below zero.</div>
+    <div class="tl-chart-caption">
+      The red bar is the rate gap, which central banks set. The amber bar is the basis, which the swap market
+      sets. Together they are the hedge cost. The pickup turns positive only when the rate gap is small.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var us = document.getElementById('ccb-us');
+    if (!us) return;
+    var fx = document.getElementById('ccb-fx'), bs = document.getElementById('ccb-bs');
+    var Y_US = 4.20, Y_HOME = 1.50;         // fixed bond yields, percent
+    var Y0 = 150, PX = 15;                  // 0% sits at y=150; 15px per percentage point
+    function g(id){ return document.getElementById(id); }
+    function yOf(v){ return Y0 - PX * v; }
+    function sgn(v, dp){ return (v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(dp); }
+    function bar(id, a, b){               // a rect spanning values a..b
+      var top = Math.min(yOf(a), yOf(b)), h = Math.max(1.5, Math.abs(yOf(a) - yOf(b)));
+      g(id).setAttribute('y', top.toFixed(1)); g(id).setAttribute('height', h.toFixed(1));
+      return top;
+    }
+    function update(){
+      var rd = parseFloat(us.value), rf = parseFloat(fx.value), bbp = parseFloat(bs.value), b = bbp / 100;
+      var gap = rd - rf;                    // short-rate gap
+      var syn = rd - b;                     // synthetic dollar cost
+      var cost = gap - b;                   // hedge cost = (r$ - rf) - b
+      var hy = Y_US - cost;                 // hedged yield
+      var pick = hy - Y_HOME;
+      g('ccb-us-val').textContent = rd.toFixed(2) + '%';
+      g('ccb-fx-val').textContent = sgn(rf, 2) + '%';
+      g('ccb-bs-val').textContent = (bbp > 0 ? '+' : '') + sgn(bbp, 0) + ' bp';
+      g('ccb-o-syn').textContent = syn.toFixed(2) + '%';
+      g('ccb-o-cost').textContent = sgn(cost, 2) + '%';
+      g('ccb-o-hy').textContent = sgn(hy, 2) + '%';
+      g('ccb-o-pick').textContent = (pick > 0 ? '+' : '') + sgn(pick, 2);
+      var t1 = bar('ccb-bar1', 0, Y_US);
+      var t2 = bar('ccb-bar2', Y_US, Y_US - gap);
+      var t3 = bar('ccb-bar3', Y_US - gap, Y_US - gap + b);
+      var t4 = bar('ccb-bar4', 0, hy);
+      g('ccb-bar2').style.fill = gap >= 0 ? 'var(--red)' : 'var(--green)';
+      g('ccb-bar3').style.fill = b <= 0 ? 'var(--amber)' : 'var(--green)';
+      g('ccb-bar4').style.fill = hy >= Y_HOME ? 'var(--green)' : 'var(--purple)';
+      g('ccb-l4').setAttribute('fill', hy >= Y_HOME ? 'var(--green)' : 'var(--purple)');
+      g('ccb-l1').setAttribute('y', (t1 - 7).toFixed(1));
+      g('ccb-l2').setAttribute('y', (t2 - 7).toFixed(1));
+      g('ccb-l3').setAttribute('y', (t3 - 7).toFixed(1));
+      g('ccb-l4').setAttribute('y', (t4 - 7).toFixed(1));
+      g('ccb-l2').textContent = (gap > 0 ? '\u2212' : '+') + Math.abs(gap).toFixed(2);
+      g('ccb-l3').textContent = (b > 0 ? '+' : '\u2212') + Math.abs(b).toFixed(2);
+      g('ccb-l4').textContent = sgn(hy, 2) + '%';
+    }
+    [us, fx, bs].forEach(function(el){ el.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Why it was zero before 2007 and has not been since</h2>
+  <p>
+    A −20bp basis looks like free money: borrow dollars at 5.00% and lend them through the swap at 5.20%, with no
+    currency risk. Before 2007 banks did this in size, and the basis in major currencies stayed within a few basis
+    points of zero. Three things changed.
+  </p>
+  <p>
+    <strong>The trade uses balance sheet, and balance sheet now has a price.</strong> After the 2008 crisis, rules such as the leverage
+    ratio made banks hold capital against every asset, however safe, and this trade needs large sums for a thin margin. Du, Tepper &amp; Verdelhan (2018) showed that
+    the basis stayed open through calm markets long after the crisis, and that credit risk and trading costs do not
+    explain it. It is the price of the balance sheet needed to close it.
+  </p>
+  <p>
+    <strong>It jumps at quarter-ends.</strong> Many banks outside the US report their leverage ratio from a
+    snapshot taken on the last day of the quarter. Lending dollars across that date costs them more, so they lend
+    less, and swaps that span it get dearer. The same paper found that one-week and one-month contracts crossing a
+    quarter-end have shown sharp extra widening since 2015. That is the calendar, not a crisis
+    (<a href="reading-macro-research.html">Reading Macro Research</a> explains why such a reading needs that date's own baseline).
+  </p>
+  <p>
+    <strong>The demand for hedges is large and one-sided.</strong> Borio, McCauley, McGuire &amp; Sushko (2016)
+    tied the basis to how many dollars each currency area needs to hedge, set against limited arbitrage capacity.
+    They put Japan's dollar hedging needs at over $1.2 trillion in 2015. Avdjiev, Du, Koch &amp; Shin (2019)
+    added that the basis widens when the dollar strengthens, because a stronger dollar goes with banks having less
+    room to lend.
+  </p>
+
+  <div class="tl-compare">
+    <div class="tl-compare-card amber">
+      <h4>Who needs dollars through swaps</h4>
+      <p>Japanese life insurers and pension funds hedging US bonds. Japanese and European banks funding dollar loans without dollar deposits. They pay the basis.</p>
+    </div>
+    <div class="tl-compare-card blue">
+      <h4>Who supplies them</h4>
+      <p>Global banks with cheap dollars and spare balance sheet. Reserve managers and other investors with dollars to lend. Borrowers who issue dollar bonds and swap the proceeds home. They earn the basis.</p>
+    </div>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>There used to be a helpful shopkeeper who would lend bikes all day for a penny of profit, so the price never drifted. Then a rule said he needs a bigger garage for every bike he lends. A penny is no longer worth it, so he lends fewer, and on the day the inspector visits he lends almost none. The price of borrowing a bike goes up and stays up.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>It actually happened: March 2020</h2>
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>The world wanted dollars in the same week</h3>
+    <p>
+      In mid-March 2020, as the pandemic shut economies down, companies drew on dollar credit lines, investors
+      sold whatever they could for cash, and lenders of dollars pulled back. Borrowers outside the US who rolled
+      their swaps every week or month found the price jumping. On approximate readings of the
+      published charts, the three-month basis went beyond −80bp for the euro and beyond −100bp for the yen around
+      16 to 19 March, several times its normal size.
+    </p>
+    <p>
+      The backstop was already built. The Federal Reserve had first opened <strong>swap lines</strong> on 12
+      December 2007, lending dollars to the European Central Bank and the Swiss National Bank, which lent them on
+      to their own banks. Draws peaked at $583 billion in December 2008. On 31 October 2013 the lines between six
+      central banks (the Fed, the ECB, and the central banks of Japan, the UK, Switzerland and Canada) were made
+      permanent.
+    </p>
+    <p style="margin-bottom:0">
+      On Sunday 15 March 2020 those six cut the price of the lines by 25bp and added 84-day loans to the usual
+      one-week ones. On 19 March the Fed opened temporary lines with nine more central banks. Dollars drawn went
+      from $45 million on 18 March to $206 billion on 25 March and peaked at $448.9 billion on 27 May. The BIS
+      reported on 1 April that funding costs had already narrowed once the lines were in use.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>Shock</b>Mid-March 2020: a global dash for cash, and the cash wanted is dollars</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Lenders step back</b>Dollar lenders guard their own cash and balance sheets</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson · the basis</b>Dollars through swaps cost far more than dollars borrowed directly</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Swap lines</b>15 and 19 March: cheaper, longer, and open to nine more central banks</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>$448.9bn drawn by 27 May; the basis returns towards normal</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>An arbitrage is only free if someone has room to do it</h3>
+    <p style="margin-bottom:0">
+      Covered parity assumes anyone can borrow and lend without limit at the quoted rates. In March 2020 the
+      institutions able to close the gap were the ones protecting their own dollars. The gap closed when a lender
+      with no balance-sheet limit, the central bank, stepped in. Even then the lines reach only banks that can
+      borrow from a central bank holding one. Insurers, funds and companies get the benefit second-hand.
+    </p>
+  </div>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict null" data-evidence="basis-stress-usd" data-evidence-date="2026-10-22">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>basis-stress-usd, NULL.</strong> The claim tested: a one-day widening of the EUR/GBP basis
+    (CME futures against spot, fixed rate legs) is followed by dollar strength over the next 5 days. Result:
+    1,830 days 2016-01 to 2026-08, day-block bootstrap (seed 20261022): r +0.018 [-0.030, +0.071], halves +0.014 /
+    +0.021, inside the shift placebo; same-day r only +0.017. Only 5 days met the literal 20bp threshold. The
+    interval is inside the 0.10 bar. This judges that trading claim, not the theory above. JPY and CHF were not
+    covered.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>How practitioners actually use this</h2>
+  <p>
+    <strong>As a cost.</strong> Treasurers and bond investors use the basis to compare funding routes and work
+    out hedged yields, as in Section 02. This everyday job needs no forecast.
+  </p>
+  <p>
+    <strong>As a gauge of dollar funding strain.</strong> A basis that widens sharply, outside a reporting date,
+    across several currencies at once, says dollars are getting hard to borrow. It measures the price of funding. It does not tell you
+    where a currency goes next: the research above describes links that hold at the same time, not forecasts.
+  </p>
+  <p>
+    <strong>With its limits in view.</strong> The standing swap lines put a rough ceiling on how far the basis
+    can widen for banks with central-bank access, so a calm basis partly reflects the backstop. And the number
+    depends on which interest rates you use for the two legs: older studies used Libor, current ones overnight
+    rates (see <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>).
+  </p>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Four ways to misread the basis</h3>
+    <p><strong>Getting the sign backwards.</strong> A more negative basis means dollars are dearer through swaps, not cheaper.</p>
+    <p><strong>Calling a quarter-end turn stress.</strong> A three-month swap starts to span the year-end in late September, and its price steps wider that day. Compare with the same date in earlier years.</p>
+    <p><strong>Confusing the basis with the rate gap.</strong> Most of a hedge's cost is the difference in central-bank rates. The basis is the part on top.</p>
+    <p style="margin-bottom:0"><strong>Treating a negative basis as a free trade.</strong> It is the fee for balance sheet. If you cannot borrow dollars at the direct rate in size, the arbitrage is not available to you.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2020-03-17">
+    <div class="tl-drill-label">Scenario drill · 17 March 2020</div>
+    <h3>The swap lines were made cheaper on Sunday, and the basis is still widening</h3>
+    <p>It is Tuesday 17 March 2020. Two days ago the Fed and five other central banks cut the price of their dollar swap lines by 25bp and added 84-day loans starting this week. The three-month euro and yen basis has kept widening anyway. The quarter-end is two weeks away. How do you read it?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">The backstop has failed. If a price cut didn't work, nothing will, so expect the basis to keep widening for months.<div class="tl-drill-why">An announcement is not dollars. Almost nothing had been drawn yet: the first 84-day auctions had not settled.</div></li>
+      <li data-verdict="good">Wait for the auctions to settle and watch how much is drawn. Expect the basis to narrow as the dollars arrive, and note that borrowers without central-bank access are still exposed.<div class="tl-drill-why">This separates the announcement from the delivery, names a checkable number, and keeps the limit in view: the lines reach banks first.</div></li>
+      <li data-verdict="bad">The basis is very negative, so dollars are cheap to borrow through swaps. Fund in dollars that way.<div class="tl-drill-why">This is the sign error. A very negative basis means the swap route is very expensive.</div></li>
+      <li data-verdict="ok">It is mostly the quarter-end. Three-month swaps now span 31 March, and they always widen then.<div class="tl-drill-why">The calendar is a fair first check, and the quarter-end was adding to the squeeze. But the move was several times the size of an ordinary quarter-end turn and hit several major currencies at once.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> Dollars outstanding on the Fed's swap lines were $45 million on Wednesday 18 March. A week later they were $206 billion, and on 1 April $348.5 billion. On 19 March the Fed added temporary lines with nine more central banks, of $60 billion or $30 billion each. The total peaked at $448.9 billion on 27 May. The BIS reported that dollar funding costs in the swap market narrowed after the lines were deployed.</p><p class="tl-drill-sources">Sources: <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315c.htm">Federal Reserve, coordinated central bank action, 15 March 2020</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20200319b.htm">Federal Reserve, temporary dollar liquidity arrangements, 19 March 2020</a>; <a href="https://fred.stlouisfed.org/series/SWPT">FRED SWPT, central bank liquidity swaps, weekly Wednesday level</a>; <a href="https://www.bis.org/publ/bisbull01.htm">Avdjiev, Eren &amp; McGuire, BIS Bulletin 1, 1 April 2020</a>.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An FX swap is a secured loan of one currency against another.</strong> Its two exchange rates hide a dollar interest rate, the synthetic dollar rate.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Basis = direct dollar rate − synthetic dollar rate.</strong> Negative means dollars cost extra through the swap. In the worked example, 5.00% against 5.20% is −20bp, or $49,545 a quarter on $100 million.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hedged yield ≈ US yield − rate gap + basis.</strong> A 4.20% Treasury became 0.10% for a yen investor paying a 3.80-point rate gap and a −30bp basis.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The gap stays open because closing it costs balance sheet.</strong> Du, Tepper &amp; Verdelhan (2018): it is the price of bank capital, not a pricing error.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Quarter-ends and year-ends widen it on schedule.</strong> Compare a reading with the same calendar date in other years before reading it as strain.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>It is a price of funding, not a forecast.</strong> In March 2020 it showed a dollar shortage as it happened, and swap lines ended it. Nothing here says a wider basis tells you where a currency goes next.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. In plain words, what is an FX swap, and where is the interest?</summary>
+    <div class="tl-answer">It is a loan of one currency secured by another: you exchange the two today at the spot rate and agree today to reverse the exchange on a later date at the forward rate. The interest is in the gap between the forward and the spot rate. Combined with the interest rate on the currency you handed over, it gives the rate you paid on the currency you received.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. Why can't a bank simply arbitrage a −20bp basis back to zero, as it would have before 2007?</summary>
+    <div class="tl-answer">The trade means borrowing dollars and lending them out through the swap, which makes the bank's balance sheet bigger. Under rules such as the leverage ratio every asset needs capital behind it, however safe. A 0.20% margin often does not cover that cost, so the gap persists, most of all at quarter-ends, when balance sheets are measured.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. Dollars cost 3.60% for three months, yen 0.75%, the basis is −25bp and a Treasury yields 4.00%. What does a yen investor earn after hedging?</summary>
+    <div class="tl-answer">Hedge cost = (3.60 − 0.75) − (−0.25) = 2.85 + 0.25 = 3.10%. Hedged yield ≈ 4.00 − 3.10 = 0.90%. The rate gap takes 2.85 points and the basis another 0.25.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. On 29 September the three-month basis steps 15bp wider in one day, with markets otherwise calm. What do you check first?</summary>
+    <div class="tl-answer">The calendar. A three-month swap traded in the last days of September is the first to span 31 December, the year-end reporting date, when lending dollars is most costly for banks. Compare the step with the same date in earlier years. Only a move well beyond those, or one in contracts that do not cross a reporting date, suggests strain.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>Wenxin Du, Alexander Tepper and Adrien Verdelhan, <em>"Deviations from Covered Interest Rate Parity"</em>, Journal of Finance, 2018 — the standard reference: persistent, not explained by credit risk, and spiking at quarter-ends.</li>
+    <li>Claudio Borio, Robert McCauley, Patrick McGuire and Vladyslav Sushko, <em>"Covered interest parity lost: understanding the cross-currency basis"</em>, BIS Quarterly Review, September 2016 — hedging demand meeting limited balance sheet, with the yen as the worked case.</li>
+    <li>Stefan Avdjiev, Wenxin Du, Cathérine Koch and Hyun Song Shin, <em>"The Dollar, Bank Leverage, and Deviations from Covered Interest Parity"</em>, American Economic Review: Insights, 2019 — a stronger dollar goes with a wider basis and less cross-border dollar lending.</li>
+    <li>Stefan Avdjiev, Egemen Eren and Patrick McGuire, <em>"Dollar funding costs during the Covid-19 crisis through the lens of the FX swap market"</em>, BIS Bulletin 1, April 2020 — the March 2020 episode, written as it happened.</li>
+    <li>Claudio Borio, Robert McCauley and Patrick McGuire, <em>"Dollar debt in FX swaps and forwards: huge, missing and growing"</em>, BIS Quarterly Review, December 2022 — how large these obligations are.</li>
+    <li>Federal Reserve press releases of 12 December 2007, 31 October 2013, 15 March 2020 and 19 March 2020 — the swap lines' launch, the standing lines, and the 2020 expansions.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="interest-rate-parity.html">Interest Rate Parity</a> <span>· why the two routes should cost the same</span></li>
+        <li><a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a> <span>· the overnight rates each leg is measured against</span></li>
+        <li><a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a> <span>· secured borrowing inside one currency</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="shadow-banking-repo-chain.html">Shadow Banking &amp; the Repo Chain</a> <span>· who lends the dollars, and where the leverage sits</span></li>
+        <li><a href="reading-macro-research.html">Reading Macro Research</a> <span>· telling a calendar turn from real strain</span></li>
+        <li><a href="carry-trade.html">The Carry Trade</a> <span>· the unhedged version of the same rate gap</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> when a note says "dollar funding is tight" or "hedging costs are driving foreign buyers away", this is the number behind it, and you can now work it out yourself.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="fx-intervention.html">← FX Intervention</a>
+    <a href="../hub.html">Theory Lab hub →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var sIn = document.getElementById('ccb-s');
+  if (!sIn) return;
+  var fIn = document.getElementById('ccb-f'), rdIn = document.getElementById('ccb-rd'),
+      rfIn = document.getElementById('ccb-rf'), mIn = document.getElementById('ccb-m');
+  var synOut = document.getElementById('ccb-syn'), bOut = document.getElementById('ccb-b'),
+      exOut = document.getElementById('ccb-extra'), note = document.getElementById('ccb-note');
+  var DEFAULTS = { s: '1.1000', f: '1.1060', rd: '5', rf: '3', m: '3' };
+
+  function recompute(){
+    var S = parseFloat(sIn.value), F = parseFloat(fIn.value), rd = parseFloat(rdIn.value) / 100,
+        rf = parseFloat(rfIn.value) / 100, tau = parseFloat(mIn.value) / 12;
+    if (!isFinite(S) || !isFinite(F) || !isFinite(rd) || !isFinite(rf) || !isFinite(tau) || S <= 0 || F <= 0 || tau <= 0) {
+      note.textContent = '(need positive spot, forward and months)';
+      synOut.textContent = '—'; bOut.textContent = '—'; exOut.textContent = '—';
+      return;
+    }
+    var syn = ((F / S) * (1 + rf * tau) - 1) / tau;      // synthetic dollar rate, yearly
+    var b = rd - syn;                                     // basis = direct - synthetic
+    var extra = 100e6 * (syn - rd) * tau;                 // extra dollars on $100m over the period
+    var bp = b * 1e4;
+    synOut.textContent = (syn * 100).toFixed(3) + '%';
+    bOut.textContent = (bp < 0 ? '\u2212' : '+') + Math.abs(bp).toFixed(1) + ' bp';
+    exOut.textContent = (extra < 0 ? '\u2212' : '') + '$' + Math.round(Math.abs(extra)).toLocaleString('en-US');
+    note.textContent = bp > 0.05 ? '(positive basis: dollars are cheaper through the swap)' : '';
+  }
+  [sIn, fIn, rdIn, rfIn, mIn].forEach(function(el){ el.addEventListener('input', recompute); });
+  document.getElementById('ccb-reset').addEventListener('click', function(){
+    sIn.value = DEFAULTS.s; fIn.value = DEFAULTS.f; rdIn.value = DEFAULTS.rd; rfIn.value = DEFAULTS.rf; mIn.value = DEFAULTS.m;
+    recompute();
+  });
+  recompute();
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+</body>
+</html>

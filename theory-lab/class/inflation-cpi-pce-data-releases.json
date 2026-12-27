@@ -1,0 +1,1185 @@
+{
+ "slug": "inflation-cpi-pce-data-releases",
+ "title": "Inflation and data releases, from scratch",
+ "lesson": "lessons/inflation-cpi-pce-data-releases.html",
+ "minutes": 11,
+ "blurb": "What an inflation number is, why CPI and PCE differ, how a base effect moves the yearly rate, and why markets react to the surprise: with 13 September 2022 and 12 May 2021.",
+ "sources": [
+  "lessons/inflation-cpi-pce-data-releases.html",
+  "US Bureau of Labor Statistics CPI releases of 13 September 2022 and 12 May 2021"
+ ],
+ "scenes": [
+  {
+   "title": "Inflation fell, shares sank",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On 13 September 2022, America published its inflation number. It had fallen, from 8.5 percent to 8.3.",
+     "speak": "On the thirteenth of September twenty twenty-two, America published its inflation number. It had fallen, from eight point five percent to eight point three.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "13 September 2022",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 90,
+       "y": 100,
+       "w": 250,
+       "h": 90,
+       "text": "July",
+       "size": 26,
+       "tone": "blue",
+       "sub": "8.5%"
+      },
+      {
+       "box": "b",
+       "x": 460,
+       "y": 100,
+       "w": 250,
+       "h": 90,
+       "text": "August",
+       "size": 26,
+       "tone": "green",
+       "sub": "8.3%"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "inflation fell",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That same day the main American share index, the S&P 500, fell 4.3 percent. It was its worst day in more than two years.",
+     "speak": "That same day the main American share index, the S and P five hundred, fell four point three percent. It was its worst day in more than two years.",
+     "do": [
+      {
+       "icon": "dn",
+       "name": "down",
+       "x": 150,
+       "y": 230,
+       "s": 1.3,
+       "tone": "red"
+      },
+      {
+       "note": "sp",
+       "x": 480,
+       "y": 290,
+       "text": "S&P 500: −4.3%",
+       "size": 34,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Falling inflation is supposed to be good news. So what went wrong? By the end of this class you will be able to read that release yourself.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 410,
+       "text": "inflation down… and shares down?",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "We need three things. What an inflation number is. Why one release holds several of them. And why markets react to the surprise, not the level.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "chip": "c1",
+       "x": 160,
+       "y": 410,
+       "text": "1 · the basket",
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 400,
+       "y": 410,
+       "text": "2 · many numbers",
+       "tone": "amber"
+      },
+      {
+       "chip": "c3",
+       "x": 640,
+       "y": 410,
+       "text": "3 · the surprise",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One trolley, priced twice",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine one shopping trolley holding what a typical household buys in a month: rent, food, petrol.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a price index = one trolley",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 110,
+       "y": 90,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "rent"
+      },
+      {
+       "icon": "f",
+       "name": "cash",
+       "x": 350,
+       "y": 90,
+       "s": 1.0,
+       "tone": "green",
+       "label": "food"
+      },
+      {
+       "icon": "p",
+       "name": "barrel",
+       "x": 590,
+       "y": 90,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "petrol"
+      }
+     ]
+    },
+    {
+     "say": "Write down the bill. Say it comes to 2,000 pounds.",
+     "speak": "Write down the bill. Say it comes to two thousand pounds.",
+     "do": [
+      {
+       "box": "b0",
+       "x": 90,
+       "y": 260,
+       "w": 260,
+       "h": 80,
+       "text": "this month",
+       "size": 24,
+       "tone": "blue",
+       "sub": "£2,000"
+      }
+     ]
+    },
+    {
+     "say": "Next month, buy exactly the same trolley. Now it costs 2,010 pounds.",
+     "speak": "Next month, buy exactly the same trolley. Now it costs two thousand and ten pounds.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 450,
+       "y": 260,
+       "w": 260,
+       "h": 80,
+       "text": "next month",
+       "size": 24,
+       "tone": "amber",
+       "sub": "£2,010"
+      },
+      {
+       "arrow": [
+        "b0",
+        "b1"
+       ],
+       "label": "same trolley"
+      }
+     ]
+    },
+    {
+     "say": "Ten pounds more on two thousand is half a percent. So prices rose 0.5 percent in the month. That is all a price index is: the same basket, priced again.",
+     "speak": "Ten pounds more on two thousand is half a percent. So prices rose nought point five percent in the month. That is all a price index is: the same basket, priced again.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 400,
+       "size": 32,
+       "parts": [
+        [
+         "2,010 ÷ 2,000 = 1.005",
+         "a"
+        ],
+        [
+         "  →  ",
+         "r"
+        ],
+        [
+         "+0.5%",
+         "p",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One more thing. The weights matter. If rent is a big share of your trolley, a jump in rent moves your whole bill.",
+     "do": [
+      {
+       "pulse": "h"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two baskets: CPI and PCE",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "America has two official baskets. The first is the Consumer Price Index, or CPI. It measures what households pay out of their own pockets.",
+     "speak": "America has two official baskets. The first is the Consumer Price Index, or C P I. It measures what households pay out of their own pockets.",
+     "do": [
+      {
+       "box": "cpi",
+       "x": 60,
+       "y": 50,
+       "w": 320,
+       "h": 90,
+       "text": "CPI",
+       "size": 30,
+       "tone": "blue",
+       "sub": "out of your own pocket"
+      }
+     ]
+    },
+    {
+     "say": "The second is called PCE, short for personal consumption expenditures. It is wider. It also counts things paid for on your behalf, such as health insurance from an employer.",
+     "speak": "The second is called P C E, short for personal consumption expenditures. It is wider. It also counts things paid for on your behalf, such as health insurance from an employer.",
+     "do": [
+      {
+       "box": "pce",
+       "x": 420,
+       "y": 50,
+       "w": 320,
+       "h": 90,
+       "text": "PCE",
+       "size": 30,
+       "tone": "green",
+       "sub": "wider: paid for you too"
+      }
+     ]
+    },
+    {
+     "say": "They also treat the trolley differently. When petrol gets dear, people drive less. CPI keeps nearly the same trolley for a year, so it overstates what people really pay. PCE updates the trolley as habits change.",
+     "speak": "They also treat the trolley differently. When petrol gets dear, people drive less. C P I keeps nearly the same trolley for a year, so it overstates what people really pay. P C E updates the trolley as habits change.",
+     "do": [
+      {
+       "note": "sub",
+       "x": 400,
+       "y": 150,
+       "text": "CPI: nearly fixed trolley · PCE: updates as habits change",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The big difference is housing. Shelter is roughly a third of CPI, but only about 15 percent of PCE.",
+     "speak": "The big difference is housing. Shelter is roughly a third of C P I, but only about fifteen percent of P C E.",
+     "do": [
+      {
+       "hide": "sub"
+      },
+      {
+       "chart": "ch",
+       "x": 170,
+       "y": 160,
+       "w": 460,
+       "h": 200,
+       "title": "Share of the basket that is housing (approx.)",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        40
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         40,
+         "40%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "CPI"
+        ],
+        [
+         2,
+         "PCE"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "bars": "bb",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         33,
+         "about 33%",
+         "blue"
+        ],
+        [
+         2,
+         15,
+         "about 15%",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "So when rents rise fast, CPI runs hotter than PCE. Usually the gap is a few tenths of a percentage point.",
+     "speak": "So when rents rise fast, C P I runs hotter than P C E. Usually the gap is a few tenths of a percentage point.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 390,
+       "text": "rents up fast → CPI above PCE",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "America's central bank, the Federal Reserve, aims for 2 percent a year. Since January 2012 that goal has been written for PCE. But CPI comes out about two weeks earlier, so markets watch CPI most closely.",
+     "speak": "America's central bank, the Federal Reserve, aims for two percent a year. Since January twenty twelve that goal has been written for P C E. But C P I comes out about two weeks earlier, so markets watch C P I most closely.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 425,
+       "text": "the Fed's 2% goal is for PCE · CPI comes out first",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Headline, core, supercore",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Each basket is reported in more than one way. Headline is everything in the trolley.",
+     "do": [
+      {
+       "box": "h",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 80,
+       "text": "Headline",
+       "size": 28,
+       "tone": "blue",
+       "sub": "everything"
+      }
+     ]
+    },
+    {
+     "say": "Core takes out food and energy. Petrol and food prices jump around, so core gives a steadier picture of the trend.",
+     "do": [
+      {
+       "box": "c",
+       "x": 120,
+       "y": 165,
+       "w": 560,
+       "h": 80,
+       "text": "Core",
+       "size": 28,
+       "tone": "green",
+       "sub": "no food, no energy"
+      }
+     ]
+    },
+    {
+     "say": "Traders also have a nickname, supercore, for services without housing. Think haircuts and insurance, which mostly follow wages.",
+     "do": [
+      {
+       "box": "s",
+       "x": 180,
+       "y": 270,
+       "w": 440,
+       "h": 80,
+       "text": "Supercore",
+       "size": 28,
+       "tone": "purple",
+       "sub": "services, no housing"
+      }
+     ]
+    },
+    {
+     "say": "Why does this matter? Because the pieces can disagree. Petrol can drag headline down while core is speeding up. Remember that. It is exactly what happened in our story.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "headline ↓ while core ↑",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A month and a year",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Each of those is quoted over two spans of time. Month on month means this month against last month. Year on year means this month against the same month a year ago.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 50,
+       "w": 320,
+       "h": 80,
+       "text": "month on month",
+       "size": 24,
+       "tone": "blue",
+       "sub": "new, but noisy"
+      },
+      {
+       "box": "y",
+       "x": 420,
+       "y": 50,
+       "w": 320,
+       "h": 80,
+       "text": "year on year",
+       "size": 24,
+       "tone": "amber",
+       "sub": "smooth, but slow"
+      }
+     ]
+    },
+    {
+     "say": "Monthly numbers look tiny. Say core prices rose 0.4 percent in a month. Is that a lot?",
+     "speak": "Monthly numbers look tiny. Say core prices rose nought point four percent in a month. Is that a lot?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 190,
+       "text": "core: +0.4% in a month",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To compare it with a yearly goal, imagine that pace kept up for twelve months. Multiply 1.004 by itself twelve times.",
+     "speak": "To compare it with a yearly goal, imagine that pace kept up for twelve months. Multiply one point nought nought four by itself twelve times.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 280,
+       "size": 40,
+       "parts": [
+        [
+         "(1.004)",
+         "b"
+        ],
+        [
+         "¹²",
+         "n",
+         "amber"
+        ],
+        [
+         " − 1 = ",
+         "r"
+        ],
+        [
+         "4.9%",
+         "a",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You get about 4.9 percent a year. That is more than double the 2 percent goal. This is called annualising.",
+     "speak": "You get about four point nine percent a year. That is more than double the two percent goal. This is called annualising.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "a"
+      },
+      {
+       "note": "an",
+       "x": 400,
+       "y": 350,
+       "text": "annualising: a month, held for a year",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. A month prints 0.2 percent. Roughly what is that over a year? Pause and work it out.",
+     "speak": "Your turn. A month prints nought point two percent. Roughly what is that over a year? Pause and work it out.",
+     "ask": {
+      "q": "A month prints 0.2%. Roughly what is that over a year?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 410,
+       "text": "0.2% a month = ? a year",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About 2.4 percent. A quick shortcut is to multiply by twelve, and compounding adds a little on top.",
+     "speak": "About two point four percent. A quick shortcut is to multiply by twelve, and compounding adds a little on top.",
+     "do": [
+      {
+       "hide": "q2"
+      },
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 410,
+       "text": "0.2% a month ≈ 2.4% a year",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One month on its own is noisy. So analysts often take the last three months together and annualise those. It is fresher than the yearly rate and steadier than a single month.",
+     "do": [
+      {
+       "hide": "a2"
+      },
+      {
+       "note": "a3",
+       "x": 400,
+       "y": 410,
+       "text": "three months together: fresher than a year, steadier than a month",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Base effects",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the part that fools most people. The yearly rate is just the last twelve monthly changes stacked together.",
+     "do": [
+      {
+       "chart": "ch",
+       "x": 40,
+       "y": 40,
+       "w": 720,
+       "h": 250,
+       "title": "Twelve monthly price rises",
+       "xd": [
+        0,
+        14
+       ],
+       "yd": [
+        0,
+        1.25
+       ],
+       "yt": [
+        [
+         0.2,
+         "0.2%"
+        ],
+        [
+         1.0,
+         "1.0%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "a year ago"
+        ],
+        [
+         12,
+         "last month"
+        ]
+       ],
+       "pl": 60
+      },
+      {
+       "bars": "hot",
+       "chart": "ch",
+       "data": [
+        [
+         1,
+         1.0,
+         "1.0%",
+         "red"
+        ]
+       ],
+       "bw": 30
+      },
+      {
+       "bars": "rest",
+       "chart": "ch",
+       "data": [
+        [
+         2,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         0.2,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 30
+      }
+     ]
+    },
+    {
+     "say": "Suppose eleven of those months were an ordinary 0.2 percent. And one, a year ago, was a hot 1.0 percent. Stack them up and the yearly rate is about 3.2 percent.",
+     "speak": "Suppose eleven of those months were an ordinary nought point two percent. And one, a year ago, was a hot one point nought percent. Stack them up and the yearly rate is about three point two percent.",
+     "do": [
+      {
+       "box": "yy",
+       "x": 250,
+       "y": 320,
+       "w": 300,
+       "h": 80,
+       "text": "year on year",
+       "size": 24,
+       "tone": "amber",
+       "sub": "3.2%"
+      }
+     ]
+    },
+    {
+     "say": "Next month a new number arrives: another ordinary 0.2. But the window only holds twelve months. So the oldest one, the hot one, drops out.",
+     "speak": "Next month a new number arrives: another ordinary nought point two. But the window only holds twelve months. So the oldest one, the hot one, drops out.",
+     "do": [
+      {
+       "bars": "new",
+       "chart": "ch",
+       "data": [
+        [
+         13,
+         0.2,
+         "new",
+         "green"
+        ]
+       ],
+       "bw": 30
+      },
+      {
+       "dim": "hot"
+      }
+     ]
+    },
+    {
+     "say": "What happens to the yearly rate? Pause and guess.",
+     "ask": {
+      "q": "An ordinary 0.2% month comes in and a hot 1.0% month drops out. What happens to the yearly rate of 3.2%?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "pulse": "yy"
+      }
+     ]
+    },
+    {
+     "say": "It falls to about 2.4 percent. In comes 0.2, out goes 1.0, so the yearly rate drops by about 0.8.",
+     "speak": "It falls to about two point four percent. In comes nought point two, out goes one point nought, so the yearly rate drops by about nought point eight.",
+     "do": [
+      {
+       "count": "yy",
+       "from": 3.2,
+       "to": 2.4,
+       "dp": 1,
+       "suf": "%"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 425,
+       "text": "in 0.2 − out 1.0 = −0.8",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Nothing happened this month. Prices rose at the same ordinary pace. The yearly rate fell because of a number published a year ago. That is a base effect, and every forecaster can see it coming.",
+     "do": [
+      {
+       "hide": "r"
+      },
+      {
+       "note": "be",
+       "x": 400,
+       "y": 425,
+       "text": "base effect: old news leaving the window",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The surprise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how does a market react to a release? American CPI comes out at half past eight in the morning, New York time. Before each release, economists publish their forecasts. The middle forecast is called the consensus.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "before the release: the consensus",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 350,
+       "y": 70,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "forecasters"
+      }
+     ]
+    },
+    {
+     "say": "Traders have already bought and sold on that forecast. It is in the price. So the only new information is the gap between the two.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 240,
+       "size": 36,
+       "parts": [
+        [
+         "surprise",
+         "s",
+         "amber"
+        ],
+        [
+         " = ",
+         "r"
+        ],
+        [
+         "actual",
+         "a",
+         "green"
+        ],
+        [
+         " − ",
+         "r2"
+        ],
+        [
+         "consensus",
+         "c",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here is a detail professionals use. The monthly change is published to one decimal place. So 0.35 percent and 0.44 percent both appear as 0.4. Against a forecast of 0.3, one is a near miss and the other is a big one. They work out the exact figure from the index within seconds.",
+     "speak": "Here is a detail professionals use. The monthly change is published to one decimal place. So nought point three five percent and nought point four four percent both appear as nought point four. Against a forecast of nought point three, one is a near miss and the other is a big one. They work out the exact figure from the index within seconds.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "0.35%",
+       "size": 26,
+       "tone": "green",
+       "sub": "prints as 0.4%"
+      },
+      {
+       "box": "u2",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "0.44%",
+       "size": 26,
+       "tone": "red",
+       "sub": "prints as 0.4%"
+      }
+     ]
+    },
+    {
+     "say": "Back to 13 September 2022. The yearly rate was expected to fall to about 8.1 percent. It came in at 8.3. That was a fall, but a smaller one than the market had paid for.",
+     "speak": "Back to the thirteenth of September twenty twenty-two. The yearly rate was expected to fall to about eight point one percent. It came in at eight point three. That was a fall, but a smaller one than the market had paid for.",
+     "do": [
+      {
+       "hide": "u1"
+      },
+      {
+       "hide": "u2"
+      },
+      {
+       "box": "hd",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "headline, yearly",
+       "size": 22,
+       "tone": "blue",
+       "sub": "expected 8.1% · actual 8.3%"
+      }
+     ]
+    },
+    {
+     "say": "And core, the steadier measure, rose 0.6 percent in the month. About 0.3 was expected. Twice the forecast.",
+     "speak": "And core, the steadier measure, rose nought point six percent in the month. About nought point three was expected. Twice the forecast.",
+     "do": [
+      {
+       "box": "co",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "core, monthly",
+       "size": 22,
+       "tone": "red",
+       "sub": "expected 0.3% · actual 0.6%"
+      }
+     ]
+    },
+    {
+     "say": "Annualise 0.6 percent and you get about 7.4 percent a year. Petrol had fallen more than 10 percent and hidden that in the headline. That is why shares fell on a day when inflation went down.",
+     "speak": "Annualise nought point six percent and you get about seven point four percent a year. Petrol had fallen more than ten percent and hidden that in the headline. That is why shares fell on a day when inflation went down.",
+     "do": [
+      {
+       "note": "x",
+       "x": 400,
+       "y": 420,
+       "text": "0.6% a month ≈ 7.4% a year",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: 12 May 2021",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more real morning. It is 12 May 2021. A year earlier, lockdowns had pushed prices down. So everyone expects the yearly rate to jump on base effects alone.",
+     "speak": "One more real morning. It is the twelfth of May twenty twenty-one. A year earlier, lockdowns had pushed prices down. So everyone expects the yearly rate to jump on base effects alone.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "12 May 2021",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "s",
+       "x": 400,
+       "y": 85,
+       "text": "a low base a year ago → the yearly rate will jump",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The forecast for the yearly rate is 3.6 percent. It comes in at 4.2. And prices rose 0.8 percent in the month, against 0.2 expected.",
+     "speak": "The forecast for the yearly rate is three point six percent. It comes in at four point two. And prices rose nought point eight percent in the month, against nought point two expected.",
+     "do": [
+      {
+       "box": "y",
+       "x": 60,
+       "y": 120,
+       "w": 320,
+       "h": 90,
+       "text": "yearly",
+       "size": 22,
+       "tone": "blue",
+       "sub": "expected 3.6% · actual 4.2%"
+      },
+      {
+       "box": "m",
+       "x": 420,
+       "y": 120,
+       "w": 320,
+       "h": 90,
+       "text": "monthly",
+       "size": 22,
+       "tone": "red",
+       "sub": "expected 0.2% · actual 0.8%"
+      }
+     ]
+    },
+    {
+     "say": "Is this just a base effect? Pause and decide.",
+     "ask": {
+      "q": "Yearly 4.2% against 3.6% expected; monthly 0.8% against 0.2%. Is this just a base effect?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 250,
+       "text": "just a base effect?",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No. The base effect was already inside the 3.6 forecast. The miss came from the new month, at four times what was expected. That part was real news. Monthly rises stayed high, and inflation peaked at 9.1 percent in June 2022.",
+     "speak": "No. The base effect was already inside the three point six forecast. The miss came from the new month, at four times what was expected. That part was real news. Monthly rises stayed high, and inflation peaked at nine point one percent in June twenty twenty-two.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "pulse": "m"
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 250,
+       "text": "the base effect was in the forecast · the new month was the news",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "There was one more clue. Used car prices rose 10 percent in that single month, more than a third of the whole rise. So it was a real surprise, but a narrow one. The right response was to take it seriously and watch whether the next months broadened.",
+     "speak": "There was one more clue. Used car prices rose ten percent in that single month, more than a third of the whole rise. So it was a real surprise, but a narrow one. The right response was to take it seriously and watch whether the next months broadened.",
+     "do": [
+      {
+       "hide": "a"
+      },
+      {
+       "icon": "car",
+       "name": "factory",
+       "x": 90,
+       "y": 225,
+       "s": 0.6,
+       "tone": "amber"
+      },
+      {
+       "note": "b",
+       "x": 460,
+       "y": 250,
+       "text": "used cars +10% in a month: real, but narrow",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So here is the routine. Read the month before the year. Read core before headline. Split the yearly move into the new month and the month that dropped out. And compare every number with the forecast, not with zero.",
+     "do": [
+      {
+       "hide": "b"
+      },
+      {
+       "hide": "car"
+      },
+      {
+       "chip": "r1",
+       "x": 200,
+       "y": 310,
+       "text": "month before year",
+       "tone": "blue"
+      },
+      {
+       "chip": "r2",
+       "x": 600,
+       "y": 310,
+       "text": "core before headline",
+       "tone": "green"
+      },
+      {
+       "chip": "r3",
+       "x": 200,
+       "y": 360,
+       "text": "new month vs month out",
+       "tone": "amber"
+      },
+      {
+       "chip": "r4",
+       "x": 600,
+       "y": 360,
+       "text": "actual vs forecast",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "One honest warning. Reading a release well does not tell you the next number, and markets adjust within minutes. This is a way to avoid mistakes. It is not a way to predict.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 420,
+       "text": "a reading method, not a prediction",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

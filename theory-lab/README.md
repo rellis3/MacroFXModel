@@ -98,7 +98,7 @@ Details in the style guide (§5.18).
   loss aversion & prospect theory, the disposition effect, overconfidence &
   overtrading, herding & bubbles, drawdowns & risk of ruin, and judging
   decisions not results (with a decision journal). Each has a self-audit.
-- **Learning paths** (`paths.html`) — nine goal-based routes sharing one
+- **Learning paths** (`paths.html`) — ten goal-based routes sharing one
   core, each ending in a capstone: six applied ones (Volatility & Options,
   Options in Practice, Macro & FX, Macro Plumbing & Reading Research, System
   Building, Risk & Portfolio) and three for the maths

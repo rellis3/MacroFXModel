@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stops, Position Size &amp; Volatility Targeting — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Trader Foundations / Stops &amp; Position Size</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Trader Foundations · Lesson 3 of 6</div>
+  <h1 class="tl-title">Stops, Position Size &amp; Volatility Targeting</h1>
+  <p class="tl-dek">Decide how much you can lose first, let the market's own noise set where the stop goes, and the position size falls out as arithmetic.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — a way to control the size of a loss, not a way to find winning trades</span>
+    <span>~15 min read</span>
+    <span>Prereqs: <a href="leverage-margin-order-types.html">Leverage, Margin &amp; Order Types</a></span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="stops-volatility-targeting-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=stops-volatility-targeting">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 10 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li><strong>Fix the loss, not the size.</strong> Risk a small fixed fraction of the account per trade, commonly 0.5% to 2%.</li>
+      <li><strong>The size is arithmetic:</strong> (account × risk %) ÷ (stop distance × pip value). $100 ÷ (120 pips × $10) = 0.083 lots.</li>
+      <li><strong>The stop distance comes from the market.</strong> The average true range (ATR) is how far price normally moves in a day. A stop inside that noise gets hit by accident.</li>
+      <li><strong>Losing runs compound.</strong> Ten losses in a row cost 9.6% of the account at 1% risk and 40.1% at 5%.</li>
+      <li><strong>A stop is an order, not a guarantee.</strong> If price jumps past it, you lose more than planned.</li>
+      <li><strong>Volatility targeting</strong> does the same for a whole portfolio: exposure = target volatility ÷ realised volatility. It steadies risk. Whether it raises returns is disputed (Moreira &amp; Muir 2017 for; Cederburg et al. 2020 against).</li>
+      <li><strong>Real-world episode:</strong> on 5 February 2018 the S&amp;P 500 fell 4% and the VIX jumped 20 points, its largest one-day rise since 1987, as products tied to volatility all traded the same way at once.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top row: risk money of 100 dollars, divided by a stop of 120 pips at 10 dollars a pip, gives a position of 0.08 lots. Bottom: after ten losses in a row, an account risking 1% a trade keeps 90.4% of its money and an account risking 5% a trade keeps 59.9%.">
+      <rect class="tlp-box blue" x="14" y="16" width="170" height="66" rx="6"/>
+      <text class="tlp-blue" x="99" y="40" text-anchor="middle" font-size="14" font-weight="700">1 · Risk money</text>
+      <text class="tlp-text2" x="99" y="62" text-anchor="middle" font-size="13">$10,000 × 1% = $100</text>
+      <text class="tlp-text3" x="200" y="56" text-anchor="middle" font-size="22">÷</text>
+      <rect class="tlp-box amber" x="216" y="16" width="184" height="66" rx="6"/>
+      <text class="tlp-amber" x="308" y="40" text-anchor="middle" font-size="14" font-weight="700">2 · Stop from the market</text>
+      <text class="tlp-text2" x="308" y="62" text-anchor="middle" font-size="13">1.5 × ATR = 120 pips × $10</text>
+      <text class="tlp-text3" x="416" y="56" text-anchor="middle" font-size="22">=</text>
+      <rect class="tlp-box green" x="432" y="16" width="154" height="66" rx="6"/>
+      <text class="tlp-green" x="509" y="40" text-anchor="middle" font-size="14" font-weight="700">3 · Position size</text>
+      <text class="tlp-text2" x="509" y="62" text-anchor="middle" font-size="13">0.08 lots</text>
+      <text class="tlp-text" x="14" y="116" font-size="14" font-weight="700">Ten losses in a row leave you with:</text>
+      <text class="tlp-text2" x="14" y="149" font-size="13">1% risk</text>
+      <rect class="tlp-box" x="90" y="134" width="400" height="22" rx="4"/>
+      <rect class="tlp-box green" x="90" y="134" width="361.8" height="22" rx="4"/>
+      <text class="tlp-green" x="500" y="150" font-size="14" font-weight="700">90.4%</text>
+      <text class="tlp-text2" x="14" y="187" font-size="13">5% risk</text>
+      <rect class="tlp-box" x="90" y="172" width="400" height="22" rx="4"/>
+      <rect class="tlp-box red" x="90" y="172" width="239.5" height="22" rx="4"/>
+      <text class="tlp-red" x="500" y="188" font-size="14" font-weight="700">59.9%</text>
+      <text class="tlp-text3" x="90" y="216" font-size="12">share of the starting account still there</text>
+    </svg>
+    <figcaption>You choose the money at risk and the market sets the stop distance. Dividing one by the other gives the size. The fraction you choose decides what a losing run costs.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A new trader and an experienced one talk the lesson through. No symbols, just the idea and one worked number.</p>
+    <div class="tl-listen-script">
+      <p data-who="Learner">I've got ten thousand dollars and I want to buy the euro. How many lots?</p>
+      <p data-who="Trader">Wrong first question. Start with this one: if the trade fails, how much are you willing to lose?</p>
+      <p data-who="Learner">Say one percent. A hundred dollars.</p>
+      <p data-who="Trader">Good. Second question: where is the trade wrong? That's your stop, and it has to sit outside the market's ordinary wobble.</p>
+      <p data-who="Learner">How big is the wobble?</p>
+      <p data-who="Trader">Measure it. The average true range is the average distance price covers in a day. Say it's eighty pips. One and a half times that, a hundred and twenty pips, needs a real move to reach.</p>
+      <p data-who="Learner">And the size?</p>
+      <p data-who="Trader">Now it's division. One lot of the euro moves ten dollars a pip, so a hundred and twenty pips is twelve hundred dollars a lot. A hundred over twelve hundred is about eight hundredths of a lot.</p>
+      <p data-who="Learner">That's tiny. I wanted a full lot.</p>
+      <p data-who="Trader">With a full lot, a hundred dollars buys you a ten-pip stop. You'd be out before lunch. The mistake is choosing the size and squeezing the stop to fit.</p>
+      <p data-who="Learner">Why one percent and not five?</p>
+      <p data-who="Trader">Because losses come in runs. Ten in a row at one percent costs under ten percent. At five percent it costs forty.</p>
+      <p data-who="Learner">And the stop guarantees I only lose the hundred?</p>
+      <p data-who="Trader">No. A stop sells at the next price. If the market jumps past your level, that price can be far away.</p>
+      <p data-who="Learner">One line?</p>
+      <p data-who="Trader">Pick the loss, let the market pick the stop, and let arithmetic pick the size. It won't find you a winning trade. It keeps you in the game long enough to learn whether you have one.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    The <a href="leverage-margin-order-types.html">previous lesson</a> showed that a broker will let you hold a
+    position many times larger than your account. This lesson answers the practical question that follows: how many
+    units should I trade?
+  </p>
+  <p>
+    Most beginners answer it backwards. They pick a size that feels exciting, then place the stop wherever the loss
+    feels bearable. The stop ends up too close and ordinary price movement hits it. The method here reverses the
+    order: the loss you accept comes first, the stop comes from the market, and the size is whatever is left.
+  </p>
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A seat belt, sized to the speed of the road</h3>
+    <p>
+      You can't know which car journey will end in a crash, so you wear a seat belt on all of them. Risk per trade is
+      the belt: it limits the damage from any single trade.
+    </p>
+    <p style="margin-bottom:0">
+      Volatility is the speed of the road. On a fast road you leave a bigger gap. In a fast market the stop sits
+      further away, so the position must be smaller for the loss to stay the same.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>The maths, step by step</h2>
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">From an account balance to a number of lots, one term at a time</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \text{risk money} = \color{#fbbf24}{A \times r} \]</div>
+      <p>The loss you accept: account \(A\) times the fraction \(r\) risked per trade. $10,000 × 1% = $100.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \text{stop distance} = \color{#fbbf24}{k \times \text{ATR}} \]</div>
+      <p>The stop: the market's normal daily range (ATR) times a multiple \(k\) you choose. 1.5 × 80 = 120 pips.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \text{loss per lot} = k \times \text{ATR} \times \color{#fbbf24}{v} \]</div>
+      <p>Pips into money: \(v\) is what one pip is worth on one lot. 120 × $10 = $1,200 per lot.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{\text{lots} = \frac{A \times r}{k \times \text{ATR} \times v}} \]</div>
+      <p>Divide one by the other. $100 ÷ $1,200 = 0.083 lots.</p>
+    </div>
+  </div>
+
+  <p>
+    <strong>The sizing identity.</strong> Written out in full:
+  </p>
+  <div class="tl-math">\[ \text{position size} = \frac{\text{account} \times \text{risk \%}}{\text{stop distance} \times \text{pip value}} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>account × risk %</code><span>the money you accept losing if the stop is hit</span></div>
+    <div class="tl-eq-chip c2"><code>stop distance</code><span>pips from your entry to your stop</span></div>
+    <div class="tl-eq-chip c3"><code>pip value</code><span>money gained or lost per pip, per lot</span></div>
+    <div class="tl-eq-chip c4"><code>position size</code><span>lots to trade: the answer, not an input</span></div>
+  </div>
+  <p>
+    On EUR/USD a standard lot is 100,000 units and one pip (0.0001) is worth $10 on it; other pairs are in
+    <a href="fx-market-basics.html">Currency Pairs, Pips, Spreads &amp; Sessions</a>. Brokers usually trade in steps
+    of 0.01 lots, so round <em>down</em>: rounding up risks more than you decided.
+  </p>
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You have $100 you're allowed to lose. A whole lot loses $1,200 if things go wrong. So you can afford one twelfth of a lot.</p>
+  </div>
+
+  <p>
+    <strong>Measuring the noise: average true range.</strong> A day's <em>range</em> is its high minus its low. That
+    misses a jump between yesterday's close and today's open, so J. Welles Wilder defined the <em>true range</em> in
+    1978 as the largest of three distances:
+  </p>
+  <div class="tl-math">\[ \text{TR} = \max\big(H - L,\; |H - C_{\text{prev}}|,\; |L - C_{\text{prev}}|\big) \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>H − L</code><span>today's high minus today's low</span></div>
+    <div class="tl-eq-chip c2"><code>|H − C prev|</code><span>today's high to yesterday's close</span></div>
+    <div class="tl-eq-chip c3"><code>|L − C prev|</code><span>today's low to yesterday's close</span></div>
+    <div class="tl-eq-chip c4"><code>ATR</code><span>the average of TR over recent days; Wilder used 14</span></div>
+  </div>
+  <p>
+    Five illustrative EUR/USD days, starting from a previous close of 1.0850:
+  </p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td><strong>Day</strong></td><td><strong>High / Low / Close → true range</strong></td></tr>
+      <tr><td>1</td><td>1.0905 / 1.0830 / 1.0890 → high − low = <strong>75 pips</strong></td></tr>
+      <tr><td>2</td><td>1.0960 / 1.0885 / 1.0950 → high − low = <strong>75 pips</strong></td></tr>
+      <tr><td>3</td><td>1.1040 / 1.0990 / 1.1020 → high − low is only 50, but price opened far above the 1.0950 close: 1.1040 − 1.0950 = <strong>90 pips</strong></td></tr>
+      <tr><td>4</td><td>1.1045 / 1.0955 / 1.0970 → high − low = <strong>90 pips</strong></td></tr>
+      <tr><td>5</td><td>1.1010 / 1.0940 / 1.0995 → high − low = <strong>70 pips</strong></td></tr>
+    </table>
+  </div>
+  <p>
+    ATR = (75 + 75 + 90 + 90 + 70) ÷ 5 = <strong>80 pips</strong>. Day 3 shows why the "true" matters: the plain range
+    says 50 pips, yet anyone holding overnight lived through 90.
+  </p>
+
+  <p>
+    <strong>Where to put the stop.</strong> The money lost at the stop is the same wherever you put it, because the
+    size adjusts. What changes is how often it is hit and what each pip in your favour earns.
+  </p>
+  <div class="tl-compare">
+    <div class="tl-compare-card amber">
+      <h4>Too tight: 0.5 × ATR = 40 pips</h4>
+      <p>Size 0.25 lots. A normal day covers 80 pips, so ordinary movement hits the stop before the idea is tested. Many small losses, plus the spread each time.</p>
+    </div>
+    <div class="tl-compare-card blue">
+      <h4>Too wide: 3 × ATR = 240 pips</h4>
+      <p>Size 0.04 lots. Rarely hit by noise, but a 100-pip gain earns only $40, and you wait a long time to learn you were wrong.</p>
+    </div>
+  </div>
+  <p>
+    There is no correct multiple. Put the stop where the reason for the trade is proved wrong, and use the ATR to
+    check that level is outside the noise. <a href="trade-management-exits.html">Managing the Trade: R-Multiples,
+    Stops &amp; Exits</a> shows how often stops at different distances are touched by chance.
+  </p>
+  <div class="tl-solid red">
+    <strong>The trap: choosing the size first.</strong> Want a full lot on $10,000 at 1% risk? Then $100 ÷ $10 a pip
+    leaves a 10-pip stop, one eighth of a normal day's range. That stop says nothing about the trade, only how big you
+    wanted to be.
+  </div>
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>If a dog on a lead normally wanders three steps either side of you, a fence one step away gets bumped all the time. Put the fence five steps away and it only gets touched when the dog really runs off.</p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example</div>
+    <h3>$10,000, 1% risk, an 80-pip ATR</h3>
+    <p>You want to buy EUR/USD at 1.0995, and judge the idea wrong if price falls a day and a half's normal range: \(k = 1.5\).</p>
+    <div class="tl-math">\[ \text{risk money} = 10{,}000 \times 0.01 = \$100 \qquad \text{stop} = 1.5 \times 80 = 120 \text{ pips} \]</div>
+    <div class="tl-eq-break">
+      <div class="tl-eq-chip c1"><code>$100</code><span>the loss accepted</span></div>
+      <div class="tl-eq-chip c2"><code>120 pips</code><span>stop at 1.0875</span></div>
+    </div>
+    <div class="tl-math">\[ \text{lots} = \frac{100}{120 \times 10} = 0.083 \;\rightarrow\; 0.08 \text{ lots (8,000 units)} \]</div>
+    <div class="tl-eq-break">
+      <div class="tl-eq-chip c3"><code>$10</code><span>pip value per standard lot</span></div>
+      <div class="tl-eq-chip c4"><code>0.08</code><span>rounded down to the broker's 0.01 step</span></div>
+    </div>
+    <p style="margin-bottom:0">
+      At 0.08 lots each pip is worth $0.80, so the stop costs 120 × $0.80 = <strong>$96</strong>, just under 1%. The
+      position is worth 8,000 × 1.0995 ≈ $8,796, <em>less than the account</em>. Sizing from risk usually lands far
+      below the leverage a broker offers.
+    </p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Size a trade, then put it through a losing run</h3>
+    <div class="tl-predict" data-answer="40" data-tol="3" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> At 1% risk per trade, ten losses in a row cost 9.6% of the account. What do ten losses in a row cost at 5% risk per trade? Lock in a guess, then move the risk slider below to 5% to check.</div>
+      <div class="tl-predict-reveal"><p><strong>About 40%.</strong> Each loss takes 5% of what is left: \(0.95^{10} = 0.599\), a 40.1% fall. Getting back from there needs +67%.</p></div>
+    </div>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Position size, and what a run of losses does to the account</div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of the account balance, as a percentage of its starting value, after zero to twenty losing trades in a row. A solid line shows the risk per trade chosen on the slider. Dashed reference lines show 1% risk, which declines gently, and 5% risk, which falls much faster. A dot marks the chosen number of losses.">
+      <line x1="60" y1="30" x2="60" y2="250" style="stroke:var(--border)"/>
+      <line x1="60" y1="250" x2="610" y2="250" style="stroke:var(--border)"/>
+      <line x1="60" y1="30" x2="610" y2="30" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="85" x2="610" y2="85" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="140" x2="610" y2="140" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="195" x2="610" y2="195" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <text x="54" y="34" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">100%</text>
+      <text x="54" y="89" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">75%</text>
+      <text x="54" y="144" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">50%</text>
+      <text x="54" y="199" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">25%</text>
+      <text x="60" y="266" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">0</text>
+      <text x="197.5" y="266" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">5</text>
+      <text x="335" y="266" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">10</text>
+      <text x="472.5" y="266" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">15</text>
+      <text x="610" y="266" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">20</text>
+      <path id="svt-ref1" d="M60,30 L610,70" style="stroke:var(--green);stroke-width:1.5;fill:none;stroke-dasharray:5,4"/>
+      <path id="svt-ref5" d="M60,30 L610,171" style="stroke:var(--red);stroke-width:1.5;fill:none;stroke-dasharray:5,4"/>
+      <text id="svt-ref1-lab" x="606" y="62" text-anchor="end" fill="var(--green)" font-size="10.5" font-family="'DM Mono',monospace">1% risk</text>
+      <text id="svt-ref5-lab" x="606" y="163" text-anchor="end" fill="var(--red)" font-size="10.5" font-family="'DM Mono',monospace">5% risk</text>
+      <path id="svt-path" d="M60,30 L610,70" style="stroke:var(--blue);stroke-width:2.8;fill:none;stroke-linecap:round"/>
+      <line id="svt-nline" x1="335" y1="30" x2="335" y2="250" style="stroke:var(--text3);stroke-dasharray:3,3"/>
+      <circle id="svt-dot" cx="335" cy="51" r="5" fill="var(--blue)"/>
+      <text id="svt-dot-lab" x="343" y="44" fill="var(--blue)" font-size="11.5" font-weight="700" font-family="'DM Mono',monospace">−9.6%</text>
+      <text x="335" y="290" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">losing trades in a row</text>
+      <text x="16" y="140" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace" transform="rotate(-90 16 140)">account left</text>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Account</span><span class="tl-live" id="svt-acct-val">$10,000</span></div>
+        <input type="range" id="svt-acct" min="1000" max="100000" step="1000" value="10000">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Risk per trade</span><span class="tl-live" id="svt-risk-val">1.00%</span></div>
+        <input type="range" id="svt-risk" min="0.25" max="10" step="0.25" value="1">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>ATR (pips a day)</span><span class="tl-live" id="svt-atr-val">80 pips</span></div>
+        <input type="range" id="svt-atr" min="20" max="300" step="5" value="80">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Stop multiple k</span><span class="tl-live" id="svt-k-val">1.50 × ATR</span></div>
+        <input type="range" id="svt-k" min="0.25" max="4" step="0.25" value="1.5">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Losses in a row N</span><span class="tl-live" id="svt-n-val">10</span></div>
+        <input type="range" id="svt-n" min="1" max="20" step="1" value="10">
+      </div>
+    </div>
+    <div class="tl-readout">
+      Risk money <b id="svt-money">$100</b> · stop <b id="svt-stop">120 pips</b> · size <b id="svt-lots">0.08 lots</b> (exact: <b id="svt-units">8,333</b> units)
+    </div>
+    <div class="tl-readout">
+      After <b id="svt-n-out">10</b> straight losses: <b id="svt-dd">−9.6%</b>, <b id="svt-left">$9,044</b> left, and a gain of <b id="svt-rec">+10.6%</b> needed to get back
+    </div>
+    <div class="tl-hint">Pip value is fixed at $10 per standard lot (EUR/USD, dollar account). Lots are rounded down to 0.01. Each loss takes the chosen fraction of what is left.</div>
+    <div class="tl-chart-caption">
+      Move the ATR or the stop multiple and only the size changes. Move the risk slider and the whole curve bends.
+      <strong>The risk fraction, not the stop, decides how deep a losing run goes.</strong>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var acct = document.getElementById('svt-acct');
+    if (!acct) return;
+    var risk = document.getElementById('svt-risk'), atr = document.getElementById('svt-atr');
+    var kEl = document.getElementById('svt-k'), nEl = document.getElementById('svt-n');
+    function $(id){ return document.getElementById(id); }
+    var X0 = 60, XW = 550, Y0 = 250, YH = 220, NMAX = 20, PIP = 10;
+    function X(n){ return X0 + XW * n / NMAX; }
+    function Y(e){ return Y0 - YH * e; }
+    function money(v){ return '$' + Math.round(v).toLocaleString('en-US'); }
+    function curve(r){
+      var pts = [];
+      for (var i = 0; i <= NMAX; i++) pts.push(X(i).toFixed(1) + ',' + Y(Math.pow(1 - r, i)).toFixed(1));
+      return 'M' + pts.join(' L');
+    }
+    function update(){
+      var A = parseFloat(acct.value), r = parseFloat(risk.value) / 100, a = parseFloat(atr.value);
+      var k = parseFloat(kEl.value), n = parseInt(nEl.value, 10);
+      var riskMoney = A * r, stopPips = k * a;
+      var exact = riskMoney / (stopPips * PIP);
+      var lots = Math.floor(exact * 100 + 1e-9) / 100;
+      var left = Math.pow(1 - r, n);
+
+      $('svt-acct-val').textContent = money(A);
+      $('svt-risk-val').textContent = (r * 100).toFixed(2) + '%';
+      $('svt-atr-val').textContent = a + ' pips';
+      $('svt-k-val').textContent = k.toFixed(2) + ' × ATR';
+      $('svt-n-val').textContent = n;
+      $('svt-money').textContent = money(riskMoney);
+      $('svt-stop').textContent = (Math.round(stopPips * 10) / 10) + ' pips';
+      $('svt-lots').textContent = lots.toFixed(2) + ' lots';
+      $('svt-units').textContent = Math.round(exact * 100000).toLocaleString('en-US');
+      $('svt-n-out').textContent = n;
+      $('svt-dd').textContent = '−' + ((1 - left) * 100).toFixed(1) + '%';
+      $('svt-left').textContent = money(A * left);
+      $('svt-rec').textContent = '+' + ((1 / left - 1) * 100).toFixed(1) + '%';
+
+      $('svt-path').setAttribute('d', curve(r));
+      $('svt-ref1').setAttribute('d', curve(0.01));
+      $('svt-ref5').setAttribute('d', curve(0.05));
+      $('svt-ref1-lab').setAttribute('y', Y(Math.pow(0.99, NMAX)) - 8);
+      $('svt-ref5-lab').setAttribute('y', Y(Math.pow(0.95, NMAX)) - 8);
+      var x = X(n), y = Y(left);
+      $('svt-nline').setAttribute('x1', x); $('svt-nline').setAttribute('x2', x);
+      $('svt-dot').setAttribute('cx', x); $('svt-dot').setAttribute('cy', y);
+      var lab = $('svt-dot-lab');
+      lab.textContent = '−' + ((1 - left) * 100).toFixed(1) + '%';
+      lab.setAttribute('x', n > 16 ? x - 8 : x + 8);
+      lab.setAttribute('text-anchor', n > 16 ? 'end' : 'start');
+      lab.setAttribute('y', Math.max(22, y - 9));
+    }
+    [acct, risk, atr, kEl, nEl].forEach(function(el){ el.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>Lots = (account × risk %) ÷ (k × ATR × $10). Give lots to two or three decimal places, before rounding to the broker's step.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>Account $25,000, risk 0.5%, ATR 60 pips, stop at 2 × ATR. Risk money is 25,000 × 0.005 = $125. The stop is 2 × 60 = 120 pips, which costs 120 × $10 = $1,200 per lot. Lots = 125 ÷ 1,200 = <span class="tl-blank" data-answer="0.104" data-tol="0.005"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>Account $5,000, risk 2%, ATR 45 pips, stop at 1 × ATR. Risk money = $<span class="tl-blank" data-answer="100" data-tol="0.5"></span>. The stop costs 45 × $10 = $450 per lot, so lots = <span class="tl-blank" data-answer="0.222" data-tol="0.005"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>Account $50,000, risk 1%, ATR 110 pips, stop at 2.5 × ATR. Stop distance = <span class="tl-blank" data-answer="275" data-tol="0.5"></span> pips; lots = <span class="tl-blank" data-answer="0.182" data-tol="0.005"></span>. Then eight losses in a row at 2% risk cost <span class="tl-blank" data-answer="14.9" data-tol="0.2" data-unit="%"></span>% of an account.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Losing runs and gaps: why the fraction stays small</h2>
+  <p>
+    <strong>Runs of losses compound.</strong> If each loss takes a fraction \(r\) of whatever is left, then after
+    \(N\) losses in a row the account has been multiplied by \((1-r)\) \(N\) times:
+  </p>
+  <div class="tl-math">\[ \text{account left} = (1 - r)^N \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>r</code><span>fraction risked on each trade</span></div>
+    <div class="tl-eq-chip c2"><code>N</code><span>losing trades in a row</span></div>
+    <div class="tl-eq-chip c3"><code>(1 − r)ᴺ</code><span>share of the starting account still there</span></div>
+  </div>
+  <div class="tl-symbols">
+    <table>
+      <tr><td><strong>Risk</strong></td><td><strong>After 10 straight losses → gain needed to recover</strong></td></tr>
+      <tr><td>1%</td><td>−9.6% → +10.6%</td></tr>
+      <tr><td>2%</td><td>−18.3% → +22.4%</td></tr>
+      <tr><td>5%</td><td>−40.1% → +67.0%</td></tr>
+      <tr><td>10%</td><td>−65.1% → +186.8%</td></tr>
+    </table>
+  </div>
+  <p>
+    Long runs are normal over hundreds of trades, even for a good method:
+    <a href="drawdowns-risk-of-ruin.html">Drawdowns, Risk of Ruin, and Why Good Systems Get Abandoned</a> works out
+    how often. The fraction also has an upper limit set by your edge: <a href="kelly-criterion.html">the Kelly
+    criterion</a> shows that risking more than a real edge justifies makes an account shrink.
+  </p>
+  <p>
+    <strong>A stop does not cap the loss.</strong> A stop-loss is an order that becomes a market order once price
+    reaches your level. Usually the fill is close to that level. But markets close for the weekend, and news can
+    move price in one jump with no trades in between: a <em>gap</em>. Your stop then fills at the first price
+    available on the other side.
+  </p>
+  <p>
+    In the worked example the stop was 120 pips away for a planned loss of $96. If bad news over a weekend opens the
+    market 300 pips below your entry, the 0.08 lots lose 300 × $0.80 = $240, which is 2.5 times the plan. Extreme
+    cases are far worse: the <a href="trade-management-exits.html">exits lesson</a> covers 15 January 2015, when
+    EUR/CHF fell thousands of pips in minutes.
+  </p>
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You tell a friend "sell my bike if the price drops to $50". The shop shuts overnight and reopens at $30, so your friend sells at $30. The price never stopped at $50 on the way down.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>Volatility targeting: the same idea for a whole portfolio</h2>
+  <p>
+    A fund holding many positions asks the same question one level up: how much total exposure? A common answer is to
+    aim for a steady level of <em>volatility</em>, meaning how much the portfolio's value swings, measured as the
+    standard deviation of its returns over a year. In calm markets the fund holds more, in rough ones less.
+  </p>
+  <div class="tl-math">\[ \text{exposure} = \frac{\sigma_{\text{target}}}{\sigma_{\text{realised}}} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>σ target</code><span>the yearly swing the fund wants, for example 10%</span></div>
+    <div class="tl-eq-chip c2"><code>σ realised</code><span>the swing measured over recent weeks, scaled to a year</span></div>
+    <div class="tl-eq-chip c3"><code>exposure</code><span>multiple of the account to hold: 1 is fully invested, 0.5 is half</span></div>
+  </div>
+  <p>
+    Daily volatility is scaled to a year by multiplying by \(\sqrt{252}\), roughly 15.9, for the 252 trading days.
+    Suppose the target is 10%. If recent daily moves have a standard deviation of 0.4%, realised volatility is
+    about 6.35% a year and exposure is 10 ÷ 6.35 = <strong>1.57 times</strong> the account. If daily moves
+    jump to 1.6%, realised volatility is 25.4% and exposure falls to 10 ÷ 25.4 = <strong>0.39 times</strong>. It is
+    the ATR rule again: wider swings, smaller size.
+  </p>
+  <p>
+    <strong>Does it improve returns? The evidence is mixed.</strong> Alan Moreira and Tyler Muir (<em>Journal of
+    Finance</em>, 2017) scaled well-known strategies down when the previous month's variance was high and up when it
+    was low, and reported higher risk-adjusted returns for the US stock market, momentum and the currency carry trade
+    among others. Scott Cederburg, Michael O'Doherty, Feifei Wang and Xuemin Yan (<em>Journal of Financial
+    Economics</em>, 2020) then tested 103 equity strategies and found that the volatility-managed versions did not
+    systematically beat the plain ones, and that the version which looked best in hindsight could not be followed
+    reliably in real time. Campbell Harvey and co-authors (2018) found the return benefit mainly in equities and
+    credit, with little in currencies, bonds or commodities.
+  </p>
+  <p>
+    The narrower claim holds up better: scaling by volatility makes a portfolio's <em>risk</em> steadier from month to
+    month. Treat it as risk control, not a source of profit.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>It actually happened: 5 February 2018</h2>
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>When products tied to volatility all traded the same way at once</h3>
+    <p>
+      US shares were unusually calm through 2017. A popular bet was that the calm would last, placed through
+      exchange-traded products linked to the VIX, an index of expected S&amp;P 500 volatility taken from option
+      prices. "Inverse" products were short VIX futures; "leveraged" ones were long with extra exposure. Both reset
+      their positions near the close every day, by rule, to hold a fixed multiple of their assets. Together they held
+      about $4 billion at the end of 2017.
+    </p>
+    <p>
+      On Monday 5 February 2018 the S&amp;P 500 fell 4% and the VIX rose 20 points, its largest one-day rise since the
+      1987 crash. The rules forced both kinds of product to <em>buy</em> VIX futures before the close: the leveraged
+      ones to keep their multiple, the inverse ones to cover losses. Other traders saw it coming and bought first. At
+      16:08 New York time, 115,862 VIX futures contracts traded within one minute, roughly a quarter of the whole
+      market, at sharply higher prices.
+    </p>
+    <p style="margin-bottom:0">
+      One inverse product, the XIV note, lost more than 80% of its value and was closed down. The Bank for
+      International Settlements also noted signs that forced selling by trend-following funds amplified the fall in
+      shares that week.
+    </p>
+  </div>
+  <div class="tl-chain">
+    <div class="tl-chain-link"><b>Calm 2017</b>Volatility-linked positions grow large</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link shock"><b>5 Feb 2018</b>Shares fall 4%; volatility jumps</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson · size tied to volatility</b>Rules say: volatility up, resize now</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Same trade, same minute</b>Every rule-follower buys VIX futures into the close</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>Largest VIX rise since 1987; XIV closed down</div>
+  </div>
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>The formula assumes you are the only one using it</h3>
+    <p style="margin-bottom:0">
+      "Volatility up, cut size" is sound for one trader, whose selling moves nothing. When many large holders follow
+      the same rule on the same signal, their trades arrive together, push prices further and raise measured
+      volatility again, which calls for more. The rule also looks backwards: it allows the largest positions at the
+      end of the calmest stretch, just before the jump. Sizing by recent volatility is weakest at the turn from calm
+      to storm.
+    </p>
+  </div>
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Everyone in a cinema has the same sensible plan: walk to the door if you smell smoke. One person doing that is fine. Everyone doing it at once jams the door.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>How practitioners actually use this</h2>
+  <p>
+    Systematic funds apply the idea twice: once to size each position by its own volatility, and once to scale the
+    whole book to a volatility target. Most add limits the formula lacks: a cap on total leverage, so a quiet market
+    can't inflate positions without bound, and a slower volatility estimate, so one wild day doesn't force a full
+    resize.
+  </p>
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario (illustrative numbers)</div>
+    <h3>The same rule after a central bank surprise</h3>
+    <p style="margin-bottom:0">
+      Your $10,000 account trades EUR/USD at 1% risk with a 1.5 × ATR stop. In a quiet month ATR is 80 pips: stop 120
+      pips, size 0.08 lots. A surprise rate decision doubles the daily range and ATR climbs to 160 pips. The rule now
+      gives a 240-pip stop and $100 ÷ (240 × $10) = 0.04 lots. The wider stop halved the size for you, and the loss at
+      the stop is still about $100. A trader who kept 0.08 lots and the old 120-pip stop is now inside one day's
+      noise.
+    </p>
+  </div>
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where sizing quietly goes wrong</h3>
+    <p><strong>Moving the stop away as price nears it.</strong> The size was calculated for the original stop. Widen it and you lose more than the fraction you chose.</p>
+    <p><strong>Counting correlated trades as separate.</strong> Long EUR/USD, long GBP/USD and short USD/JPY at 1% each is close to one 3% bet against the dollar.</p>
+    <p style="margin-bottom:0"><strong>Treating good sizing as an edge.</strong> A method that loses on average still loses with perfect sizing, only more slowly.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2018-02-06">
+    <div class="tl-drill-label">Scenario drill · 6 February 2018</div>
+    <h3>The morning after the volatility jump</h3>
+    <p>You trade a fund that tracks the S&amp;P 500, risking 1% of your account per trade with a stop two ATRs away. Yesterday the index fell 4% and the VIX rose 20 points in a day. The daily ranges on your screen are several times what they were in January. Your method says buy today. How do you size it?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Same number of shares as in January, same stop distance in points.<div class="tl-drill-why">The stop that sat outside January's noise is now well inside one day's range. Ordinary movement will most likely stop you out, whichever way the market ends up going.</div></li>
+      <li data-verdict="bad">Same number of shares, but widen the stop to two of the new, larger ATRs.<div class="tl-drill-why">The stop is in a sensible place, but with the old share count and a stop several times further away you are risking several percent, not one.</div></li>
+      <li data-verdict="good">Recalculate: stop at two of the new ATRs, and fewer shares so the loss at the stop is still 1%.<div class="tl-drill-why">The wider stop respects the new noise level and the smaller size keeps the loss where you set it. It doesn't make the trade a winner.</div></li>
+      <li data-verdict="ok">Stand aside until ranges settle.<div class="tl-drill-why">Defensible: gaps are likelier in a market like this, and a stop can't protect against them. The cost is that you only ever trade calm markets.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The swings stayed large. The S&amp;P 500 closed up 1.7% on 6 February, down 0.5% on the 7th, and down 3.8% on the 8th at 2,581.00, which was 10.2% below its record close of 2,872.87 on 26 January. A January-sized stop sat inside the noise on each of those days. The resized trade risked the planned 1%; whether it made money depended on the entry, not the sizing.</p><p class="tl-drill-sources">Sources: <a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm">Bank for International Settlements, "The equity market turbulence of 5 February: the role of exchange-traded volatility products", BIS Quarterly Review, March 2018</a>; <a href="https://www.bis.org/publ/qtrpdf/r_qt1803a.htm">BIS Quarterly Review, March 2018, "Volatility is back"</a>; <a href="https://fred.stlouisfed.org/series/SP500">S&amp;P 500 daily closes, FRED series SP500</a>.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Decide the loss first.</strong> Risk a small fixed fraction of the account per trade; 0.5% to 2% is the usual range.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Let the market set the stop.</strong> Place it where the idea is wrong and check it against the ATR, so ordinary noise doesn't reach it.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Size is the answer, not an input.</strong> Lots = (account × risk %) ÷ (stop distance × pip value), rounded down. Higher volatility means a wider stop and a smaller size.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A stop is not a ceiling on the loss.</strong> Gaps fill beyond it. Keep the fraction small enough to survive a loss several times the plan.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Volatility targeting steadies risk; a return benefit is not established.</strong> Moreira &amp; Muir (2017) found one; Cederburg et al. (2020) found it unreliable out of sample.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Sizing is not an edge.</strong> It controls how fast you lose when wrong. It cannot make a losing method win.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 08</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. Account $20,000, risk 1%, ATR 100 pips, stop at 2 × ATR, pip value $10 per lot. How many lots?</summary>
+    <div class="tl-answer">Risk money is 20,000 × 0.01 = $200. The stop is 2 × 100 = 200 pips, which costs 200 × $10 = $2,000 per lot. Lots = 200 ÷ 2,000 = <strong>0.10</strong>.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. The ATR doubles and you keep the same risk % and stop multiple. What happens to the size and to the money at risk?</summary>
+    <div class="tl-answer">The stop distance doubles, so the size halves. The money at risk is unchanged, because half the size times twice the distance is the same loss.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. You risk 2% per trade and lose ten times in a row. How far is the account down, and what gain gets it back?</summary>
+    <div class="tl-answer">\(0.98^{10} = 0.817\), so the account is down <strong>18.3%</strong>. Getting back needs 1 ÷ 0.817 − 1 = <strong>+22.4%</strong>, more than the loss, because it is earned on a smaller account.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. Your stop is 120 pips away at 0.08 lots ($0.80 a pip). The market reopens after a weekend 300 pips below your entry. What do you lose, and why didn't the stop prevent it?</summary>
+    <div class="tl-answer">300 × $0.80 = <strong>$240</strong>, 2.5 times the planned $96. A stop sells at the next available price once its level is passed. Nothing traded between Friday's close and Monday's open, so that price was the open.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. A fund targets 12% volatility and realised volatility is 30%. What exposure does the rule give, and what does the research say about the payoff?</summary>
+    <div class="tl-answer">12 ÷ 30 = <strong>0.4 times</strong> the account. The research disagrees on the payoff: Moreira &amp; Muir (2017) reported better risk-adjusted returns; Cederburg, O'Doherty, Wang &amp; Yan (2020) found no systematic gain across 103 equity strategies. The steadier risk is the dependable part.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>J. Welles Wilder Jr., <em>New Concepts in Technical Trading Systems</em>, Trend Research, 1978 — the origin of true range and the average true range.</li>
+    <li>Alan Moreira and Tyler Muir, <em>"Volatility-Managed Portfolios"</em>, Journal of Finance 72(4), 2017 — the case that cutting exposure when volatility is high improves risk-adjusted returns.</li>
+    <li>Scott Cederburg, Michael S. O'Doherty, Feifei Wang and Xuemin (Sterling) Yan, <em>"On the performance of volatility-managed portfolios"</em>, Journal of Financial Economics 138(1), 2020 — the out-of-sample challenge across 103 equity strategies.</li>
+    <li>Campbell R. Harvey, Edward Hoyle, Russell Korgaonkar, Sandy Rattray, Matthew Sargaison and Otto Van Hemert, <em>"The Impact of Volatility Targeting"</em>, Journal of Portfolio Management 45(1), 2018 — where it helps returns (equities, credit) and where it only steadies risk.</li>
+    <li>Vladyslav Sushko and Grant Turner, <em>"The equity market turbulence of 5 February: the role of exchange-traded volatility products"</em>, BIS Quarterly Review, March 2018 — the account of the episode in Section 05.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="fx-market-basics.html">Currency Pairs, Pips, Spreads &amp; Sessions</a> <span>· what a pip and a lot are</span></li>
+        <li><a href="leverage-margin-order-types.html">Leverage, Margin &amp; Order Types</a> <span>· what a stop order is, and how big you could go</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="risk-on-risk-off-dollar-smile.html">Risk-On, Risk-Off &amp; the Dollar Smile</a> <span>· why volatility arrives in bursts across markets</span></li>
+        <li><a href="trade-management-exits.html">Managing the Trade: R-Multiples, Stops &amp; Exits</a> <span>· what to do once the trade is on</span></li>
+        <li><a href="kelly-criterion.html">The Kelly Criterion &amp; Position Sizing</a> <span>· the upper limit on the risk fraction</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> every trade needs a size. This is the calculation that produces it, and why the number is smaller than most beginners expect.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="leverage-margin-order-types.html">← Leverage, Margin &amp; Order Types</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="risk-on-risk-off-dollar-smile.html">Risk-On, Risk-Off &amp; the Dollar Smile →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+</body>
+</html>

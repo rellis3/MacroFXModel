@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trend Following &amp; Momentum — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Trend Following &amp; Momentum — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">16</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the worked example line by line, the sources and a 4-question self-test?<a href="trend-following-momentum.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 5 · Trader Foundations</div>
+      <h1 class="sl-h1">Trend Following &amp; Momentum, or <em>Losing Most of Your Trades on Purpose</em></h1>
+      <p class="sl-lede">Buy what has been rising, sell what has been falling. It is the oldest systematic rule there is. It loses more trades than it wins, and that is how it is meant to work.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+
+      <div class="sl-kicker">The whole idea</div>
+
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A 14-day made-up price path with its 3-day moving average. For the first six days the price chops sideways and the rule takes three small losses. From day 6 to day 12 the price trends up and the rule holds one long trade worth plus 16 points. At the end the price chops again for two more small losses.">
+      <rect class="tlp-box red" x="100" y="150" width="140" height="62" rx="6" opacity=".4"/>
+      <rect class="tlp-box green" x="240" y="26" width="240" height="186" rx="6" opacity=".35"/>
+      <rect class="tlp-box red" x="480" y="26" width="90" height="62" rx="6" opacity=".4"/>
+      <polyline class="tlp-line amber dash" points="120,174.7 160,172.3 200,181.7 240,179.3 280,172.3 320,149.0 360,121.0 400,93.0 440,67.3 480,58.0 520,53.3 560,62.7"/>
+      <polyline class="tlp-line blue thick" points="40,177 80,163 120,184 160,170 200,191 240,177 280,149 320,121 360,93 400,65 440,44 480,65 520,51 560,72"/>
+      <circle class="tlp-green" cx="240" cy="177" r="5"/>
+      <circle class="tlp-green" cx="480" cy="65" r="5"/>
+      <text class="tlp-red" x="170" y="228" text-anchor="middle" font-size="13" font-weight="700">chop: −2, −3, −2</text>
+      <text class="tlp-green" x="350" y="200" text-anchor="middle" font-size="15" font-weight="700">one trend: +16</text>
+      <text class="tlp-red" x="525" y="20" text-anchor="middle" font-size="13" font-weight="700">chop: −2, −3</text>
+      <text class="tlp-blue" x="44" y="150" font-size="12" font-weight="700">price</text>
+      <text class="tlp-amber" x="252" y="140" font-size="12" font-weight="700">3-day average</text>
+      <text class="tlp-text3" x="40" y="228" font-size="12">day 1</text>
+      <text class="tlp-text3" x="560" y="228" text-anchor="end" font-size="12">day 14</text>
+    </svg>
+    <figcaption>Six trades, one winner. The five losses add up to 12 points and the one win is 16, so the rule ends 4 ahead before costs. Small losses are the price of being on board when a trend arrives.</figcaption>
+  </figure>
+
+      <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">Everyone says the trend is your friend. Is there anything behind it?</p>
+      <p data-who="Quant">A rule, and a long published record. If something has gone up, hold it. If it has gone down, be short. You never forecast.</p>
+      <p data-who="Trader">Is that the same as momentum?</p>
+            <p data-who="Quant">That is trend following: judging an asset against its own past. Ranking assets against each other, buying winners and selling losers, is cross-sectional momentum.</p>
+      <p data-who="Trader">How often does a trend rule win?</p>
+      <p data-who="Quant">Often about a third of the time. In our fourteen-day example, one trade in six.</p>
+      <p data-who="Trader">One in six, and it makes money?</p>
+      <p data-who="Quant">The five losers cost twelve points between them. The one winner makes sixteen.</p>
+      <p data-who="Trader">So what goes wrong?</p>
+      <p data-who="Quant">Sideways markets. You buy a small rise, it falls back, you sell. That is whipsaw, and every round trip pays the spread too.</p>
+      <p data-who="Trader">And the big risk?</p>
+      <p data-who="Quant">Turning points. In spring two thousand and nine the most beaten-down shares rose one hundred and sixty-three percent in three months. A momentum book was short exactly those.</p>
+      <p data-who="Trader">Has it kept working?</p>
+      <p data-who="Quant">Unevenly. A poor stretch from twenty ten to twenty eighteen, then a strong twenty twenty-two, when dollar-yen climbed from about one hundred and fifteen to nearly one hundred and fifty-two.</p>
+      <p data-who="Trader">One line to take away?</p>
+      <p data-who="Quant">A trend rule buys a few big wins with many small losses. Judge it on the whole run of trades after costs, never on how often it is right.</p>
+    </div>
+  </section>
+
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">You are not predicting. You are following.</h2>
+      <p class="sl-sub">A forecaster says why the price will move. A trend follower only asks which way it has been going.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">📈</div><div><h4>The rule</h4><p>The price has been rising, so hold it until it stops rising. Falling, so stay short until it stops falling.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🐌</div><div><h4>Always late</h4><p>You buy after the bottom and sell after the top. You never catch the whole move.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🎲</div><div><h4>The one bet</h4><p>That moves, once started, carry on for longer than chance would allow.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">✂️</div><div><h4>When it is wrong</h4><p>A small loss, and you try again. The method is a trade between small losses and rare long rides.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">Two different bets share the name "momentum"</h2>
+      <p class="sl-sub">Four currencies returned +12%, +8%, +5% and +2% over the past year. What do you hold?</p>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">Time-series (trend following)</span>
+          <ul>
+            <li>Each asset against <strong>its own past</strong></li>
+            <li>All four are up, so long all four</li>
+            <li>Moskowitz, Ooi &amp; Pedersen (2012): 58 futures and forwards, 1985 to 2009</li>
+          </ul>
+        </div>
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">Cross-sectional (winners minus losers)</span>
+          <ul>
+            <li>Assets <strong>ranked against each other</strong></li>
+            <li>Long the +12%, <strong>short the +2%</strong></li>
+            <li>Jegadeesh &amp; Titman (1993): US shares, 1965 to 1989</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl-quote">Time-series asks "is it up?" Cross-sectional asks "is it up more than the others?"</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Three simple rules, one idea</h2>
+      <p class="sl-sub">Each one turns past prices into a position: +1 long or −1 short.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-tabs" id="tfd-tabs">
+          <button class="sl-tab active" data-panel="tfd-r1">Past return</button>
+          <button class="sl-tab" data-panel="tfd-r2">Moving average</button>
+          <button class="sl-tab" data-panel="tfd-r3">Breakout</button>
+        </div>
+        <div class="sl-panel active" id="tfd-r1">
+          <div class="sl-row"><div class="sl-box">price today</div><div class="sl-arrow">vs</div><div class="sl-box amber">price 12 months ago</div></div>
+          <div class="sl-verdict">Higher than a year ago: long. Lower: short. Only the direction is kept, never the size.</div>
+        </div>
+        <div class="sl-panel" id="tfd-r2">
+          <div class="sl-row"><div class="sl-box">price today</div><div class="sl-arrow">vs</div><div class="sl-box amber">average of the last n closes</div></div>
+          <div class="sl-verdict">Above the average: long. Below: short. A short n reacts fast and trades often. A long n is slow and trades rarely.</div>
+        </div>
+        <div class="sl-panel" id="tfd-r3">
+          <div class="sl-row"><div class="sl-box">price today</div><div class="sl-arrow">vs</div><div class="sl-box amber">highest and lowest close of the last n days</div></div>
+          <div class="sl-verdict">A close above the old high: buy. Below the old low: sell. The band between them is a Donchian channel.</div>
+        </div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>The position decided at today's close earns <strong>tomorrow's</strong> return. A backtest that gives it today's return has traded on a price it could not have had.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Fourteen days, a 3-day average, six trades</h2>
+      <p class="sl-sub">Prices: 100, 102, 99, 101, 98, 100, 104, 108, 112, 116, 119, 116, 118, 115. Long above the average of the last three closes, short below.</p>
+      <div class="sl-row">
+        <div class="sl-box red">−2</div><div class="sl-box red">−3</div><div class="sl-box red">−2</div><div class="sl-box green">+16</div><div class="sl-box red">−2</div><div class="sl-box red">−3</div>
+      </div>
+      <div class="sl-note">Trade 4 is the trend: long at 100 on day 6, out at 116 on day 12. The other five are chop.</div>
+      <div class="sl-row">
+        <div class="sl-box">hit rate 1 in 6 = 16.7%</div><div class="sl-box green">average win 16</div><div class="sl-box red">average loss 2.4</div><div class="sl-box purple">net +4</div>
+      </div>
+      <p class="sl-p">Three honest notes. The trend ran 21 points and the rule kept 16: it bought late and sold late. Simply holding from day 1 made 15, more than the rule. And at 0.3 points a trade, costs take 1.8 of the 4.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Why a rule that mostly loses can still pay</h2>
+      <p class="sl-sub">Expectancy is the average result per trade: E = p × W − (1 − p) × L. Break-even hit rate: p* = L ÷ (W + L).</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it — expectancy calculator</div>
+        <div class="sl-calc-row">
+          <div class="sl-calc-field"><label>Hit rate p (%)</label><input type="number" class="sl-input" id="tfd-p" value="25" step="1" min="0" max="100"></div>
+          <div class="sl-calc-field"><label>Average win W</label><input type="number" class="sl-input" id="tfd-w" value="3" step="0.5" min="0"></div>
+          <div class="sl-calc-field"><label>Average loss L</label><input type="number" class="sl-input" id="tfd-l" value="1" step="0.5" min="0"></div>
+          <div class="sl-calc-op">→</div>
+          <div class="sl-calc-result">
+            <div class="sl-calc-result-label">Expectancy per trade</div>
+            <div class="sl-calc-result-val" id="tfd-e">0.00</div>
+          </div>
+        </div>
+        <div class="sl-calc-steps">
+          <div>Winners add p × W = <b id="tfd-win">0.75</b></div>
+          <div>Losers take (1 − p) × L = <b id="tfd-loss">0.75</b></div>
+          <div>Break-even hit rate p* = L ÷ (W + L) = <b id="tfd-be">25.0%</b></div>
+        </div>
+        <button type="button" class="sl-reset-btn" id="tfd-reset">Reset to p = 25%, W = 3, L = 1</button>
+        <div class="sl-note" id="tfd-warn">Exactly break-even: winners three times the size of losers need a 25% hit rate.</div>
+      </div>
+      <p class="sl-p">Now try the worked example: p = 16.7, W = 16, L = 2.4. Expectancy is +0.67 a trade, and break-even is only 13%.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Run the rule on 300 days you control</h2>
+      <p class="sl-sub">A hidden trend that changes direction four times, plus random noise that is the same on every visit.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top: a synthetic 300-day price path in blue with its moving average in amber; green shading marks days the rule is long and red days it is short. Bottom: the rule's running profit after costs in purple against a zero line.">
+            <g id="tfd-pos"></g>
+            <line x1="50" y1="14" x2="50" y2="180" style="stroke:var(--border2);stroke-width:1"/>
+            <line x1="50" y1="180" x2="620" y2="180" style="stroke:var(--border2);stroke-width:1"/>
+            <path id="tfd-ma" d="" style="fill:none;stroke:var(--amber);stroke-width:1.6"/>
+            <path id="tfd-price" d="" style="fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round"/>
+            <text x="56" y="26" style="fill:var(--blue);font-size:10.5px;font-family:'DM Mono',monospace">price</text>
+            <text x="100" y="26" style="fill:var(--amber);font-size:10.5px;font-family:'DM Mono',monospace">moving average</text>
+            <line x1="50" y1="200" x2="50" y2="290" style="stroke:var(--border2);stroke-width:1"/>
+            <line id="tfd-zero" x1="50" y1="250" x2="620" y2="250" style="stroke:var(--text3);stroke-width:1;stroke-dasharray:3,3"/>
+            <path id="tfd-eq" d="" style="fill:none;stroke:var(--purple);stroke-width:2;stroke-linejoin:round"/>
+            <text x="56" y="198" style="fill:var(--purple);font-size:10.5px;font-family:'DM Mono',monospace">rule's profit after costs</text>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Trend strength (daily drift as a share of daily noise)</span><span class="sl-live" id="tfd-k-val">15%</span></div>
+        <input type="range" class="sl-slider" id="tfd-k" min="0" max="30" step="1" value="15">
+        <div class="sl-sliderhead"><span>Moving-average length (days)</span><span class="sl-live" id="tfd-n-val">20</span></div>
+        <input type="range" class="sl-slider" id="tfd-n" min="5" max="80" step="1" value="20">
+        <div class="sl-verdict" id="tfd-out">30 trades · hit rate 26.7% · rule +12.9% after costs · buy and hold −5.8%</div>
+      </div>
+      <p class="sl-p">Pull trend strength to 0%: pure noise, yet the rule keeps trading and paying costs. One seeded path proves nothing. Over 4,000 other random paths at the starting settings the rule ended in profit in 68%, with an average hit rate of 27%; at 0% trend strength, 41%.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">The shape of the payoff: a smile</h2>
+      <p class="sl-sub">Many small losses, a few large wins. Fung and Hsieh (2001) showed trend-follower returns resemble an options position that gains from a big move in either direction.</p>
+      <div class="sl-svgwrap">
+        <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A U-shaped curve: a trend strategy's return is high when the stock market falls hard, low when the market is quiet, and high again when it rises hard.">
+          <line x1="60" y1="150" x2="600" y2="150" style="stroke:var(--border2);stroke-width:1"/>
+          <line x1="330" y1="20" x2="330" y2="190" style="stroke:var(--border2);stroke-width:1;stroke-dasharray:3,3"/>
+          <path d="M80,40 Q330,300 580,40" style="fill:none;stroke:var(--purple);stroke-width:2.5"/>
+          <text x="80" y="30" style="fill:var(--green);font-size:12px;font-family:'DM Mono',monospace">market falls hard: good</text>
+          <text x="580" y="30" text-anchor="end" style="fill:var(--green);font-size:12px;font-family:'DM Mono',monospace">market rises hard: good</text>
+          <text x="330" y="188" text-anchor="middle" style="fill:var(--red);font-size:12px;font-family:'DM Mono',monospace">quiet middle: whipsaw</text>
+          <text x="600" y="166" text-anchor="end" style="fill:var(--text3);font-size:11px;font-family:'DM Mono',monospace">stock market return →</text>
+          <text x="66" y="110" style="fill:var(--text3);font-size:11px;font-family:'DM Mono',monospace">trend return ↑</text>
+        </svg>
+      </div>
+      <div class="sl-compare">
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">Good at</span>
+          <ul><li>Long, one-way moves in either direction</li><li>Slow-building crises</li><li>Needs no opinion on why</li></ul>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Pays for it with</span>
+          <ul><li><strong>Whipsaw:</strong> buying highs and selling lows in a range</li><li><strong>Give-back:</strong> exits only after the turn</li><li><strong>Droughts:</strong> years between good trends</li></ul>
+        </div>
+      </div>
+      <p class="sl-note">The curve is a sketch of the shape, known as the CTA smile, not plotted data.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">Why might trends exist?</h2>
+      <p class="sl-sub">Three explanations are usually offered. Each is plausible. None is proved.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🐢</div><div><h4>Under-reaction</h4><p>News is absorbed slowly, so the price reaches its new level in steps.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🛡</div><div><h4>Traders not there for profit</h4><p>Hedgers and central banks trade to cut risk or meet a policy aim, and may lean against a move.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🐑</div><div><h4>Herding</h4><p>Once a move is visible, others pile in and push it past what the news justified.</p></div></div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>These are stories, not proof. Each was written after the pattern was found. A pattern with a good story can still fade once enough money chases it.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">Does the evidence hold?</h2>
+      <p class="sl-sub">A long record, and an uneven one.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">For</span>
+          <ul>
+            <li>Past winners among US shares beat past losers by about 1% a month (Jegadeesh &amp; Titman 1993)</li>
+            <li>Momentum found in eight markets and asset classes, currencies included (Asness, Moskowitz &amp; Pedersen 2013)</li>
+            <li>A trend rule simulated back to 1880 was profitable in every decade (Hurst, Ooi &amp; Pedersen 2017)</li>
+          </ul>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Against</span>
+          <ul>
+            <li>The long histories are simulations, not money actually run</li>
+            <li>2010 to 2018 fell well short of the long-run record (Babu and co-authors 2020)</li>
+            <li>In currencies, profits sat in minor pairs that are costly to trade (Menkhoff and co-authors 2012)</li>
+          </ul>
+        </div>
+      </div>
+      <p class="sl-p">In 2022 the Société Générale CTA Index gained about 20% while US shares lost 18% and US bonds 13%. One year does not settle whether the weak stretch was bad luck or decay.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 10 · It actually happened</div>
+      <h2 class="sl-h2">Dollar-yen, 2022</h2>
+      <p class="sl-sub">A textbook trend, two interventions and a give-back.</p>
+      <div class="sl-chain">
+        <div class="sl-chain-link shock"><b>Shock</b>The Fed raises rates from March; the Bank of Japan stays at −0.1%</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ The rule</b>Price above its average: stay long dollars, from about 115</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>Whipsaw</b>22 Sept near 145.90 and 21 Oct at 151.94: Japan buys yen</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>10 Nov reversal; the year closes near 131</div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened</div>
+        <p>The first intervention, ¥2.8 trillion, was Japan's first yen purchase since 1998 and dropped the rate more than five yen within hours. The second was ¥5.6 trillion. A trend follower caught the middle of the move, lost sharply on both days, and handed back a slice at the end: the method working as designed.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">Momentum crashes</h2>
+      <p class="sl-sub">March to May 2009, US shares.</p>
+      <div class="sl-row">
+        <div class="sl-box red">worst tenth of shares: +163%</div><div class="sl-arrow">vs</div><div class="sl-box">best tenth: +8%</div>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Where the textbook version breaks</div>
+        <p>After a deep bear market, the shares that fell most are the ones most geared to a recovery. When the market turns they rebound hardest, and a winners-minus-losers book is short exactly those. Daniel and Moskowitz (2016) found these crashes cluster after market falls, when volatility is high.</p>
+      </div>
+      <p class="sl-p">Professional trend funds soften this with spread, not cleverness: dozens of unrelated markets, several look-backs, and every position sized so each market carries similar risk.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 12</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>Four markets are up 12%, 8%, 5% and 2% over the year. What does cross-sectional momentum do with the +2% market?</h4>
+        <button class="sl-quiz-opt">Buys it, because it is up</button>
+        <button class="sl-quiz-opt" data-correct="true">Sells it, because it ranks last</button>
+        <button class="sl-quiz-opt">Ignores it</button>
+        <div class="sl-quiz-explain">Cross-sectional momentum only cares about the ranking. Time-series momentum would be long it, because its own return is positive.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>A rule's average win is three times its average loss. What hit rate breaks even, before costs?</h4>
+        <button class="sl-quiz-opt">50%</button>
+        <button class="sl-quiz-opt">33%</button>
+        <button class="sl-quiz-opt" data-correct="true">25%</button>
+        <div class="sl-quiz-explain">p* = L ÷ (W + L) = 1 ÷ (3 + 1) = 25%. A low hit rate is normal for a trend rule and is not, on its own, a sign of failure.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>The position decided at today's close should be paired with which return?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Tomorrow's</button>
+        <button class="sl-quiz-opt">Today's</button>
+        <button class="sl-quiz-opt">The average of both</button>
+        <div class="sl-quiz-explain">You cannot trade on a close before it happens. Pairing today's signal with today's return is lookahead, and makes any trend rule look wonderful.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>You shorten the moving average from 50 days to 5. What usually happens?</h4>
+        <button class="sl-quiz-opt">Fewer trades and lower costs</button>
+        <button class="sl-quiz-opt" data-correct="true">More trades, more whipsaw, more costs</button>
+        <button class="sl-quiz-opt">The hit rate rises above 50%</button>
+        <div class="sl-quiz-explain">A short average sits close to the price, so noise crosses it more often. Each crossing is a trade, and most are small losers that still pay the spread.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>When has share momentum crashed hardest?</h4>
+        <button class="sl-quiz-opt">In long, calm bull markets</button>
+        <button class="sl-quiz-opt">Whenever interest rates rise</button>
+        <button class="sl-quiz-opt" data-correct="true">In rebounds after deep falls, when volatility is high</button>
+        <div class="sl-quiz-explain">Daniel and Moskowitz (2016): the beaten-down losers rebound hardest. From March to May 2009 they rose 163% against 8% for the winners.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="15">
+
+      <div class="sl-kicker">Your call</div>
+
+      <div class="tl-drill" data-date="2009-03-09">
+    <div class="tl-drill-label">Scenario drill · 9 March 2009</div>
+    <h3>The losers have been crushed. Do you stay short them?</h3>
+    <p>You run a share momentum book: long the best performers of the past year, short the worst. The US market has fallen for seventeen months and the S&amp;P 500 has just closed at 676.53. Your shorts, mostly banks, have paid all the way down. Volatility is extremely high. What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Keep full size. The rule says stay short the losers.<div class="tl-drill-why">After a long fall, the losers behave like a geared bet on recovery. Crash risk is at its greatest.</div></li>
+      <li data-verdict="good">Cut the whole book's size sharply while volatility is this high.<div class="tl-drill-why">What the research supports: sizing down when volatility is high removes much of the crash risk without guessing the day of the turn.</div></li>
+      <li data-verdict="ok">Close the shorts and keep only the winners.<div class="tl-drill-why">It removes the crash exposure, but you now hold plain shares in a bear market: a different bet.</div></li>
+      <li data-verdict="bad">Flip the book: buy the losers, short the winners.<div class="tl-drill-why">It would have paid this time, with hindsight. No rule told you this was the day.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> 9 March 2009 was the closing low of the bear market. From March to May the worst-performing tenth of US shares rose 163% and the best tenth gained 8%, a heavy loss for a book long winners and short losers. Daniel and Moskowitz showed that scaling the position by a forecast of momentum's own return and variance roughly doubled its risk-adjusted return over their long sample.</p><p class="tl-drill-sources">Sources: <a href="https://doi.org/10.1016/j.jfineco.2015.12.002">Kent Daniel and Tobias Moskowitz, "Momentum Crashes", Journal of Financial Economics 122(2), 2016</a>; S&amp;P Dow Jones Indices, S&amp;P 500 closing level for 9 March 2009.</p></div>
+  </div>
+
+    </section>
+
+    <section class="sl-slide" data-slide="16">
+      <div class="sl-kicker">Section 13</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Time-series momentum judges an asset against its own past. Cross-sectional momentum ranks assets against each other. They can hold opposite positions in the same market.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Past-return sign, moving average and breakout are one idea with different smoothing. Today's signal earns tomorrow's return.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>E = p × W − (1 − p) × L. A hit rate of a quarter to a third can pay when winners are several times the size of losers.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Whipsaw, give-back and costs are the price of admission. Shorter look-backs mean more whipsaw and more costs.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>The record is long but uneven: strong in simulations back to 1880, weak from 2010 to 2018, strong in 2022. The reasons offered are stories, not proof.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>Momentum can crash: 163% against 8% in March to May 2009. One backtest on one market with one look-back is a method, not a strategy.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Look at any chart-based system and ask the right questions: what is its hit rate against its win-to-loss ratio, what does it cost in a sideways market, and how many settings were tried before this one was shown to you.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>The Carry Trade</h3>
+        <p>The other classic currency style, with the opposite payoff shape: many small gains and an occasional large loss.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="carry-trade-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="trend-following-momentum.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Expectancy calculator: E = pW - (1-p)L, break-even p* = L/(W+L)
+  (function(){
+    var pIn = document.getElementById('tfd-p'); if (!pIn) return;
+    var wIn = document.getElementById('tfd-w'), lIn = document.getElementById('tfd-l'), warn = document.getElementById('tfd-warn');
+    function set(id, v) { document.getElementById(id).textContent = v; }
+    function sgn(v, dp) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(dp); }
+    function recompute(){
+      var p = parseFloat(pIn.value) / 100, W = parseFloat(wIn.value), L = parseFloat(lIn.value);
+      if (!isFinite(p) || !isFinite(W) || !isFinite(L) || p < 0 || p > 1 || W < 0 || L < 0 || W + L === 0) {
+        set('tfd-e', '\u2014'); set('tfd-win', '\u2014'); set('tfd-loss', '\u2014'); set('tfd-be', '\u2014');
+        warn.textContent = 'Need a hit rate between 0% and 100%, and a win and loss that are not both zero.'; return;
+      }
+      var win = p * W, loss = (1 - p) * L, E = win - loss, be = L / (W + L);
+      set('tfd-e', Math.abs(E) < 0.005 ? '0.00' : sgn(E, 2)); set('tfd-win', win.toFixed(2)); set('tfd-loss', loss.toFixed(2)); set('tfd-be', (be * 100).toFixed(1) + '%');
+      warn.textContent = Math.abs(E) < 0.005 ? 'Exactly break-even: winners three times the size of losers need a 25% hit rate.'.replace('three times the size of losers need a 25% hit rate', 'and losers cancel at this hit rate')
+        : E > 0 ? 'Profitable before costs: the hit rate is above break-even. Costs come off every trade.'
+        : 'Losing: the hit rate is below break-even for winners and losers of this size.';
+      if (Math.abs(E) < 0.005 && Math.abs(W - 3) < 1e-9 && Math.abs(L - 1) < 1e-9) warn.textContent = 'Exactly break-even: winners three times the size of losers need a 25% hit rate.';
+    }
+    [pIn, wIn, lIn].forEach(function (e) { e.addEventListener('input', recompute); });
+    document.getElementById('tfd-reset').addEventListener('click', function () { pIn.value = 25; wIn.value = 3; lIn.value = 1; recompute(); });
+    recompute();
+  })();
+
+  // Moving-average rule on a seeded path (same engine and seed as the full lesson)
+  (function(){
+    var kEl = document.getElementById('tfd-k'); if (!kEl) return;
+    var nEl = document.getElementById('tfd-n');
+    var NS = 'http://www.w3.org/2000/svg', N = 300, SIG = 0.01, COST = 0.0005, SEED = 2744;
+    var REG = [[70, 1], [50, -1], [60, 0], [60, 1], [60, -1]], dir = [], Z = [];
+    REG.forEach(function (r) { for (var i = 0; i < r[0]; i++) dir.push(r[1]); });
+    // mulberry32 + Box-Muller: the noise is drawn once, so the sliders change only the trend and the rule
+    var a = SEED >>> 0;
+    function rnd() { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+    for (var i = 0; i < N; i++) { var u1 = Math.max(rnd(), 1e-12), u2 = rnd(); Z.push(Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2)); }
+
+    function sim(k, n) {
+      var P = [100], r = [0], t;
+      for (t = 1; t <= N; t++) { r.push(k * SIG * dir[t - 1] + SIG * Z[t - 1]); P.push(P[t - 1] * Math.exp(r[t])); }
+      var ma = [], sum = 0;
+      for (t = 0; t <= N; t++) { sum += P[t]; if (t >= n) sum -= P[t - n]; ma.push(t >= n - 1 ? sum / n : null); }
+      var eq = [0], pos = [], trades = [], cur = 0, cost = 0;
+      for (t = 0; t < N; t++) {
+        var s = ma[t] === null ? 0 : (P[t] > ma[t] ? 1 : -1), pay = 0;   // decided at close t ...
+        if (s !== cur) {
+          pay = COST * Math.abs(s - cur); cost += pay;
+          if (cur !== 0) trades[trades.length - 1] -= COST;
+          if (s !== 0) trades.push(-COST);
+          cur = s;
+        }
+        pos.push(s);
+        if (s !== 0) trades[trades.length - 1] += s * r[t + 1];           // ... earns the return of day t+1
+        eq.push(eq[t] + s * r[t + 1] - pay);
+      }
+      var w = trades.filter(function (x) { return x > 0; }), l = trades.filter(function (x) { return x <= 0; });
+      function mean(v) { return v.length ? v.reduce(function (p, q) { return p + q; }, 0) / v.length : 0; }
+      return { P: P, ma: ma, pos: pos, eq: eq, trades: trades.length, hit: trades.length ? w.length / trades.length : 0,
+        avgWin: mean(w), avgLoss: -mean(l), rule: Math.exp(eq[N]) - 1, hold: P[N] / P[0] - 1, cost: cost };
+    }
+    function X(t) { return 50 + 570 * t / N; }
+    function pct(v) { return (v >= 0 ? '+' : '\u2212') + Math.abs(v * 100).toFixed(1) + '%'; }
+    function update() {
+      var k = parseInt(kEl.value, 10) / 100, n = parseInt(nEl.value, 10), o = sim(k, n), t;
+      var lo = Infinity, hi = -Infinity;
+      for (t = 0; t <= N; t++) { lo = Math.min(lo, o.P[t]); hi = Math.max(hi, o.P[t]); }
+      var pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+      function Y(p) { return 180 - 162 * (p - lo) / (hi - lo); }
+      var pp = [], mp = [];
+      for (t = 0; t <= N; t++) { pp.push(X(t).toFixed(1) + ',' + Y(o.P[t]).toFixed(1)); if (o.ma[t] !== null) mp.push(X(t).toFixed(1) + ',' + Y(o.ma[t]).toFixed(1)); }
+      document.getElementById('tfd-price').setAttribute('d', 'M' + pp.join(' L'));
+      document.getElementById('tfd-ma').setAttribute('d', mp.length ? 'M' + mp.join(' L') : '');
+      var g = document.getElementById('tfd-pos'); while (g.firstChild) g.removeChild(g.firstChild);
+      var from = 0;
+      for (t = 1; t <= N; t++) {
+        if (t === N || o.pos[t] !== o.pos[from]) {
+          if (o.pos[from] !== 0) {
+            var e = document.createElementNS(NS, 'rect'); e.setAttribute('x', X(from).toFixed(1)); e.setAttribute('y', 18); e.setAttribute('width', (X(t) - X(from)).toFixed(1));
+            e.setAttribute('height', 162); e.setAttribute('fill', o.pos[from] > 0 ? 'var(--green)' : 'var(--red)'); e.setAttribute('opacity', 0.13); g.appendChild(e);
+          }
+          from = t;
+        }
+      }
+      var elo = 0, ehi = 0;
+      for (t = 0; t <= N; t++) { elo = Math.min(elo, o.eq[t]); ehi = Math.max(ehi, o.eq[t]); }
+      var ep = (ehi - elo) * 0.08 || 0.01; elo -= ep; ehi += ep;
+      function YE(v) { return 290 - 86 * (v - elo) / (ehi - elo); }
+      var q = [];
+      for (t = 0; t <= N; t++) q.push(X(t).toFixed(1) + ',' + YE(o.eq[t]).toFixed(1));
+      document.getElementById('tfd-eq').setAttribute('d', 'M' + q.join(' L'));
+      var z = document.getElementById('tfd-zero'); z.setAttribute('y1', YE(0)); z.setAttribute('y2', YE(0));
+      document.getElementById('tfd-k-val').textContent = Math.round(k * 100) + '%';
+      document.getElementById('tfd-n-val').textContent = n;
+      document.getElementById('tfd-out').textContent = o.trades + ' trades \u00b7 hit rate ' + (o.hit * 100).toFixed(1) + '% \u00b7 rule ' + pct(o.rule) + ' after costs \u00b7 buy and hold ' + pct(o.hold);
+    }
+    kEl.addEventListener('input', update); nEl.addEventListener('input', update);
+    update();
+  })();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+</body>
+</html>

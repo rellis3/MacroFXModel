@@ -1,0 +1,1445 @@
+{
+ "slug": "stops-volatility-targeting",
+ "title": "Stops, position size and volatility targeting, from scratch",
+ "lesson": "lessons/stops-volatility-targeting.html",
+ "minutes": 10,
+ "blurb": "How many lots to trade: pick the loss, measure the market's noise with the ATR, divide. Then losing runs, gaps, volatility targeting, and 5 February 2018.",
+ "sources": [
+  "lessons/stops-volatility-targeting.html"
+ ],
+ "scenes": [
+  {
+   "title": "How many lots?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You have $10,000 and an idea for a trade. Your broker will let you buy far more than your account is worth. So how much should you buy?",
+     "speak": "You have ten thousand dollars and an idea for a trade. Your broker will let you buy far more than your account is worth. So how much should you buy?",
+     "do": [
+      {
+       "icon": "you",
+       "name": "person",
+       "x": 70,
+       "y": 70,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "you"
+      },
+      {
+       "icon": "acct",
+       "name": "piggy",
+       "x": 230,
+       "y": 70,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "$10,000",
+       "sym": "$"
+      },
+      {
+       "note": "q",
+       "x": 560,
+       "y": 120,
+       "text": "how many lots?",
+       "size": 34,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Most beginners pick a size that feels exciting, then put the stop wherever the loss feels bearable. The stop ends up too close, and ordinary price movement knocks them out.",
+     "do": [
+      {
+       "box": "bad",
+       "x": 80,
+       "y": 250,
+       "w": 280,
+       "h": 90,
+       "text": "size first",
+       "size": 26,
+       "tone": "red",
+       "sub": "then squeeze the stop"
+      },
+      {
+       "cross": "bad"
+      }
+     ]
+    },
+    {
+     "say": "This class does it in the opposite order. First the loss you accept. Then a stop set by the market. The size comes last, as arithmetic.",
+     "do": [
+      {
+       "box": "good",
+       "x": 440,
+       "y": 250,
+       "w": 280,
+       "h": 90,
+       "text": "loss first",
+       "size": 26,
+       "tone": "green",
+       "sub": "then stop, then size"
+      }
+     ]
+    },
+    {
+     "say": "One warning before we start. This controls how much you lose when you are wrong. It does not find you a winning trade.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 405,
+       "text": "controls losses · does not find winners",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step one: the loss you accept",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step one. Decide what fraction of the account you are willing to lose if this trade fails. Traders call it risk per trade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 50,
+       "text": "risk per trade",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Say 1%. On $10,000 that is $100.",
+     "speak": "Say one percent. On ten thousand dollars that is one hundred dollars.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 170,
+       "size": 44,
+       "parts": [
+        [
+         "$10,000",
+         "a",
+         "blue"
+        ],
+        [
+         " × ",
+         "m"
+        ],
+        [
+         "1%",
+         "r",
+         "amber"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "$100",
+         "o",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It is the same fraction on every trade, and it is small. Half a percent to two percent is the usual range.",
+     "speak": "It is the same fraction on every trade, and it is small. Half a percent to two percent is the usual range.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 250,
+       "y": 290,
+       "text": "0.5%",
+       "tone": "green"
+      },
+      {
+       "chip": "c2",
+       "x": 400,
+       "y": 290,
+       "text": "1%",
+       "tone": "green"
+      },
+      {
+       "chip": "c3",
+       "x": 550,
+       "y": 290,
+       "text": "2%",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "the usual range",
+       "size": 22,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "Why so small? Because losses come in runs. We will put numbers on that in a few minutes.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Step two: the market's noise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two. Where does the stop go? It has to sit outside the market's ordinary wobble, so first we measure the wobble.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how far does price move in a normal day?",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here are five days of the euro against the dollar. Each bar is how far price travelled that day, in pips: 75, 75, 90, 90 and 70.",
+     "speak": "Here are five days of the euro against the dollar. Each bar is how far price travelled that day, in pips: seventy-five, seventy-five, ninety, ninety and seventy.",
+     "do": [
+      {
+       "chart": "tr",
+       "x": 60,
+       "y": 80,
+       "w": 430,
+       "h": 300,
+       "title": "Daily true range, pips (illustrative)",
+       "xd": [
+        0.3,
+        5.7
+       ],
+       "yd": [
+        0,
+        110
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "d1"
+        ],
+        [
+         2,
+         "d2"
+        ],
+        [
+         3,
+         "d3"
+        ],
+        [
+         4,
+         "d4"
+        ],
+        [
+         5,
+         "d5"
+        ]
+       ]
+      },
+      {
+       "bars": "b",
+       "chart": "tr",
+       "data": [
+        [
+         1,
+         75,
+         "75"
+        ],
+        [
+         2,
+         75,
+         "75"
+        ],
+        [
+         3,
+         90,
+         "90",
+         "amber"
+        ],
+        [
+         4,
+         90,
+         "90"
+        ],
+        [
+         5,
+         70,
+         "70"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Add them up and divide by five. The average is 80 pips. That number is the average true range, or ATR.",
+     "speak": "Add them up and divide by five. The average is eighty pips. That number is the average true range, or A T R.",
+     "do": [
+      {
+       "series": "avg",
+       "chart": "tr",
+       "pts": [
+        [
+         0.3,
+         80
+        ],
+        [
+         5.7,
+         80
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "ATR = 80",
+       "lat": [
+        5.0,
+        80
+       ],
+       "ldy": -14
+      },
+      {
+       "box": "atr",
+       "x": 530,
+       "y": 110,
+       "w": 220,
+       "h": 90,
+       "text": "ATR",
+       "size": 28,
+       "tone": "green",
+       "sub": "80 pips a day"
+      }
+     ]
+    },
+    {
+     "say": "The word true matters. On day three the high and low were only 50 pips apart, but price had jumped overnight. Measured from yesterday's close, the day covered 90.",
+     "speak": "The word true matters. On day three the high and low were only fifty pips apart, but price had jumped overnight. Measured from yesterday's close, the day covered ninety.",
+     "do": [
+      {
+       "pulse": "b"
+      },
+      {
+       "note": "d3",
+       "x": 640,
+       "y": 250,
+       "text": "day 3: high − low = 50\nwith the overnight jump = 90",
+       "size": 19,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now choose a multiple. One and a half times 80 is 120 pips. A stop that far away needs a real move to reach it, not a normal morning.",
+     "speak": "Now choose a multiple. One and a half times eighty is one hundred and twenty pips. A stop that far away needs a real move to reach it, not a normal morning.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 415,
+       "size": 32,
+       "parts": [
+        [
+         "stop = ",
+         "l"
+        ],
+        [
+         "1.5",
+         "k",
+         "amber"
+        ],
+        [
+         " × ",
+         "m"
+        ],
+        [
+         "80",
+         "a",
+         "green"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "120 pips",
+         "o",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step three: the size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three is division. On one standard lot of euro-dollar, each pip is worth $10.",
+     "speak": "Step three is division. On one standard lot of euro-dollar, each pip is worth ten dollars.",
+     "do": [
+      {
+       "box": "pip",
+       "x": 60,
+       "y": 60,
+       "w": 300,
+       "h": 90,
+       "text": "1 lot",
+       "size": 26,
+       "tone": "blue",
+       "sub": "$10 a pip"
+      }
+     ]
+    },
+    {
+     "say": "So a 120-pip stop costs $1,200 on every lot you hold.",
+     "speak": "So a one hundred and twenty pip stop costs twelve hundred dollars on every lot you hold.",
+     "do": [
+      {
+       "box": "per",
+       "x": 440,
+       "y": 60,
+       "w": 300,
+       "h": 90,
+       "text": "120 pips × $10",
+       "size": 24,
+       "tone": "amber",
+       "sub": "$1,200 per lot"
+      },
+      {
+       "arrow": [
+        "pip",
+        "per"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You can afford to lose $100. $100 divided by $1,200 is 0.083 lots. Brokers trade in steps of 0.01, so round down to 0.08.",
+     "speak": "You can afford to lose one hundred dollars. One hundred divided by twelve hundred is about eight hundredths of a lot. Brokers trade in steps of one hundredth, so round down to eight hundredths.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 230,
+       "size": 40,
+       "parts": [
+        [
+         "$100",
+         "a",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "$1,200",
+         "b",
+         "amber"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "0.083",
+         "o",
+         "green"
+        ],
+        [
+         " → ",
+         "r"
+        ],
+        [
+         "0.08 lots",
+         "f",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That position is worth about $8,800. It is smaller than the account. Sizing from risk usually lands far below what the broker would let you hold.",
+     "speak": "That position is worth about eight thousand eight hundred dollars. It is smaller than the account. Sizing from risk usually lands far below what the broker would let you hold.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 300,
+       "text": "position ≈ $8,800 · less than the $10,000 account",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the trap. Suppose you wanted a full lot. $100 at $10 a pip leaves a 10-pip stop. That is one eighth of a normal day, and it will be hit by noise.",
+     "speak": "Now the trap. Suppose you wanted a full lot. One hundred dollars at ten dollars a pip leaves a ten-pip stop. That is one eighth of a normal day, and it will be hit by noise.",
+     "do": [
+      {
+       "box": "trap",
+       "x": 200,
+       "y": 345,
+       "w": 400,
+       "h": 80,
+       "text": "1 lot → 10-pip stop",
+       "size": 24,
+       "tone": "red",
+       "sub": "one eighth of a normal day"
+      },
+      {
+       "cross": "trap"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tight or wide?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Notice something. Wherever you put the stop, the loss is still $100, because the size adjusts.",
+     "speak": "Notice something. Wherever you put the stop, the loss is still one hundred dollars, because the size adjusts.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 45,
+       "text": "same $100 at risk, three different stops",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A tight stop of 40 pips gives a quarter of a lot. A wide stop of 240 pips gives 0.04 lots.",
+     "speak": "A tight stop of forty pips gives a quarter of a lot. A wide stop of two hundred and forty pips gives four hundredths of a lot.",
+     "do": [
+      {
+       "box": "tight",
+       "x": 40,
+       "y": 100,
+       "w": 220,
+       "h": 110,
+       "text": "40 pips",
+       "size": 26,
+       "tone": "red",
+       "sub": "0.25 lots"
+      },
+      {
+       "box": "mid",
+       "x": 290,
+       "y": 100,
+       "w": 220,
+       "h": 110,
+       "text": "120 pips",
+       "size": 26,
+       "tone": "green",
+       "sub": "0.08 lots"
+      },
+      {
+       "box": "wide",
+       "x": 540,
+       "y": 100,
+       "w": 220,
+       "h": 110,
+       "text": "240 pips",
+       "size": 26,
+       "tone": "amber",
+       "sub": "0.04 lots"
+      }
+     ]
+    },
+    {
+     "say": "The tight stop sits inside one day's movement, so it gets hit again and again before the idea is tested. The wide stop is rarely hit, but the position is tiny and you wait a long time to learn you were wrong.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 150,
+       "y": 250,
+       "text": "hit by noise",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "red"
+      },
+      {
+       "note": "n3",
+       "x": 650,
+       "y": 250,
+       "text": "tiny, and slow\nto tell you anything",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There is no correct multiple. Put the stop where the reason for the trade is proved wrong. Then use the ATR to check that level is outside the noise.",
+     "speak": "There is no correct multiple. Put the stop where the reason for the trade is proved wrong. Then use the A T R to check that level is outside the noise.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 370,
+       "text": "stop = where the idea is wrong,\nchecked against the ATR",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the fraction stays small",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the question from step one. Why risk 1% and not 5%? Because losing trades come in runs, and each loss is taken from a smaller account.",
+     "speak": "Back to the question from step one. Why risk one percent and not five percent? Because losing trades come in runs, and each loss is taken from a smaller account.",
+     "do": [
+      {
+       "chart": "dd",
+       "x": 40,
+       "y": 40,
+       "w": 520,
+       "h": 370,
+       "title": "Account left after losses in a row",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        0,
+        105
+       ],
+       "yt": [
+        [
+         100,
+         "100%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20 losses"
+        ]
+       ],
+       "pl": 56,
+       "pr": 60
+      }
+     ]
+    },
+    {
+     "say": "At 1% risk, ten losses in a row leave you down 9.6%. Unpleasant, but you are still in business.",
+     "speak": "At one percent risk, ten losses in a row leave you down nine point six percent. Unpleasant, but you are still in business.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "dd",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         99.0
+        ],
+        [
+         2,
+         98.0
+        ],
+        [
+         3,
+         97.0
+        ],
+        [
+         4,
+         96.1
+        ],
+        [
+         5,
+         95.1
+        ],
+        [
+         6,
+         94.1
+        ],
+        [
+         7,
+         93.2
+        ],
+        [
+         8,
+         92.3
+        ],
+        [
+         9,
+         91.4
+        ],
+        [
+         10,
+         90.4
+        ],
+        [
+         11,
+         89.5
+        ],
+        [
+         12,
+         88.6
+        ],
+        [
+         13,
+         87.8
+        ],
+        [
+         14,
+         86.9
+        ],
+        [
+         15,
+         86.0
+        ],
+        [
+         16,
+         85.1
+        ],
+        [
+         17,
+         84.3
+        ],
+        [
+         18,
+         83.5
+        ],
+        [
+         19,
+         82.6
+        ],
+        [
+         20,
+         81.8
+        ]
+       ],
+       "tone": "green",
+       "label": "1% risk",
+       "lat": [
+        20,
+        81.8
+       ],
+       "ldx": 6,
+       "ldy": -12,
+       "lanchor": "end"
+      },
+      {
+       "dot": "d1",
+       "chart": "dd",
+       "at": [
+        10,
+        90.4
+       ],
+       "text": "−9.6%",
+       "tone": "green",
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "say": "At 5% risk, the same ten losses cost 40.1% of the account.",
+     "speak": "At five percent risk, the same ten losses cost forty point one percent of the account.",
+     "do": [
+      {
+       "series": "s5",
+       "chart": "dd",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         95.0
+        ],
+        [
+         2,
+         90.2
+        ],
+        [
+         3,
+         85.7
+        ],
+        [
+         4,
+         81.5
+        ],
+        [
+         5,
+         77.4
+        ],
+        [
+         6,
+         73.5
+        ],
+        [
+         7,
+         69.8
+        ],
+        [
+         8,
+         66.3
+        ],
+        [
+         9,
+         63.0
+        ],
+        [
+         10,
+         59.9
+        ],
+        [
+         11,
+         56.9
+        ],
+        [
+         12,
+         54.0
+        ],
+        [
+         13,
+         51.3
+        ],
+        [
+         14,
+         48.8
+        ],
+        [
+         15,
+         46.3
+        ],
+        [
+         16,
+         44.0
+        ],
+        [
+         17,
+         41.8
+        ],
+        [
+         18,
+         39.7
+        ],
+        [
+         19,
+         37.7
+        ],
+        [
+         20,
+         35.8
+        ]
+       ],
+       "tone": "red",
+       "label": "5% risk",
+       "lat": [
+        20,
+        35.8
+       ],
+       "ldx": 6,
+       "ldy": -12,
+       "lanchor": "end"
+      },
+      {
+       "dot": "d5",
+       "chart": "dd",
+       "at": [
+        10,
+        59.9
+       ],
+       "text": "−40.1%",
+       "tone": "red",
+       "dy": 18
+      }
+     ]
+    },
+    {
+     "say": "And the way back is steeper than the way down. From 40% down you need a 67% gain just to be level again.",
+     "speak": "And the way back is steeper than the way down. From forty percent down you need a sixty-seven percent gain just to be level again.",
+     "do": [
+      {
+       "box": "rec",
+       "x": 585,
+       "y": 120,
+       "w": 190,
+       "h": 110,
+       "text": "to recover",
+       "size": 22,
+       "tone": "amber",
+       "sub": "+67%"
+      }
+     ]
+    },
+    {
+     "say": "Ten in a row sounds extreme. Over hundreds of trades, long losing runs are normal, even for a method that works.",
+     "do": [
+      {
+       "note": "n",
+       "x": 680,
+       "y": 300,
+       "text": "long runs\nare normal",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A stop is not a guarantee",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more thing about stops. A stop does not promise your exit price. It is an instruction: once price reaches my level, sell at the next price available.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 40,
+       "w": 520,
+       "h": 370,
+       "title": "Price, with a stop below",
+       "xd": [
+        0,
+        13
+       ],
+       "yd": [
+        92,
+        102
+       ],
+       "yt": [
+        [
+         100,
+         "entry"
+        ],
+        [
+         97.6,
+         "stop"
+        ]
+       ],
+       "xt": [
+        [
+         8,
+         "Fri"
+        ],
+        [
+         10,
+         "Mon"
+        ]
+       ],
+       "pl": 64
+      },
+      {
+       "series": "p",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         1,
+         101
+        ],
+        [
+         2,
+         99.5
+        ],
+        [
+         3,
+         100.5
+        ],
+        [
+         4,
+         99
+        ],
+        [
+         5,
+         100
+        ],
+        [
+         6,
+         98.6
+        ],
+        [
+         7,
+         99.4
+        ],
+        [
+         8,
+         98.4
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "series": "stop",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         97.6
+        ],
+        [
+         13,
+         97.6
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Usually the next price is close to your level. But markets shut for the weekend, and news can move price in one jump with nothing traded in between. That jump is called a gap.",
+     "do": [
+      {
+       "series": "p2",
+       "chart": "g",
+       "pts": [
+        [
+         10,
+         94
+        ],
+        [
+         11,
+         94.8
+        ],
+        [
+         12,
+         93.6
+        ],
+        [
+         13,
+         94.4
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "series": "gap",
+       "chart": "g",
+       "pts": [
+        [
+         8,
+         98.4
+        ],
+        [
+         10,
+         94
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "gap",
+       "lat": [
+        9,
+        96.2
+       ],
+       "ldx": 26,
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "In our example the stop was 120 pips away, for a planned loss of $96. If the market reopens 300 pips below your entry, you lose $240.",
+     "speak": "In our example the stop was one hundred and twenty pips away, for a planned loss of ninety-six dollars. If the market reopens three hundred pips below your entry, you lose two hundred and forty dollars.",
+     "do": [
+      {
+       "box": "plan",
+       "x": 585,
+       "y": 70,
+       "w": 190,
+       "h": 100,
+       "text": "plan",
+       "size": 22,
+       "tone": "green",
+       "sub": "−$96"
+      },
+      {
+       "box": "real",
+       "x": 585,
+       "y": 200,
+       "w": 190,
+       "h": 100,
+       "text": "after the gap",
+       "size": 22,
+       "tone": "red",
+       "sub": "−$240"
+      }
+     ]
+    },
+    {
+     "say": "That is two and a half times the plan. It is another reason to keep the fraction small: some losses will be bigger than the stop says.",
+     "do": [
+      {
+       "note": "x",
+       "x": 680,
+       "y": 350,
+       "text": "2.5 × the plan",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The same idea for a whole portfolio",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Funds use the same idea one level up. It is called volatility targeting. Volatility means how much a portfolio's value swings over a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 45,
+       "text": "volatility targeting",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The rule: exposure equals the volatility you want, divided by the volatility you have measured lately.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 130,
+       "size": 36,
+       "parts": [
+        [
+         "exposure",
+         "x",
+         "green"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "target vol",
+         "t",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "realised vol",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Say the target is 10%. In a calm market, measured volatility might be about 6%, and the rule holds about one and a half times the account. In a rough market at 25%, it holds less than half.",
+     "speak": "Say the target is ten percent. In a calm market, measured volatility might be about six percent, and the rule holds about one and a half times the account. In a rough market at twenty-five percent, it holds less than half.",
+     "do": [
+      {
+       "box": "calm",
+       "x": 110,
+       "y": 200,
+       "w": 260,
+       "h": 100,
+       "text": "calm: 10 ÷ 6.35",
+       "size": 22,
+       "tone": "green",
+       "sub": "1.57 × the account"
+      },
+      {
+       "box": "rough",
+       "x": 430,
+       "y": 200,
+       "w": 260,
+       "h": 100,
+       "text": "rough: 10 ÷ 25.4",
+       "size": 22,
+       "tone": "red",
+       "sub": "0.39 × the account"
+      }
+     ]
+    },
+    {
+     "say": "Does this make more money? The research disagrees. Moreira and Muir, in 2017, found better risk-adjusted returns. Cederburg and co-authors, in 2020, tested 103 share strategies and found no reliable gain when the rule had to be run in real time.",
+     "speak": "Does this make more money? The research disagrees. Moreira and Muir, in twenty seventeen, found better risk-adjusted returns. Cederburg and co-authors, in twenty twenty, tested one hundred and three share strategies and found no reliable gain when the rule had to be run in real time.",
+     "do": [
+      {
+       "chip": "mm",
+       "x": 250,
+       "y": 345,
+       "text": "Moreira & Muir 2017: helps",
+       "tone": "green"
+      },
+      {
+       "chip": "ce",
+       "x": 560,
+       "y": 345,
+       "text": "Cederburg et al. 2020: not reliably",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What does hold up is the smaller claim. The portfolio's risk is steadier from month to month. Treat it as risk control, not as a source of profit.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "steadier risk: yes · extra return: not established",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 5 February 2018",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There is a catch, and it showed on 5 February 2018. After a very calm year, investment products tied to the VIX, an index of expected swings in American shares, held about $4 billion.",
+     "speak": "There is a catch, and it showed on the fifth of February twenty eighteen. After a very calm year, investment products tied to the VIX, an index of expected swings in American shares, held about four billion dollars.",
+     "do": [
+      {
+       "chart": "v",
+       "x": 40,
+       "y": 40,
+       "w": 470,
+       "h": 330,
+       "title": "VIX, daily close, February 2018",
+       "xd": [
+        1,
+        9
+       ],
+       "yd": [
+        0,
+        42
+       ],
+       "yt": [
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         2,
+         "2 Feb"
+        ],
+        [
+         5,
+         "5 Feb"
+        ],
+        [
+         8,
+         "8 Feb"
+        ]
+       ]
+      },
+      {
+       "series": "vs",
+       "chart": "v",
+       "pts": [
+        [
+         1,
+         13.47
+        ],
+        [
+         2,
+         17.31
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Their rules made them reset their positions near the close every day. That day shares fell 4%, and the rules told all of them to buy the same futures in the same few minutes.",
+     "speak": "Their rules made them reset their positions near the close every day. That day shares fell four percent, and the rules told all of them to buy the same futures in the same few minutes.",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 590,
+       "y": 70,
+       "s": 1.1,
+       "tone": "amber",
+       "label": "same rule,\nsame minute"
+      }
+     ]
+    },
+    {
+     "say": "The VIX closed at 37.32, up 20 points in a day. It was the largest one-day rise since the crash of 1987. One of the products lost more than 80% of its value and was closed down.",
+     "speak": "The VIX closed at thirty-seven point three two, up twenty points in a day. It was the largest one-day rise since the crash of nineteen eighty-seven. One of the products lost more than eighty percent of its value and was closed down.",
+     "do": [
+      {
+       "series": "vs2",
+       "chart": "v",
+       "pts": [
+        [
+         2,
+         17.31
+        ],
+        [
+         5,
+         37.32
+        ],
+        [
+         6,
+         29.98
+        ],
+        [
+         7,
+         27.73
+        ],
+        [
+         8,
+         33.46
+        ],
+        [
+         9,
+         29.06
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "pk",
+       "chart": "v",
+       "at": [
+        5,
+        37.32
+       ],
+       "text": "37.32",
+       "tone": "red",
+       "dy": -14
+      }
+     ]
+    },
+    {
+     "say": "The lesson is this. Cutting size when volatility rises is sound for one trader. When many large holders follow the same rule at once, the rule itself moves the market.",
+     "do": [
+      {
+       "note": "l",
+       "x": 655,
+       "y": 270,
+       "text": "sound for one,\ncrowded for many",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So, to recap. Pick the loss. Let the market set the stop. Let arithmetic set the size. Keep the fraction small, because runs and gaps happen. None of it finds a winning trade. It keeps you in the game long enough to learn whether you have one.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 415,
+       "text": "loss → stop → size · keep it small",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1469 @@
+{
+ "slug": "fx-intervention",
+ "title": "FX intervention, from scratch",
+ "lesson": "lessons/fx-intervention.html",
+ "minutes": 10,
+ "blurb": "What happens when a government trades its own currency: who decides, why propping up a weak currency has a clock and capping a strong one does not, with Black Wednesday 1992, the Swiss floor and Japan in 2022.",
+ "sources": [
+  "lessons/fx-intervention.html"
+ ],
+ "scenes": [
+  {
+   "title": "A drop with nothing on the calendar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It is the afternoon of 22 September 2022 in Tokyo. The dollar has been climbing against the yen for months, and it has just reached 145.90.",
+     "speak": "It is the afternoon of the twenty-second of September twenty twenty-two in Tokyo. The dollar has been climbing against the yen for months, and it has just reached one hundred and forty-five point nine.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 40,
+       "w": 720,
+       "h": 330,
+       "title": "Yen per dollar, 22 September 2022 (a sketch)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        139,
+        147.5
+       ],
+       "yt": [
+        [
+         140,
+         "140"
+        ],
+        [
+         143,
+         "143"
+        ],
+        [
+         146,
+         "146"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "morning"
+        ],
+        [
+         7,
+         "afternoon"
+        ]
+       ],
+       "pl": 52,
+       "pr": 30
+      },
+      {
+       "series": "up",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         143.6
+        ],
+        [
+         2,
+         144.2
+        ],
+        [
+         4,
+         144.6
+        ],
+        [
+         6,
+         145.3
+        ],
+        [
+         7,
+         145.9
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400
+      },
+      {
+       "dot": "hi",
+       "chart": "c",
+       "at": [
+        7,
+        145.9
+       ],
+       "text": "145.90",
+       "tone": "amber",
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "say": "Then, with nothing on the calendar, it falls about five yen in under an hour.",
+     "do": [
+      {
+       "series": "dn",
+       "chart": "c",
+       "pts": [
+        [
+         7,
+         145.9
+        ],
+        [
+         7.3,
+         143.4
+        ],
+        [
+         7.8,
+         141.3
+        ],
+        [
+         8.4,
+         140.4
+        ]
+       ],
+       "tone": "red",
+       "ms": 900
+      },
+      {
+       "dot": "lo",
+       "chart": "c",
+       "at": [
+        8.4,
+        140.4
+       ],
+       "text": "about 5 yen lower",
+       "tone": "red",
+       "dy": 20
+      }
+     ]
+    },
+    {
+     "say": "No company or fund did that. The Japanese government did, by buying its own currency. That is intervention.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 250,
+       "y": 300,
+       "text": "the government\nbought yen",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This class covers who gives the order, why one direction can run out of ammunition and the other cannot, and what intervention achieves.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 412,
+       "text": "who decides · which side has a clock · does it work",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who gives the order",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Intervention means a central bank or a finance ministry buying or selling its own currency, to move, slow or hold the exchange rate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "intervention: the state trades its own currency",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "gv",
+       "name": "govt",
+       "x": 200,
+       "y": 70,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "finance ministry"
+      },
+      {
+       "icon": "cb",
+       "name": "bank",
+       "x": 500,
+       "y": 70,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "central bank"
+      }
+     ]
+    },
+    {
+     "say": "Who decides depends on the country. In Japan the Ministry of Finance decides, and the Bank of Japan only places the trades.",
+     "do": [
+      {
+       "box": "jp",
+       "x": 40,
+       "y": 240,
+       "w": 220,
+       "h": 110,
+       "text": "Japan:\nMinistry of Finance\ndecides",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the United States the Treasury leads, and the Federal Reserve usually shares the amount. In the euro area the European Central Bank decides.",
+     "do": [
+      {
+       "box": "us",
+       "x": 290,
+       "y": 240,
+       "w": 220,
+       "h": 110,
+       "text": "United States:\nTreasury leads,\nwith the Fed",
+       "size": 20
+      },
+      {
+       "box": "eu",
+       "x": 540,
+       "y": 240,
+       "w": 220,
+       "h": 110,
+       "text": "Euro area:\nthe ECB",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So when the yen is falling, listen to the finance ministry, not the central bank governor.",
+     "do": [
+      {
+       "pulse": "jp"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "know whose words count",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trader who can print",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every currency trade swaps one money for another. A central bank can create its own money at will. But it holds only a fixed stock of everyone else's money, called reserves.",
+     "do": [
+      {
+       "icon": "cb",
+       "name": "bank",
+       "x": 340,
+       "y": 30,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "central bank"
+      },
+      {
+       "icon": "own",
+       "name": "cash",
+       "x": 80,
+       "y": 200,
+       "s": 1.1,
+       "tone": "green",
+       "label": "its own money:\ncan create more",
+       "sym": "¥"
+      },
+      {
+       "icon": "res",
+       "name": "piggy",
+       "x": 610,
+       "y": 200,
+       "s": 1.1,
+       "tone": "amber",
+       "label": "reserves:\na fixed stock",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "To make its currency weaker, it sells its own money. It can never run out of that.",
+     "do": [
+      {
+       "arrow": [
+        "cb",
+        "own"
+       ],
+       "label": "wants it weaker: sell this",
+       "tone": "green",
+       "bend": 30
+      }
+     ]
+    },
+    {
+     "say": "To make its currency stronger, it has to sell reserves. Those it cannot print.",
+     "do": [
+      {
+       "arrow": [
+        "cb",
+        "res"
+       ],
+       "label": "wants it stronger: sell this",
+       "tone": "red",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "So the two directions are not the same fight. One side has no limit. The other side has a clock.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 415,
+       "text": "weak-side defence has a clock",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The clock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put numbers on the weak side. A central bank has 100 billion dollars of reserves. The market sells 4 billion of its currency every day, and to hold the line the bank must buy all of it.",
+     "speak": "Put numbers on the weak side. A central bank has one hundred billion dollars of reserves. The market sells four billion of its currency every day, and to hold the line the bank must buy all of it.",
+     "do": [
+      {
+       "box": "r",
+       "x": 90,
+       "y": 40,
+       "w": 280,
+       "h": 90,
+       "text": "reserves",
+       "size": 22,
+       "tone": "amber",
+       "sub": "$100bn"
+      },
+      {
+       "box": "s",
+       "x": 430,
+       "y": 40,
+       "w": 280,
+       "h": 90,
+       "text": "selling, per day",
+       "size": 22,
+       "tone": "red",
+       "sub": "$4bn"
+      }
+     ]
+    },
+    {
+     "say": "How many trading days until the reserves are gone? Pause and work it out.",
+     "ask": {
+      "q": "Reserves $100bn, selling $4bn a day. How many trading days until the reserves are gone?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "100 divided by 4 is 25 days. Reserves divided by daily selling: that is the whole formula.",
+     "speak": "One hundred divided by four is twenty-five days. Reserves divided by daily selling: that is the whole formula.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 190,
+       "size": 40,
+       "parts": [
+        [
+         "T",
+         "t",
+         "purple"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "reserves",
+         "r",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "selling",
+         "s",
+         "red"
+        ],
+        [
+         " = 25 days",
+         "a",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And only part of the reserves can be spent quickly, because much of the stock sits in bonds. If half is usable, the clock reads twelve and a half days.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "note": "u",
+       "x": 400,
+       "y": 262,
+       "text": "only half usable → 12.5 days",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Japan's real numbers. On that September day it spent 2.8 trillion yen, about 20 billion dollars. It held roughly 1,200 billion dollars of reserves. At that pace the stock would last 60 trading days, if every dollar were usable.",
+     "speak": "Japan's real numbers. On that September day it spent two point eight trillion yen, about twenty billion dollars. It held roughly twelve hundred billion dollars of reserves. At that pace the stock would last sixty trading days, if every dollar were usable.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "hide": "u"
+      },
+      {
+       "note": "jp",
+       "x": 400,
+       "y": 262,
+       "text": "Japan 2022: $1,200bn ÷ $20bn a day = 60 days",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now flip it. A bank holding its currency down buys 4 billion a day with money it creates. After 25 days its foreign holdings have doubled, and there is no last day.",
+     "speak": "Now flip it. A bank holding its currency down buys four billion a day with money it creates. After twenty-five days its foreign holdings have doubled, and there is no last day.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 150,
+       "y": 285,
+       "w": 500,
+       "h": 160,
+       "title": "Foreign reserves, $bn",
+       "xd": [
+        0,
+        30
+       ],
+       "yd": [
+        0,
+        220
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         25,
+         "day 25"
+        ]
+       ],
+       "pl": 48,
+       "pr": 110
+      },
+      {
+       "series": "w",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         25,
+         0
+        ]
+       ],
+       "tone": "red",
+       "label": "weak side: empty",
+       "lat": [
+        25,
+        0
+       ],
+       "ldx": 8,
+       "ldy": -10,
+       "lanchor": "start",
+       "lsize": 15
+      },
+      {
+       "series": "g",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         25,
+         200
+        ]
+       ],
+       "tone": "green",
+       "label": "strong side",
+       "lat": [
+        25,
+        200
+       ],
+       "ldx": 8,
+       "ldy": 4,
+       "lanchor": "start",
+       "lsize": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sterilised or not",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What happens to the money? Picture the bank's balance sheet. It owns 100 of reserves and 100 of its own government's bonds, and it owes 200 to commercial banks. Those deposits are the base of the money supply.",
+     "speak": "What happens to the money? Picture the bank's balance sheet. It owns one hundred of reserves and one hundred of its own government's bonds, and it owes two hundred to commercial banks. Those deposits are the base of the money supply.",
+     "do": [
+      {
+       "note": "a",
+       "x": 210,
+       "y": 36,
+       "text": "it owns",
+       "size": 22,
+       "anchor": "middle"
+      },
+      {
+       "note": "l",
+       "x": 600,
+       "y": 36,
+       "text": "it owes",
+       "size": 22,
+       "anchor": "middle"
+      },
+      {
+       "box": "fx",
+       "x": 60,
+       "y": 60,
+       "w": 300,
+       "h": 90,
+       "text": "foreign reserves",
+       "size": 22,
+       "tone": "amber",
+       "sub": "100"
+      },
+      {
+       "box": "bd",
+       "x": 60,
+       "y": 170,
+       "w": 300,
+       "h": 90,
+       "text": "home bonds",
+       "size": 22,
+       "tone": "blue",
+       "sub": "100"
+      },
+      {
+       "box": "dp",
+       "x": 450,
+       "y": 60,
+       "w": 300,
+       "h": 200,
+       "text": "banks' deposits\n(the money base)",
+       "size": 22,
+       "tone": "purple",
+       "sub": "200"
+      }
+     ]
+    },
+    {
+     "say": "It sells 10 of reserves and is paid in its own currency. Reserves fall to 90 and bank deposits fall to 190. Money is scarcer, so interest rates rise. That is unsterilised intervention.",
+     "speak": "It sells ten of reserves and is paid in its own currency. Reserves fall to ninety and bank deposits fall to one hundred and ninety. Money is scarcer, so interest rates rise. That is unsterilised intervention.",
+     "do": [
+      {
+       "count": "fx",
+       "from": 100,
+       "to": 90
+      },
+      {
+       "count": "dp",
+       "from": 200,
+       "to": 190
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 300,
+       "text": "unsterilised: money got tighter",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "To sterilise, it buys 10 of bonds and pays by crediting the banks. Bonds rise to 110 and deposits go back to 200. The currency was leaned on, but interest-rate policy was not.",
+     "speak": "To sterilise, it buys ten of bonds and pays by crediting the banks. Bonds rise to one hundred and ten and deposits go back to two hundred. The currency was leaned on, but interest-rate policy was not.",
+     "do": [
+      {
+       "hide": "n1"
+      },
+      {
+       "count": "bd",
+       "from": 100,
+       "to": 110
+      },
+      {
+       "count": "dp",
+       "from": 190,
+       "to": 200
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 300,
+       "text": "sterilised: money unchanged",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then how can a sterilised trade move the price at all? Three ways. It signals future policy, it changes the mix of bonds investors hold, and it forces crowded positions out.",
+     "do": [
+      {
+       "chip": "k1",
+       "x": 60,
+       "y": 350,
+       "text": "1 · a signal",
+       "tone": "blue"
+      },
+      {
+       "chip": "k2",
+       "x": 270,
+       "y": 350,
+       "text": "2 · the mix of bonds",
+       "tone": "blue"
+      },
+      {
+       "chip": "k3",
+       "x": 530,
+       "y": 350,
+       "text": "3 · crowded bets cut",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "All three are weaker than changing interest rates. Keep that in mind for what comes next.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 420,
+       "text": "weaker than a rate change",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: Black Wednesday, 1992",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Britain, 1992. The pound is fixed inside Europe's Exchange Rate Mechanism at 2.95 Deutsche Marks, with a floor near 2.78.",
+     "speak": "Britain, nineteen ninety-two. The pound is fixed inside Europe's Exchange Rate Mechanism at two point nine five Deutsche Marks, with a floor near two point seven eight.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "the pound in the ERM",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "line": "ctr",
+       "points": [
+        [
+         80,
+         90
+        ],
+        [
+         720,
+         90
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "note": "c1",
+       "x": 726,
+       "y": 90,
+       "text": "2.95",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "line": "flr",
+       "points": [
+        [
+         80,
+         170
+        ],
+        [
+         720,
+         170
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "f1",
+       "x": 726,
+       "y": 170,
+       "text": "2.78",
+       "size": 20,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "note": "f2",
+       "x": 84,
+       "y": 190,
+       "text": "the floor",
+       "size": 20,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Germany is holding interest rates high after reunification. Britain is in recession and wants them low. But a country cannot have a fixed exchange rate, money free to move, and its own interest rates all at once. It can pick two. That is the impossible trinity.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 230,
+       "w": 210,
+       "h": 80,
+       "text": "fixed rate",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "x2",
+       "x": 295,
+       "y": 230,
+       "w": 210,
+       "h": 80,
+       "text": "free capital",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "x3",
+       "x": 530,
+       "y": 230,
+       "w": 210,
+       "h": 80,
+       "text": "own interest\nrates",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "cross": "x3"
+      }
+     ]
+    },
+    {
+     "say": "On Wednesday the 16th of September the pound sits on its floor. The Bank of England buys pounds with reserves all morning, and the selling does not slow.",
+     "speak": "On Wednesday the sixteenth of September the pound sits on its floor. The Bank of England buys pounds with reserves all morning, and the selling does not slow.",
+     "do": [
+      {
+       "line": "px",
+       "points": [
+        [
+         80,
+         120
+        ],
+        [
+         200,
+         140
+        ],
+        [
+         300,
+         160
+        ],
+        [
+         380,
+         169
+        ],
+        [
+         560,
+         169
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "p1",
+       "x": 470,
+       "y": 150,
+       "text": "16 Sept: on the floor",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The government raises interest rates from 10 to 12 percent, then announces 15. Nobody believes it will hold 15 percent in a recession.",
+     "speak": "The government raises interest rates from ten to twelve percent, then announces fifteen. Nobody believes it will hold fifteen percent in a recession.",
+     "do": [
+      {
+       "chip": "r1",
+       "x": 120,
+       "y": 350,
+       "text": "10%",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "chip": "r2",
+       "x": 300,
+       "y": 350,
+       "text": "12%",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "chip": "r3",
+       "x": 480,
+       "y": 350,
+       "text": "15% announced",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That evening Britain leaves the mechanism. Within a month the pound is more than 10 percent below its old floor.",
+     "speak": "That evening Britain leaves the mechanism. Within a month the pound is more than ten percent below its old floor.",
+     "do": [
+      {
+       "line": "fall",
+       "points": [
+        [
+         560,
+         169
+        ],
+        [
+         620,
+         185
+        ],
+        [
+         680,
+         205
+        ],
+        [
+         730,
+         215
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "cross": "r3"
+      }
+     ]
+    },
+    {
+     "say": "The lesson: selling speeds up as the reserves fall. So the attack comes before the clock reaches zero.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "the clock runs faster near the end",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The mirror image: Switzerland",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the other side. On 6 September 2011 the Swiss National Bank says the euro will not fall below 1.20 francs, and that it will buy foreign currency in unlimited quantities.",
+     "speak": "Now the other side. On the sixth of September twenty eleven the Swiss National Bank says the euro will not fall below one franc twenty, and that it will buy foreign currency in unlimited quantities.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the Swiss floor",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "snb",
+       "name": "bank",
+       "x": 80,
+       "y": 90,
+       "s": 1.2,
+       "tone": "green",
+       "label": "Swiss National Bank",
+       "sym": "F"
+      },
+      {
+       "box": "fl",
+       "x": 330,
+       "y": 110,
+       "w": 400,
+       "h": 80,
+       "text": "euro floor: 1.20 francs",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It can say unlimited, because it is selling francs, and it makes francs. The floor holds for more than three years.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 530,
+       "y": 230,
+       "text": "sells francs it creates:\nno run-out day",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It ends on 15 January 2015 by choice, not exhaustion. The cost was the size of the pile: roughly 500 billion francs of foreign assets.",
+     "speak": "It ends on the fifteenth of January twenty fifteen by choice, not exhaustion. The cost was the size of the pile: roughly five hundred billion francs of foreign assets.",
+     "do": [
+      {
+       "box": "pile",
+       "x": 330,
+       "y": 310,
+       "w": 400,
+       "h": 90,
+       "text": "foreign holdings",
+       "size": 22,
+       "tone": "amber",
+       "sub": "roughly 500bn francs"
+      },
+      {
+       "note": "n2",
+       "x": 150,
+       "y": 350,
+       "text": "ended by choice,\n15 Jan 2015",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Britain could not hold a floor under its own currency for a day. Switzerland held a floor under a foreign currency for years.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Does it work?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Does intervention work? The largest study, by Fratzscher and co-authors in 2019, covers 33 countries. It found a success rate above 80 percent under some criteria.",
+     "speak": "Does intervention work? The largest study, by Fratzscher and co-authors in twenty nineteen, covers thirty-three countries. It found a success rate above eighty percent under some criteria.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "33 countries, 1995 to 2011",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "k",
+       "x": 250,
+       "y": 60,
+       "w": 300,
+       "h": 70,
+       "text": "success: over 80%\nunder some criteria",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Read the criteria. It worked well at smoothing moves and at holding narrow bands. Moving the level of a floating currency needed large size, made public and backed by communication.",
+     "do": [
+      {
+       "chip": "g1",
+       "x": 60,
+       "y": 150,
+       "text": "smoothing: yes",
+       "tone": "green"
+      },
+      {
+       "chip": "g2",
+       "x": 290,
+       "y": 150,
+       "text": "narrow bands: yes",
+       "tone": "green"
+      },
+      {
+       "chip": "g3",
+       "x": 540,
+       "y": 150,
+       "text": "level: conditions",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Back to Japan. The day before it intervened, the Federal Reserve raised its rate by three quarters of a point. That same morning the Bank of Japan left its rate below zero. The gap that was driving the yen down had just widened.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 245,
+       "title": "Yen per dollar, autumn 2022 (a sketch)",
+       "xd": [
+        0,
+        90
+       ],
+       "yd": [
+        128,
+        154
+       ],
+       "yt": [
+        [
+         130,
+         "130"
+        ],
+        [
+         140,
+         "140"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "22 Sep"
+        ],
+        [
+         29,
+         "21 Oct"
+        ],
+        [
+         49,
+         "10 Nov"
+        ],
+        [
+         89,
+         "20 Dec"
+        ]
+       ],
+       "pl": 52,
+       "pr": 30
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         -0.01,
+         145.9
+        ],
+        [
+         0,
+         145.9
+        ],
+        [
+         0.5,
+         140.4
+        ],
+        [
+         1,
+         142.4
+        ]
+       ],
+       "tone": "red",
+       "ms": 800
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        0,
+        145.9
+       ],
+       "text": "bought yen",
+       "tone": "green",
+       "dy": -16,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So what happens over the next month? Pause and decide.",
+     "ask": {
+      "q": "Japan has just bought yen, but the interest-rate gap is still widening. What happens over the next month?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The dollar was back above 145.90 within about three weeks. It reached 151.95 on 21 October, when Japan intervened again.",
+     "speak": "The dollar was back above one hundred and forty-five point nine within about three weeks. It reached one hundred and fifty-one point nine five on the twenty-first of October, when Japan intervened again.",
+     "do": [
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         142.4
+        ],
+        [
+         8,
+         144.6
+        ],
+        [
+         14,
+         145.2
+        ],
+        [
+         20,
+         146.6
+        ],
+        [
+         25,
+         149.2
+        ],
+        [
+         29,
+         151.95
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        29,
+        151.95
+       ],
+       "text": "151.95: again",
+       "tone": "green",
+       "dy": -14,
+       "dx": 8,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The trend turned in November, when American inflation came in below forecasts. Intervention moved the level for weeks. A change in the data moved the trend.",
+     "do": [
+      {
+       "series": "d",
+       "chart": "c",
+       "pts": [
+        [
+         29,
+         151.95
+        ],
+        [
+         30,
+         147.6
+        ],
+        [
+         36,
+         148.2
+        ],
+        [
+         48,
+         146.3
+        ],
+        [
+         49,
+         141.0
+        ],
+        [
+         60,
+         139.5
+        ],
+        [
+         75,
+         136.5
+        ],
+        [
+         88,
+         137.0
+        ],
+        [
+         89,
+         131.7
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        49,
+        141.0
+       ],
+       "text": "soft US inflation",
+       "tone": "blue",
+       "dy": 20,
+       "dx": -8,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "One practical point. Japan does not always confirm on the day. The Ministry of Finance publishes each month's total at the end of the month. Sooner than that, the Bank of Japan's daily figures for banks' deposits show the yen that drained out.",
+     "do": [
+      {
+       "hide": "k"
+      },
+      {
+       "box": "det",
+       "x": 250,
+       "y": 60,
+       "w": 300,
+       "h": 70,
+       "text": "confirmed later:\nthe ministry's monthly total",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the warnings, and a recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Japan warns before it acts, and the words climb like a ladder. First officials are watching with urgency. Then no options are ruled out. Then comes a rate check, where the Bank of Japan phones dealers for a price. The ladder tells you how close action is, not the day.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 60,
+       "y": 300,
+       "w": 200,
+       "h": 60,
+       "text": "\"watching with\nurgency\"",
+       "size": 18
+      },
+      {
+       "box": "l2",
+       "x": 220,
+       "y": 220,
+       "w": 200,
+       "h": 60,
+       "text": "\"no options\nruled out\"",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "l3",
+       "x": 380,
+       "y": 140,
+       "w": 200,
+       "h": 60,
+       "text": "rate check",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "l4",
+       "x": 540,
+       "y": 60,
+       "w": 200,
+       "h": 60,
+       "text": "real money",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "If you hold the currency, louder warnings are a reason to trade smaller. They are not a signal to bet the other way, because the rate gap is still there the next morning.",
+     "do": [
+      {
+       "note": "n",
+       "x": 250,
+       "y": 420,
+       "text": "louder warnings → smaller size",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "To recap. Intervention is the state trading its own currency, and in Japan the Ministry of Finance decides. Propping up a weak currency spends reserves and has a clock. Holding down a strong one does not.",
+     "do": [
+      {
+       "hide": "l1"
+      },
+      {
+       "hide": "l2"
+      },
+      {
+       "hide": "l3"
+      },
+      {
+       "hide": "l4"
+      },
+      {
+       "hide": "n"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 70,
+       "text": "1 · know who decides",
+       "size": 26,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 140,
+       "text": "2 · weak side: reserves ÷ selling = days",
+       "size": 26,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 210,
+       "text": "3 · strong side: no last day",
+       "size": 26,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Sterilised intervention leaves interest rates alone, so it buys time and punishes crowded bets. It does not replace the policy that is causing the move.",
+     "do": [
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 280,
+       "text": "4 · sterilised: rates unchanged",
+       "size": 26,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "r5",
+       "x": 60,
+       "y": 350,
+       "text": "5 · it buys time, not a new trend",
+       "size": 26,
+       "anchor": "start",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

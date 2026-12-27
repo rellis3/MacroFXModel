@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inflation: CPI, PCE &amp; Reading a Data Release — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Inflation: CPI, PCE &amp; Reading a Data Release — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">15</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the formulas with every symbol defined, a three-slider base-effect chart and a 5-question self-test?<a href="inflation-cpi-pce-data-releases.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 5 · Macro &amp; FX Theory</div>
+      <h1 class="sl-h1">Inflation: CPI, PCE &amp; <em>Reading a Data Release</em></h1>
+      <p class="sl-lede">How an inflation number is built, why one month can produce four different headlines, and a routine for reading a release in its first five minutes. A method for reading, not a signal for trading.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: twelve bars of monthly inflation from a year ago, eleven small ones at 0.2 percent and one tall one at 1.0 percent. A new 0.2 percent bar arrives on the right while the tall bar leaves the twelve-month window on the left. Right: the year-on-year rate steps down from 3.2 percent to 2.4 percent at that moment, although the new month was ordinary.">
+      <line class="tlp-line" x1="30" y1="170" x2="340" y2="170"/>
+      <rect class="tlp-box red" x="36" y="100" width="16" height="70" rx="2"/>
+      <rect class="tlp-box blue" x="58" y="156" width="16" height="14" rx="2"/><rect class="tlp-box blue" x="80" y="156" width="16" height="14" rx="2"/>
+      <rect class="tlp-box blue" x="102" y="156" width="16" height="14" rx="2"/><rect class="tlp-box blue" x="124" y="156" width="16" height="14" rx="2"/>
+      <rect class="tlp-box blue" x="146" y="156" width="16" height="14" rx="2"/><rect class="tlp-box blue" x="168" y="156" width="16" height="14" rx="2"/>
+      <rect class="tlp-box blue" x="190" y="156" width="16" height="14" rx="2"/><rect class="tlp-box blue" x="212" y="156" width="16" height="14" rx="2"/>
+      <rect class="tlp-box blue" x="234" y="156" width="16" height="14" rx="2"/><rect class="tlp-box blue" x="256" y="156" width="16" height="14" rx="2"/>
+      <rect class="tlp-box blue" x="278" y="156" width="16" height="14" rx="2"/>
+      <rect class="tlp-box green" x="300" y="156" width="16" height="14" rx="2"/>
+      <rect class="tlp-box amber" x="54" y="86" width="268" height="92" rx="6" opacity=".3"/>
+      <text class="tlp-red" x="44" y="90" text-anchor="middle" font-size="13" font-weight="700">1.0%</text>
+      <text class="tlp-red" x="34" y="196" font-size="13" font-weight="700">← drops out</text>
+      <text class="tlp-green" x="322" y="196" text-anchor="end" font-size="13" font-weight="700">new 0.2% in →</text>
+      <text class="tlp-amber" x="188" y="78" text-anchor="middle" font-size="13" font-weight="700">the 12-month window</text>
+      <text class="tlp-text3" x="188" y="216" text-anchor="middle" font-size="12">monthly price changes</text>
+      <line class="tlp-line dash" x1="362" y1="20" x2="362" y2="215"/>
+      <line class="tlp-line" x1="390" y1="40" x2="390" y2="170"/>
+      <line class="tlp-line" x1="390" y1="170" x2="580" y2="170"/>
+      <polyline class="tlp-line blue thick" points="395,80 480,80 480,125 575,125"/>
+      <text class="tlp-blue" x="436" y="68" text-anchor="middle" font-size="15" font-weight="700">3.2%</text>
+      <text class="tlp-blue" x="530" y="113" text-anchor="middle" font-size="15" font-weight="700">2.4%</text>
+      <text class="tlp-text" x="485" y="30" text-anchor="middle" font-size="13" font-weight="700">year-on-year rate</text>
+      <text class="tlp-text3" x="485" y="196" text-anchor="middle" font-size="12">falls on an ordinary month</text>
+    </svg>
+    <figcaption>The year-on-year rate is the last twelve monthly changes multiplied together. When a hot month from a year ago leaves the window, the rate falls even though nothing happened this month. That is a base effect, and the market knows it is coming.</figcaption>
+  </figure>
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">A price index is one trolley, priced twice</h2>
+      <p class="sl-sub">Fix a basket of what households buy. Price it now. Divide by what it cost before.</p>
+      <div class="sl-quote">index = (today's prices × base quantities) ÷ (base prices × base quantities) × 100</div>
+      <div class="sl-row">
+        <div class="sl-box">10 loaves at £1.00<br>20 litres at £1.50<br><strong>£40</strong></div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box amber">bread £1.10<br>petrol £1.80<br><strong>£47</strong></div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box green">47 ÷ 40 × 100<br><strong>index 117.5</strong></div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p>A fixed basket (a Laspeyres index) ignores that people switch away from whatever got dearer, so it overstates the cost of living. A <strong>chained</strong> index updates the quantities as it goes. In 1996 the Boskin Commission put the US CPI's overstatement at about 1.1 points a year.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">Two baskets: CPI and PCE</h2>
+      <p class="sl-sub">Same country, same month, two official answers.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">CPI · Bureau of Labor Statistics</span>
+          <ul>
+            <li>What urban households pay out of pocket</li>
+            <li>Shelter is roughly a third of it</li>
+            <li>Close to a fixed basket, re-weighted yearly</li>
+            <li>Out first, mid-month at 08:30 Eastern Time</li>
+            <li>Barely revised</li>
+          </ul>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">PCE · Bureau of Economic Analysis</span>
+          <ul>
+            <li>Everything consumed, including health cover bought for you</li>
+            <li>Housing is about 15%; health care is larger</li>
+            <li>Chained: re-weighted every period</li>
+            <li>Out about two weeks later</li>
+            <li>Revised with the national accounts</li>
+          </ul>
+        </div>
+      </div>
+      <p class="sl-p">The Fed's 2% goal, stated on 25 January 2012, is for <strong>PCE</strong>. CPI usually runs a few tenths of a point higher. The weights are approximate and drift.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Weights alone make a wedge</h2>
+      <p class="sl-sub">Shelter rises 0.6% in a month. Everything else rises 0.1%.</p>
+      <div class="sl-row">
+        <div class="sl-box">CPI-style<br>0.33 × 0.6 + 0.67 × 0.1<br><strong>0.265%</strong></div>
+        <div class="sl-arrow">vs</div>
+        <div class="sl-box green">PCE-style<br>0.15 × 0.6 + 0.85 × 0.1<br><strong>0.175%</strong></div>
+      </div>
+      <p class="sl-p">Annualised, that is 3.2% against 2.1%. More than a full point, from the weights and nothing else. When rents run hot, CPI and PCE pull apart.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Headline, core, supercore</h2>
+      <p class="sl-sub">One index, cut three ways. Each answers a different question.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🛒</div><div><h4>Headline</h4><p>All items. What households face. Pushed around by petrol and food.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🎯</div><div><h4>Core</h4><p>All items less food and energy. Slower-moving, so a better guide to the trend.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">✂️</div><div><h4>Supercore</h4><p>Core services excluding housing: haircuts, insurance, meals out. Mostly wages. A market nickname, not an official series.</p></div></div>
+      </div>
+      <p class="sl-p">Each is quoted over a month (m/m, seasonally adjusted) and over a year (y/y, not adjusted). That is why one release holds half a dozen numbers.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Annualise a monthly print</h2>
+      <p class="sl-sub">A month is quoted in tenths. A target is quoted per year. Compound the month twelve times to compare them.</p>
+      <div class="sl-quote">annualised = (1 + m)¹² − 1</div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-calc-row">
+          <div class="sl-calc-field"><label>Monthly change m/m (%)</label><input type="number" class="sl-input" id="infm-m" value="0.4" step="0.1" min="-1" max="3"></div>
+          <div class="sl-calc-op">→</div>
+          <div class="sl-calc-result">
+            <div class="sl-calc-result-label">Annualised</div>
+            <div class="sl-calc-result-val" id="infm-ann">4.91%</div>
+          </div>
+        </div>
+        <div class="sl-calc-steps">
+          <div>(1 + <b id="infm-dec">0.0040</b>)¹² − 1 = <b id="infm-ann2">4.91%</b></div>
+          <div>Against a 2% target: <b id="infm-vs">about 2.5 times the target pace</b></div>
+        </div>
+        <button type="button" class="sl-reset-btn" id="infm-reset">Reset to 0.4%</button>
+      </div>
+      <p class="sl-p">A 2% year needs about 0.17% a month. One month is noisy, so analysts also quote the <strong>3-month annualised</strong> rate.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Base effects: the month that drops out</h2>
+      <p class="sl-sub">Year-on-year is twelve monthly changes multiplied together. Change in y/y ≈ month in − month out.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Twenty-four bars of monthly price changes: twelve from a year ago, one of them a hot 1.0 percent month, and twelve new ones. A box marks the twelve months inside the year-on-year window and slides right as new prints are published. A line above shows the year-on-year rate stepping down when the hot month leaves the box.">
+            <line x1="40" y1="110" x2="610" y2="110" style="stroke:var(--border2);stroke-width:1"/>
+            <path id="infm-yoy" d="" style="fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round"/>
+            <circle id="infm-dot" cx="40" cy="60" r="5.5" style="fill:var(--amber);stroke:var(--bg);stroke-width:2"/>
+            <text x="606" y="18" text-anchor="end" style="fill:var(--blue);font-size:11px;font-family:'DM Mono',monospace">year-on-year rate</text>
+            <line x1="40" y1="225" x2="610" y2="225" style="stroke:var(--border2);stroke-width:1"/>
+            <rect id="infm-win" x="40" y="135" width="285" height="94" rx="5" style="fill:var(--blue);fill-opacity:.08;stroke:var(--blue);stroke-dasharray:4,3"/>
+            <g id="infm-bars"></g>
+            <text x="182" y="244" text-anchor="middle" style="fill:var(--text3);font-size:10.5px;font-family:'DM Mono',monospace">a year ago</text>
+            <text x="467" y="244" text-anchor="middle" style="fill:var(--text3);font-size:10.5px;font-family:'DM Mono',monospace">new months</text>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>New prints published</span><span class="sl-live" id="infm-k-val">0</span></div>
+        <input type="range" class="sl-slider" id="infm-k" min="0" max="12" step="1" value="0">
+        <div class="sl-sliderhead"><span>Each new month prints (m/m)</span><span class="sl-live" id="infm-run-val">0.20%</span></div>
+        <input type="range" class="sl-slider" id="infm-run" min="0" max="0.8" step="0.05" value="0.2">
+        <div class="sl-verdict" id="infm-verdict">Year-on-year 3.24%. No new print yet.</div>
+      </div>
+      <p class="sl-p">The month going out was published a year ago. Every forecaster has it, so a base effect is not news.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">The surprise, not the level</h2>
+      <p class="sl-sub">Economists publish a median forecast, the consensus, before every release. Prices already contain it.</p>
+      <div class="sl-quote">surprise = actual − consensus</div>
+      <div class="sl-row">
+        <div class="sl-box">Level<br>where inflation is<br><em>already priced</em></div>
+        <div class="sl-arrow">vs</div>
+        <div class="sl-box amber">Surprise<br>what is new<br><em>moves the price</em></div>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Two months that both print "0.4%"</div>
+        <div class="sl-calc-steps">
+          <div>311.090 ÷ 310.000 − 1 = <b>0.352%</b> → a low 0.4, annualised 4.3%</div>
+          <div>311.390 ÷ 310.000 − 1 = <b>0.448%</b> → nearly a 0.5, annualised 5.5%</div>
+        </div>
+        <div class="sl-note">Changes are published to one decimal; the index to three. Professionals compute the unrounded print in seconds.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">A five-step routine</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p><strong>Before:</strong> write down consensus for headline and core, m/m and y/y. Note the month dropping out.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p><strong>Core m/m first.</strong> Surprise, then the unrounded figure.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p><strong>Annualise it</strong> and set it beside the 3-month rate.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p><strong>Split the y/y move</strong> into new month and base effect.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p><strong>Check breadth:</strong> one category or many? Shelter and supercore say most about persistence.</p></div>
+      </div>
+      <p class="sl-p">Abroad the baskets differ: UK CPI (07:00 London), euro-area HICP (flash at 11:00 Central European Time). Breakevens are the bond market's rough gauge: see <a href="real-yields-term-premium.html">Real Yields &amp; the Term Premium</a>.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 9 · It actually happened</div>
+      <h2 class="sl-h2">13 September 2022: inflation fell, stocks sank</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened</div>
+        <p>US headline inflation came in at 8.3%, down from 8.5%. Petrol had fallen 10.6% in the month. But about 8.1% was expected, and core prices rose 0.6% in the month against about 0.3% expected: 7.4% annualised, led by shelter. The S&amp;P 500 fell 4.3%, its worst day since June 2020.</p>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link"><b>Priced in</b>About 8.1% y/y, core +0.3% m/m</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link shock"><b>The print</b>8.3%, core +0.6%</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ Surprise</b>Core +0.3 over forecast</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>S&amp;P 500 −4.3%</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Where this needs qualifying</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p><strong>Reading a release well is not an edge.</strong> Forecasters as a group are hard to beat, and the market reprices within minutes (Andersen, Bollerslev, Diebold and Vega, 2003). The routine stops you trading on what is not news. It does not predict the number.</p>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Common pitfalls</div>
+        <p><strong>Trading the level</strong>: it was priced weeks ago. <strong>Calling a base effect a trend</strong>. <strong>Annualising one noisy month</strong>. <strong>Mixing CPI with PCE</strong>, or one country's target with another's basket. <strong>Mixing seasonally adjusted months with unadjusted years</strong>.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>Prices rise 0.4% in a month. What is that annualised?</h4>
+        <button class="sl-quiz-opt">4.0%</button>
+        <button class="sl-quiz-opt" data-correct="true">About 4.9%</button>
+        <button class="sl-quiz-opt">0.4%</button>
+        <div class="sl-quiz-explain">(1.004)¹² − 1 = 4.9%. Compounding adds a little to the simple 12 × 0.4 = 4.8.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>Year-on-year is 3.2%. This month prints 0.2% and replaces a 1.0% month from a year ago. The new y/y is about…</h4>
+        <button class="sl-quiz-opt" data-correct="true">2.4%</button>
+        <button class="sl-quiz-opt">3.4%</button>
+        <button class="sl-quiz-opt">3.0%</button>
+        <div class="sl-quiz-explain">Month in minus month out: 0.2 − 1.0 = −0.8. The fall is a base effect, known a year ahead.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>Which index is the Fed's 2% goal written for?</h4>
+        <button class="sl-quiz-opt">CPI</button>
+        <button class="sl-quiz-opt">Core CPI</button>
+        <button class="sl-quiz-opt" data-correct="true">PCE</button>
+        <div class="sl-quiz-explain">The PCE price index, stated on 25 January 2012. Markets still watch CPI closely because it comes out first.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>Inflation prints 3.0% against a 3.2% consensus. Stocks rise. Why?</h4>
+        <button class="sl-quiz-opt">3.0% is below the central bank's target</button>
+        <button class="sl-quiz-opt" data-correct="true">The surprise was −0.2: lower than the market had priced</button>
+        <button class="sl-quiz-opt">Stocks always rise on inflation days</button>
+        <div class="sl-quiz-explain">The level was known. The gap between actual and consensus is the only new information.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>Why does CPI usually run above PCE?</h4>
+        <button class="sl-quiz-opt">CPI includes food and energy; PCE does not</button>
+        <button class="sl-quiz-opt">PCE is seasonally adjusted; CPI is not</button>
+        <button class="sl-quiz-opt" data-correct="true">Shelter weighs far more in CPI, and PCE allows for substitution</button>
+        <div class="sl-quiz-explain">Roughly a third against about 15% for housing, plus a chained formula in PCE. Both have headline and core versions.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="14">
+      <div class="sl-kicker">Your call</div>
+
+      <div class="tl-drill" data-date="2021-05-12">
+    <div class="tl-drill-label">Scenario drill · 12 May 2021</div>
+    <h3>"It's only base effects"</h3>
+    <p>It is 08:30 in New York. A year ago prices fell as lockdowns began, so everyone knows this spring's year-on-year rates will be pushed up by a low base; the Fed chair said so two weeks ago. April's CPI is released. Headline: +0.8% in the month against 0.2% expected, and 4.2% over the year against 3.6% expected, up from 2.6% in March. Core: +0.9% in the month against 0.3% expected. Used car prices rose 10.0%, over a third of the monthly rise. How do you read it?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">It is base effects, as the Fed warned. Ignore it.<div class="tl-drill-why">The base effect was known, so it was already inside the 3.6% consensus. The miss came from the new month: 0.8% against 0.2%, and core at three times its forecast.</div></li>
+      <li data-verdict="bad">4.2% is the highest since 2008. Broad inflation has arrived.<div class="tl-drill-why">That reads the level and skips breadth. Used cars alone made up over a third of the rise. One month is not yet a trend.</div></li>
+      <li data-verdict="good">Split it in three: the base effect (old news), the monthly surprise (real news, and large), and breadth (narrow so far). Treat it as a genuine upside surprise and watch whether the next prints broaden.<div class="tl-drill-why">This is the routine. It takes the surprise seriously without extrapolating one month, and names what would change your mind.</div></li>
+      <li data-verdict="ok">Look only at core year-on-year, which strips out energy.<div class="tl-drill-why">Its y/y rate still carries last spring's low base. The monthly core print is the cleaner read.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The S&amp;P 500 fell 2.1% that day and the Nasdaq 2.7%. The monthly surprise was not a one-off: core CPI rose 0.7% in May and 0.9% in June 2021, and headline y/y reached 5.4% in June. It peaked at 9.1% in June 2022. The base effect was real and so was the inflation; only the monthly prints could tell them apart.</p><p class="tl-drill-sources">Sources: <a href="https://www.bls.gov/news.release/archives/cpi_05122021.htm">US Bureau of Labor Statistics, Consumer Price Index, April 2021 (released 12 May 2021)</a>; <a href="https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20210428.pdf">Federal Reserve, transcript of Chair Powell's press conference, 28 April 2021</a>.</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 12</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>An index is a basket and its weights. CPI and PCE differ in scope, weights and formula; the Fed's 2% is PCE.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Read the month before the year. 0.4% a month is 4.9% a year.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Change in y/y ≈ month in − month out. The month out is the base effect.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Surprise = actual − consensus. Check the unrounded print, then breadth.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>A reading method is not a trading edge.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Open an inflation release and say, in five minutes, which numbers are new, which were known a year ago, and whether a "miss" survives the second decimal place.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Balance of Payments &amp; Terms of Trade</h3>
+        <p>Where a country's money comes from and goes to, and why the price of what it sells moves its currency.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="balance-of-payments-terms-of-trade-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="inflation-cpi-pce-data-releases.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Annualise a monthly change: (1 + m)^12 - 1.
+  var inp = document.getElementById('infm-m');
+  if (!inp) return;
+  function calc(){
+    var m = parseFloat(inp.value);
+    var a1 = document.getElementById('infm-ann'), a2 = document.getElementById('infm-ann2'), dec = document.getElementById('infm-dec'), vs = document.getElementById('infm-vs');
+    if (!isFinite(m) || m <= -100){ a1.textContent = a2.textContent = dec.textContent = '—'; vs.textContent = 'type a monthly change'; return; }
+    var a = (Math.pow(1 + m / 100, 12) - 1) * 100;
+    a1.textContent = a2.textContent = a.toFixed(2) + '%';
+    dec.textContent = (m / 100).toFixed(4);
+    var r = a / 2;
+    vs.textContent = a <= 0 ? 'prices flat or falling' : Math.abs(r - 1) < 0.15 ? 'about on target' : r < 1 ? 'below the target pace' : 'about ' + r.toFixed(1) + ' times the target pace';
+  }
+  inp.addEventListener('input', calc);
+  document.getElementById('infm-reset').addEventListener('click', function(){ inp.value = 0.4; calc(); });
+  calc();
+})();
+</script>
+<script>
+(function(){
+  // Base effects: the same model as the full lesson. Last year: eleven months at 0.2% and one hot month at 1.0%.
+  var sK = document.getElementById('infm-k');
+  if (!sK) return;
+  var sR = document.getElementById('infm-run');
+  var NS = 'http://www.w3.org/2000/svg', BASE = 0.2, SPIKE = 1.0, SPIKE_AT = 4;
+  var X0 = 40, X1 = 610, YT = 30, YB = 110, BY = 225, BPX = 70, SLOT = (X1 - X0) / 24;
+  var bars = document.getElementById('infm-bars'), rects = [];
+  for (var j = 0; j < 24; j++){
+    var r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', (X0 + j * SLOT + 3).toFixed(1)); r.setAttribute('width', (SLOT - 6).toFixed(1)); r.setAttribute('rx', 2);
+    bars.appendChild(r); rects.push(r);
+  }
+  function yoy(m, k){ var p = 1; for (var i = k; i < k + 12; i++) p *= 1 + m[i] / 100; return (p - 1) * 100; }
+  function update(){
+    var run = parseFloat(sR.value), k = parseInt(sK.value, 10), m = [], i, Y = [], top = 4;
+    for (i = 0; i < 12; i++) m.push(i === SPIKE_AT ? SPIKE : BASE);
+    for (i = 0; i < 12; i++) m.push(run);
+    for (i = 0; i <= 12; i++){ Y.push(yoy(m, i)); top = Math.max(top, Y[i]); }
+    top = Math.ceil(top + 0.5);
+    function px(i){ return X0 + i * (X1 - X0) / 12; }
+    function py(v){ return YB - v / top * (YB - YT); }
+    document.getElementById('infm-yoy').setAttribute('d', 'M' + Y.map(function(v, i){ return px(i).toFixed(1) + ',' + py(v).toFixed(1); }).join(' L'));
+    var d = document.getElementById('infm-dot'); d.setAttribute('cx', px(k)); d.setAttribute('cy', py(Y[k]));
+    rects.forEach(function(r, j){
+      var h = Math.max(1.5, m[j] * BPX);
+      r.setAttribute('y', (BY - h).toFixed(1)); r.setAttribute('height', h.toFixed(1));
+      r.setAttribute('fill', j === SPIKE_AT ? 'var(--red)' : j < 12 ? 'var(--text3)' : 'var(--green)');
+      r.setAttribute('opacity', j < 12 + k ? 1 : 0.22);
+    });
+    var win = document.getElementById('infm-win');
+    win.setAttribute('x', (X0 + k * SLOT).toFixed(1)); win.setAttribute('width', (12 * SLOT).toFixed(1));
+    document.getElementById('infm-k-val').textContent = k;
+    document.getElementById('infm-run-val').textContent = run.toFixed(2) + '%';
+    var v = document.getElementById('infm-verdict');
+    if (k === 0) v.textContent = 'Year-on-year ' + Y[0].toFixed(2) + '%. No new print yet.';
+    else {
+      var ch = Y[k] - Y[k - 1];
+      v.textContent = 'Year-on-year ' + Y[k].toFixed(2) + '%. Latest step: ' + m[k + 11].toFixed(2) + '% in, ' + m[k - 1].toFixed(2) + '% out, so y/y moved ' +
+        (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(2) + ' points' + (k - 1 === SPIKE_AT ? ': the hot month just left the window.' : '.');
+    }
+  }
+  sK.addEventListener('input', update); sR.addEventListener('input', update);
+  update();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+</body>
+</html>

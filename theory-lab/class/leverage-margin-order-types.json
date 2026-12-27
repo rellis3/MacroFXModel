@@ -1,0 +1,1146 @@
+{
+ "slug": "leverage-margin-order-types",
+ "title": "Leverage, margin and order types, from scratch",
+ "lesson": "lessons/leverage-margin-order-types.html",
+ "minutes": 11,
+ "blurb": "How a small deposit controls a large position, the sums behind a margin call and a stop-out, what each order type promises, and the day in January 2015 when stops did not stop.",
+ "sources": [
+  "lessons/leverage-margin-order-types.html"
+ ],
+ "scenes": [
+  {
+   "title": "A small deposit, a large position",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a house. It costs $300,000. You put down $10,000 of your own money, and a lender puts in the rest.",
+     "speak": "Start with a house. It costs three hundred thousand dollars. You put down ten thousand dollars of your own money, and a lender puts in the rest.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a house with a small deposit",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 60,
+       "y": 100,
+       "s": 1.5,
+       "tone": "blue",
+       "label": "house: $300,000"
+      },
+      {
+       "icon": "p",
+       "name": "piggy",
+       "x": 560,
+       "y": 110,
+       "s": 1.3,
+       "tone": "green",
+       "label": "your deposit: $10,000",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "Now the house falls in value by 3.3 percent. That is a small fall. But 3.3 percent of $300,000 is $10,000.",
+     "speak": "Now the house falls in value by three point three percent. That is a small fall. But three point three percent of three hundred thousand dollars is ten thousand dollars.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 330,
+       "text": "house falls 3.3%  =  −$10,000",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The house barely moved, and your deposit is gone. That is leverage. The gain or loss is counted on the whole house, and paid from your small share.",
+     "do": [
+      {
+       "cross": "p"
+      },
+      {
+       "note": "g",
+       "x": 400,
+       "y": 400,
+       "text": "counted on the house, paid from the deposit",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class covers how that works in a trading account, the point where the broker closes your trade for you, and what the different order types really promise.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Leverage is a ratio",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Leverage is the size of your position divided by your own money. If $1 of yours controls $30 of currency, that is 30 to 1.",
+     "speak": "Leverage is the size of your position divided by your own money. If one dollar of yours controls thirty dollars of currency, that is thirty to one.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "leverage",
+         "a",
+         "blue"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "position",
+         "c",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "your money",
+         "f",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Flip the ratio over and you get the move that takes your whole account. One divided by 30 is 3.3 percent.",
+     "speak": "Flip the ratio over and you get the move that takes your whole account. One divided by thirty is three point three percent.",
+     "do": [
+      {
+       "box": "b30",
+       "x": 540,
+       "y": 150,
+       "w": 220,
+       "h": 110,
+       "text": "30:1",
+       "size": 30,
+       "tone": "red",
+       "sub": "3.3% move"
+      }
+     ]
+    },
+    {
+     "say": "At 10 to 1 it takes a 10 percent move. At 5 to 1 it takes 20 percent. Less leverage means more room.",
+     "speak": "At ten to one it takes a ten percent move. At five to one it takes twenty percent. Less leverage means more room.",
+     "do": [
+      {
+       "box": "b10",
+       "x": 290,
+       "y": 150,
+       "w": 220,
+       "h": 110,
+       "text": "10:1",
+       "size": 30,
+       "tone": "amber",
+       "sub": "10% move"
+      },
+      {
+       "box": "b5",
+       "x": 40,
+       "y": 150,
+       "w": 220,
+       "h": 110,
+       "text": "5:1",
+       "size": 30,
+       "tone": "green",
+       "sub": "20% move"
+      }
+     ]
+    },
+    {
+     "say": "Currencies move little. A 1 percent day in a major pair is a big one. That is why brokers offer leverage, and why a move that never makes the news can empty a new trader's account.",
+     "speak": "Currencies move little. A one percent day in a major pair is a big one. That is why brokers offer leverage, and why a move that never makes the news can empty a new trader's account.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "a 1% day is a big day in a major pair",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 390,
+       "text": "the broker's maximum is a ceiling, not a plan",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Margin is a deposit",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real account. You have $5,000. You buy 100,000 euros at 1.2000 dollars each. That is one standard lot.",
+     "speak": "Now a real account. You have five thousand dollars. You buy one hundred thousand euros at one dollar twenty each. That is one standard lot.",
+     "do": [
+      {
+       "box": "acct",
+       "x": 40,
+       "y": 40,
+       "w": 330,
+       "h": 90,
+       "text": "your account",
+       "size": 24,
+       "tone": "green",
+       "sub": "$5,000"
+      },
+      {
+       "box": "pos",
+       "x": 430,
+       "y": 40,
+       "w": 330,
+       "h": 90,
+       "text": "€100,000 at 1.2000",
+       "size": 24,
+       "tone": "blue",
+       "sub": "$120,000"
+      }
+     ]
+    },
+    {
+     "say": "The position is worth $120,000. Your broker allows 30 to 1, so it sets aside $120,000 divided by 30. That is $4,000, and it is called margin.",
+     "speak": "The position is worth one hundred and twenty thousand dollars. Your broker allows thirty to one, so it sets aside one hundred and twenty thousand dollars divided by thirty. That is four thousand dollars, and it is called margin.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 170,
+       "w": 330,
+       "h": 90,
+       "text": "margin held",
+       "size": 24,
+       "tone": "amber",
+       "sub": "120,000 ÷ 30 = $4,000"
+      }
+     ]
+    },
+    {
+     "say": "Margin is a deposit. It is not a fee, and you get it back when the trade closes. It is also not the most you can lose.",
+     "do": [
+      {
+       "box": "fr",
+       "x": 430,
+       "y": 170,
+       "w": 330,
+       "h": 90,
+       "text": "free margin",
+       "size": 24,
+       "tone": "green",
+       "sub": "5,000 − 4,000 = $1,000"
+      }
+     ]
+    },
+    {
+     "say": "The broker watches one number, the margin level. It is your equity, what the account is worth right now, divided by the margin held. Here that is $5,000 over $4,000, which is 125 percent.",
+     "speak": "The broker watches one number, the margin level. It is your equity, what the account is worth right now, divided by the margin held. Here that is five thousand dollars over four thousand dollars, which is one hundred and twenty-five percent.",
+     "do": [
+      {
+       "eq": "ml",
+       "x": 400,
+       "y": 330,
+       "size": 32,
+       "parts": [
+        [
+         "margin level",
+         "a",
+         "purple"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "equity",
+         "c",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "margin",
+         "f",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "v",
+       "x": 400,
+       "y": 395,
+       "text": "5,000 ÷ 4,000 = 125%",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three prices that matter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On one lot, each pip, the fourth decimal place, is worth $10. So let the price fall and watch your equity.",
+     "speak": "On one lot, each pip, the fourth decimal place, is worth ten dollars. So let the price fall and watch your equity.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 20,
+       "w": 720,
+       "h": 330,
+       "title": "Account equity as EUR/USD falls from 1.2000",
+       "xd": [
+        0,
+        640
+       ],
+       "yd": [
+        -1500,
+        5500
+       ],
+       "yt": [
+        [
+         5000,
+         "$5,000"
+        ],
+        [
+         4000,
+         "$4,000"
+        ],
+        [
+         2000,
+         "$2,000"
+        ],
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "1.2000"
+        ],
+        [
+         100,
+         "1.1900"
+        ],
+        [
+         300,
+         "1.1700"
+        ],
+        [
+         500,
+         "1.1500"
+        ]
+       ],
+       "zero": true,
+       "pl": 70,
+       "pr": 30
+      },
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         5000
+        ],
+        [
+         100,
+         4000
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Down 100 pips, to 1.1900, you have lost $1,000. Equity is $4,000, the same as the margin held. The margin level is 100 percent. That is a margin call: no new trades, and the broker asks you to add money or cut the position.",
+     "speak": "Down one hundred pips, to one point one nine, you have lost one thousand dollars. Equity is four thousand dollars, the same as the margin held. The margin level is one hundred percent. That is a margin call: no new trades, and the broker asks you to add money or cut the position.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        100,
+        4000
+       ],
+       "text": "margin call · 100%",
+       "tone": "amber",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Keep going. At what price is half the margin left? Pause and work it out.",
+     "ask": {
+      "q": "Margin held is $4,000 and each pip costs $10. At how many pips of loss is equity down to half the margin?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         100,
+         4000
+        ],
+        [
+         300,
+         2000
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Down 300 pips, to 1.1700, equity is $2,000. The margin level is 50 percent. That is the stop-out, and the broker closes your trade without asking. A move of 2.5 percent has taken 60 percent of your account.",
+     "speak": "Down three hundred pips, to one point one seven, equity is two thousand dollars. The margin level is fifty percent. That is the stop-out, and the broker closes your trade without asking. A move of two and a half percent has taken sixty percent of your account.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        300,
+        2000
+       ],
+       "text": "stop-out · 50%",
+       "tone": "red",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And 500 pips down, at 1.1500, there would be nothing left. That is a 4.17 percent move, one divided by your leverage of 24.",
+     "speak": "And five hundred pips down, at one point one five, there would be nothing left. That is a four point one seven percent move, one divided by your leverage of twenty-four.",
+     "do": [
+      {
+       "series": "s3",
+       "chart": "c",
+       "pts": [
+        [
+         300,
+         2000
+        ],
+        [
+         500,
+         0
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 900
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        500,
+        0
+       ],
+       "text": "account at zero",
+       "tone": "red",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "note": "lv",
+       "x": 400,
+       "y": 410,
+       "text": "leverage used: 120,000 ÷ 5,000 = 24:1   →   1 ÷ 24 = 4.17%",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the price jumps",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "All of that assumed the market trades at every price on the way down. Usually it does. Sometimes it jumps.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a gap: no trades in between",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "red"
+      },
+      {
+       "line": "l1",
+       "points": [
+        [
+         60,
+         130
+        ],
+        [
+         150,
+         150
+        ],
+        [
+         240,
+         140
+        ],
+        [
+         330,
+         170
+        ]
+       ],
+       "tone": "blue",
+       "width": 4
+      },
+      {
+       "note": "a",
+       "x": 330,
+       "y": 205,
+       "text": "Friday close 1.1720",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Say the market closes on Friday at 1.1720, just above your stop-out. Over the weekend there is bad news, and on Monday it opens at 1.1400.",
+     "speak": "Say the market closes on Friday at one point one seven two, just above your stop-out. Over the weekend there is bad news, and on Monday it opens at one point one four.",
+     "do": [
+      {
+       "line": "l2",
+       "points": [
+        [
+         470,
+         330
+        ],
+        [
+         560,
+         320
+        ],
+        [
+         650,
+         335
+        ],
+        [
+         740,
+         325
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "note": "b",
+       "x": 470,
+       "y": 365,
+       "text": "Monday open 1.1400",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "red"
+      },
+      {
+       "line": "l3",
+       "points": [
+        [
+         330,
+         170
+        ],
+        [
+         470,
+         330
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      }
+     ]
+    },
+    {
+     "say": "The broker closes you at the first price it can get, 1.1400. That is 600 pips, a loss of $6,000, on a $5,000 account. Your balance is minus $1,000.",
+     "speak": "The broker closes you at the first price it can get, one point one four. That is six hundred pips, a loss of six thousand dollars, on a five thousand dollar account. Your balance is minus one thousand dollars.",
+     "do": [
+      {
+       "box": "neg",
+       "x": 470,
+       "y": 70,
+       "w": 290,
+       "h": 110,
+       "text": "balance",
+       "size": 24,
+       "tone": "red",
+       "sub": "5,000 − 6,000 = −$1,000"
+      }
+     ]
+    },
+    {
+     "say": "Whether you owe that money depends on where your broker is regulated. In the European Union and the United Kingdom, retail accounts have had negative balance protection since 2018. In many other places they do not.",
+     "speak": "Whether you owe that money depends on where your broker is regulated. In the European Union and the United Kingdom, retail accounts have had negative balance protection since twenty eighteen. In many other places they do not.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "negative balance protection: EU and UK retail, since 2018",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Orders: sure of the price, or sure of the fill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An order is an instruction to your broker. You can be sure of the price, or sure of being filled. No ordinary order gives you both.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "sure of the price, or sure of the fill",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A market order says deal now, at the best price there is. You will be filled, but you do not know the exact price.",
+     "do": [
+      {
+       "box": "mk",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "Market",
+       "size": 26,
+       "tone": "blue",
+       "sub": "filled for sure, price unknown"
+      }
+     ]
+    },
+    {
+     "say": "A limit order says this price or better. You know the price, but you may not be filled. A take-profit is a limit order that closes a winning trade.",
+     "do": [
+      {
+       "box": "lm",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "Limit · take-profit",
+       "size": 26,
+       "tone": "green",
+       "sub": "price for sure, fill unknown"
+      }
+     ]
+    },
+    {
+     "say": "A stop order is a sleeping market order. It wakes when the price touches your level, and then deals at the next price available. So a stop is a trigger, not a price.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "Stop",
+       "size": 26,
+       "tone": "red",
+       "sub": "a trigger, then a market order"
+      }
+     ]
+    },
+    {
+     "say": "A stop-limit wakes a limit order instead. It cannot be filled at a worse price, so in a jump it may not be filled at all.",
+     "do": [
+      {
+       "box": "sl",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "Stop-limit",
+       "size": 26,
+       "tone": "purple",
+       "sub": "may not fill in a gap"
+      }
+     ]
+    },
+    {
+     "say": "Two more. A trailing stop follows the price when the trade goes your way. And O C O means one cancels the other: a stop-loss and a take-profit linked, so when one fills the other is removed.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 40,
+       "y": 305,
+       "w": 350,
+       "h": 90,
+       "text": "Trailing stop",
+       "size": 26,
+       "tone": "amber",
+       "sub": "follows a winning trade"
+      },
+      {
+       "box": "oc",
+       "x": 410,
+       "y": 305,
+       "w": 350,
+       "h": 90,
+       "text": "OCO",
+       "size": 26,
+       "tone": "amber",
+       "sub": "one cancels the other"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 15 January 2015",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This has happened. From September 2011 the Swiss National Bank promised to keep one euro worth at least 1.20 Swiss francs.",
+     "speak": "This has happened. From September twenty eleven the Swiss National Bank promised to keep one euro worth at least one point two Swiss francs.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "the Swiss franc, 15 January 2015",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "chart": "x",
+       "x": 40,
+       "y": 60,
+       "w": 440,
+       "h": 300,
+       "title": "EUR/CHF, 15 January 2015 (sketch, not tick data)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0.8,
+        1.3
+       ],
+       "yt": [
+        [
+         1.2,
+         "1.20"
+        ],
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         0.85,
+         "0.85"
+        ]
+       ],
+       "xt": [
+        [
+         4,
+         "10:30 CET"
+        ]
+       ],
+       "pl": 60,
+       "pr": 20
+      },
+      {
+       "series": "a",
+       "chart": "x",
+       "pts": [
+        [
+         0,
+         1.201
+        ],
+        [
+         1,
+         1.202
+        ],
+        [
+         2,
+         1.201
+        ],
+        [
+         3,
+         1.201
+        ],
+        [
+         4,
+         1.201
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "For three years the rate sat just above 1.20. Buying there with high leverage, and a stop just underneath, looked like a trade with a small, known loss.",
+     "speak": "For three years the rate sat just above one point two. Buying there with high leverage, and a stop just underneath, looked like a trade with a small, known loss.",
+     "do": [
+      {
+       "dot": "s",
+       "chart": "x",
+       "at": [
+        3,
+        1.19
+       ],
+       "text": "stops just under 1.20",
+       "tone": "amber",
+       "dx": 0,
+       "dy": 22
+      }
+     ]
+    },
+    {
+     "say": "At half past ten in the morning, Central European Time, on the 15th of January 2015, the bank dropped the floor without warning. Within minutes the rate was below 1.00, with brief prints reported near 0.85. It ended the day close to 1.00.",
+     "speak": "At half past ten in the morning, Central European Time, on the fifteenth of January twenty fifteen, the bank dropped the floor without warning. Within minutes the rate was below one, with brief prints reported near nought point eight five. It ended the day close to one.",
+     "do": [
+      {
+       "series": "b",
+       "chart": "x",
+       "pts": [
+        [
+         4,
+         1.201
+        ],
+        [
+         4.3,
+         0.86
+        ],
+        [
+         5,
+         0.98
+        ],
+        [
+         6,
+         1.02
+        ],
+        [
+         8,
+         1.0
+        ],
+        [
+         10,
+         1.0
+        ]
+       ],
+       "tone": "red",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "There were almost no prices in between. So those stops did not fill just under 1.20. They filled far below. A planned loss of 20 pips could become 2,000.",
+     "speak": "There were almost no prices in between. So those stops did not fill just under one point two. They filled far below. A planned loss of twenty pips could become two thousand.",
+     "do": [
+      {
+       "box": "p",
+       "x": 510,
+       "y": 70,
+       "w": 260,
+       "h": 100,
+       "text": "planned: 20 pips",
+       "size": 22,
+       "tone": "green",
+       "sub": "filled 2,000 pips away"
+      }
+     ]
+    },
+    {
+     "say": "One large broker, F X C M, said its clients ended the day owing it about $225 million. Another, Alpari U K, announced the next day that it was insolvent.",
+     "speak": "One large broker, F X C M, said its clients ended the day owing it about two hundred and twenty-five million dollars. Another, Alpari U K, announced the next day that it was insolvent.",
+     "do": [
+      {
+       "box": "f",
+       "x": 510,
+       "y": 195,
+       "w": 260,
+       "h": 90,
+       "text": "FXCM clients",
+       "size": 22,
+       "tone": "red",
+       "sub": "about −$225m"
+      },
+      {
+       "box": "al",
+       "x": 510,
+       "y": 310,
+       "w": 260,
+       "h": 90,
+       "text": "Alpari (UK)",
+       "size": 22,
+       "tone": "red",
+       "sub": "insolvent, 16 January"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How big is too big?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how big should a trade be? Not as big as the broker allows. A position is too big when one ordinary loss takes a share of your account that you cannot shrug off.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "size from the loss, not from the ceiling",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Measure it. Take the distance to your stop in pips, times the value of a pip, times the number of lots. Then divide by your account.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "risk",
+         "a",
+         "purple"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "stop pips",
+         "c",
+         "blue"
+        ],
+        [
+         " × ",
+         "d"
+        ],
+        [
+         "pip value",
+         "f",
+         "amber"
+        ],
+        [
+         " × ",
+         "g"
+        ],
+        [
+         "lots",
+         "h",
+         "red"
+        ],
+        [
+         " ÷ ",
+         "i"
+        ],
+        [
+         "account",
+         "j",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One lot with a 50 pip stop risks 50 times $10. That is $500, or 10 percent of a $5,000 account, on one trade. Four losers in a row would cost about a third of the account.",
+     "speak": "One lot with a fifty pip stop risks fifty times ten dollars. That is five hundred dollars, or ten percent of a five thousand dollar account, on one trade. Four losers in a row would cost about a third of the account.",
+     "do": [
+      {
+       "box": "big",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 110,
+       "text": "1 lot, 50-pip stop",
+       "size": 24,
+       "tone": "red",
+       "sub": "$500 = 10% a trade"
+      }
+     ]
+    },
+    {
+     "say": "A common habit is to risk 1 percent or less. Here that is $50, which is a tenth of a lot. It is a habit, not a law, and the next lesson shows how to choose the stop and the size together.",
+     "speak": "A common habit is to risk one percent or less. Here that is fifty dollars, which is a tenth of a lot. It is a habit, not a law, and the next lesson shows how to choose the stop and the size together.",
+     "do": [
+      {
+       "box": "sm",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 110,
+       "text": "0.1 lots, 50-pip stop",
+       "size": 24,
+       "tone": "green",
+       "sub": "$50 = 1% a trade"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "then ask: what if the stop fills far away?",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. Leverage is your position divided by your money, and one divided by it is the move that takes your account.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to carry forward",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 110,
+       "text": "1 · leverage = position ÷ your money",
+       "size": 24,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Margin is a deposit, not a fee, and not the most you can lose. The margin level is equity divided by margin, and at the stop-out level the broker closes you.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 170,
+       "text": "2 · margin is a deposit; watch the margin level",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A stop is a trigger, not a price. When the market jumps, it fills at whatever comes next.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 230,
+       "text": "3 · a stop is a trigger, not a price",
+       "size": 24,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So choose your size from what you can afford to lose if the stop fails. None of this makes a trade more likely to win. It decides whether you are still there for the next one.",
+     "do": [
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 290,
+       "text": "4 · size from the loss you can afford",
+       "size": 24,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "note": "r5",
+       "x": 400,
+       "y": 380,
+       "text": "next: stops, position size and volatility targeting",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
