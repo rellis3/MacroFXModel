@@ -1,3 +1,4 @@
+import { weeklyRows } from './cotFreshness.js';
 /**
  * Long-history context for the Market State Engine (plans/DATA_ASSET_MAP.md §4C).
  *
@@ -134,7 +135,8 @@ export function specShare(row) {
 export function cotBoard(tables = {}) {
   const out = [];
   for (const [sym, t] of Object.entries(tables)) {
-    const rows = (t?.rows ?? []).map(r => ({ date: r.date, v: specShare(r) })).filter(r => r.v != null);
+    // one report a week behind the newest (the CFTC publishes two a week from 14 Dec 2026; "3 years" below is 156 weekly reports)
+    const rows = weeklyRows((t?.rows ?? []).map(r => ({ date: r.date, v: specShare(r) })).filter(r => r.v != null).sort((a, b) => (a.date < b.date ? 1 : -1)), r => r.date).reverse();
     if (rows.length < 60) continue;
     const last = rows.at(-1), prior = rows.slice(0, -1).map(r => r.v), p3 = rows.slice(-157, -1).map(r => r.v);
     out.push({ sym, group: t.group ?? null, share: +(100 * last.v).toFixed(1), pct3y: pctOf(p3, last.v), pctAll: pctOf(prior, last.v), since: rows[0].date, asOf: last.date, weeks: rows.length, flipInLiveReads: !!t.flipInLiveReads });

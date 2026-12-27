@@ -145,6 +145,10 @@ def cot_block(raw, spec):
     if not rows: return dict(missing=True, name=name)
     t = pd.DataFrame(rows); t['d'] = t['report_date_as_yyyy_mm_dd'].str[:10]
     t = t.sort_values('d').drop_duplicates('d', keep='last')
+    # one report a week: the CFTC publishes two a week from the report of 14 Dec 2026, and chg4 below counts four rows as four weeks.
+    # Keep the last report of each Monday-to-Sunday week (the newest report is always the last of its own week).
+    t['wk'] = (pd.to_datetime(t['d']) - pd.to_timedelta(pd.to_datetime(t['d']).dt.weekday, unit='D')).dt.strftime('%Y-%m-%d')
+    t = t.drop_duplicates('wk', keep='last')
     f = lambda c: pd.to_numeric(t[c], errors='coerce')
     out = dict(name=name, date=t['d'].iloc[-1], groups=[])
     groups = ([('lev funds', 'lev_money_positions'), ('asset mgrs', 'asset_mgr_positions')] if ds == 'tff'

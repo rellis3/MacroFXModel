@@ -714,9 +714,9 @@ function buildPages(e) {
 
   // POSITIONING (Crown): the speculators' net futures positions as a percentile of three years
   if (ps.length) {
-    let h = `<div class="sheet">${head('Positioning', 'Where the crowd sits', `Speculators’ net futures positions from the CFTC’s weekly report${e.positioning.reportDate ? ` (positions as of ${esc(fmtDay(e.positioning.reportDate))})` : ''}, ranked against the last three years. Currencies are read against the dollar.`)}`;
+    let h = `<div class="sheet">${head('Positioning', 'Where the crowd sits', `Speculators’ net futures positions from the CFTC’s report (two a week since 14 December 2026)${e.positioning.reportDate ? ` (positions as of ${esc(fmtDay(e.positioning.reportDate))})` : ''}, ranked against the last three years. Currencies are read against the dollar.`)}`;
     h += `<div class="card grow">${ps.map(x => `<div class="posrow"><b>${esc(x.name)}</b>${pctTrack(x.pct, x.extreme)}<span>${x.pct}th pct · ${x.extreme ? `<b style="font:inherit;color:var(--accent)">${esc(x.extreme)}</b>` : `net ${esc(x.side)}${(x.side === 'short' && x.pct > 50) || (x.side === 'long' && x.pct < 50) ? ', less than usual' : ''}`}${fin(x.week) ? ` · ${sgn(x.week, 1)}pp wk` : ''}</span></div>`).join('')}</div>`;
-    h += `<p class="small">The dot is where this week's net position ranks against three years (0 = the most short, 100 = the most long); the shaded ends are the extremes. "pp wk": the change in net position as a share of open interest over the week. A crowded position describes who is already in, not what happens next.</p>`;
+    h += `<p class="small">The dot is where the latest net position ranks against three years (0 = the most short, 100 = the most long); the shaded ends are the extremes. "pp wk": the change in net position as a share of open interest over the week. A crowded position describes who is already in, not what happens next.</p>`;
     add('positioning', 'Positioning', h + fol('positioning') + '</div>');
   }
 

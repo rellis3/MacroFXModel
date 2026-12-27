@@ -391,7 +391,7 @@ function stressHtml(d) {
   <section class="bp-box"><h3>CREDIT SPREADS · vs PAST YEAR</h3>${d.credit.map((r, i) => `<div class="bp-slope" style="--i:${i}"><div><b>${esc(r.label)}</b><small>${r.chg != null ? `${r.chg > 0 ? '+' : ''}${r.chg} bp in 20 days` : ''}</small></div><strong class="bp-${st(r.pct)}">${r.oas}</strong><div class="bp-pct"><i style="left:${r.pct ?? 50}%"></i></div><em>${r.pct != null ? `${ordinal(r.pct)} pct` : ''}</em></div>`).join('')}</section>
   <section class="bp-box"><h3>DOLLAR LIQUIDITY · $BN</h3>${d.liq.map((x, i) => `<div class="bp-slope" style="--i:${i}"><div><b>${esc(x.label)}</b><small>${x.chg != null ? `${x.chg > 0 ? '+' : ''}${x.chg.toFixed(0)} in 4 weeks` : ''}</small></div><strong>${x.value >= 100 ? x.value.toFixed(0) : x.value.toFixed(1)}</strong><div class="bp-pct"><i style="left:${x.pct ?? 50}%"></i></div><em>${x.pct != null ? `${ordinal(x.pct)} pct` : ''}</em></div>`).join('')}</section>
   <section class="bp-box"><h3>SPECULATIVE POSITIONING · COT ${esc(d.cotDate ?? '')}</h3>${d.cot.map((x, i) => `<div class="bp-flag ${x.state === 'A' || x.state === 'trimmed' ? 'on' : ''}" style="--i:${i}"><i></i><div><b>${esc(label(x.key))}</b><small>${esc(x.label)}</small></div></div>`).join('') || '<div class="bp-foot">nothing at an extreme</div>'}</section>
-</div><div class="bp-foot">Spreads: ICE BofA option-adjusted, bp · liquidity: Fed assets less the Treasury's cash and reverse repo, weekly · COT: CFTC, weekly · context, not a signal</div>`;
+</div><div class="bp-foot">Spreads: ICE BofA option-adjusted, bp · liquidity: Fed assets less the Treasury's cash and reverse repo, weekly · COT: CFTC, twice a week · context, not a signal</div>`;
 }
 registerShowScene({
   id: 'stress', after: 'net',

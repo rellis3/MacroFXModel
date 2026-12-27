@@ -156,7 +156,7 @@ export function speedsHtml(info, liveAt) {
     ['LIVE', 'gold', `prices, moves since the open, the day's range, lines hit, currency strength`, liveAt ? `every minute · last ${hhmm(liveAt)}` : 'waiting for the first read'],
     ['SET TIMES', '', `the desk call and its reasoning${upd.length ? `, then ${upd.join(', ')}` : ''}`, info?.book ? `issued ${hhmm(info.book)} ${d(info.book)}` : 'no book yet'],
     ['RECORD', '', 'the live layer\'s whole day is saved at 21:05 London: Replay a day steps through any saved day', 'once a day'],
-    ['DAILY / WEEKLY', '', `forecast lines (with the book), rates, central-bank pricing, macro prints as published${info?.cot ? `; COT weekly, report of ${d(info.cot)}` : '; COT weekly'}`, 'not live'],
+    ['DAILY / WEEKLY', '', `forecast lines (with the book), rates, central-bank pricing, macro prints as published${info?.cot ? `; COT twice a week, report of ${d(info.cot)}` : '; COT twice a week'}`, 'not live'],
   ];
   return `<details class="lv-speeds"><summary><span class="lv-tag">DATA</span> what is live and what is not · prices ${liveAt ? hhmm(liveAt) : '–'}${info?.book ? ` · desk call ${hhmm(info.book)}` : ''}</summary><table>${rows.map(([k, c, w, t]) => `<tr><td><span class="chip ${c}">${E(k)}</span></td><td>${E(w)}</td><td class="muted mono">${E(t)}</td></tr>`).join('')}</table><button class="btn" type="button" data-lv-replay style="margin-top:6px">▶ Replay a day</button></details>`;
 }

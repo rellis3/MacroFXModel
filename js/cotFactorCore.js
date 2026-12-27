@@ -13,6 +13,7 @@
 // and `cot-extremes.html`); this is deliberately not a third.
 
 import { rollingZScore, rollingPercentile } from './statsCore.js';
+import { weeklyRows, TWICE_WEEKLY_FROM } from './cotFreshness.js';
 
 export const COT_WINDOW_WEEKS = 156;   // DF-01's "3-year percentile" — inherited, not tuned
 export const MIN_WEEKS_QUALIFY = 260;  // 5y after lag; below this an instrument is excluded
@@ -95,7 +96,8 @@ export function tradableFrom(reportDate) {
   //   release  = report + 3 days   (Tuesday snapshot → Friday 15:30 ET)
   //   tradable = first Monday STRICTLY after that release
   // For the normal Tuesday report this is report + 6 days.
-  const release = Date.UTC(y, m - 1, d) + 3 * 86400000;
+  // From the report of 14 Dec 2026 the CFTC publishes two days after the report date (Monday -> Wednesday, Wednesday -> Friday); before it, three (Tuesday -> Friday).
+  const release = Date.UTC(y, m - 1, d) + (reportDate >= TWICE_WEEKLY_FROM ? 2 : 3) * 86400000;
   const rdow = new Date(release).getUTCDay();    // 0=Sun … 5=Fri
   const toMonday = ((8 - rdow) % 7) || 7;        // strictly-future Monday
   return new Date(release + toMonday * 86400000).toISOString().slice(0, 10);
@@ -119,6 +121,9 @@ export function cotFactorSeries(rows, { flip = false, window = COT_WINDOW_WEEKS 
     // history is merged across names and the same week can arrive twice; a
     // duplicated week would corrupt every rolling window downstream.
     .filter(r => (seen.has(r.date) ? false : seen.add(r.date)));
+  // One report a week (js/cotFreshness.js weeklyRows): the CFTC publishes two a week from 14 Dec 2026, and the windows here are counted in weekly reports. Without this a
+  // Monday and a Wednesday report both became tradable on the same Monday, and 156 rows stopped being three years.
+  const weekly = weeklyRows([...clean].reverse(), r => r.date).reverse(); clean.length = 0; clean.push(...weekly);
 
   const share = clean.map(r => {
     const oi = Number(r.openInterest);
