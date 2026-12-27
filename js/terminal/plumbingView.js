@@ -48,9 +48,9 @@ export function plumbingChainHtml(pl) {
  *              widened); parts = the level against its own range, and the cycle frame's name.
  *   liquidity  headline = step 3 of the plumbing read ("is the cash getting through?"); parts = the other four steps.
  *   growth     headline = the US growth nowcast against trend (the regime stack's quadrant: GDPNow against 2%); parts = the quadrant's name and the inflation side.
- * rb = /api/regime-board, fr = /api/funding-read. Returns { credit, liquidity, growth }, each { word, tone, why, parts: [{ name, says }] } or null when its source is missing.
+ * rb = /api/regime-board, fr = /api/funding-read, mb = /api/macro-engines-board (the last official GDP print, a named part of growth). Returns { credit, liquidity, growth }, each { word, tone, why, parts: [{ name, says }] } or null when its source is missing.
  */
-export function headlineWords({ rb = null, fr = null } = {}) {
+export function headlineWords({ rb = null, fr = null, mb = null } = {}) {
   const out = { credit: null, liquidity: null, growth: null };
   const cf = (rb?.frames ?? []).find(f => f.id === 'credit');
   if (cf?.state) {
@@ -64,9 +64,15 @@ export function headlineWords({ rb = null, fr = null } = {}) {
     parts: steps.filter(x => x.id !== 'through').map(x => ({ name: SHORT[x.id] ?? x.id, says: x.state })) };
   const q = rb?.quadrant;
   if (q?.growth === 'up' || q?.growth === 'down') out.growth = { word: q.growth === 'up' ? 'above trend' : 'below trend', tone: q.growth === 'up' ? 'up' : 'gold', why: String(q.why ?? '').split(',')[0],
-    parts: [{ name: 'Inflation side', says: String(q.why ?? '').split(',').slice(1).join(',').trim() || 'not loaded' }, { name: 'Quadrant frame', says: `${q.name} (a textbook label on the regime stack, built from these two nowcasts)` },
+    parts: [...(gdpPart(mb) ? [gdpPart(mb)] : []), { name: 'Inflation side', says: String(q.why ?? '').split(',').slice(1).join(',').trim() || 'not loaded' }, { name: 'Quadrant frame', says: `${q.name} (a textbook label on the regime stack, built from these two nowcasts)` },
       { name: 'What markets price', says: 'the Chain and the Trader\'s read work from daily prices and can name a growth scare the nowcast does not show' }] };
   return out;
+}
+/** The last official GDP print beside the nowcast (mb = /api/macro-engines-board): a different quarter, so the two can differ without either being wrong. */
+function gdpPart(mb) {
+  const c = mb?.cells?.USD?.gdp; if (!c?.actual || c.stopped) return null;
+  const day = Number.isFinite(c.ms) ? new Date(c.ms).toISOString().slice(0, 10) : null;
+  return { name: 'Last official print', says: `${c.event ?? 'GDP'} ${c.actual}${day ? `, released ${day}` : ''}: the quarter already finished, where the nowcast is the quarter in progress` };
 }
 const HW_LABEL = { credit: 'Credit', liquidity: 'Liquidity', growth: 'US growth' };
 /** The strip for the named headings (['credit', 'liquidity'] on Macro > Credit, ['growth'] on Macro > Economy). '' when none of them can be read. */
