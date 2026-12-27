@@ -62,3 +62,16 @@ test('header: the chip says CLOSED, not LIVE, while the markets are shut; the as
   const page = readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
   assert.match(page, /\.fab#askbtn\{width:48px;height:48px/); assert.match(page, /html\[data-role="owner"\] \.wrap\{padding-right:76px\}/);
 });
+
+// ── step 2, one answer per number ──
+import { withNewer } from '../stateRoutes.js';
+test('VIX, one answer: the state document keeps the stored copy\'s newer closes when it takes the deep archive (Chain and regime board said 15.7 beside the core\'s 14.82)', () => {
+  const deep = [{ date: '2026-12-22', value: 17.35 }, { date: '2026-12-23', value: 15.68 }], stored = [{ date: '2026-12-24', value: 14.82 }, { date: '2026-12-23', value: 15.68 }];
+  assert.deepEqual(withNewer(deep, stored).at(-1), { date: '2026-12-24', value: 14.82 }); assert.equal(withNewer(deep, stored).length, 3, 'no print of the archive is changed or repeated');
+  assert.equal(withNewer(deep, []), deep); assert.equal(withNewer(deep, undefined), deep); assert.equal(withNewer(deep, [{ date: '2026-12-20', value: 1 }]), deep, 'an older stored print adds nothing');
+});
+test('VIX, one answer: an archive far behind the stored copy is not joined across the hole', () => {
+  const deep = [{ date: '2023-03-01', value: 20 }];
+  assert.equal(withNewer(deep, [{ date: '2026-12-24', value: 14.82 }]), deep);
+  assert.equal(withNewer(deep, [{ date: '2023-03-06', value: 19 }]).length, 2, 'a weekend or a holiday gap still joins');
+});

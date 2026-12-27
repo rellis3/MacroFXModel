@@ -23,6 +23,20 @@ import { playbook } from './statePlaybook.js';
 
 const TTL_MS = 10 * 60e3, PRICE_BARS = 400;
 
+/**
+ * The deep archive copy of a series with any NEWER prints of the short stored copy added. The archive is written nightly; the stored copy is the one the server keeps
+ * level through the day (the VIX's Cboe close, js/core/macroSeries.js withNewerCloses). Site review, 2026-12-27: the longer archive replaced the stored copy whole, so the
+ * Chain tab and the regime board said VIX 15.7 (23 Dec) beside the core's 14.82 (24 Dec). No print of the archive changes; ascending by date.
+ */
+export function withNewer(deep, stored) {
+  const day = p => String(p?.date ?? '').slice(0, 10), last = (deep ?? []).reduce((m, p) => (day(p) > m ? day(p) : m), '');
+  const extra = (Array.isArray(stored) ? stored : []).filter(p => day(p) > last && Number.isFinite(+p.value)).sort((a, b) => (day(a) < day(b) ? -1 : 1));
+  // only a join with no hole: an archive more than MAX_GAP_DAYS behind the stored copy is left as it is (a series with a gap of years would misstate its own span)
+  if (!extra.length || !last || (Date.parse(day(extra[0])) - Date.parse(last)) / 864e5 > MAX_GAP_DAYS) return deep;
+  return [...deep, ...extra];
+}
+export const MAX_GAP_DAYS = 10;
+
 // `readers` (optional) hand over state the server already holds in memory, so this route never triggers a heavy
 // build: { globalRead, riskFlags, funding, nowcast, oiToday, cotState, volForecast } → value | Promise<value>.
 export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = console, keylessPauseMs = 400 }) {
@@ -44,7 +58,7 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
     const deepUsed = [];
     if (typeof readers.deepFred === 'function') {
       await Promise.all(Object.keys(fredHist).concat(['us10y', 'us2y', 'us30y', 'tips', 'bei', 'vix', 'hy', 'dxy']).filter((k, i, a) => a.indexOf(k) === i).map(async k => {
-        try { const deep = await readers.deepFred(k); if (Array.isArray(deep) && deep.length > (fredHist[k]?.length ?? 0)) { fredHist[k] = deep; deepUsed.push(k); } }
+        try { const deep = await readers.deepFred(k); if (Array.isArray(deep) && deep.length > (fredHist[k]?.length ?? 0)) { fredHist[k] = withNewer(deep, fredHist[k]); deepUsed.push(k); } }
         catch { /* KV copy stays */ }
       }));
     }
@@ -188,5 +202,7 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
       catch (e) { log.error?.('[state]', e?.message); res.status(500).json({ ok: false, error: e?.message ?? String(e) }); }
     });
   }
-  return { mount, get };
+  /** The last built document if it is under maxAgeMs old, else null. Never builds: the published check reads what the boards were last served. */
+  const peek = (maxAgeMs = 30 * 60e3) => (cache.doc && Date.now() - cache.at < maxAgeMs ? cache.doc : null);
+  return { mount, get, peek };
 }

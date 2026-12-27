@@ -42315,6 +42315,9 @@ async function _pcRun() {
     '/api/drill-series': Object.fromEntries(KEYS.map(k => [k, last((drill?.series?.[k] ?? []).map((v, i) => [drill.dates[i], v]))])),
     '/api/fred': Object.fromEntries(KEYS.map(k => [k, dash?.[k]?.asOf ? { date: dash[k].asOf, value: dash[k].value } : null])),
     '/api/macro-changes': Object.fromEntries((moves?.rows ?? []).filter(r => KEYS.includes(r.key) && r.lastDate).map(r => [r.key, { date: r.lastDate, value: r.last }])) };
+  // the state document (the Chain tab, the regime board, the fear complex) keeps its own copy of these series: read as last built, never built for the check (site review, 2026-12-27)
+  const stDoc = _stateRoutes.peek?.() ?? null, stKey = { real: 'tips' };
+  if (stDoc?.tiers) readers['/api/state'] = Object.fromEntries(stDoc.tiers.flatMap(t => t.readings ?? []).map(x => [stKey[x.key] ?? x.key, x]).filter(([k, x]) => KEYS.includes(k) && x.asOf && Number.isFinite(x.last)).map(([k, x]) => [k, { date: String(x.asOf).slice(0, 10), value: x.last }]));
   const L = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(now).split(':'), eds = (index?.editions ?? []).filter(x => x.part === 'morning' || x.part === 'evening');
   const top = eds[0] ?? null, e = top ? (await get(`helix/letter/public/${top.id}`))?.edition ?? null : null, wrote = Date.parse(e?.editor?.at ?? e?.builtAt ?? '');
   // the live words (a risk state, a forecast) are held against the core only while they are fresh; the currency ranking moves by the minute and was checked as it was written
