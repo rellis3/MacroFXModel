@@ -1755,6 +1755,32 @@
 "Trader": "bm_george"
 }
 },
+"fx-market-basics": {
+"hash": "713cbdd5",
+"seconds": 100.3,
+"starts": [
+0.0,
+7.86,
+14.76,
+17.97,
+25.81,
+29.59,
+36.77,
+39.48,
+50.18,
+53.43,
+62.19,
+64.8,
+76.31,
+79.3,
+91.92,
+94.19
+],
+"voices": {
+"Quant": "bf_emma",
+"Trader": "bm_george"
+}
+},
 "fx-options-quoting-rr-bf": {
 "hash": "ae6bd95c",
 "seconds": 165.2,
