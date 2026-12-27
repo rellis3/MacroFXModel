@@ -124,3 +124,13 @@ test('headline words: one word each for credit, liquidity and growth, the other 
     if (f.state) assert.ok(headlineWords({ rb: { frames: [f] } }).credit, f.state);
   }
 });
+
+test('desk commentary: a wrong policy gap is caught from the core policy rates when the run held no policy-rates feed', async () => {
+  const { checkText } = await import('../deskFactCheck.js');
+  const t = "The euro's two-year yield gap to the US moved 19.2bp against the euro over 20 days while the dollar holds a 71bp policy gap.";
+  const core = { rates: { ccys: { USD: { policy: 4.125 }, EUR: { policy: 2.75 }, AUD: { policy: 4.85 } } } };
+  const r = checkText(t, { market: 'EURUSD', facts: { core } });
+  assert.equal(r.text, ''); assert.equal(r.failed[0].rule, 'wrong-number');
+  assert.equal(checkText('The euro sits on a 137bp policy gap to the dollar.', { market: 'EURUSD', facts: { core } }).failed.length, 0);
+  assert.equal(checkText(t, { market: 'EURUSD', facts: null }).failed.length, 0);      // nothing held: nothing judged
+});

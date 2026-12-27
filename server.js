@@ -25823,6 +25823,8 @@ async function _refreshRegimeStudy() {
           policyRate: lastP.value, policyAsOf: lastP.date,
           twoYear: lastTwo.value, twoYearAsOf: lastTwo.date,
           gapBp,
+          // One name, one quantity (site review, 2026-12-27): the desk read this as "the policy gap", which everywhere else is the gap between two central banks' policy rates.
+          what: 'the US 2-year yield less the fed funds rate, in basis points: the rate moves priced over about two years. It is NOT a policy gap (that is one central bank\'s policy rate against another\'s).',
           // Negative gap = 2Y below the policy rate = cuts priced.
           movesPriced: +(gapBp / 25).toFixed(1),
           direction: gapBp < -12 ? 'cuts' : gapBp > 12 ? 'hikes' : 'roughly on hold',

@@ -121,7 +121,11 @@ function logicIssue(s, ctx) {
 }
 // 10. A 2-year gap or policy gap that is another currency's.
 function gapIssue(s, ctx) {
-  const G = ctx.facts?.gaps; if (!G) return null;
+  // The policy gap is also in the core facts (each bank's policy rate): a run whose pack held no policy-rates feed is still judged (site review, 2026-12-27: the 25 December
+  // book kept "the dollar holds a 71bp policy gap" for that reason; 71bp was the US 2-year less the fed funds rate, which the regime feed also called a policy gap).
+  const R = ctx.facts?.core?.rates?.ccys, us = R?.USD?.policy, G0 = ctx.facts?.gaps ?? {};
+  const G = Object.fromEntries(CCYS.map(c => [c, { ...(G0[c] ?? {}), ...(!(G0[c]?.policy ?? []).length && fin(us) && fin(R?.[c]?.policy) && c !== 'USD' ? { policy: [Math.round((R[c].policy - us) * 100)] } : {}) }]));
+  if (!ctx.facts?.gaps && !fin(us)) return null;
   for (const m of s.matchAll(/\b(?:(policy)|2y|two-year|2-year)(?: yield)? gap\b[^.;,\d]{0,30}?([+−-]?\d+(?:\.\d+)?) ?bp|\b(\d+(?:\.\d+)?) ?bp (policy|2y|two-year|2-year)(?: yield)? gap\b/gi)) {
     const raw = (m[2] ?? m[3]).replace(/^[+−-]/, ''), kind = /policy/i.test(m[1] ?? m[4] ?? '') ? 'policy' : 'y2';
     // "the dollar holds a 71bp policy gap" on a EUR/USD card: the gap is the other leg's (site review, 2026-12-27: that line passed because its subject was the dollar)
