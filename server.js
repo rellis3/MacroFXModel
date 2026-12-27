@@ -42344,7 +42344,8 @@ async function _pcTick() {
   if (_pcBusy) return; _pcBusy = true;
   try {
     const PC = await import('./js/jarvis/publishedCheck.js'), raw = await kv.getStrict(PC.KV_KEY), prev = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {}, r = await _pcRun();
-    if (r.readers.some(x => x.id.includes('/api/drill-series:'))) _refreshDrillBundle().catch(() => {});      // the charts' bundle is rebuilt once a day: a newer print brings it forward
+    if (r.readers.some(x => x.id.includes('/api/drill-series:'))) _refreshDrillBundle().catch(() => {});
+    if (r.readers.some(x => x.id.includes('/api/rates:'))) _refreshRates().catch(() => {});      // the rates page's pull is six-hourly: a newer print brings it forward      // the charts' bundle is rebuilt once a day: a newer print brings it forward
     if (r.readers.some(x => x.id === 'behind:cot')) { await fetch(`http://127.0.0.1:${PORT}/api/cot-extremes?refresh=1`, { signal: AbortSignal.timeout(120_000) }).catch(() => null); _cotSrcCache = { at: 0, data: null }; }      // the CFTC published on another day than Friday: fetch it now
     const { due, next } = PC.toTell({ ...r, scope: r.issue?.id ?? '', now: Date.now() }, prev);
     await kv.put(PC.KV_KEY, JSON.stringify({ ...next, last: r }));      // saved before sending, so a restart never resends
