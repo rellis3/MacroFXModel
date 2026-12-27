@@ -86,7 +86,10 @@ console.log('[gdpScore — score field itself is rounded, not just latestGrowth 
 console.log('[GDP_UNIVERSE sanity]');
 {
   ok('covers all 8 currencies', ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'].every(c => GDP_UNIVERSE[c]));
-  ok('every non-USD series uses the same OECD Q657S family (genuinely comparable across currencies)', Object.entries(GDP_UNIVERSE).filter(([c]) => c !== 'USD').every(([, s]) => /^NAEXKP01[A-Z]{2}Q657S$/.test(s)));
+  ok('every series is the OECD Q657S family or a real-GDP level turned into the same q/q unit (genuinely comparable across currencies)', Object.entries(GDP_UNIVERSE).every(([c, s]) => /^NAEXKP01[A-Z]{2}Q657S$/.test(s) || GDP_FROM_LEVEL[c] === s));
+  ok('the euro reads the euro area, not Germany (owner, 2026-12-27), from Eurostat\'s level', GDP_UNIVERSE.EUR === 'CLVMEURSCAB1GQEA19' && GDP_FROM_LEVEL.EUR === GDP_UNIVERSE.EUR && !/DE/.test(GDP_UNIVERSE.EUR));
+  { const lvl = new Map([['2026-01-01', 2904642.5], ['2026-04-01', 2923738.4], ['2026-07-01', 2934990.9]]), q = qoqFromLevel(lvl);
+    ok('euro area 2026 Q3 from the level: +0.38% on the quarter', Math.abs(q.get('2026-07-01') - 0.3849) < 0.001, q.get('2026-07-01')); }
   ok('USD reads BEA GDPC1 and converts the level to the same q/q unit', GDP_UNIVERSE.USD === 'GDPC1' && GDP_FROM_LEVEL.USD === 'GDPC1');
 }
 

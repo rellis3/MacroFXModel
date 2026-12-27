@@ -22,9 +22,9 @@ test('a section names only registered Overview surfaces, and none twice', () => 
   }
   assert.equal(ALL_BLOCKS.length, new Set(ALL_BLOCKS).size);
 });
-test('the switch is a preview surface hidden from the desk login by default, and the section ids, aliases and labels are unique', () => {
-  assert.equal(surfaceById(SURFACE)?.hidden, 'preview');
-  assert.equal(surfaceById(SURFACE)?.defaultVisible, false);
+test('the sections are on for every login by default (owner, 2026-12-27: the new Today layout for everyone), still one switch; the section ids, aliases and labels are unique', () => {
+  assert.equal(surfaceById(SURFACE)?.hidden ?? null, null);
+  assert.equal(surfaceById(SURFACE)?.defaultVisible, true);
   assert.equal(new Set(SUB_IDS).size, SUB_IDS.length);
   assert.equal(new Set(OV_SUBS.map(s => s.alias)).size, OV_SUBS.length);
   assert.equal(new Set(OV_SUBS.map(s => s.label)).size, OV_SUBS.length);

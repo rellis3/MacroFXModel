@@ -20,8 +20,7 @@
 // 2026-12-12 USD takes that same non-annualised q/q from BEA's level
 // GDPC1 instead of the OECD copy, which lagged BEA's revisions; see below.)
 //
-// EUR uses Germany (`NAEXKP01DEQ657S`), consistent with ECON_UNIVERSE's
-// existing EUR-via-Germany convention for rate/y10/unemp/CPI.
+// EUR used Germany (`NAEXKP01DEQ657S`) until 2026-12-27; it now reads the euro area itself (see GDP_FROM_LEVEL below).
 //
 // Series verified via web search (all 8, including a live-updating check
 // on JPY/CHF/NZD showing recent real prints) — this sandbox can't reach
@@ -33,10 +32,13 @@ import { fetchFredObservations } from './zscoreSpreadEngine.js';
 // after BEA's second estimate (1.05%), so the USD growth pillar lagged BEA's revisions by weeks. USD now reads BEA's real GDP level GDPC1
 // and takes the same unit from it: % change on the previous quarter, seasonally adjusted, NOT annualised. Checked 2025 Q3 to 2026 Q2
 // against the OECD series: equal to three decimals (0.956, 0.052, 0.617, 0.550); they differ only where the OECD copy is behind.
-export const GDP_FROM_LEVEL = { USD: 'GDPC1' };
+// EUR (owner, 2026-12-27: "yes" to a true euro-area series, knowing the euro's growth score moves): Germany stood in for the euro area. The OECD euro-area growth series
+// (NAEXKP01EZQ657S) stopped at 2023 Q1 on FRED, so the euro reads Eurostat's real GDP LEVEL for the euro area (CLVMEURSCAB1GQEA19: chain-linked volumes, seasonally and
+// calendar adjusted) and takes the same unit from it as the US does. 2026 Q3: +0.39% on the quarter, where Germany's was +0.12%.
+export const GDP_FROM_LEVEL = { USD: 'GDPC1', EUR: 'CLVMEURSCAB1GQEA19' };
 export const GDP_UNIVERSE = {
   USD: 'GDPC1',
-  EUR: 'NAEXKP01DEQ657S',
+  EUR: 'CLVMEURSCAB1GQEA19',
   GBP: 'NAEXKP01GBQ657S',
   JPY: 'NAEXKP01JPQ657S',
   AUD: 'NAEXKP01AUQ657S',
@@ -122,7 +124,7 @@ export async function fetchGdpData(ccy, fredKey, fromDate = '1995-01-01', { nat 
   try {
     const raw = await fetchFredObservations(seriesId, fromDate, fredKey);
     const obs = GDP_FROM_LEVEL[ccy] ? qoqFromLevel(raw) : raw;
-    return { data: obs, availability: [{ series: seriesId, n: obs.size, ...(GDP_FROM_LEVEL[ccy] ? { unit: '% q/q from the level (BEA, not annualised)' } : {}) }] };
+    return { data: obs, availability: [{ series: seriesId, n: obs.size, ...(GDP_FROM_LEVEL[ccy] ? { unit: `% q/q from the level (${ccy === 'USD' ? 'BEA' : 'Eurostat'}, not annualised)` } : {}) }] };
   } catch (e) {
     return { data: null, availability: [{ series: seriesId, n: 0, error: e.message }] };
   }

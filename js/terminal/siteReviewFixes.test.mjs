@@ -155,11 +155,11 @@ test('country table: one unit per column, each figure dated, a stand-in or a non
     EUR: { cpi: { actual: '3.7%', event: 'Final CPI y/y', ms }, labour: { actual: '6.6%', event: 'Unemployment Rate', ms } }, CAD: { pmi: { actual: '55.8', event: 'Ivey PMI', ms }, cpi: { stopped: true, actual: '2.4%' } } } };
   const lab = { byCcy: { USD: { dims: { unemploymentTrend: { latestLevel: 4, latestDate: '2026-11-01' } } } } };
   const [us, eu, ca] = countryRows({ st, lab, mb });
-  assert.equal(us.gdp.v, 1.05); assert.equal(us.gdp.tag, null); assert.equal(eu.gdp.tag, 'Germany');
+  assert.equal(us.gdp.v, 1.05); assert.equal(us.gdp.tag, null); assert.equal(eu.gdp.tag, null);      // the euro row is the euro area's own series now, not Germany's
   assert.equal(us.unemp.v, 4); assert.equal(eu.unemp.v, 6.6);                    // the US calendar cell is payrolls, so the labour store's rate is used
   assert.equal(us.cpi.tag, null); assert.equal(eu.cpi.tag, null); assert.equal(ca.cpi, null); assert.equal(ca.gdp, null);
   assert.equal(us.pmi.tag, null); assert.equal(ca.pmi.tag, 'Ivey PMI');
   const h = countryTableHtml({ st, lab, mb });
-  assert.match(h, /not annualised/); assert.match(h, /Q3 26/); assert.match(h, /Germany/); assert.match(h, /title="not held">–/);
+  assert.match(h, /not annualised/); assert.match(h, /Q3 26/); assert.doesNotMatch(h, /Germany/); assert.match(h, /title="not held">–/);
   assert.equal(countryTableHtml({}), '');
 });

@@ -82,8 +82,8 @@ export function open(ccy, famKey) {
 
 /**
  * THE COUNTRY TABLE (site review step 5, owner 2026-12-27): the eight economies side by side in the SAME units, each figure with its own date. Display only: every number is
- * one the site already holds. GDP is the growth engine's quarter on quarter, NOT annualised, one method for all eight (st = /api/state?part=countries data; its euro row is
- * Germany, and the cell says so). Inflation, unemployment and the PMI are the calendar's own latest prints (mb = /api/macro-engines-board), each named when it is not the plain
+ * one the site already holds. GDP is the growth engine's quarter on quarter, NOT annualised, one method for all eight (st = /api/state?part=countries data; the euro row is
+ * the euro area's own series from 2026-12-27; it was Germany's). Inflation, unemployment and the PMI are the calendar's own latest prints (mb = /api/macro-engines-board), each named when it is not the plain
  * headline (Japan's is core CPI); unemployment falls back to the labour store's level (lab = /api/labor-market). Core inflation and wages are left out: each is held
  * like for like for one economy only. A missing figure is a dash, never a guess.
  */
@@ -97,7 +97,7 @@ export function countryRows({ st = null, lab = null, mb = null } = {}) {
     const uCal = u && !u.stopped && /unemployment rate/i.test(u.event ?? '') && Number.isFinite(parseFloat(u.actual)) ? { v: parseFloat(u.actual), date: ctDay(u.ms), src: `${u.event} (calendar print)` } : null;
     const uLab = Number.isFinite(L?.latestLevel) ? { v: L.latestLevel, date: L.latestDate ?? null, src: L.source ?? 'labour store' } : null;
     return { ccy: c, economy: r.economy ?? c,
-      gdp: Number.isFinite(r.growth?.gdpQoq ?? r.growth?.gdpYoy) ? { v: r.growth.gdpQoq ?? r.growth.gdpYoy, date: r.growth.gdpQuarter ?? null, quarter: true, tag: c === 'EUR' ? 'Germany' : null, src: `real GDP, quarter on quarter, not annualised${c === 'EUR' ? ' (Germany stands in for the euro area in the growth engine)' : ''}` } : null,
+      gdp: Number.isFinite(r.growth?.gdpQoq ?? r.growth?.gdpYoy) ? { v: r.growth.gdpQoq ?? r.growth.gdpYoy, date: r.growth.gdpQuarter ?? null, quarter: true, tag: null, src: 'real GDP, quarter on quarter, not annualised' } : null,
       cpi: cal(cell.cpi, /^(final |flash |prelim\w* )?cpi y\/y$/i),
       unemp: uCal ?? uLab,
       pmi: cal(pmi, /manufacturing pmi$/i) };      // a survey that is not a manufacturing PMI (Canada's Ivey, Business NZ) is named under its figure
