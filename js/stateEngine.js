@@ -13,6 +13,7 @@
  */
 import { CHAIN_NODES, CHAIN_LINKS, CHAIN_WINDOW_DAYS, evaluateChain, summariseChain, nodeDelta } from './macroChain.js';
 import { auditStatus } from './evidenceAudit.js';
+import { sessionsBehind, STALE_SESSIONS } from './marketCalendars.js';
 
 export const STATE_VERSION = 1;
 
@@ -212,12 +213,17 @@ export function flowOrder(tiers) {
            note: 'Descriptive: which series crossed its noise floor first inside the window. Not a tested lead.' };
 }
 
-/** Freshness of each input: age in days of its last print against `now`. */
-export function health(series, now = Date.now(), staleDays = 5) {
+/**
+ * Freshness of each input: its last print's age in days against `now`, and how many finished trading days it is behind. Stale = more than 4 trading days behind
+ * (js/marketCalendars.js staleDaily; owner, 2026-12-27): weekends, 25 December and 1 January do not count, so a bank-holiday weekend does not mark the whole chain stale.
+ * It was "over 5 calendar days", which on Sunday 27 December flagged a print of Tuesday 22 December that was two sessions old. staleDays is kept for a caller that passes one.
+ */
+export function health(series, now = Date.now(), staleDays = null) {
+  const today = new Date(now).toISOString().slice(0, 10);
   return Object.entries(series).map(([key, pts]) => {
     const last = Array.isArray(pts) && pts.length ? pts[pts.length - 1] : null;
-    const age = last ? Math.round((now - ts(last)) / DAY) : null;
-    return { key, label: CHAIN_NODES[key]?.label ?? key, asOf: last?.date ?? null, ageDays: age, stale: age == null || age > staleDays };
+    const age = last ? Math.round((now - ts(last)) / DAY) : null, behind = last?.date ? sessionsBehind(last.date, today) : null;
+    return { key, label: CHAIN_NODES[key]?.label ?? key, asOf: last?.date ?? null, ageDays: age, sessionsBehind: behind, stale: age == null || (staleDays != null ? age > staleDays : behind == null ? age > 7 : behind > STALE_SESSIONS) };
   }).sort((a, b) => (b.ageDays ?? 1e9) - (a.ageDays ?? 1e9));
 }
 
