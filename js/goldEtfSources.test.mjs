@@ -29,7 +29,7 @@ test('the iShares page: tonnes, net assets and the as-of date from the escaped p
   assert.deepEqual(parseIsharesPage(PAGE), { tonnes: 460.81, aum: 57639251084, asOf: '2026-11-13' });
   assert.throws(() => parseIsharesPage('<html>nothing here</html>'), /no "Tonnes in Trust"/);
   // mid-December 2026: iShares began writing net assets short ("53,764 M"); read as a missing figure, it stopped the combined dollar series on 15 Dec
-  assert.equal(parseIsharesPage(PAGE.replace(/("totalNetAssetsFundLevel":\{[^}]*?"formattedValue":")[^"]*/, '$153,764 M')).aum, 53764e6);
+  assert.equal(parseIsharesPage(PAGE.replace(/(totalNetAssetsFundLevel&quot;:\{.*?formattedValue&quot;:&quot;)[^&]*/, '$153,764 M')).aum, 53764e6);
 });
 
 const okBody = body => async () => ({ ok: true, status: 200, text: async () => body, arrayBuffer: async () => new TextEncoder().encode(body).buffer });

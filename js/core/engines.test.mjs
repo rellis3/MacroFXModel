@@ -23,3 +23,12 @@ assert.equal(asOfOf({ at: 1764756000000 }), new Date(1764756000000).toISOString(
   assert.equal(engineQuality('market-live', { ...ml, markets: { EUR_USD: {} } }, wed, { schedule: false }).status, 'pass');
 }
 console.log('core engines: ok');
+
+// a month stamp is not the first of the month, and a hand-written engine has no schedule held against it (2026-12-28)
+{
+  assert.equal(asOfOf({ asOf: '2026-12', asOfDay: '2026-12-23' }), '2026-12-23T00:00:00.000Z');
+  assert.equal(asOfOf({ asOf: '2026-12-24T10:00:00Z' }), '2026-12-24T10:00:00.000Z');
+  const at = Date.parse('2026-12-28T10:00:00Z');
+  assert.ok(!engineQuality('world-rates', { ok: true, asOf: '2026-12', asOfDay: '2026-12-23', banks: { US: {} } }, at).issues.some(x => /stale/.test(x.why)), 'three sessions over Christmas is not stale');
+  assert.deepEqual(engineQuality('morning-brief', { ok: true, generatedAt: '2026-11-09T22:03:29Z', text: 'x' }, at).issues.filter(x => x.id === 'schedule'), []);
+}

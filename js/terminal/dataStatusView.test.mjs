@@ -70,3 +70,13 @@ test('the page: a count tile per leading bucket, every bucket a section, the fol
   assert.match(html, /<details class="card ds-sec" id="ds-retired">/);
   assert.match(html, /<details class="card ds-sec" id="ds-ended" open>/);
 });
+
+test('a price feed that stopped is ended, not ours; a reading from a silent publisher\'s own files waits on that publisher', () => {
+  assert.equal(bucketOfIssue('rates-regime', { id: 'cached-after-failure', why: 'an older copy, served after a rebuild failed: the US 2y CFD / NAS100 bars end 2026-12-04 21:45 UTC (564.5h ago)' }), 'ended');
+  const q = { ok: true, datasets: {
+    'yield-2y': { issues: [{ key: 'GBP', id: 'fresh', status: 'fail', why: 'GBP 2y: the newest official print (2026-12-17) is 7 business days old, limit 2: BoE GLC has published nothing newer' }] },
+    'cb-pricing': { issues: [{ key: 'GBP', id: 'schedule', status: 'warn', why: 'stale: 7 sessions behind. Past what a holiday explains — check the job.' }, { key: 'JPY', id: 'schedule', status: 'warn', why: 'stale: 9 sessions behind. Past what a holiday explains — check the job.' }] } }, engines: {} };
+  const s = dataStatus({ health: { rows: [] }, quality: q, board: { ok: true, cells: {} } });
+  assert.deepEqual(s.buckets.publisher.map(r => [r.name, r.last]), [['cb-pricing: GBP', '2026-12-17'], ['yield-2y: GBP', '2026-12-17']]);
+  assert.deepEqual(s.buckets.ours.map(r => r.name), ['cb-pricing: JPY'], 'a bank with no silent publisher stays ours');
+});

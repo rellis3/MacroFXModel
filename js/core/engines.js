@@ -16,7 +16,7 @@ import { boardClosed } from '../marketCalendars.js';
 export const VERSION = 'core-wrap-1';
 
 /** key -> { path: the engine's own route, layer, name, cadenceH: how old its newest input may be before it is late, market: business days } */
-const E = (path, layer, name, cadenceH = 24, market = true) => ({ path, layer, name, cadenceH, market });
+const E = (path, layer, name, cadenceH = 24, market = true, byHand = false) => ({ path, layer, name, cadenceH, market, ...(byHand ? { byHand: true } : {}) });   // byHand: written when someone presses its button, so no schedule is held against it
 export const ENGINES = {
   // layer 1: raw families served as one board each (not yet rebuilt as core datasets)
   'policy-rates': E('/api/policy-rates', 1, 'Policy rates (each bank’s own series)', 72),
@@ -87,7 +87,7 @@ export const ENGINES = {
   'range-calls': E('/api/range-calls', 4, 'Range calls', 72),
   // layer 5: narrative
   'daily-brief': E('/api/daily-brief', 5, 'Daily brief', 72),
-  'morning-brief': E('/api/morning-brief', 5, 'Morning brief', 24 * 7, false),
+  'morning-brief': E('/api/morning-brief', 5, 'Morning brief', 24 * 7, false, true),   // by hand, by design (owner): a paid model call
   'desk-pack': E('/api/desk-pack', 5, 'Desk Pack (the desk run’s inputs)', 72),
   // layer 4 (added 2026-12-03 night, owner: "get all the layers built"): the desk's decision process and the rule-based reads
   'desk-bias-process': E('/api/desk-bias-process', 4, 'Desk bias process (V1 against V2, rechecks)', 72),
@@ -136,7 +136,8 @@ export const HOLDS = {
 };
 
 // build times only: a session date can name tomorrow (the vol forecast is for the next session), which read as a future-dated fault (2026-12-03)
-const STAMPS = ['asOf', 'fetchedAt', 'builtAt', 'computed_at', 'computedAt', 'generated_at', 'generatedAt', 'updatedAt', 'at'];
+// asOfDay first (2026-12-28): world-rates stamps asOf with the MONTH ("2026-12"), which parsed as 1 December and read 19 sessions behind beside a print of the 23rd
+const STAMPS = ['asOfDay', 'asOf', 'fetchedAt', 'builtAt', 'computed_at', 'computedAt', 'generated_at', 'generatedAt', 'updatedAt', 'at'];
 /** The engine's own time stamp: the first of the usual fields that parses. */
 export function asOfOf(p) {
   for (const k of STAMPS) { const v = p?.[k]; if (v == null) continue; const t = typeof v === 'number' ? v : Date.parse(String(v)); if (Number.isFinite(t) && t > 0) return new Date(t).toISOString(); }
@@ -153,7 +154,7 @@ export function engineQuality(key, p, now = Date.now(), { schedule = true } = {}
     Q.rule('cached-after-failure', !p?.warning, 'warn', `an older copy, served after a rebuild failed: ${String(p?.warning ?? '').slice(0, 160)}`),
     Q.rule('errors', errs === 0, 'warn', `${errs} input${errs === 1 ? '' : 's'} failed: ${Array.isArray(p?.errors) ? p.errors.slice(0, 3).join('; ') : Object.entries(p?.errors ?? {}).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join('; ')}`.slice(0, 300)),
     asOf ? Q.notFuture('future', asOf, now) : null,
-    asOf && schedule ? Q.onSchedule('schedule', { last: asOf, cadenceDays: (e?.cadenceH ?? 24) / 24, market: e?.market ?? true, label: e?.name ?? key }, now) : null,
+    asOf && schedule && !e?.byHand ? Q.onSchedule('schedule', { last: asOf, cadenceDays: (e?.cadenceH ?? 24) / 24, market: e?.market ?? true, label: e?.name ?? key }, now) : null,
     Q.rule('empty', !empty, 'fail', 'the engine answered with nothing'),
     ((h) => h ? Q.rule('holds', h.ok, 'fail', h.why) : null)(!empty && HOLDS[key] ? HOLDS[key](p, now) : null),
   ]);

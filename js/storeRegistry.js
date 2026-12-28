@@ -254,6 +254,9 @@ const RETIRED = {
   fib_atlas_bot_plan: PAUSED, fib_atlas_bot_state: PAUSED, fib_atlas_bot_trade_log: PAUSED, fib_atlas_bot_decision_log: PAUSED,
   fib_atlas_bot_v2_state: PAUSED, fib_atlas_bot_v2_trade_log: PAUSED, fib_atlas_bot_v2_decision_log: PAUSED,
   motif_bot_plan: PAUSED, motif_bot_state: PAUSED, motif_bot_decision_log: PAUSED, motif_bot_spread_stats: PAUSED,
+  // 2026-12-28 (the Data status page listed both as "ours to fix"): neither has a writer any more
+  bias_engine_v2_index: 'Bias Engine V2 switched off (owner, 2026-12-04: three biases is too many); its compute was deleted 2026-12-05 and the stored days stay readable',
+  nq_qmr_audit: 'the NQ-QMR gate has not been checked since 2026-08-03: ' + OFF,
 };
 for (const [k, why] of Object.entries(RETIRED)) if (STORES[k]) STORES[k] = { ...STORES[k], retired: why };
 // ── on request: written when someone acts (a button, a page view, a hand entry), not on a schedule. An old last write is not a fault. ──

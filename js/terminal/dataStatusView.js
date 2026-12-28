@@ -30,6 +30,9 @@ export const BUCKETS = [
   { id: 'untimed', label: 'Reports no time', cls: '', open: false, note: 'The store does not say when it was last written, so it cannot be graded.' },
 ];
 
+/** The Bank of England's priced path comes from the same yield-curve archive as its gilt curve: when one is silent, so is the other. */
+export const SAME_PUBLISHER = { 'cb-pricing: GBP': 'yield-2y: GBP' };
+
 /** Which bucket a core quality issue belongs to. `ds` is the dataset or engine key. Returns null for a row another check already lists. */
 export function bucketOfIssue(ds, issue) {
   const why = String(issue?.why ?? ''), id = String(issue?.id ?? '');
@@ -37,6 +40,7 @@ export function bucketOfIssue(ds, issue) {
   if (/has published nothing newer/i.test(why)) return id === 'fresh' || ds !== 'rates-read' ? 'publisher' : null;   // rates-read repeats yield-2y's row
   if (/common-date/.test(id)) return null;                                                                          // the same fact as the row above it
   if (/^no .*(series|source)|no market pricing source/i.test(why)) return 'ended';
+  if (/bars end \d{4}-\d{2}-\d{2}|has no bar/i.test(why)) return 'ended';                                        // the price feed itself stopped (OANDA's bond CFDs, 4 Dec 2026): a rebuild cannot bring it back
   if (id === 'inherited') return null;                                                                              // points at a row already listed
   if (/check the job|cached-after-failure|returned an error|input failed|older copy/i.test(why) || id === 'built' || id === 'errors') return 'ours';
   if (/lagging|slow publisher|months behind|sessions behind/i.test(why)) return 'late';
@@ -85,6 +89,11 @@ export function dataStatus({ health = null, quality = null, board = null } = {})
     }
   } else missing.push('the feed timing check');
 
+  // a reading taken from the same publisher file as one already known to be silent waits on that publisher too: it is not ours to fix
+  for (const [mine, theirs] of Object.entries(SAME_PUBLISHER)) {
+    const i = b.ours.findIndex(r => r.name === mine), p = b.publisher.find(r => r.name === theirs);
+    if (i >= 0 && p) b.publisher.push({ ...b.ours.splice(i, 1)[0], last: p.last, why: `Read from the same publisher files as ${theirs}, which has published nothing since ${p.last || 'its last print'}.` });
+  }
   for (const id of Object.keys(b)) b[id].sort((x, y) => (x.last || '9999').localeCompare(y.last || '9999') || x.name.localeCompare(y.name));
   return { buckets: b, counts: Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.length])), fresh, total, missing, checkedAt: quality?.checkedAt ?? null };
 }
