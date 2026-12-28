@@ -48,6 +48,24 @@ export function londonWall(ms) {
 }
 
 /**
+ * 1m rows -> bars on the UTC clock, the shape the OANDA intraday readers use: [{ time (epoch s, bar OPEN), close, contract }], ascending. For a reader that
+ * takes bar-to-bar changes (js/ratesRegime.js) the series is made continuous across a roll: every bar of an older contract is scaled so the change over the
+ * roll bar itself is zero (one bar in some six thousand a quarter), instead of carrying the price gap between the two contracts as a move.
+ */
+export function utcBars(rows, { fromMs = 0, toMs = Infinity, stepMin = 15 } = {}) {
+  const step = stepMin * 60_000, out = [];
+  for (const r of [...rows].sort((a, b) => a.t - b.t)) {
+    if (!(r.t >= fromMs && r.t < toMs) || !(r.c > 0)) continue;
+    const b = Math.floor(r.t / step) * step, last = out.at(-1);
+    if (last && last.time === b / 1000 && last.contract === r.contract) last.close = r.c;
+    else if (last && last.time === b / 1000) out[out.length - 1] = { time: b / 1000, close: r.c, contract: r.contract };   // the roll lands inside a bar: the new contract's close stands
+    else out.push({ time: b / 1000, close: r.c, contract: r.contract });
+  }
+  for (let i = out.length - 1; i > 0; i--) if (out[i].contract !== out[i - 1].contract) { const k = out[i].close / out[i - 1].close; for (let j = 0; j < i; j++) out[j].close *= k; }
+  return out;
+}
+
+/**
  * 1m rows -> candles of `gran` on the London wall clock, in [fromMs, toMs). A candle never spans two contracts:
  * a roll inside a bucket starts a new candle. -> [{ datetime, open, high, low, close, volume, contract, code }]
  */

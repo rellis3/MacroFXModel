@@ -10411,8 +10411,16 @@ async function _ratesRegimeTick(opts = {}) {
   try {
     if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not set');
     const from = new Date(Date.now() - 45 * 86400e3).toISOString().slice(0, 10);
-    const [bond, nq] = await Promise.all([fetchIntraday('USB02Y_USD', 'M15', { from }), fetchIntraday('NAS100_USD', 'M15', { from })]);
-    const cur = _ratesRegimeRead({ bond, nq });
+    let [bond, nq] = await Promise.all([fetchIntraday('USB02Y_USD', 'M15', { from }).catch(() => []), fetchIntraday('NAS100_USD', 'M15', { from })]);
+    // OANDA stopped printing its bond CFDs on 2026-12-04 and the regime froze there. The CFD was priced off the CBOT 2-year note future; the laptop loads that
+    // future's 1-minute bars into R2 every night (fut_m1/ZT). When OANDA's bars end more than five days before Nasdaq's, the future is the 2y leg: over
+    // 16 Nov to 4 Dec the two moved 0.97 together bar by bar, and every one of 363 bars with a real move had the same sign (owner yes, 2026-12-28).
+    let bondSource = 'oanda';
+    if (!(bond.at(-1)?.time > (nq.at(-1)?.time ?? 0) - 5 * 86400)) {
+      const F = await import('./js/futM1.js'), fromMs = Date.parse(from + 'T00:00:00Z'), zt = F.utcBars(await _futM1Rows('ZT', fromMs, Date.now()), { fromMs });
+      if (zt.at(-1)?.time > (bond.at(-1)?.time ?? 0)) { bond = zt; bondSource = 'futures'; }
+    }
+    const cur = { ..._ratesRegimeRead({ bond, nq }), bondSource };
     let prev = null, daily = [];
     try { const raw = await _durableGet(_RR_KV); if (raw) { const p = JSON.parse(raw); prev = p.state ?? null; daily = Array.isArray(p.daily) ? p.daily : []; } }
     catch (e) { console.warn('[rates-regime] store unreadable, not overwriting:', e.message); throw e; }
@@ -10420,7 +10428,7 @@ async function _ratesRegimeTick(opts = {}) {
     if (cur.ok) {
       const d = cur.window.to;
       daily = daily.filter(r => r.date !== d).concat([{ date: d, corr: cur.corr, beta: cur.betaPctPerBp, band: cur.band.key }]).slice(-400);
-      msg = prev && !cur.stale ? _ratesRegimeAlert(prev, cur) : null;     // first run after deploy: record, do not page
+      msg = prev && !cur.stale && bondSource === 'oanda' ? _ratesRegimeAlert(prev, cur) : null;     // first run after deploy: record, do not page; a once-a-day futures file never pages
       if (msg && !opts.silent && tgOn('ratesRegime') && state.tg?.token && state.tg?.chatId) sent = await sendTelegram(state.tg.token, state.tg.chatId, msg);
       await _durablePut(_RR_KV, JSON.stringify({ state: cur, daily, updatedAt: new Date().toISOString(), lastAlert: msg ? { at: new Date().toISOString(), text: msg, sent } : (prev?.lastAlert ?? null) }));
     }
@@ -49337,6 +49345,17 @@ app.get('/api/oi-replay', async (req, res) => {
 // and CME code ('NQZ6') so the page can put each capture's lines on the right contract.
 // GET /api/oi-replay/futures?pair=NAS100_USD (or root=NQ)&from=YYYY-MM-DD&to=YYYY-MM-DD&granularity=M15  (≤ 63 days; London days from..to+1)
 const _futM1Cache = new Map();
+/** The 1-minute rows of one futures root over [fromMs, toMs], month files read from R2 and held six hours. */
+async function _futM1Rows(root, fromMs, toMs) {
+  const F = await import('./js/futM1.js'); let rows = [];
+  for (const ym of F.monthsBetween(fromMs, toMs)) {
+    const ck = `${root}|${ym}`, hit = _futM1Cache.get(ck);
+    let mr = hit && Date.now() - hit.ts < 6 * 3600e3 ? hit.v : null;
+    if (!mr) { const buf = await _r2GetBuffer(`fut_m1/${root}/${ym}.parquet`).catch(() => null); mr = buf ? await F.readMonth(buf) : []; _futM1Cache.set(ck, { v: mr, ts: Date.now() }); capMap(_futM1Cache, 12); }
+    rows = rows.concat(mr);
+  }
+  return rows;
+}
 app.get('/api/oi-replay/futures', async (req, res) => {
   try {
     const F = await import('./js/futM1.js');
@@ -49348,17 +49367,7 @@ app.get('/api/oi-replay/futures', async (req, res) => {
     if ((Date.parse(to) - Date.parse(from)) / 864e5 > 63) return res.status(400).json({ ok: false, error: 'at most 63 days a request' });
     if (!_r2Ok()) return res.status(503).json({ ok: false, error: 'R2 not configured' });
     const fromMs = Date.parse(from + 'T00:00:00Z') - 2 * 3600e3, toMs = Date.parse(to + 'T00:00:00Z') + 2 * 864e5 + 2 * 3600e3;   // ± the London offset; trimmed below
-    let rows = [];
-    for (const ym of F.monthsBetween(fromMs, toMs)) {
-      const ck = `${root}|${ym}`, hit = _futM1Cache.get(ck);
-      let mr = hit && Date.now() - hit.ts < 6 * 3600e3 ? hit.v : null;
-      if (!mr) {
-        const buf = await _r2GetBuffer(`fut_m1/${root}/${ym}.parquet`).catch(() => null);
-        mr = buf ? await F.readMonth(buf) : [];
-        _futM1Cache.set(ck, { v: mr, ts: Date.now() }); capMap(_futM1Cache, 12);
-      }
-      rows = rows.concat(mr);
-    }
+    const rows = await _futM1Rows(root, fromMs, toMs);
     const lo = from + ' 00:00:00', hi = new Date(Date.parse(to) + 864e5).toISOString().slice(0, 10) + ' 23:59:59';
     const gran = ['M1', 'M5', 'M15', 'M30', 'H1'].includes(String(req.query.granularity)) ? String(req.query.granularity) : 'M15';
     const values = F.aggregate(rows, { fromMs, toMs, gran }).filter(c => c.datetime >= lo && c.datetime <= hi);

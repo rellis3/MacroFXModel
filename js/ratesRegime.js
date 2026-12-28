@@ -133,11 +133,14 @@ export function attributionLine(a, label = 'Today') {
 export function regimePayload(p, last = {}, now = Date.now()) {
   const s = p?.state ?? null, asOfMs = s?.asOf ? Date.parse(s.asOf) : NaN;
   const ageH = Number.isFinite(asOfMs) ? Math.round((now - asOfMs) / 3600e3 * 10) / 10 : null;
-  const stale = !!s?.ok && (!!s.stale || (ageH != null && ageH > 72));
+  // the 2y leg from the futures file (2026-12-28) is loaded once a day: it is never "live", so it is old only past three days, and its lines are always dated
+  const eod = s?.bondSource === 'futures';
+  const stale = !!s?.ok && ((!eod && !!s.stale) || (ageH != null && ageH > 72));
   const day = s?.asOf ? String(s.asOf).slice(0, 10) : '', hm = s?.asOf ? String(s.asOf).slice(11, 16) : '';
   return { ok: !!s?.ok, asOf: s?.asOf ?? null, dataAgeH: ageH, stale, ...(stale ? { warning: `the US 2y CFD / NAS100 bars end ${day} ${hm} UTC (${ageH}h ago): the regime and the lines below are that old` } : {}),
     state: s, daily: p?.daily ?? [], updatedAt: p?.updatedAt ?? null, lastAlert: p?.lastAlert ?? null,
-    lines: s?.ok ? { today: attributionLine(s.today, stale ? `Session of ${day} (last data)` : 'Today'), lastHour: attributionLine(s.lastHour, stale ? `Last hour of data (to ${day} ${hm} UTC)` : 'Last hour') } : null,
+    ...(eod ? { note: `The 2-year leg is the CBOT 2-year note future, loaded once a day from the laptop (OANDA stopped its bond prices on 4 Dec 2026): the read is as of ${day} ${hm} UTC, not live.` } : {}),
+    lines: s?.ok ? { today: attributionLine(s.today, stale || eod ? `Session of ${day} (last data)` : 'Today'), lastHour: attributionLine(s.lastHour, stale || eod ? `Last hour of data (to ${day} ${hm} UTC)` : 'Last hour') } : null,
     lastTick: last.at ? new Date(last.at).toISOString() : null, error: last.error ?? null };
 }
 

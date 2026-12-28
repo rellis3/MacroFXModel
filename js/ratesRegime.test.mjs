@@ -71,5 +71,12 @@ ok('regimePayload: top-level asOf is the last bar; dead bars are stale, warned, 
   assert.equal(fresh.stale, false); assert.match(fresh.lines.today, /^Today:/); assert.equal(fresh.warning, undefined);
   assert.equal(regimePayload(null).ok, false);
 });
+ok('regimePayload: a 2y leg from the once-a-day futures file is never called live, and is not stale the morning after', () => {
+  const a = { bars: 20, yieldBp: 1.2, nasdaqPct: 0.3, explainedPct: 0.2, explainedShare: 0.6 };
+  const p = { state: { ok: true, asOf: '2026-12-24T21:45:00.000Z', stale: true, bondSource: 'futures', today: a, lastHour: a }, daily: [] };
+  const r = regimePayload(p, {}, Date.parse('2026-12-25T10:00:00Z'));
+  assert.equal(r.stale, false); assert.equal(r.warning, undefined); assert.match(r.note, /2-year note future/); assert.match(r.lines.today, /^Session of 2026-12-24/);
+  assert.equal(regimePayload(p, {}, Date.parse('2026-12-29T10:00:00Z')).stale, true, 'past three days it is old whatever the source');
+});
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);
