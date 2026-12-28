@@ -191,12 +191,16 @@
     if (!card.commentary) return '<div class="cor-com" data-commentary="none" style="margin:6px 0 2px;font-size:12.5px">' + head + (since || ' <span class="muted">' + NO_COMMENTARY + '</span>') + '</div>';
     var ag = card.agrees === true ? '<span class="chip" data-agrees="true" title="' + esc(card.agreeWhy) + '">evidence for</span>' : card.agrees === false ? '<span class="chip gold" data-agrees="false" title="' + esc(card.agreeWhy) + '">evidence against</span>' : '';
     var tidy = function (t) { return typeof globalThis !== 'undefined' && typeof globalThis.deskTidy === 'function' ? globalThis.deskTidy(t) : t; };   // the data pack's field names never reach the page
-    var ex = tidy(opts.full ? card.explains : firstSentence(card.explains));
+    // a sentence that contradicts the card's own figures is left out and counted (js/terminal/textFacts.js); with no checker loaded the text is drawn as written
+    var gone = [], facts = { inst: card.market || card.assetKey || card.name || null, layers: card.topLayers || null };
+    var chk = function (t) { if (!t || typeof globalThis === 'undefined' || typeof globalThis.deskFactCheck !== 'function') return t; var r = globalThis.deskFactCheck(t, facts); gone = gone.concat(r.removed); return r.text; };
+    var ex = tidy(chk(opts.full ? card.explains : firstSentence(card.explains))), agreeWhy = chk(card.agreeWhy), wouldChange = chk(card.wouldChange);
     return '<div class="cor-com" data-commentary="yes" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5">' + head + ' ' + ag + since +
       (ex ? '<div class="cor-ex">' + esc(ex) + '</div>' : '') +
-      (card.agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : 'Strongest evidence for') + ':</b> ' + esc(tidy(card.agreeWhy)) + '</div>' : '') +
-      (card.wouldChange ? '<div class="muted"><b>What would change it:</b> ' + esc(tidy(card.wouldChange)) + '</div>' : '') +
-      (card.timing ? '<div class="muted"><b>Timing:</b> ' + esc(tidy(card.timing)) + '</div>' : '') + '</div>';
+      (agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : 'Strongest evidence for') + ':</b> ' + esc(tidy(agreeWhy)) + '</div>' : '') +
+      (wouldChange ? '<div class="muted"><b>What would change it:</b> ' + esc(tidy(wouldChange)) + '</div>' : '') +
+      (card.timing ? '<div class="muted"><b>Timing:</b> ' + esc(tidy(card.timing)) + '</div>' : '') +
+      (gone.length && typeof globalThis !== 'undefined' && typeof globalThis.deskFactsNote === 'function' ? globalThis.deskFactsNote(gone, esc) : '') + '</div>';
   }
 
   /**
