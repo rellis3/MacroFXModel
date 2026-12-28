@@ -17,7 +17,7 @@ const day = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/Londo
 const dayY = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric' });
 const monY = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', month: 'short', year: 'numeric' });
 /** "feed stopped Mar 2025": a print far past its cadence is not the latest release (macroEnginesCore STOPPED_AFTER_DAYS). */
-export const stoppedText = c => (isStopped(c) ? `feed stopped ${monY(c.ms)}` : '');
+export const stoppedText = c => (isStopped(c) ? `calendar feed stopped ${monY(c.ms)}${c.engine?.asOf ? ` · engine series to ${monY(Date.parse(c.engine.asOf))}` : ''}` : '');   // the scorecard scores the engine series, which can be current while the calendar release is not
 
 /** Heat: green for a stronger-than-expected print, red for weaker; alpha by |z| (capped), a faint tint when there is no z to size it. */
 export function heat(c) {

@@ -310,7 +310,7 @@ const CORE_RISK_IDS = { vixLevel: 'VIX level', vixTerm: 'VIX term', credit: 'HY 
 export function coreRiskAxis(core) {
   const k = core?.data ?? null, R = Number(k?.score);
   if (!k?.direction || !Number.isFinite(R)) return null;
-  const xs = Object.entries(CORE_RISK_IDS).map(([key, id]) => { const c = k.components?.[key]; return c && Number.isFinite(c.d) ? { id, v: r2(clamp(c.d / 2, -1, 1)), text: c.reading ?? `${id} d ${c.d}` } : null; }).filter(Boolean);
+  const xs = Object.entries(CORE_RISK_IDS).map(([key, id]) => { const c = k.components?.[key]; return c && Number.isFinite(c.d) ? { id, v: r2(clamp(c.d / 2, -1, 1)), text: `${c.reading ?? `${id} d ${c.d}`}${c.asOf ? ` (close of ${String(c.asOf).slice(0, 10)})` : ''}` } : null; }).filter(Boolean);
   const score = r2(clamp(R / 2, -1, 1)), sgn = Math.sign(score), agree = xs.filter(x => Math.sign(x.v) === sgn && Math.abs(x.v) > 0.1).length;
   return { score, agree: `${agree}/${xs.length}`, inputs: xs, direction: k.direction, source: `core risk state ${k.issue?.date ?? ''} (R ${R > 0 ? '+' : ''}${R.toFixed(2)} on -2..+2)`.replace('  ', ' ') };
 }
