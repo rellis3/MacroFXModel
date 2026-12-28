@@ -12,7 +12,11 @@
 #corr .ct-chg{display:grid;gap:2px}
 #corr .ct-chgrow{display:grid;grid-template-columns:minmax(0,1.3fr) auto auto auto;gap:10px;align-items:center;padding:7px 6px;border-bottom:1px solid var(--line);font-size:12.5px;border-radius:6px}
 #corr .ct-chgrow:hover,#corr .ct-chgrow:focus-visible,#corr .ct-rt tr.ct-click:hover,#corr .ct-rt tr.ct-click:focus-visible{background:rgba(var(--purrgb),.07);outline:none}
-#corr .ct-chgrow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#corr .ct-chgrow b{overflow-wrap:anywhere}
+/* site review 2026-12-28: three cards across cut the matrix at 9 of 14 columns and the pair names to "U…". The matrix takes the full row; a pair name wraps. */
+#corr .ct-grid.ct-mx>.card:first-child{grid-column:1/-1}
+#corr .ct-grid.ct-mx{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+#corr .ct-chgrow{grid-template-columns:minmax(120px,1.3fr) auto auto auto}
 @media (max-width:560px){#corr .ct-chgrow{grid-template-columns:1fr auto;row-gap:4px}#corr .ct-chgrow svg{grid-column:1}}
 #corr .ct-sel{display:inline-flex;gap:6px;align-items:center;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
 #corr .ct-sel select{background:var(--bg1);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font:12px var(--mono);max-width:46vw}
