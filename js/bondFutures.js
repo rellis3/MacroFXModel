@@ -1,0 +1,70 @@
+// js/bondFutures.js: BOND FUTURES in the place of OANDA's bond CFDs (owner yes, 2026-12-28).
+//
+// OANDA stopped printing its bond CFDs on 2026-12-04. Each was priced off an exchange future; the laptop pulls those futures from IB Gateway every 15 minutes
+// (scripts/rates_line/refresh_bond_futures.py -> KV bond_fut_m15_v1: per root the most active contract's 15-minute bars over 60 days, the whole window each push,
+// so a stored series is one contract with no roll seam). This module hands a reader the future's bars in the OANDA candle shape when it asks for the CFD.
+//
+// SAME INSTRUMENT, NOT THE SAME NUMBER. A CFD tracked its future bar for bar (US 2-year, 16 Nov to 4 Dec 2026: 15-minute changes 0.97 correlated, 363 of 363
+// real moves the same sign) but sat a few ticks away from it and could follow another contract month, so LEVELS are the future's own. A reader of changes,
+// ranges and co-movement reads on unchanged; one that compares today's level with a CFD level stored before 4 December would see a step that is not a move,
+// which is why the whole requested window comes from the future (never the CFD's old bars spliced to the future's new ones).
+//
+// Pure: no fetch, no clock (now is passed in). Tested in js/bondFutures.test.mjs.
+
+export const KV_KEY = 'bond_fut_m15_v1', KV_KEY_M5 = 'bond_fut_m5_v1';   // the second holds the same contracts at 5 minutes over the last 10 days
+/** OANDA instrument -> futures root */
+export const ROOT_OF = { USB02Y_USD: 'ZT', USB05Y_USD: 'ZF', USB10Y_USD: 'ZN', USB30Y_USD: 'ZB', DE10YB_EUR: 'FGBL', UK10YB_GBP: 'R' };
+export const NAME_OF = { ZT: 'US 2-year note future', ZF: 'US 5-year note future', ZN: 'US 10-year note future', ZB: 'US 30-year bond future', FGBL: 'Bund future', FGBS: 'Schatz future', R: 'Long Gilt future' };
+const STEP_MIN = { M15: 15, M30: 30, H1: 60, H2: 120, H4: 240 };
+export const MAX_AGE_H = 96;   // a weekend plus a holiday: older than this the future is not handed over either
+
+// the New York date a bar belongs to on OANDA's daily candles, which run 17:00 to 17:00 New York
+const _ny = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
+function nyDay(sec) {
+  const p = Object.fromEntries(_ny.formatToParts(new Date(sec * 1000)).map(x => [x.type, x.value]));
+  const d = new Date(`${p.year}-${p.month}-${p.day}T00:00:00Z`); if (+p.hour >= 17) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Can this instrument and granularity be served from the store? (M1 and M5 cannot: the store is 15-minute bars.) */
+export const serves = (inst, gran) => !!ROOT_OF[inst] && (gran === 'D' || gran === 'M5' || !!STEP_MIN[gran]);
+/** Which store a granularity is read from. */
+export const storeKeyFor = gran => (gran === 'M5' ? KV_KEY_M5 : KV_KEY);
+
+/** The store's newest bar for a root: { time (epoch s), contract } or null. */
+export function newest(store, root) { const r = store?.roots?.[root], b = r?.bars?.at(-1); return b ? { time: b[0], contract: r.contract ?? null } : null; }
+
+/**
+ * The future's bars for an OANDA bond instrument, in the OANDA candle shape [{ time (epoch s, bar OPEN), open, high, low, close, volume }], ascending.
+ * gran: M15 (as stored), M30 / H1 / H2 / H4 (UTC grid), D (17:00 New York days, `time` = the day's first bar). null when the instrument is not a bond,
+ * the granularity is finer than the store, the root is not held, or its newest bar is older than MAX_AGE_H before `now`.
+ */
+export function barsFor(store, inst, gran, { fromMs = 0, toMs = Infinity, count = null, now = Date.now() } = {}) {
+  if (!serves(inst, gran)) return null;
+  const root = ROOT_OF[inst], rows = store?.roots?.[root]?.bars; if (!Array.isArray(rows) || !rows.length) return null;
+  if (now - rows.at(-1)[0] * 1000 > MAX_AGE_H * 3600e3) return null;
+  const from = fromMs / 1000, to = toMs / 1000, out = [];
+  if (gran === 'M5' && store.granularity !== 'M5') return null;   // 5-minute bars come only from the 5-minute store
+  if (gran === 'M15' || gran === 'M5') { for (const b of rows) if (b[0] >= from && b[0] <= to) out.push({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], volume: b[5] ?? 0 }); }
+  else {
+    const key = gran === 'D' ? b => nyDay(b[0]) : (step => b => Math.floor(b[0] / step) * step)(STEP_MIN[gran] * 60);
+    let cur = null, ck = null;
+    for (const b of rows) {
+      if (b[0] < from || b[0] > to) continue;
+      const k = key(b);
+      if (k !== ck) { if (cur) out.push(cur); ck = k; cur = { time: gran === 'D' ? b[0] : k, open: b[1], high: b[2], low: b[3], close: b[4], volume: b[5] ?? 0 }; }
+      else { cur.high = Math.max(cur.high, b[2]); cur.low = Math.min(cur.low, b[3]); cur.close = b[4]; cur.volume += b[5] ?? 0; }
+    }
+    if (cur) out.push(cur);
+  }
+  const res = count ? out.slice(-count) : out;
+  return res.length ? res : null;
+}
+
+/** What is held, for the status route and the health board: one row per root. */
+export function status(store, now = Date.now()) {
+  return Object.keys(NAME_OF).map(root => { const r = store?.roots?.[root], b = r?.bars ?? [];
+    return { root, name: NAME_OF[root], stands_in_for: Object.entries(ROOT_OF).find(([, v]) => v === root)?.[0] ?? null, contract: r?.contract ?? null, bars: b.length,
+      first: b.length ? new Date(b[0][0] * 1000).toISOString() : null, last: b.length ? new Date(b.at(-1)[0] * 1000).toISOString() : null,
+      ageH: b.length ? Math.round((now - b.at(-1)[0] * 1000) / 36e5 * 10) / 10 : null, carried: !!r?.carried, error: store?.errors?.[root] ?? null }; });
+}

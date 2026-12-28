@@ -36,7 +36,31 @@ export async function fetchIntradayOnce(oanda, gran, { from, to, count, incomple
 // Fetch intraday candles (epoch-second times), PAGINATED past OANDA's 5000-
 // candle/request cap: walks the [from, to] window forward in time chunks so a
 // multi-month M15/M5 history stitches into one ascending, de-duplicated series.
-export async function fetchIntraday(oanda, gran, { from, to, count, incomplete = false } = {}) {
+/**
+ * A STAND-IN for an instrument OANDA has stopped printing (2026-12-28: its bond CFDs, dead since 2026-12-04; js/bondFutures.js hands over the exchange future).
+ * The server registers one function, (oanda, gran, { fromMs, toMs, count }) -> bars in this module's shape, or null. It is asked only when OANDA's own answer
+ * is empty or ends more than STAND_IN_AFTER_DAYS before the end of the window, and its bars then replace the WHOLE answer (never spliced to OANDA's old bars:
+ * the two sit a few ticks apart, and a seam would read as a move). The array it returns carries `standIn` so a reader can say where its bars came from.
+ */
+let _standIn = null;
+export const STAND_IN_AFTER_DAYS = 5;
+export function setStandIn(fn) { _standIn = typeof fn === 'function' ? fn : null; }
+
+export async function fetchIntraday(oanda, gran, opts = {}) {
+  let out = [], err = null;
+  try { out = await fetchIntradayOanda(oanda, gran, opts); } catch (e) { err = e; }
+  if (_standIn) {
+    const toMs = opts.to ? new Date(clampToNow(opts.to)).getTime() : Date.now(), last = out.length ? out[out.length - 1].time * 1000 : 0;
+    if (toMs - last > STAND_IN_AFTER_DAYS * 864e5) {
+      const alt = await Promise.resolve(_standIn(oanda, gran, { fromMs: opts.from ? Date.parse(opts.from + 'T00:00:00Z') : 0, toMs, count: opts.from ? null : (opts.count ?? 200) })).catch(() => null);
+      if (alt?.length) { alt.standIn = true; return alt; }
+    }
+  }
+  if (err) throw err;
+  return out;
+}
+
+async function fetchIntradayOanda(oanda, gran, { from, to, count, incomplete = false } = {}) {
   const toMs = to ? new Date(clampToNow(to)).getTime() : Date.now();
   if (!from) return fetchIntradayOnce(oanda, gran, { count, incomplete });   // count-only (no range); incomplete = also return the still-forming candle (live chart)
   // OANDA rejects a from+to request spanning >5000 candles ("Maximum value for

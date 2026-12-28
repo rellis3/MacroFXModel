@@ -31,6 +31,7 @@ export const JOBS = {
   'MacroFX CB expectations 0730': { tier: 'data', ibkr: true, feeds: ['cb_rate_futures_v1', 'xccy_basis_v1', 'options_skew_v1', 'index_book_ibkr_spx_v1'], what: 'central-bank futures, cross-currency basis, options skew, index option chains (IBKR)' },
   'MacroFX CB expectations 1730': { tier: 'data', ibkr: true, feeds: ['cb_rate_futures_v1', 'xccy_basis_v1', 'options_skew_v1', 'index_book_ibkr_spx_v1'], what: 'central-bank futures, cross-currency basis, options skew, index option chains (IBKR)' },
   'agent run ROE': { tier: 'data', ibkr: true, feeds: ['cb_rate_futures_v1'], what: 'central-bank futures from the scheduler copy (IBKR)' },
+  'MacroFX bond futures': { tier: 'data', ibkr: true, feeds: ['bond_fut_m15_v1', 'bond_fut_m5_v1'], what: 'bond futures 15-minute bars (IBKR): US 2/5/10/30-year, Bund, Schatz, Gilt, in the place of the dead OANDA bond CFDs' },
   'MacroFX CogLegs refresh': { tier: 'data', ibkr: true, feeds: ['cog_legs_live_v1'], what: 'rate legs (IBKR futures)' },
   'MacroFX ReleaseReaction live': { tier: 'data', feeds: ['release_layer1_v1'], what: 'release reaction live record' },
   'MacroFX FOP capture': { tier: 'data', ibkr: true, feeds: [], what: 'CME options on futures intraday (IBKR delayed)' },

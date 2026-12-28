@@ -26,6 +26,7 @@ export const CATALOGUE = {
   "/api/backtest-vmc": 3,
   "/api/band-fade/status/:jobId": 0,
   "/api/bank-credit": 1,
+  "/api/bond-futures": 1,
   "/api/beigebook/calendar": 1,
   "/api/beigebook/clear-stale": 0,
   "/api/beigebook/debug-fetch": 0,
