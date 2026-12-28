@@ -196,7 +196,7 @@ export function glanceHtml(m, { nice = k => k } = {}) {
   t.push(tile('4 \u00b7 What is released', m.next ? `<b class="fl-med">${esc(m.next.country)} ${esc(m.next.event)}</b><span class="fl-sub">in ${esc(m.next.in)}</span>` : '<span class="fl-sub">no high-impact release in sight</span>', { go: 'tab.cal', title: 'The next high-impact release. Opens the calendar, with what each release did before' }));
   // 5 HOW FAR: the share of the forecast day already used (the part of the desk with tested results behind it: size, never side)
   const R = m.range;
-  t.push(tile('5 \u00b7 How far today', R ? `<b class="fl-med">${esc(R.over)} of ${esc(R.n)} past a usual day</b><span class="fl-sub">most used: ${R.rows.map(r => `${esc(nice(r.key))} ${esc(Math.round(r.used * 100))}%`).join(' \u00b7 ')}</span><span class="fl-sub fl-dim">range used against the forecast median day; size, not side</span>` : na,
+  t.push(tile('5 \u00b7 How far today', R ? `<b class="fl-med">${esc(R.over)} of ${esc(R.n)} ranges past a usual day</b><span class="fl-sub">most used: ${R.rows.map(r => `${esc(nice(r.key))} ${esc(Math.round(r.used * 100))}%`).join(' \u00b7 ')}</span><span class="fl-sub fl-dim">high to low so far against the forecast median day (not the net move, which is tile 1); size, not side</span>` : na,
     { go: 'tab.assets', title: 'Range used: today\'s high-low so far against the forecast median day for that market (the core\'s one definition). The forecast says how far, never which way. Opens Markets.' }));
   const s = m.strength;
   if (s?.price || s?.desk) {

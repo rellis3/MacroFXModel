@@ -44,7 +44,9 @@ export function mountFlow({ doc = document, win = window } = {}) {
   }
   function go(target) {
     if (!target) return false;
-    if (target === 'ov.regime') { const e = doc.querySelector('[data-surface="panel.ov.regime"]'); e?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); return !!e; }
+    if (target === 'ov.regime') {   // the mood tile opens the board its word comes from: Risk & markets, at the stress flags (the walk's second step); the desk's regime card when that is not there
+      try { win.deskOverviewSections?.show?.('risk'); } catch { /* the pills are off: one long page */ }
+      const e = doc.querySelector('[data-surface="panel.ov.riskstate"]') ?? doc.querySelector('[data-surface="panel.ov.regime"]'); win.setTimeout(() => e?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }), 80); return !!e; }
     if (target === 'ccy.strength' || target === 'panel.ccy.strength') return typeof win.openCcyStrength === 'function' ? win.openCcyStrength() !== false : goTab('ccy');   // the one currency strength board (2026-11-29)
     if (target.startsWith('insight.')) return openInsight(`panel.${target}`);
     if (target.startsWith('panel.insight.')) return openInsight(target);

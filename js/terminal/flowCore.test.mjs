@@ -182,5 +182,5 @@ test('the four question tiles read the page\'s own stores and compute nothing of
   assert.equal(c.n, 2); assert.equal(c.of, 3); assert.deepEqual(c.rows.map(x => [x.key, x.side]), [['EURUSD', 'short'], ['NQ', 'long']]);
   assert.equal(F.movedOf(null), null); assert.equal(F.rangeOf({}), null); assert.equal(F.pricedOf(null), null); assert.equal(F.crowdOf({ ok: false }), null);
   const h = F.glanceHtml(F.buildGlance({ run: { ok: true, head: { ok: true, book: {} } }, markets, priced: { JPY: { date: '2027-01-20', text: 'a <hold> is priced' } }, cot: { ok: true, reportDate: '2026-12-21', instruments: { EURUSD: { pct: 0, crowd: -1 } } }, now: Date.parse('2026-12-28T12:00Z') }), { nice: k => (k === 'NAS100' ? 'Nasdaq 100' : k) });
-  assert.match(h, /Nasdaq 100 <span class="up">\+2\.10u/); assert.match(h, /1 of 3 past a usual day/); assert.match(h, /JPY 20 Jan/); assert.match(h, /a &lt;hold&gt; is priced/); assert.match(h, /1 of 1 crowded/); assert.match(h, /CFTC positions of 21 Dec/);
+  assert.match(h, /Nasdaq 100 <span class="up">\+2\.10u/); assert.match(h, /1 of 3 ranges past a usual day/); assert.match(h, /JPY 20 Jan/); assert.match(h, /a &lt;hold&gt; is priced/); assert.match(h, /1 of 1 crowded/); assert.match(h, /CFTC positions of 21 Dec/);
 });
