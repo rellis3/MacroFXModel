@@ -144,3 +144,13 @@ console.log('riskState core: ok');
   assert.throws(() => computeR({ risk, spxD1 }, issueMs, { version: 'core-risk-r-9' }), /unknown version/);
   console.log('riskState core-risk-r-2: ok');
 }
+
+// closes are old by trading sessions, not hours (2026-12-28): the 24 December close on Monday the 28th has no session missed (Christmas Day, then a weekend)
+{
+  const xmas = d => ({ bias: { ...bias, date: d, issuedAt: `${d}T05:32:00Z`, asOf: `${d}T05:32:00Z`, risk: { ...bias.risk, drivers: drivers.map(x => ({ ...x, asOf: '2026-12-24T23:59:00.000Z' })) } },
+    flags: { ...flags, computed_at: `${d}T10:00:00Z`, flags: flags.flags.map(f => (f.asOf ? { ...f, asOf: '2026-12-24' } : f)), move: { ...flags.move, asOf: '2026-12-24' } } });
+  const mon = coreStore(xmas('2026-12-28'), Date.parse('2026-12-28T11:00:00Z'));
+  assert.equal(mon.stale, false, mon.staleWhy);
+  const wed = coreStore(xmas('2026-12-30'), Date.parse('2026-12-30T11:00:00Z'));
+  assert.equal(wed.stale, true); assert.match(wed.staleWhy, /2 trading sessions old \(max 1 missed\)/);
+}

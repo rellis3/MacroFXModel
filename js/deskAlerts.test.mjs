@@ -150,3 +150,13 @@ console.log(`deskAlerts: ${n} tests passed`);
   const ok = j('pass', '2026-12-16T22:00:00Z'), f1 = j('warn', '2026-12-23T22:00:00Z'), f2 = j('warn', '2026-12-30T22:00:00Z'); A.deepEqual(Object.keys(ok), ['job:Helix Podcast Diary']);
   const a = ev({}, ok, 0), b = ev(a.state, f1, 7 * 864e5), c = ev(b.state, f1, 7 * 864e5 + 9e5), d = ev(c.state, f2, 14 * 864e5); A.deepEqual([a, b, c, d].map(x => x.events.filter(e => e.send).length), [0, 1, 0, 1]);
 }
+
+// a feed that is no longer graded (retired, hand-written) drops out of the states: its old "stopped" does not stand for ever (2026-12-28)
+{
+  const live = { state: 'live', alert: false }, stopped = { state: 'stopped', alert: true, text: 'x' };
+  const a = evaluate({}, { 'feed:kv:old_bot': stopped, 'feed:oanda': live, 'skew:JPY': { state: 'normal', alert: false } }, 0);
+  const b = evaluate(a.state, { 'feed:oanda': live, 'skew:JPY': { state: 'normal', alert: false } }, 3600e3);
+  assert.deepEqual(Object.keys(b.state.keys).sort(), ['feed:oanda', 'skew:JPY']);
+  const c = evaluate(a.state, { 'skew:JPY': { state: 'normal', alert: false } }, 3600e3);   // the health board did not answer: nothing is forgotten
+  assert.ok(c.state.keys['feed:kv:old_bot'] && c.state.keys['feed:oanda']);
+}

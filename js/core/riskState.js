@@ -28,6 +28,7 @@
 // The answer is the standard core envelope (js/core/registry.js ENVELOPE). Pure: no fetch, no clock (now is passed in). Tested in js/core/riskState.test.mjs.
 
 import { envelope } from './registry.js';
+import { sessionsBehind } from '../marketCalendars.js';
 import { labelOf, riskScore, closedBars, unusable, MAX_AGE_DAYS } from '../biasEngine.js';
 import { weekdayBars } from '../ccyStrengthCore.js';
 import * as Q from './quality.js';
@@ -47,6 +48,7 @@ export const DATASET = 'risk-state', VERSION = 'core-risk-2';
  *  the action. core-risk-1 used labelOf's 0.5 (strength <= 2). Coverage and the opposed-drivers rule still come from labelOf. */
 export const NEUTRAL_R = 0.3;
 export const STALE_ISSUE_H = 74;   // the bias engine issues once a weekday 05:30 London: Friday's issue is 72h old at Monday's; older than this = an issue missed
+export const MISSED_CLOSES = 1;     // past 96 hours, the closes are stale only when more than one trading session's close is missing (weekends and holidays are not sessions)
 export const STALE_DATA_H = 96;    // the market closes behind R and the alarms are US daily closes: a Monday read is ~3 days old by construction (Desk Pack allows 4 days)
 export const DIR_WORD = { BULLISH: 'risk-on', BEARISH: 'risk-off', NEUTRAL: 'neutral' };
 
@@ -146,10 +148,13 @@ export function coreStore({ bias = null, flags = null } = {}, now = Date.now()) 
   const why = [];
   if (!R) why.push('no bias-engine risk score');
   if (fin(issueT) && now - issueT > STALE_ISSUE_H * H) why.push(`bias-engine issue ${Math.round((now - issueT) / H)}h old (max ${STALE_ISSUE_H}h)`);
-  if (fin(dataT) && now - dataT > STALE_DATA_H * H) why.push(`newest close behind R ${Math.round((now - dataT) / H)}h old (max ${STALE_DATA_H}h)`);
+  // Daily closes are old by TRADING sessions, not hours (2026-12-28: the 24 December close read "107h old, stale" on Monday the 28th with no session missed:
+  // Christmas Day and a weekend lay between). The 96 hours stood for "one missed close is tolerated": that is the rule, counted in sessions.
+  const today = new Date(now).toISOString().slice(0, 10), missed = t => (now - t > STALE_DATA_H * H ? sessionsBehind(new Date(t).toISOString().slice(0, 10), today) : 0);
+  if (fin(dataT) && missed(dataT) > MISSED_CLOSES) why.push(`newest close behind R is ${missed(dataT)} trading sessions old (max ${MISSED_CLOSES} missed)`);
   if (R && num(R.coverage) < 0.5) why.push(`R coverage ${R.coverage} < 0.5`);
   if (!fl) why.push('no risk flags');
-  else if (fin(flagT) && now - flagT > STALE_DATA_H * H) why.push(`risk flags' newest close ${Math.round((now - flagT) / H)}h old (max ${STALE_DATA_H}h)`);
+  else if (fin(flagT) && missed(flagT) > MISSED_CLOSES) why.push(`risk flags' newest close is ${missed(flagT)} trading sessions old (max ${MISSED_CLOSES} missed)`);
   if (bias?.live) notes.push('The bias engine had no stored issue for today: this is its live read (computed now, not stored).');
   notes.push('Built on the bias engine risk score R (js/biasEngine.js riskScore): VIX 1y percentile, VIX/VIX3M, HY OAS 20-day change, S&P 500 20-day return, 25% each. A DESCRIPTION OF RISK APPETITE, NOT A FORECAST.');
   notes.push('Direction: neutral when |R| < 0.3 (owner 2026-12-03), the level at which R starts to move a full risk-role currency (AUD, NZD, JPY, CHF; TH.roleR); coverage and opposed-drivers rules from labelOf. core-risk-1 (to 2026-12-02) used labelOf’s 0.5.');
