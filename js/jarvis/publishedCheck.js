@@ -71,6 +71,28 @@ export function checkReaders(core, readers, { tol = 0.011 } = {}) {
 }
 
 /**
+ * ONE ANSWER ACROSS PANELS (site review 2026-12-28: the same quantity read differently on different tabs because each panel had its own pull, cache or definition,
+ * and the check above only knew eight series). groups = [{ key, label, tol, pctTol?, items: [{ route, value, date? }] }]: every route that serves the SAME quantity.
+ * A fault when two of them give different dates, or the same date and values further apart than tol (absolute) or pctTol (share of the value). Items with no
+ * value are skipped (a route that is down is another check's business); fewer than two leaves nothing to compare.
+ */
+export function checkSame(groups) {
+  const out = [];
+  for (const g of groups ?? []) {
+    const xs = (g.items ?? []).filter(x => x && fin(x.value));
+    if (xs.length < 2) continue;
+    const said = xs.map(x => `${x.route} ${x.value}${x.date ? ` of ${String(x.date).slice(0, 10)}` : ''}`).join('; ');
+    const dates = [...new Set(xs.map(x => (x.date ? String(x.date).slice(0, 10) : null)).filter(Boolean))];
+    if (dates.length > 1) { out.push({ id: `dates:${g.key}`, text: `${g.label ?? g.key} is served for different days: ${said}` }); continue; }
+    const vs = xs.map(x => +x.value), lo = Math.min(...vs), hi = Math.max(...vs), tol = g.pctTol != null ? Math.abs(hi) * g.pctTol : (g.tol ?? 0.011);
+    if (hi - lo > tol) out.push({ id: `differs:${g.key}`, text: `${g.label ?? g.key} differs between routes: ${said}` });
+  }
+  return out;
+}
+/** Plain yes/no rules that must hold across routes: rules = [{ id, ok, text }]; a rule whose ok is null (not readable) is skipped. */
+export const checkRules = rules => (rules ?? []).filter(r => r && r.ok === false).map(r => ({ id: `rule:${r.id}`, text: r.text }));
+
+/**
  * A reader that keeps ONE figure a week per series, dated the week's Friday, and only for weeks that have ended (the week map): series = { key: { latest: { date, value } } },
  * points = { key: [[date, value], ...] } as the core holds them, ascending. Its figure is held against the core's last print ON OR BEFORE that Friday, never against a print
  * of the week still running (which the map is not meant to hold yet). It is behind only once the core holds a print a full week past its Friday. alias: reader name -> core name.

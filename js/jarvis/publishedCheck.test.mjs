@@ -42,3 +42,16 @@ test('a weekly reader (the week map): held against the core as of its Friday, ne
   assert.match(checkWeekly({ vix: { latest: { date: '2026-12-25', value: 15.68 } } }, points, keys)[0].text, /serves vix 15\.68 for the week of 2026-12-25; the core holds 14\.82 of 2026-12-24/);
   assert.deepEqual(checkWeekly(null, points, keys), []); assert.deepEqual(f({ vix: { latest: { date: '2026-12-25', value: 1 } } , x: null }).length, 1);
 });
+
+test('checkSame: one quantity served by several routes must agree on day and value; checkRules reports a broken rule', async () => {
+  const { checkSame, checkRules } = await import('./publishedCheck.js');
+  const g = (items, o = {}) => [{ key: 'move', label: 'The MOVE index', tol: 0.05, ...o, items }];
+  assert.deepEqual(checkSame(g([{ route: '/a', value: 89.19, date: '2026-12-28' }, { route: '/b', value: 89.2, date: '2026-12-28' }])), []);
+  assert.match(checkSame(g([{ route: '/a', value: 89.68, date: '2026-12-28' }, { route: '/b', value: 82.73, date: '2026-12-24' }]))[0].id, /^dates:move$/);
+  const d = checkSame(g([{ route: '/a', value: 89.68, date: '2026-12-28' }, { route: '/b', value: 89.19, date: '2026-12-28' }]))[0];
+  assert.equal(d.id, 'differs:move'); assert.match(d.text, /\/a 89\.68 of 2026-12-28; \/b 89\.19/);
+  assert.deepEqual(checkSame(g([{ route: '/a', value: 3787.19 }, { route: '/b', value: 3787.49 }], { pctTol: 0.0005 })), [], 'a share-of-value tolerance for prices');
+  assert.equal(checkSame(g([{ route: '/a', value: 3787.19 }, { route: '/b', value: 3597.5 }], { pctTol: 0.0005 })).length, 1);
+  assert.deepEqual(checkSame(g([{ route: '/a', value: 1 }, { route: '/b', value: null }])), [], 'a route with no value is not compared');
+  assert.deepEqual(checkRules([{ id: 'x', ok: true, text: 't' }, { id: 'y', ok: null, text: 'u' }, { id: 'z', ok: false, text: 'broken' }]), [{ id: 'rule:z', text: 'broken' }]);
+});

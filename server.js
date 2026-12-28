@@ -42494,12 +42494,35 @@ async function _pcRun() {
   // the week map keeps one figure a week per series, dated the week's Friday, and is rebuilt once a day (it showed VIX 15.7 beside the core's 14.82 until 2026-12-27): read as held
   // in memory and held against the core's last print on or before that Friday (js/jarvis/publishedCheck.js checkWeekly).
   const wkFaults = _weekMap.data?.series ? PC.checkWeekly(_weekMap.data.series, Object.fromEntries(KEYS.map(k => [k, held?.series?.[k]?.points ?? []])), KEYS) : [];
+  // ONE ANSWER ACROSS PANELS (site review 2026-12-28): every quantity more than one route serves, held against itself (js/jarvis/publishedCheck.js checkSame / checkRules).
+  // Each route is the panel's own, read as a viewer's browser reads it; a route that does not answer is skipped here.
+  const soft = p => get(p).catch(() => null), FX6 = ['EUR', 'GBP', 'JPY', 'CAD', 'AUD'];
+  const [rb, vb, wm, dm, gy, rr, coi, oit, prt, cbp, rfl, dal, sdr, fci] = await Promise.all(['regime-board', 'vol-board', 'wider-market', 'drill-series?keys=move&tail=3', 'global-yields', 'core/rates-read', 'core/oi', 'oi-today', 'policy-rates', 'core/cb-pricing', 'risk-flags', 'desk-alerts', 'speech-drift', 'fci-board'].map(soft));
+  const mvG = (vb?.gauges ?? []).find(g => g.id === 'MOVE'), mvD = dm?.series?.move?.length ? { value: dm.series.move.at(-1), date: dm.dates?.at(-1) } : null;
+  const same = [{ key: 'move', label: 'The MOVE index', tol: 0.05, items: [{ route: '/api/regime-board', value: rb?.risk?.move?.level, date: rb?.risk?.move?.asOf }, { route: '/api/vol-board', value: mvG?.last, date: mvG?.asOf }, { route: '/api/drill-series', value: mvD?.value, date: mvD?.date }, { route: '/api/wider-market', value: wm?.tiles?.bondVol?.last, date: mvD?.date }] }];
+  for (const c of FX6) { const r = (gy?.rows ?? []).find(x => x.ccy === c), k = rr?.data?.ccys?.[c]; if (!r || !k) continue;
+    same.push({ key: `y2:${c}`, label: `${c} 2-year yield`, tol: 0.006, items: [{ route: '/api/global-yields', value: r.y2, date: r.y2AsOf }, { route: '/api/core/rates-read', value: k.y2?.level, date: k.y2?.date }] },
+      { key: `gap:${c}`, label: `${c} 2-year gap to the US`, tol: 0.11, items: [{ route: '/api/global-yields', value: r.gapToUs, date: r.gapAsOf }, { route: '/api/core/rates-read', value: k.gap?.bp, date: k.gap?.date }] },
+      { key: `gap20:${c}`, label: `${c} 20-day move in the 2-year gap`, tol: 0.11, items: [{ route: '/api/global-yields', value: r.gapChg20d }, { route: '/api/core/rates-read', value: k.gap?.chg?.d20?.bp }] }); }
+  const oiId = s => String(s ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  for (const m of Object.values(coi?.data?.markets ?? {})) { const o = (oit?.pairs ?? []).find(x => oiId(x.pair) === oiId(m.key)); if (!o) continue;
+    for (const [f, lab] of [['callWall', 'call wall'], ['putWall', 'put wall'], ['maxPain', 'max pain']]) same.push({ key: `oi:${m.key}:${f}`, label: `${m.key} ${lab} (main expiry)`, pctTol: 0.0005, items: [{ route: '/api/core/oi', value: m[f] }, { route: '/api/oi-today', value: o[f] }] });
+    same.push({ key: `oi:${m.key}:switch`, label: `${m.key} whole-book gamma sign change`, pctTol: 0.0005, items: [{ route: '/api/core/oi', value: m.gamma?.switchPrice }, { route: '/api/oi-today', value: o.gamma?.switchPrice }] }); }
+  const cbBanks = Array.isArray(cbp?.data?.banks) ? cbp.data.banks : Object.values(cbp?.data?.banks ?? {});
+  for (const b of cbBanks) same.push({ key: `policy:${b.ccy}`, label: `${b.ccy} policy rate`, tol: 0.0011, items: [{ route: '/api/policy-rates', value: prt?.rates?.[b.ccy]?.rate }, { route: '/api/core/cb-pricing', value: b.policy }] });
+  const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);
+  const rules = [
+    { id: 'flags-count', ok: rfl?.flags ? rfl.available === readable && (rfl.total ?? rfl.flags.length) === rfl.flags.length : null, text: `/api/risk-flags counts ${rfl?.available} readable of ${rfl?.total} flags; its own list has ${readable} readable of ${rfl?.flags?.length}` },
+    { id: 'drift-alerts', ok: dal?.alerting && sdr?.banks ? driftOn.length === 0 : null, text: `Desk alerts hold a speech-drift alert the statements board does not show: ${driftOn.join(', ')}` },
+    { id: 'fci-sources', ok: fci?.regions ? Object.keys(fci.errors ?? {}).length === 0 : null, text: `The financial-conditions board is missing a source: ${Object.entries(fci?.errors ?? {}).map(([k, v]) => `${k} (${String(v).slice(0, 60)})`).join('; ')}` },
+  ];
+  const panelFaults = [...PC.checkSame(same), ...PC.checkRules(rules)];
   const L = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(now).split(':'), eds = (index?.editions ?? []).filter(x => x.part === 'morning' || x.part === 'evening');
   const top = eds[0] ?? null, e = top ? (await get(`helix/letter/public/${top.id}`))?.edition ?? null : null, wrote = Date.parse(e?.editor?.at ?? e?.builtAt ?? '');
   // the live words (a risk state, a forecast) are held against the core only while they are fresh; the currency ranking moves by the minute and was checked as it was written
   const f0 = e && now - wrote < 90 * 60_000 ? await _hxFacts(e.date) : null, facts = f0 ? { ...f0, strength: null, ranges: f0.ranges?.date === e.date ? f0.ranges : null } : null;
   return { at: new Date(now).toISOString(), day, sha: _BUILD_INFO.shortSha ?? null, issue: e ? { id: top.id, editorAt: e.editor?.at ?? null, textChecked: !!facts } : null, page: e ? PC.checkPage(e, { held, facts }) : [],
-    readers: [...PC.checkReaders(core, readers), ...wkFaults, ...PC.checkCot(cotSrc)], core, routes: [...Object.keys(readers), ...(_weekMap.data?.series ? ['/api/weekmap'] : [])], missing: index?.editions ? PC.missingIssue(eds.map(x => x.id), { date: day, min: +L[0] * 60 + +L[1], dow: new Date(`${day}T12:00:00Z`).getUTCDay() }) : null };
+    readers: [...PC.checkReaders(core, readers), ...wkFaults, ...PC.checkCot(cotSrc), ...panelFaults], panels: { compared: same.filter(g => (g.items ?? []).filter(x => Number.isFinite(x?.value)).length >= 2).length, rules: rules.filter(r => r.ok != null).length }, core, routes: [...Object.keys(readers), ...(_weekMap.data?.series ? ['/api/weekmap'] : [])], missing: index?.editions ? PC.missingIssue(eds.map(x => x.id), { date: day, min: +L[0] * 60 + +L[1], dow: new Date(`${day}T12:00:00Z`).getUTCDay() }) : null };
 }
 async function _pcTick() {
   if (_pcBusy) return; _pcBusy = true;
