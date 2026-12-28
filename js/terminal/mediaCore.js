@@ -80,7 +80,7 @@ export function trimPositions(map, max = 60) {
   return Object.fromEntries(e);
 }
 /** A same-site path or an https address, else '' (the page never follows anything else). */
-export const safeSrc = u => (/^\/api\/helix\/podcast\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.mp3$/.test(String(u ?? '')) ? u : '');
+export const safeSrc = u => (/^\/api\/helix\/podcast\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.mp3(\?v=[a-z0-9]{1,12})?$/.test(String(u ?? '')) ? u : '');
 
 // ── the day's score on a video card (the evening self-score and the fact check; GET /api/helix/media carries them as `scores`) ──
 /** The day's score in one compact object from helix/scores/<date>.json and helix/factcheck/<date>.json: { claims, held, disputed } (disputed null when not fact-checked), or null. */

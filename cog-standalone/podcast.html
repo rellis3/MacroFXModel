@@ -375,7 +375,8 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
   // text always goes in as text; only this file's own drawings go in as markup
   const el = (tag, attrs = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') n.textContent = v; else if (k === 'svg') n.innerHTML = v; else if (k === 'on') n.addEventListener('click', v); else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : v); } for (const c of [].concat(kids)) if (c) n.append(c); return n; };
   const link = (href, attrs, kids) => el('a', { href, 'data-go': true, ...attrs }, kids);
-  const mp3Url = id => `/api/podcast/${encodeURIComponent(id)}.mp3`;
+  // ?v= is the audio's version (new when an episode is replaced), so a phone never plays its cached old copy (2026-12-28)
+  const mp3Url = (id, v) => `/api/podcast/${encodeURIComponent(id)}.mp3${v ? `?v=${encodeURIComponent(v)}` : ''}`;
   const epPath = id => `/podcast?ep=${encodeURIComponent(id)}`;
   const epLink = (id, t) => `${location.origin}${epPath(id)}${t >= 1 ? `&t=${Math.floor(t)}` : ''}`;
   const posKey = id => `helix-pos:${id}`;
@@ -500,7 +501,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
     if (current && current.id !== ep.id) savePos(true);
     current = ep; store.set('helix-last', ep.id);
     pendingSeek = Number.isFinite(at) && at >= 0 ? at : savedPos(ep.id) || null;
-    audio.src = mp3Url(ep.id); audio.load(); audio.playbackRate = currentRate();
+    audio.src = mp3Url(ep.id, ep.v); audio.load(); audio.playbackRate = currentRate();
     const np = $('np'); np.textContent = ''; np.href = epPath(ep.id); np.setAttribute('aria-label', `Open ${short(ep)}`);
     np.append(art(ep), el('span', {}, [el('b', { text: short(ep) }), el('small', { text: [ep.label, fmtDay.format(new Date(ep.at))].filter(Boolean).join(' · ') })]));
     const slot = $('play-slot'); slot.textContent = ''; slot.append(playBtn(ep));
@@ -617,7 +618,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
   async function id3Chapters(ep) {
     if (ep.noChapters) return; ep.noChapters = true;                       // one try per episode
     try {
-      const r = await fetch(mp3Url(ep.id), { headers: { Range: 'bytes=0-262143' } });
+      const r = await fetch(mp3Url(ep.id, ep.v), { headers: { Range: 'bytes=0-262143' } });
       if (!r.ok) return;
       const list = parseChap(new Uint8Array(await r.arrayBuffer()));
       if (list.length) { ep.chapters = list; if (viewed === ep) renderChapters(ep); }
@@ -722,7 +723,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
         el('article', { class: 'hero' }, [el('div', { class: 'pic' }, art(ep)), el('div', {}, [meta(ep), el('h1', { text: short(ep) }), ep.desc || sh ? el('p', { class: 'desc', text: ep.desc || sh.line }) : null, aud ? el('p', { class: 'note', style: 'margin-top:8px', text: `For: ${aud}` }) : null,
           el('div', { class: 'acts' }, [playBtn(ep, { wide: true }), el('button', { type: 'button', class: 'btn', svg: `${SHARE}<span>Share</span>`, on: () => share(ep.title, epLink(ep.id)) }),
             el('button', { type: 'button', class: 'btn', text: 'Share from here', id: 'here', hidden: true, title: 'The link starts at the point you have reached', on: () => share(ep.title, epLink(ep.id, shAt())) }),
-            el('a', { class: 'btn', href: `${mp3Url(ep.id)}?download=1`, download: `${ep.id}.mp3`, svg: `${DOWN}<span>Download</span>` }), el('button', { type: 'button', class: 'rate only-phone', style: 'height:42px', 'data-rate': true })])])]),
+            el('a', { class: 'btn', href: `${mp3Url(ep.id, ep.v)}${ep.v ? '&' : '?'}download=1`, download: `${ep.id}.mp3`, svg: `${DOWN}<span>Download</span>` }), el('button', { type: 'button', class: 'rate only-phone', style: 'height:42px', 'data-rate': true })])])]),
         el('div', { class: 'cols' }, [el('section', { hidden: true }, [el('h2', { text: 'Chapters' }), el('ol', { class: 'chs', id: 'ch-list' })]),
           cast.length ? el('section', {}, [el('h2', { text: 'On this episode' }), el('ul', { class: 'who' }, cast.map(c => el('li', {}, [avatar(c.name), el('div', {}, [el('b', { text: c.name }), c.role ? el('em', { text: c.role }) : null, c.bio ? el('p', { text: c.bio }) : null])])))]) : null]),
         newer || older ? el('nav', { class: 'pn', 'aria-label': `More ${labelOf(ep.part)} episodes` }, [older ? link(epPath(older.id), {}, [el('span', { text: 'Previous' }), document.createTextNode(short(older))]) : null, newer ? link(epPath(newer.id), {}, [el('span', { text: 'Next' }), document.createTextNode(short(newer))]) : null]) : null];

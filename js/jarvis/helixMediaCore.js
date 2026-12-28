@@ -80,7 +80,7 @@ const hostNames = v => (Array.isArray(v) ? v : []).map(x => plain(x, 24)).filter
 export function podcastRows(episodes, feedBase, shows = null) {
   if (!feedBase) return [];
   return (Array.isArray(episodes) ? episodes : []).filter(e => e && /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/.test(String(e.id ?? '')) && Number.isFinite(Date.parse(e.at ?? '')))
-    .map(e => ({ id: e.id, part: PARTS[e.part] ? e.part : 'podcast', title: plain(e.title, 120) || 'H.E.L.I.X. episode', seconds: secsOf(e.seconds), at: e.at, src: `${feedBase}/${e.id}.mp3`,
+    .map(e => ({ id: e.id, part: PARTS[e.part] ? e.part : 'podcast', title: plain(e.title, 120) || 'H.E.L.I.X. episode', seconds: secsOf(e.seconds), at: e.at, src: `${feedBase}/${e.id}.mp3?v=${(Date.parse(e.rev ?? e.at) || 0).toString(36)}`,      // ?v= changes when the episode is replaced (2026-12-28)
       ...(aboutOf(e, shows) ? { desc: aboutOf(e, shows) } : {}), ...(hostNames(e.hosts).length ? { hosts: hostNames(e.hosts) } : {}) }))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 120);
 }

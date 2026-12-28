@@ -99,7 +99,7 @@ export function publicEpisodes(episodes, hidden = new Set()) {
     .map(e => {
       const chapters = Array.isArray(e.chapters) ? e.chapters.filter(c => c && plain(c.title, 80) && Number.isFinite(+c.start) && +c.start >= 0).slice(0, 60)
         .map(c => ({ title: plain(c.title, 80), start: Math.round(+c.start * 10) / 10 })) : [];
-      return { id: e.id, title: plain(e.title, 120) || `${SHOW_TITLE} · ${PART_LABEL[e.part]}`, part: e.part, label: PART_LABEL[e.part], seconds: secsOf(e.seconds), at: new Date(Date.parse(e.at)).toISOString(),
+      return { id: e.id, title: plain(e.title, 120) || `${SHOW_TITLE} · ${PART_LABEL[e.part]}`, part: e.part, label: PART_LABEL[e.part], seconds: secsOf(e.seconds), at: new Date(Date.parse(e.at)).toISOString(), v: (Date.parse(e.rev ?? e.at) || 0).toString(36),      // v: the audio's version, new on a replace (2026-12-28)
         ...(+e.bytes > 0 ? { bytes: +e.bytes } : {}), ...(chapters.length ? { chapters } : {}),
         ...(plain(e.desc, 600) ? { desc: plain(e.desc, 600) } : {}), ...(hostsOf(e.hosts) ? { hosts: hostsOf(e.hosts) } : {}),
         ...(castOf(e) ? { cast: castOf(e) } : {}), ...(plain(e.audience, 200) ? { audience: plain(e.audience, 200) } : {}) };
@@ -115,7 +115,7 @@ const itemText = e => `${e.desc ? `${e.desc} ` : `${PART_LABEL[e.part]}: written
 export function publicRss(rows, site = DEFAULT_PUBLIC_BASE) {
   const s = String(site).replace(/\/+$/, '');
   const items = rows.map(e => `<item><title>${esc(e.title)}</title><guid isPermaLink="false">helix-${esc(e.id)}</guid><link>${esc(`${s}/podcast?ep=${encodeURIComponent(e.id)}`)}</link>`
-    + `<pubDate>${new Date(e.at).toUTCString()}</pubDate><enclosure url="${esc(`${s}/api/podcast/${e.id}.mp3`)}" length="${+e.bytes || 0}" type="audio/mpeg"/>`
+    + `<pubDate>${new Date(e.at).toUTCString()}</pubDate><enclosure url="${esc(`${s}/api/podcast/${e.id}.mp3${e.v ? `?v=${e.v}` : ''}`)}" length="${+e.bytes || 0}" type="audio/mpeg"/>`
     + `${e.seconds ? `<itunes:duration>${hms(e.seconds)}</itunes:duration>` : ''}<itunes:episodeType>full</itunes:episodeType><description>${esc(itemText(e))}</description></item>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom"><channel>`
     + `<title>${esc(SHOW_TITLE)}</title><link>${esc(`${s}/podcast`)}</link><atom:link href="${esc(`${s}/api/podcast/feed.xml`)}" rel="self" type="application/rss+xml"/>`
@@ -141,10 +141,11 @@ export async function mount(app, deps) {
     return building;
   }
   const mp3s = new Map();                                             // id -> { at, buf }: at most MP3_SLOTS entries and MP3_BYTES in all
-  async function mp3(id) {
-    const hit = mp3s.get(id); if (hit && Date.now() - hit.at < MP3_TTL) { mp3s.delete(id); mp3s.set(id, hit); return hit.buf; }
+  async function mp3(id, v = '') {
+    const key = `${id}|${v}`;                                          // keyed by version: a replaced episode is read afresh, never served from the old copy (2026-12-28)
+    const hit = mp3s.get(key); if (hit && Date.now() - hit.at < MP3_TTL) { mp3s.delete(key); mp3s.set(key, hit); return hit.buf; }
     const buf = await r2.getBuffer(`helix/podcast/${id}.mp3`); if (!buf) return null;
-    mp3s.set(id, { at: Date.now(), buf });
+    mp3s.set(key, { at: Date.now(), buf });
     let total = 0; for (const v of mp3s.values()) total += v.buf.length;
     while (mp3s.size > MP3_SLOTS || (total > MP3_BYTES && mp3s.size > 1)) { const k = mp3s.keys().next().value; total -= mp3s.get(k).buf.length; mp3s.delete(k); }
     return buf;
@@ -169,8 +170,8 @@ export async function mount(app, deps) {
     const m = /^([A-Za-z0-9][A-Za-z0-9_-]{5,63})\.mp3$/.exec(req.params.file); if (!m) return res.status(404).end();
     if (!r2On()) return res.status(503).end();
     try {
-      if (!(await rows()).some(e => e.id === m[1])) return res.status(404).end();      // only an episode on the public list, never a private soundtrack
-      const buf = await mp3(m[1]); if (!buf) return res.status(404).end();
+      const row = (await rows()).find(e => e.id === m[1]); if (!row) return res.status(404).end();      // only an episode on the public list, never a private soundtrack
+      const buf = await mp3(m[1], row.v); if (!buf) return res.status(404).end();
       res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400', 'Accept-Ranges': 'bytes', 'X-Robots-Tag': 'noindex, nofollow' });
       const rg = byteRange(req.get('range'), buf.length);
       if (rg?.unsatisfiable) return res.status(416).set('Content-Range', `bytes */${buf.length}`).end();

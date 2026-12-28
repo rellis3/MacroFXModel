@@ -292,7 +292,7 @@ export async function mount(app, deps) {
     }
     try {
       const fk = feedKey(), base = `${origin(req)}/api/helix/podcast/${fk}`;
-      const ep = { ...v.ep, kind: 'podcast', at: new Date().toISOString() };
+      const ep = { ...v.ep, kind: 'podcast', at: new Date().toISOString(), rev: new Date().toISOString() };      // rev: changes on every upload, so a REPLACED episode gets a new audio address and no phone plays a cached old copy (2026-12-28)
       // REPLACE (owner, 6 Dec 2026: "overwrite the file so the podcast doesn't get a 2nd"): with the secret set, ?replace=1 overwrites an episode already published under the same
       // id: new audio, title, length and chapters, the ORIGINAL date kept so podcast apps see the same episode (same guid, same place in the feed), and no second notice is sent
       const replace = String(req.query.replace ?? '') === '1' && ownerToken(req.get('X-Auth-Token'));

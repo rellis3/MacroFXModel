@@ -83,7 +83,7 @@ test('routes: list, MP3 with Range 206/416, private parts and hidden ids 404, fe
     assert.match(f.headers.get('x-robots-tag'), /noindex/);
     assert.ok(xml.includes('Description only: not advice.'));
     const encl = [...xml.matchAll(/enclosure url="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(encl.length, 3); assert.ok(encl.every(u => u.startsWith('https://standalone.example/api/podcast/') && u.endsWith('.mp3')));
+    assert.equal(encl.length, 3); assert.ok(encl.every(u => u.startsWith('https://standalone.example/api/podcast/') && /\.mp3\?v=[a-z0-9]+$/.test(u)));
     assert.ok(!xml.includes('morning') && !xml.includes('weekahead') && !xml.includes('2026-11-22-weekly'));
 
     // the private feed still answers on its own key (the /public/ skip did not break it)

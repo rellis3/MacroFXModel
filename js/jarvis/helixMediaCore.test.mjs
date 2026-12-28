@@ -38,7 +38,7 @@ test('readArchive and publishedVideos keep only well-formed video rows; podcast 
 test('podcastRows: the MP3 address sits under the private feed path; none without a feed', () => {
   const eps = [{ id: '2026-11-27-evening', part: 'evening', title: 'A', seconds: 362, at: '2026-11-28T00:14:00Z' }, { id: 'bad id', at: '2026-11-28T00:14:00Z' }];
   assert.deepEqual(podcastRows(eps, null), []);
-  assert.deepEqual(podcastRows(eps, '/api/helix/podcast/KEY'), [{ id: '2026-11-27-evening', part: 'evening', title: 'A', seconds: 362, at: '2026-11-28T00:14:00Z', src: '/api/helix/podcast/KEY/2026-11-27-evening.mp3' }]);
+  assert.deepEqual(podcastRows(eps, '/api/helix/podcast/KEY'), [{ id: '2026-11-27-evening', part: 'evening', title: 'A', seconds: 362, at: '2026-11-28T00:14:00Z', src: '/api/helix/podcast/KEY/2026-11-27-evening.mp3?v=mwznqqtc' }]);
 });
 
 test('byteRange: open, closed, suffix, clamped, unsatisfiable, and ignored forms', () => {
@@ -81,7 +81,7 @@ test('routes: media folds the published list into the archive; backfill adds row
   const S = await serve(null);
   try {
     let j = await (await fetch(`${S.base}/api/helix/media`)).json();
-    assert.equal(j.ok, true); assert.deepEqual(j.videos.map(v => v.id), ['TuIKKm8ZgRk']); assert.equal(j.podcasts[0].src, '/api/helix/podcast/testkey_0123456789abcd/2026-11-27-evening.mp3');
+    assert.equal(j.ok, true); assert.deepEqual(j.videos.map(v => v.id), ['TuIKKm8ZgRk']); assert.equal(j.podcasts[0].src, '/api/helix/podcast/testkey_0123456789abcd/2026-11-27-evening.mp3?v=mwznqqtc');
     assert.equal(j.podcastFeed, '/api/helix/podcast/testkey_0123456789abcd/feed.xml');
     assert.equal(S.r2Store.get(ARCHIVE_KEY).videos.length, 1, 'the archive was written');
 

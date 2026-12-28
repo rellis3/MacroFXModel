@@ -1,6 +1,6 @@
 // node js/jarvis/helixBroadcastCore.test.mjs
 import assert from 'node:assert/strict';
-import { validatePublished, validateFailed, publishedText, failedText, readStore, addItem, addFailure, specialsDue, releaseKey, validateEpisode, podcastRss, durWords, DAY_CAP, FAIL_CAP, KV_KEY } from './helixBroadcastCore.js';
+import { validatePublished, validateFailed, publishedText, failedText, readStore, addItem, addFailure, specialsDue, releaseKey, validateEpisode, podcastRss, audioVer, durWords, DAY_CAP, FAIL_CAP, KV_KEY } from './helixBroadcastCore.js';
 import { mount, pushOk, feedKey } from './helixBroadcast.js';
 
 const T = Date.parse('2026-11-27T07:31:00Z');
@@ -64,8 +64,11 @@ assert.deepEqual(specialsDue([{ ms: nfp, country: 'US', impact: 'High', event: '
 // ── podcast ──
 assert.ok(validateEpisode({ id: '2026-11-27-morning', title: 'Morning', part: 'morning', seconds: '300' }, 5000).ok);
 assert.ok(!validateEpisode({ id: '../x', title: 'M', part: 'morning' }, 5000).ok && !validateEpisode({ id: '2026-11-27-m', title: 'M', part: 'morning' }, 10).ok);
+// a replaced episode keeps its date (at) and gets a new rev, so its audio address changes and no player keeps the old copy (2026-12-28)
+assert.notEqual(audioVer({ at: '2026-11-27T07:40:00Z' }), audioVer({ at: '2026-11-27T07:40:00Z', rev: '2026-12-28T14:22:00Z' }));
+assert.equal(audioVer({ at: '2026-11-27T07:40:00Z' }), 'mwyo8gao');
 const rss = podcastRss([{ id: '2026-11-27-morning', title: 'Fri <27>', part: 'morning', seconds: 300, bytes: 4000, at: '2026-11-27T07:40:00Z' }], 'https://h/api/helix/podcast/k');
-assert.ok(rss.startsWith('<?xml') && rss.includes('url="https://h/api/helix/podcast/k/2026-11-27-morning.mp3"') && rss.includes('<itunes:duration>00:05:00</itunes:duration>') && rss.includes('Fri &lt;27&gt;') && rss.includes('<itunes:block>Yes'));
+assert.ok(rss.startsWith('<?xml') && rss.includes('url="https://h/api/helix/podcast/k/2026-11-27-morning.mp3?v=mwyo8gao"') && rss.includes('<itunes:duration>00:05:00</itunes:duration>') && rss.includes('Fri &lt;27&gt;') && rss.includes('<itunes:block>Yes'));
 
 // ── auth ──
 assert.ok(pushOk(undefined, '', true) && !pushOk(undefined, '', false), 'no secret: notes open (bounded), uploads closed');

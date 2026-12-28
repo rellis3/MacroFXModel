@@ -193,13 +193,15 @@ export function validateEpisode(q, bytes) {
 }
 
 const rfc822 = iso => new Date(iso).toUTCString();
+/** The audio's version for its address: changes when the episode is replaced (rev), so a player never keeps the old copy under the same URL (2026-12-28). */
+export const audioVer = e => (Date.parse(e?.rev ?? e?.at) || 0).toString(36);
 const hms = s => { const t = Math.max(0, Math.round(+s || 0)); return `${String(Math.floor(t / 3600)).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 /** RSS 2.0 with the iTunes tags podcast apps read. base = 'https://host/api/helix/podcast/<key>'. Not listed in any directory (itunes:block). */
 export function podcastRss(episodes, base) {
   // the audio-first programmes are titled with their programme, so a podcast app's list tells the daily, the weekly and a flash apart from the video soundtracks
   const title = e => (/^podcast-/.test(e.part) && PARTS[e.part] && !String(e.title).includes(PARTS[e.part]) ? `${PARTS[e.part]} · ${e.title}` : e.title);
   const items = (episodes ?? []).map(e => `<item><title>${esc(title(e))}</title><guid isPermaLink="false">helix-${esc(e.id)}</guid><pubDate>${rfc822(e.at)}</pubDate>`
-    + `<enclosure url="${esc(`${base}/${e.id}.mp3`)}" length="${+e.bytes || 0}" type="audio/mpeg"/>${e.seconds ? `<itunes:duration>${hms(e.seconds)}</itunes:duration>` : ''}`
+    + `<enclosure url="${esc(`${base}/${e.id}.mp3?v=${audioVer(e)}`)}" length="${+e.bytes || 0}" type="audio/mpeg"/>${e.seconds ? `<itunes:duration>${hms(e.seconds)}</itunes:duration>` : ''}`
     + `<description>${esc(/^podcast-/.test(e.part) ? `${PARTS[e.part]} from the desk: two voices, written for the ear, on what happened in markets and why. Description and education only. Not a forecast, not advice, not a trade.` : `${PARTS[e.part] ?? 'Briefing'} from the desk, narrated by H.E.L.I.X. Description only. Not a forecast, not advice, not a trade.`)}</description></item>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>H.E.L.I.X. Briefings</title><link>${esc(base)}/feed.xml</link>`
     + '<language>en-gb</language><description>The desk briefings as audio. Description only. Not a forecast, not advice, not a trade.</description><itunes:block>Yes</itunes:block><itunes:explicit>false</itunes:explicit>'
