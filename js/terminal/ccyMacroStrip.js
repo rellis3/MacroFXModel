@@ -43,7 +43,7 @@ export function rowParts(ccy, fam, c) {
   }
   const st = c.strength, basis = c.basis === 'consensus' ? 'vs expected' : c.basis === 'prior' ? 'vs prior' : 'no comparison';
   const word = st > 0 ? 'Stronger' : st < 0 ? 'Weaker' : st === 0 ? 'In line' : 'Printed';
-  const sub = [c.estimate != null ? `expected ${c.estimate}` : '', c.prev != null ? `prior ${c.prev}` : '', ageText(c.ageDays)].filter(Boolean).join(' · ');
+  const sub = [c.estimate != null ? `expected ${c.estimate}` : '', c.prev != null ? `prior ${c.prev}` : '', c.official ? `official print for ${c.official.period}, no consensus` : ageText(c.ageDays)].filter(Boolean).join(' · ');
   return { fam, print: `${c.actual}${c.unit && !String(c.event ?? '').toLowerCase().includes(c.unit) ? ` ${c.unit}` : ''}`, sub, dirWord: word, dirCls: st > 0 ? 'up' : st < 0 ? 'dn' : 'flat', arrow: st > 0 ? '▲' : st < 0 ? '▼' : st === 0 ? '=' : '', basis, next, stale: !!c.stale, event: c.event, z: c.z, ribbon: ribbonSvg(c.history) };
 }
 

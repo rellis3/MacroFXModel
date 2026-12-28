@@ -270,7 +270,7 @@ async function _fetchWeekEvents(opts) {
   try { await _rrxLoad(false); return _ecWithTrackerActuals(res, _rrx0.log); } catch { return res; }
 }
 import { buildSurpriseIndex as _buildSurpriseIndex, mergeReleases as _mergeReleases, seriesHistory as _seriesHistory } from './js/econSurprise.js';
-import { buildMacroBoard as _buildMacroBoard, flattenAhead as _macroFlattenAhead } from './js/terminal/macroEnginesCore.js';
+import { buildMacroBoard as _buildMacroBoard, flattenAhead as _macroFlattenAhead, officialPrintRows as _officialPrintRows, OFFICIAL_PRINTS as _MEB_OFFICIAL } from './js/terminal/macroEnginesCore.js';
 import { INTL_YIELDS as _INTL_YIELDS } from './js/intlYields.js';
 import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
 import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo chart client (core layer 0)
@@ -17056,7 +17056,14 @@ let _macroBoardCache = { at: 0, data: null };
 app.get('/api/macro-engines-board', async (req, res) => {
   try {
     if (!_macroBoardCache.data || Date.now() - _macroBoardCache.at > 10 * 60_000 || req.query.refresh === '1') {
-      const [rows, scorecard] = await Promise.all([_readSurpriseStore(), _buildMacroScorecard().catch(() => null)]);
+      const [rows0, scorecard] = await Promise.all([_readSurpriseStore(), _buildMacroScorecard().catch(() => null)]);
+      // releases the calendars stopped carrying, filled from the statistics offices' own series (js/terminal/macroEnginesCore.js OFFICIAL_PRINTS, 2026-12-28): added to
+      // this board's rows only, never to the surprise store, so no surprise score or study reads them
+      let rows = rows0;
+      try {
+        const pts = {}; for (const sp of _MEB_OFFICIAL) { const n = (await _natStats(sp.engine, sp.ccy))?.[sp.factor]; if (n?.obs) pts[sp.key] = [...n.obs].sort((x, y) => (x[0] < y[0] ? -1 : 1)); }
+        rows = [...rows0, ..._officialPrintRows(pts, rows0, { now: Date.now() })];
+      } catch (e) { console.warn('[macro-engines-board] official prints:', e.message); }
       const ahead = _macroFlattenAhead(_calFeed?.data?.ahead, _calAhead?.rows);
       _macroBoardCache = { at: Date.now(), data: { ok: true, ..._buildMacroBoard({ rows, scorecard, ahead, now: Date.now() }), generatedAt: new Date().toISOString(), source: 'surprise store (ForexFactory + Nasdaq calendars, FRED vintages) + macro scorecard engines' } };
     }

@@ -210,3 +210,28 @@ test('buildMacroBoard: a dead ForexFactory series gives way to the live Nasdaq o
   assert.match(drawerHtml(b, 'EUR', 'pmi'), /newest first/);
   assert.match(drawerHtml(b, 'EUR', 'pmi'), /20\d\d</, 'the drawer dates carry the year');
 });
+
+test('official prints: a release the calendar stopped carrying is filled from the statistics office, against the prior print, and says so', async () => {
+  const { officialPrintRows, buildMacroBoard } = await import('./macroEnginesCore.js');
+  const now = Date.UTC(2026, 11, 28), D = (y, m, d) => Date.UTC(y, m - 1, d);
+  const store = [
+    { country: 'AU', event: 'PPI q/q', ms: D(2026, 5, 1), actual: '0.4%', estimate: '0.5%', prev: '0.6%' },
+    { country: 'NZ', event: 'CPI y/y', ms: D(2026, 7, 20), actual: '4.1%', estimate: '4.0%', prev: '3.9%' },
+    { country: 'AU', event: 'Retail Sales m/m', ms: D(2026, 12, 20), actual: '0.3%', estimate: '0.2%', prev: '0.1%' },
+  ];
+  const points = {
+    'ppi.AUD.headline': [['2025-10-01', 100], ['2026-01-01', 100.4], ['2026-04-01', 101.2], ['2026-07-01', 101.5]],
+    'cpi.NZD.headline': [['2026-01-01', 3.9], ['2026-04-01', 4.1], ['2026-07-01', 3.71]],
+    'retail.AUD.headline': [['2026-08-01', 100], ['2026-09-01', 101], ['2026-10-01', 102]],
+  };
+  const off = officialPrintRows(points, store, { now });
+  // only the periods that ended after the calendar's own newest print; a release the calendar still carries gets none
+  assert.deepEqual(off.map(r => [r.country, r.event, r.actual, r.prev, r.official.period]), [['AU', 'PPI q/q', '0.8%', '0.4%', 'Q2 2026'], ['AU', 'PPI q/q', '0.3%', '0.8%', 'Q3 2026'], ['NZ', 'CPI y/y', '3.7%', '4.1%', 'Q3 2026']]);
+  assert.ok(off.every(r => r.estimate === null && r.ms <= now));
+  assert.equal(new Date(off.at(-1).ms).toISOString().slice(0, 10), '2026-09-30', 'dated the end of its period, never before it');
+  const cell = buildMacroBoard({ rows: [...store, ...off], now }).cells;
+  assert.deepEqual([cell.AUD.ppi.status, cell.AUD.ppi.actual, cell.AUD.ppi.basis, cell.AUD.ppi.stopped, cell.AUD.ppi.official.period], ['prior', '0.3%', 'prior', false, 'Q3 2026']);
+  assert.equal(cell.AUD.ppi.strength, -1, '0.3% against a prior 0.8%: lower than the prior print');
+  assert.equal(cell.AUD.retail.official, undefined);
+  assert.deepEqual(officialPrintRows({}, store, { now }), []);
+});

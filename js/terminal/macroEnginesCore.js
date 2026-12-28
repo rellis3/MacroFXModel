@@ -89,6 +89,41 @@ export function seriesCadence(event, msList = []) {
   return gaps[Math.floor(gaps.length / 2)] > 60 ? 'quarterly' : 'monthly';
 }
 
+/**
+ * OFFICIAL PRINTS (owner yes, 2026-12-28): the release calendars stopped carrying four headline releases (Australian producer prices after May 2026 and retail
+ * sales after July 2025, New Zealand's CPI after July 2026 and its trade balance in 2019), so their cells read "feed stopped" while the statistics offices kept
+ * publishing. For the three the site already reads from the office (js/core/nationalStats.js) the office's own figure fills the cell, under the calendar's title
+ * so the history is one series. An office gives no consensus: the print is held against the prior one and the cell says so. NZ trade has no office source we read.
+ * kind 'change' = the period's % change of an index; 'level' = the figure as published. `differs` is said on the cell when the measure is not the calendar's.
+ */
+export const OFFICIAL_PRINTS = [
+  { key: 'ppi.AUD.headline', engine: 'ppi', ccy: 'AUD', factor: 'headline', country: 'AU', event: 'PPI q/q', kind: 'change', source: 'ABS producer prices, final demand' },
+  { key: 'retail.AUD.headline', engine: 'retail', ccy: 'AUD', factor: 'headline', country: 'AU', event: 'Retail Sales m/m', kind: 'change', source: 'ABS retail turnover in the household spending indicator', differs: 'the ABS ended the retail trade survey in 2025; this is retail turnover from its household spending indicator' },
+  { key: 'cpi.NZD.headline', engine: 'cpi', ccy: 'NZD', factor: 'headline', country: 'NZ', event: 'CPI y/y', kind: 'level', source: 'Stats NZ CPI' },
+];
+/** The last moment of the period a point is labelled with (its first day): a print is never dated before its period has ended, nor after its release. */
+const periodEndMs = (date, gapMonths) => { const t = new Date(`${date.slice(0, 7)}-01T00:00:00Z`); t.setUTCMonth(t.getUTCMonth() + gapMonths); return t.getTime() - 1000; };
+/**
+ * points = { key: [[date, value], ...] ascending } as the national reader holds them; rows = the surprise store. Returns store-shaped rows for the periods that
+ * ended after the calendar's own newest print of that release, each { country, event, ms (the period's end), actual, prev, estimate: null, official: { source, differs } }.
+ */
+export function officialPrintRows(points = {}, rows = [], { now = Date.now(), specs = OFFICIAL_PRINTS } = {}) {
+  const out = [];
+  for (const sp of specs) {
+    const pts = (points[sp.key] ?? []).filter(p => p && Number.isFinite(p[1])); if (pts.length < 3) continue;
+    const m = d => +d.slice(0, 4) * 12 + +d.slice(5, 7), gap = Math.max(1, Math.min(3, m(pts.at(-1)[0]) - m(pts.at(-2)[0])));
+    const fig = pts.map((p, i) => (sp.kind === 'level' ? p[1] : i && pts[i - 1][1] ? (p[1] / pts[i - 1][1] - 1) * 100 : null));
+    const key = `${sp.country}|${sp.event.toLowerCase()}`;
+    const newestCal = Math.max(0, ...rows.filter(r => r && !r.official && r.actual != null && r.actual !== '' && `${String(r.country).toUpperCase()}|${String(r.event).trim().toLowerCase()}` === key).map(r => Number(r.ms)).filter(Number.isFinite));
+    for (let i = 1; i < pts.length; i++) {
+      const ms = periodEndMs(pts[i][0], gap); if (fig[i] == null || ms <= newestCal || ms > now) continue;
+      out.push({ country: sp.country, event: sp.event, impact: 'Medium', ms, time: new Date(ms).toISOString().slice(0, 19).replace('T', ' '), actual: `${fig[i].toFixed(1)}%`, prev: fig[i - 1] == null ? null : `${fig[i - 1].toFixed(1)}%`, estimate: null,
+        official: { source: sp.source, period: gap === 3 ? `Q${Math.floor((+pts[i][0].slice(5, 7) - 1) / 3) + 1} ${pts[i][0].slice(0, 4)}` : `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+pts[i][0].slice(5, 7) - 1]} ${pts[i][0].slice(0, 4)}`, ...(sp.differs ? { differs: sp.differs } : {}) } });
+    }
+  }
+  return out;
+}
+
 /** Two different values on the same release day under one title (Nasdaq prints Canada's retail m/m and y/y both as "Retail Sales"): which
     is the headline cannot be told, so the series is not used for a cell. Rows newest first. */
 export function ambiguousSeries(rows = []) {
@@ -159,7 +194,7 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
     return {
       ms: r.ms, actual: r.actual, estimate: r.estimate ?? null, prev: r.prev ?? null, z,
       strength: vsEst ?? vsPrev, basis: vsEst != null ? 'consensus' : vsPrev != null ? 'prior' : 'none',
-      value: parseCalNumber(r.actual), sign,
+      value: parseCalNumber(r.actual), sign, official: r.official ?? null,
     };
   };
   const series = [];
@@ -194,6 +229,7 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
           actual: p.actual, estimate: p.estimate, prev: p.prev, z: p.z, strength: p.strength, basis: p.basis,
           prints: pick.prints.map(x => ({ ms: x.ms, actual: x.actual, estimate: x.estimate, prev: x.prev, z: x.z, value: x.value })),
           history: pick.history,
+          ...(p.official ? { official: p.official } : {}),   // the statistics office's own print: no consensus exists for it
           also: cand.filter(s => s !== pick).sort((a, b) => b.latestMs - a.latestMs).slice(0, 4).map(s => ({ event: s.event, ms: s.latestMs, actual: s.prints[0].actual, estimate: s.prints[0].estimate, z: s.prints[0].z })),
         };
       }
