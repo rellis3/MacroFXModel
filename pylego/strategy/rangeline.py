@@ -149,6 +149,17 @@ def chandelier_stop(dir_up, entry, peak, rung, protect_stop, chand_frac=0.5):
 _CONF_RANK = {"3·multi": 2, "2·single": 1, "1·none": 0}
 
 
+# Drawn, never counted (owner, 2026-12-27): mirrors UNCOUNTED_SOURCES in js/rangeLineAnalyser.js.
+UNCOUNTED_SOURCES = frozenset({"swing_fib", "fib15"})
+
+
+def confluence_sources(level, conf_levels, tol):
+    """The distinct sources that count within ``tol`` of ``level``."""
+    out = {lv.get("source") or lv.get("kind") for lv in conf_levels or []
+           if abs(lv["price"] - level) <= tol}
+    return out - UNCOUNTED_SOURCES - {None}
+
+
 def confluence_bucket(level, conf_levels, tol):
     """Distinct confluence sources within ``tol`` (price units) of ``level`` →
     ``"3·multi"`` (>=2) / ``"2·single"`` (1) / ``"1·none"`` (0). ``conf_levels`` =
@@ -156,11 +167,7 @@ def confluence_bucket(level, conf_levels, tol):
     (mirrors confluenceBucketAt: an ungraded level)."""
     if not conf_levels or tol <= 0:
         return None
-    srcs = set()
-    for lv in conf_levels:
-        if abs(lv["price"] - level) <= tol:
-            srcs.add(lv.get("source") or lv.get("kind"))
-    n = len(srcs)
+    n = len(confluence_sources(level, conf_levels, tol))
     return "3·multi" if n >= 2 else ("2·single" if n == 1 else "1·none")
 
 

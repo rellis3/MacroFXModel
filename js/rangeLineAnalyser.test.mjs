@@ -65,6 +65,9 @@ ok('confluenceBucketAt: 1 source within tol → 2·single', confluenceBucketAt(1
 ok('confluenceBucketAt: none within tol → 1·none', confluenceBucketAt(1.1000, cl, 0.00001) === '1·none');
 ok('confluenceBucketAt: same source twice counts once (distinct)',
    confluenceBucketAt(1.1000, [{ price: 1.1001, source: 'pivots' }, { price: 1.1002, source: 'pivots' }], 0.0005) === '2·single');
+{ const fibs = [{ price: 1.1001, source: 'swing_fib' }, { price: 1.1001, source: 'fib15' }];      // owner 2026-12-27: drawn, never counted
+  ok('confluenceBucketAt: fibs do not count', confluenceBucketAt(1.1000, fibs, 0.0005) === '1·none' && confluenceBucketAt(1.1000, [...fibs, { price: 1.1002, source: 'pivots' }], 0.0005) === '2·single');
+  ok('confluenceBucketAt: countFibs restores the old count for studies', confluenceBucketAt(1.1000, fibs, 0.0005, { countFibs: true }) === '3·multi'); }
 ok('confluenceBucketAt: null when no levels / no tol', confluenceBucketAt(1.1000, [], 0.0005) === null && confluenceBucketAt(1.1000, cl, 0) === null);
 ok('CONFLUENCE_SOURCES lists the fibs/pivots/HVN-POC-VAH-VAL/S&R/round/vwap brick ids',
    CONFLUENCE_SOURCES.includes('pivots') && CONFLUENCE_SOURCES.includes('volume_profile') && CONFLUENCE_SOURCES.includes('swing_fib'));

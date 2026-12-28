@@ -180,7 +180,7 @@ function renderCards(p, d) {
         <span><span class="badge b-${z.decision}">${z.decision}</span> <span class="badge ${bkClass}">${bkLabel}</span>${z.taken?' <span class="badge b-taken">taken</span>':''}</span>
         <span class="dist">${dist}</span>
       </div>
-      ${z.confluence.sources.length ? `<div class="srcs">${z.confluence.sources.map(s=>`<span class="src">${s}</span>`).join('')}</div>`:''}
+      ${z.confluence.sources.length || z.confluence.drawnOnly?.length ? `<div class="srcs">${z.confluence.sources.map(s=>`<span class="src">${s}</span>`).join('')}${(z.confluence.drawnOnly||[]).map(s=>`<span class="src" style="opacity:.55" title="Drawn, not counted: price turns at fibs no more than at the levels beside them">${s} (not counted)</span>`).join('')}</div>`:''}
       <div class="tpsl">
         <span>SL <b>${fmt(z.sl,d)}</b></span>
         <span>Target <b>${fmt(z.target,d)}</b> <span class="muted">(trail)</span></span>

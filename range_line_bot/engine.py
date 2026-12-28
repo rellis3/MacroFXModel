@@ -18,7 +18,7 @@ from datetime import datetime, timezone, timedelta
 
 from pylego.strategy.rangeline import (
     build_ladder, ladder_side, neighbours, trade_spec, cell_key, body_range,
-    confluence_bucket, confluence_rank, oi_distinct_sources, oi_bias,
+    confluence_bucket, confluence_rank, confluence_sources, oi_distinct_sources, oi_bias,
 )
 
 # Resample minutes per source (matches the backtest: Asia=5m bodies, Monday=15m).
@@ -177,11 +177,9 @@ class RangeSession:
                 # (their own pip-based tol) — so an OI-backed level ranks stronger.
                 if confluence_min > 0:
                     tol = self.conf_tol_frac * (lad["high"] - lad["low"])
-                    srcs = {c.get("source") or c.get("kind") for c in self.conf_levels
-                            if abs(c["price"] - lv["level"]) <= tol}
+                    srcs = confluence_sources(lv["level"], self.conf_levels, tol)   # fibs are not counted
                     if oi_confluence:
                         srcs |= oi_distinct_sources(lv["level"], self.oi_levels, self.oi_tol, oi_min_tier)
-                    srcs.discard(None)
                     rank = 2 if len(srcs) >= 2 else (1 if len(srcs) == 1 else 0)
                     if rank < confluence_min:
                         continue                         # too weak a level → skip

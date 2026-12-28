@@ -50,6 +50,11 @@ ok('nearest-first sort (A_0.5 @1.105 closest to 1.1042)', p.zones[0].label === '
 ok('counts: tradeable=2, strong=1', p.counts.tradeable === 2 && p.counts.strong === 1);
 
 console.log('[empty / missing artifacts — no throw]');
+const fibbed = buildRangeZones({ status, plan, confluence: { tolFrac: 0.1, instruments: { eurusd: { pip: 0.0001, levels: [{ price: 1.11, source: 'swing_fib' }, { price: 1.11, source: 'fib15' }, { price: 1.11, source: 'pivots' }] } } } }).pairs[0].zones.find(z => z.label === 'A_1');
+ok('fibs near a line are listed as drawn only and never make it strong', fibbed.confluence.bucket === '2·single' && fibbed.confluence.count === 1 && !fibbed.gated && fibbed.confluence.drawnOnly.join() === 'fib15,swing_fib');
+{ const { readFileSync } = await import('fs'), { UNCOUNTED_SOURCES } = await import('./rangeLineAnalyser.js');
+  const py = readFileSync(new URL('../pylego/strategy/rangeline.py', import.meta.url), 'utf8').match(/^UNCOUNTED_SOURCES = frozenset\(\{([^}]*)\}\)/m)[1].match(/\w+/g);
+  ok('the bot leaves out the same sources as the site', py.sort().join() === [...UNCOUNTED_SOURCES].sort().join()); }
 const empty = buildRangeZones({ status: null, plan: null, confluence: null });
 ok('empty inputs → no pairs, no throw', empty.pairs.length === 0);
 const noConf = buildRangeZones({ status, plan, confluence: null }, { pipFor: () => 0.0001 });

@@ -13,15 +13,17 @@
  * fixed TP). Pure — takes the parsed artifacts, returns a plain object; no network.
  */
 
+import { UNCOUNTED_SOURCES } from './rangeLineAnalyser.js';
+
 const RANK = { '3·multi': 2, '2·single': 1, '1·none': 0 };
 
-// Confluence at a price: distinct sources within `tol`, the bucket + the source list.
+// Confluence at a price: distinct sources within `tol`, the bucket + the source list. `drawnOnly` = sources near the line that do not count (fibs).
 function confAt(level, confLevels, tol) {
-  const srcs = new Set();
-  if (confLevels && tol > 0) for (const lv of confLevels) if (Math.abs(lv.price - level) <= tol) srcs.add(lv.source || lv.kind);
+  const srcs = new Set(), drawnOnly = new Set();
+  if (confLevels && tol > 0) for (const lv of confLevels) if (Math.abs(lv.price - level) <= tol) (UNCOUNTED_SOURCES.has(lv.source || lv.kind) ? drawnOnly : srcs).add(lv.source || lv.kind);
   const n = srcs.size;
   const bucket = n >= 2 ? '3·multi' : n === 1 ? '2·single' : '1·none';
-  return { bucket, count: n, rank: RANK[bucket], sources: [...srcs].sort() };
+  return { bucket, count: n, rank: RANK[bucket], sources: [...srcs].sort(), drawnOnly: [...drawnOnly].sort() };
 }
 
 // Inner (toward mid) / outer (away) neighbour among the ladder prices for a side.

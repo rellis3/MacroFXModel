@@ -123,6 +123,8 @@ ok("1 source within tol → 2·single", confluence_bucket(110.0, [{"price": 110.
 ok("0 within tol → 1·none", confluence_bucket(110.0, CL, 0.0001) == "1·none")
 ok("same source twice counts once", confluence_bucket(110.0, [{"price": 110.001, "source": "p"}, {"price": 110.002, "source": "p"}], 0.01) == "2·single")
 ok("None when no levels / tol<=0", confluence_bucket(110.0, [], 0.01) is None and confluence_bucket(110.0, CL, 0) is None)
+_FIBS = [{"price": 110.0, "source": "swing_fib"}, {"price": 110.0, "source": "fib15"}]      # drawn, never counted (owner, 2026-12-27)
+ok("fibs do not count", confluence_bucket(110.0, _FIBS, 0.01) == "1·none" and confluence_bucket(110.0, _FIBS + [{"price": 110.0, "source": "pivots"}], 0.01) == "2·single")
 ok("rank: multi>single>none, unknown=-1", confluence_rank("3·multi") == 2 and confluence_rank("2·single") == 1 and confluence_rank("1·none") == 0 and confluence_rank(None) == -1)
 
 print("[confluence gate in decide() — opt-in, direction unchanged]")
@@ -144,6 +146,9 @@ ok("single-source level passes ≥1 but fails ≥2",
 sg5 = RangeSession("eurusd", FIBS); sg5.set_range("A", BARS)
 sg5.set_confluence([{"price": 110.0, "source": "pivots"}], tol_frac=0.1)
 ok("single-source level gated out at ≥2", sg5.decide(110, polg, confluence_min=2) == [])
+sg6 = RangeSession("eurusd", FIBS); sg6.set_range("A", BARS)
+sg6.set_confluence([{"price": 110.0, "source": "pivots"}] + _FIBS, tol_frac=0.1)
+ok("one source plus fibs is still gated out at ≥2", sg6.decide(110, polg, confluence_min=2) == [])
 
 print("[entry-slip audit — sign convention (pylego.costs)]")
 from pylego.costs import entry_slip_pct

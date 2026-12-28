@@ -36,20 +36,26 @@ import { nakedLevels } from './nakedLevels.js';
 // ── Structural-confluence condition (the fibs/pivots/HVN-POC-VAH-VAL brick lift) ─
 // Reuses the Tier-2 `levelSources` brick — NEVER re-derives pivots/profile/S&R — to
 // ask, per fib line: does a structural level (pivot, PDH/PDL, POC/VAH/VAL, swing
-// S&R, swing-fib cluster, round number, VWAP) sit within tolerance of it? The
+// S&R, round number, VWAP; fib clusters are drawn but not counted) sit within tolerance of it? The
 // touched line is bucketed by how many DISTINCT sources confirm it, so the per-line
 // policy can learn "trade a line only when a confluence backs it, skip a bare line".
 // The count of distinct sources is the signal (Osler/market-profile confluence).
 export const CONFLUENCE_SOURCES = ['pivots', 'prior_hilo', 'volume_profile', 'swing_sr', 'swing_fib', 'round_number', 'vwap'];
 
+// Drawn, never counted (owner, 2026-12-27): fib levels turn or bounce price no more than the levels beside them (swing-retrace-map, -m1 and
+// -timeframes, all null), so a fib near a line is not evidence for it. They stay in the shipped level list. THE one list: js/rangeLineZones.js reads it,
+// pylego/strategy/rangeline.py UNCOUNTED_SOURCES mirrors it.
+export const UNCOUNTED_SOURCES = new Set(['swing_fib', 'fib15']);
+
 // Bucket a level by how many DISTINCT confluence sources land within `tol` (price
 // units) of it. `1·none` (no source) is a real cell too — the policy skips it if it
 // doesn't pay, which IS the "skip a line with no confluence" test. Returns null when
 // there are no confluence levels / tol so extractTouches drops the (uncomputed) cell.
-export function confluenceBucketAt(level, confLevels, tol) {
+// `countFibs` is for studies that need the count as it was before 2026-12-27.
+export function confluenceBucketAt(level, confLevels, tol, { countFibs = false } = {}) {
   if (!confLevels || !confLevels.length || !(tol > 0)) return null;
   const srcs = new Set();
-  for (const lv of confLevels) if (Math.abs(lv.price - level) <= tol) srcs.add(lv.source || lv.kind);
+  for (const lv of confLevels) if (Math.abs(lv.price - level) <= tol && (countFibs || !UNCOUNTED_SOURCES.has(lv.source || lv.kind))) srcs.add(lv.source || lv.kind);
   const n = srcs.size;
   return n >= 2 ? '3·multi' : n === 1 ? '2·single' : '1·none';
 }
@@ -167,7 +173,7 @@ export function walkChandelierExit(bars, touchIdx, n, L, dirUp, protectStop, run
 // resolved against the SAME intraday path (this session's bars). Emits line
 // records in perLineStrategy's shape.
 export function analyseRangeWindow({ open, bars }, ladders, ctx = {}) {
-  const { sigma = 0, tf = null, pip = 0, confLevels = null, confTolFrac = 0.1, confMode = 'session' } = ctx;
+  const { sigma = 0, tf = null, pip = 0, confLevels = null, confTolFrac = 0.1, confMode = 'session', countFibs = false } = ctx;
   const n = bars.length;
   if (n < 2) return [];
   const closePx = bars[n - 1].close;
@@ -229,8 +235,8 @@ export function analyseRangeWindow({ open, bars }, ladders, ctx = {}) {
       // running swing. `.slice` keeps the pure daily list untouched across lines.
       const confluence = !confLevels ? null
         : confMode === 'touch'
-          ? confluenceBucketAt(L, confLevels.concat(intradayConfluenceAt(bars, touchIdx)), confTol)
-          : confluenceBucketAt(L, confLevels, confTol);
+          ? confluenceBucketAt(L, confLevels.concat(intradayConfluenceAt(bars, touchIdx)), confTol, { countFibs })
+          : confluenceBucketAt(L, confLevels, confTol, { countFibs });
 
       // Triple-barrier walk from the touch: inner first = reverted, outer = continued.
       let outcome = 'undecided', decidedBy = 'close';
@@ -425,7 +431,7 @@ export function runRangeLineAnalyser(sessions, assetClass = 'fx', opts = {}) {
         naked: confNaked, nakedLookback: confNakedLookback, nakedBufferPips: confNakedBufferPips });
     }
 
-    const lines = analyseRangeWindow({ open, bars }, ladders, { sigma, tf, pip: opts.pip ?? 0, confLevels, confTolFrac, confMode });
+    const lines = analyseRangeWindow({ open, bars }, ladders, { sigma, tf, pip: opts.pip ?? 0, confLevels, confTolFrac, confMode, countFibs: !!conf.countFibs });
     if (lines.length) records.push({ date, open: +open.toFixed(6), realized: { close: +bars[bars.length - 1].close.toFixed(6) }, lines });
   }
   return records;
