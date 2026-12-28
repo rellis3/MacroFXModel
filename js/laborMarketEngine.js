@@ -254,6 +254,31 @@ export function payrollScore(payrollObsMap) {
 // series) and must NOT be re-derived, same trap js/cpiEngine.js's
 // toYoySeries helper guards against. `opts.quarterly` shortens the z-score
 // lookback for quarterly-cadence series (EUR/AUD/NZD's wage series).
+// ── Whole-economy wages from the calendar's own prints (owner yes, 2026-12-28) ─────────────────────────────────────────────────────────────────────────
+// The site review: "wages are not comparable across countries" (the US held total private pay, everyone else OECD MANUFACTURING hourly earnings, months old).
+// Four of them publish a whole-economy headline that the release calendar prints every month or quarter, y/y, and the surprise store keeps each print:
+//   GBP  ONS average weekly earnings, total pay, three-month average on a year earlier
+//   JPY  total cash earnings on a year earlier (Monthly Labour Survey), under the three names the calendars have used
+//   CAD  average hourly wages of permanent employees on a year earlier (Labour Force Survey)
+//   AUD  ABS Wage Price Index on a year earlier, quarterly
+// The euro area is Eurostat's labour cost index (js/core/nationalStats.js). New Zealand and Switzerland have no such print: NZ stays on manufacturing pay.
+// Read with the rule the CPI prints use (js/cpiEngine.js liveCpiSeries: one value a release month, at least seven prints), and only while the newest print is
+// recent (WAGE_MAX_AGE_DAYS), else the series it replaces stands. Wages are reported beside the labour score and never enter it.
+export const LIVE_WAGES = {
+  GBP: { events: [{ country: 'GB', event: 'Average Earnings Index +Bonus' }, { country: 'GB', event: 'Average Earnings Index 3m/y' }], measure: 'ONS average weekly earnings, whole economy, total pay, 3-month y/y (calendar prints)' },
+  JPY: { events: [{ country: 'JP', event: 'Overall Wage Income of Employees' }, { country: 'JP', event: 'Average Cash Earnings' }, { country: 'JP', event: 'Average Cash Earnings y/y' }], measure: 'Japan total cash earnings, whole economy, y/y (calendar prints)' },
+  CAD: { events: [{ country: 'CA', event: 'Avg hourly wages Permanent Employee' }], measure: 'Canada average hourly wages, permanent employees, y/y (calendar prints)' },
+  AUD: { events: [{ country: 'AU', event: 'Wage Price Index y/y' }], measure: 'ABS Wage Price Index, whole economy, y/y, quarterly (calendar prints)', quarterly: true },
+};
+export const WAGE_MAX_AGE_DAYS = { monthly: 100, quarterly: 200 };
+/** series = Map(date -> y/y) from liveCpiSeries. The wages entry for laborMarketScore, or null when there is none or its newest print is too old to stand in. */
+export function liveWages(series, ccy, now = Date.now()) {
+  const cfg = LIVE_WAGES[ccy]; if (!cfg || !series?.size) return null;
+  const last = [...series.keys()].sort().at(-1), cadence = cfg.quarterly ? 'quarterly' : 'monthly';
+  if ((now - Date.parse(`${last}T00:00:00Z`)) / 864e5 > WAGE_MAX_AGE_DAYS[cadence]) return null;
+  return { obs: series, meta: { isIndex: false, ...(cfg.quarterly ? { quarterly: true } : {}), cadence, source: cfg.measure } };
+}
+
 export function wageScore(wageObsMap, opts = {}) {
   const { isIndex = true, quarterly = false } = opts;
   const raw = toSeries(wageObsMap);

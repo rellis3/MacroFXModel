@@ -126,8 +126,8 @@ export const LIVE_CPI = {
  * pre-computed y/y series (isIndex false), or null. One value per release month (the later print wins); a value outside -5..25% is not a
  * CPI y/y and is skipped (a level or an index stored under a near name).
  */
-export function liveCpiSeries(rows = [], ccy) {
-  const cfg = LIVE_CPI[ccy]; if (!cfg) return null;
+export function liveCpiSeries(rows = [], ccy, cfg = LIVE_CPI[ccy]) {   // cfg: another y/y release read the same way (js/laborMarketEngine.js LIVE_WAGES)
+  if (!cfg) return null;
   const want = new Set(cfg.events.map(e => `${e.country}|${e.event.toLowerCase()}`)), byMonth = new Map();
   for (const r of rows ?? []) {
     if (!want.has(`${String(r?.country ?? '').toUpperCase()}|${String(r?.event ?? '').trim().toLowerCase()}`)) continue;

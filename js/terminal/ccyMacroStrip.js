@@ -90,7 +90,8 @@ export function open(ccy, famKey) {
  */
 const CT_ORDER = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'NZD', 'CHF'];
 const ctDay = ms => (Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : null);
-const CT_WAGE_WHOLE = new Set(['USD', 'EUR']);   // US total private pay, the euro area's labour cost index; the rest are manufacturing hourly earnings
+// US total private pay has no source label; every other whole-economy series names its source (Eurostat, the calendar's prints). One with no label, or one that says so, is manufacturing pay.
+const ctWageTag = (c, x) => (c === 'USD' ? null : !x?.source || /manufactur/i.test(x.source) ? 'manufacturing' : null);
 export function countryRows({ st = null, lab = null, mb = null, el = null } = {}) {
   const by = Object.fromEntries((st?.rows ?? []).map(r => [r.ccy, r]));
   const cal = (x, plain) => (x && !x.stopped && Number.isFinite(parseFloat(x.actual)) ? { v: parseFloat(x.actual), date: ctDay(x.ms), tag: plain.test(String(x.event ?? '').trim()) ? null : (x.event ?? null), src: `${x.event ?? 'calendar print'} (calendar print)` } : null);
@@ -104,7 +105,7 @@ export function countryRows({ st = null, lab = null, mb = null, el = null } = {}
       cpi: cal(cell.cpi, /^(final |flash |prelim\w* )?cpi y\/y$/i),
       core: lev(lv.cpiCore, /indirect taxes/.test(lv.cpiCore?.differs ?? '') ? 'also less indirect taxes' : null, 'CPI less food and energy, y/y'),
       unemp: uCal ?? uLab,
-      wages: lev(lv.wageGrowth, CT_WAGE_WHOLE.has(c) ? null : 'manufacturing', c === 'USD' ? 'average hourly earnings, total private, y/y' : 'hourly earnings, manufacturing, y/y'),
+      wages: lev(lv.wageGrowth, ctWageTag(c, lv.wageGrowth), c === 'USD' ? 'average hourly earnings, total private, y/y' : 'hourly earnings, manufacturing, y/y'),
       pmi: cal(pmi, /manufacturing pmi$/i) };      // a survey that is not a manufacturing PMI (Canada's Ivey, Business NZ) is named under its figure
   });
 }
@@ -117,7 +118,7 @@ export function countryTableHtml(inputs, { flag = {} } = {}) {
   return `<div class="card scroll" style="margin-bottom:14px"><div class="ch"><span class="lbl">The eight economies, side by side</span><span class="r muted">same units in every row · the date under each figure is the period or release it belongs to</span></div>
 <table><thead><tr><th>Economy</th><th class="n">GDP<br><span class="muted" style="font-weight:400">% on the quarter, not annualised</span></th><th class="n">Inflation<br><span class="muted" style="font-weight:400">CPI % y/y</span></th><th class="n">Core inflation<br><span class="muted" style="font-weight:400">less food and energy, % y/y</span></th><th class="n">Unemployment<br><span class="muted" style="font-weight:400">%</span></th><th class="n">Wages<br><span class="muted" style="font-weight:400">% y/y</span></th><th class="n">Factory survey<br><span class="muted" style="font-weight:400">PMI, 50 = flat</span></th></tr></thead>
 <tbody>${rows.map(r => `<tr><td><b>${flag[r.ccy] ?? ''} ${esc(r.economy)}</b></td>${td(r.gdp, 2, '%')}${td(r.cpi, 1, '%')}${td(r.core, 1, '%')}${td(r.unemp, 1, '%')}${td(r.wages, 1, '%')}${td(r.pmi, 1, '')}</tr>`).join('')}</tbody></table>
-<p class="muted" style="font-size:12px;margin:8px 0 0">Latest published figures, not forecasts. Hover a figure for its source. GDP is one method for all eight, so the US figure is not the annualised headline (4.3% annualised is about 1.05% on the quarter). A label under a figure means it is not the plain headline measure. Core inflation is all items less food and energy from each statistics office; Japan publishes none we can read, and its headline is already core. Wages are whole-economy pay for the US and the euro area and manufacturing pay elsewhere, so compare their direction, not their level. The surprise-against-consensus view of the same releases is the board below.</p></div>`;
+<p class="muted" style="font-size:12px;margin:8px 0 0">Latest published figures, not forecasts. Hover a figure for its source. GDP is one method for all eight, so the US figure is not the annualised headline (4.3% annualised is about 1.05% on the quarter). A label under a figure means it is not the plain headline measure. Core inflation is all items less food and energy from each statistics office; Japan publishes none we can read, and its headline is already core. Wages are each economy’s whole-economy headline where it publishes one (hover for which); a figure tagged manufacturing is factory pay only, so compare its direction, not its level. The surprise-against-consensus view of the same releases is the board below.</p></div>`;
 }
 
 globalThis.ccyMacro = { stripHtml, miniHtml, rowParts, ribbonSvg, scorecardHtml, plainRuling, pairFit, countryTableHtml };   // the Currencies card's wording and fit rules ride along (js/terminal/ccyCardCore.js)

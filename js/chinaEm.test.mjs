@@ -42,3 +42,17 @@ test('a source that did not answer leaves a dash and is named; nothing held at a
   assert.match(h, /Did not answer: OECD key indicators/); assert.match(h, /193bp/); assert.match(h, /a balance, not a PMI|the OECD file did not answer/);
   assert.equal(buildChinaEm({ now }).ok, false); assert.equal(chinaEmHtml(buildChinaEm({ now })), '');
 });
+
+test('BIS consumer prices fill an economy whose OECD series ended; a current OECD figure is kept', async () => {
+  const { bisCpiSeries } = await import('./chinaEm.js');
+  const H = 'STRUCTURE,STRUCTURE_ID,ACTION,FREQ:Frequency,REF_AREA:Reference area,UNIT_MEASURE:Unit of measure,TIME_PERIOD:Time period or range,OBS_VALUE:Observation Value,UNIT_MULT:Unit Multiplier';
+  const row = (a, n, unit, p, v) => `dataflow,BIS:WS_LONG_CPI(1.0): Consumer prices statistics,I,M: Monthly,${a}: ${n},"${unit}",${p},${v},0: Units,,,`;
+  const Y = '771: Year-on-year changes, in per cent', I = '628: Index, 2010 = 100';
+  const csv = [H, row('MX', 'Mexico', Y, '2026-10', 3.75), row('MX', 'Mexico', Y, '2026-11', 3.877458), row('MX', 'Mexico', I, '2026-11', 201.8), row('BR', 'Brazil', Y, '2026-11', 9.99),
+    'dataflow,BIS:WS_LONG_CPI(1.0): Consumer prices statistics,I,A: Annual,MX: Mexico,"' + Y + '",2025,4.1,0: Units', row('MX', 'Mexico', Y, '2014-12', 4)].join('\n');
+  const bis = bisCpiSeries(csv);
+  assert.deepEqual(bis.MX, [{ date: '2026-10-01', value: 3.75 }, { date: '2026-11-01', value: 3.877458 }], 'monthly year-on-year rows only, from 2015');
+  const by = Object.fromEntries(buildChinaEm({ cpiCsv, bisCpi: bis, wr, em, now }).em.rows.map(r => [r.id, r]));
+  assert.deepEqual([by.MX.cpi.value, by.MX.cpi.source, by.MX.real, by.MX.cpiEnded], [3.88, 'BIS', 2.37, undefined]);
+  assert.deepEqual([by.BR.cpi.value, by.BR.cpi.source], [4.82, undefined], 'the OECD figure stands while it is current');
+});

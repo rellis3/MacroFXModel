@@ -197,7 +197,7 @@ import { backtestBasket as _trendBacktestBasket, robustness as _trendRobustness,
 import { blendStreams as _blendStreams } from './js/streamBlend.js';
 import { runGauntlet as _runStrategyGauntlet, GAUNTLET_SPECS as _GAUNTLET_SPECS, SIGNALS as _LAB_SIGNALS } from './js/strategyLabEngine.js';
 import { createNationalStats, nationalCcys } from './js/core/nationalStats.js';
-import { fetchLaborData, laborMarketScore, LABOR_UNIVERSE, UNEMPLOYMENT_UNIT_LABEL } from './js/laborMarketEngine.js';
+import { fetchLaborData, laborMarketScore, LABOR_UNIVERSE, UNEMPLOYMENT_UNIT_LABEL, LIVE_WAGES as _LIVE_WAGES, liveWages as _liveWages } from './js/laborMarketEngine.js';
 import { fetchCpiData, cpiScore, CPI_UNIVERSE, LIVE_CPI, liveCpiSeries } from './js/cpiEngine.js';
 import { fetchGdpData, gdpScore, GDP_UNIVERSE } from './js/gdpEngine.js';
 import { fetchIsmData, ismScore, ISM_UNIVERSE } from './js/ismEngine.js';
@@ -339,7 +339,7 @@ import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv 
 import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
 import { worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, bisSeries as _wrSeries, WORLD_RATES_BULK_URL as _WR_BULK, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
-import { buildChinaEm as _cemBuild, OECD_FILES as _CEM_OECD, FRED_SPREADS as _CEM_FRED } from './js/chinaEm.js';
+import { buildChinaEm as _cemBuild, OECD_FILES as _CEM_OECD, FRED_SPREADS as _CEM_FRED, BIS_CPI_BULK_URL as _CEM_BIS_CPI, bisCpiSeries as _cemBisCpi } from './js/chinaEm.js';
 import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
 import { updateHist as _osHist, skewBoard as _osBoard } from './js/optionsSkew.js';
@@ -9219,11 +9219,12 @@ async function _buildChinaEm() {
   const errors = {}, q = 'startPeriod=2015-01&dimensionAtObservation=AllDimensions&format=csvfile', o = { timeoutMs: 90_000, headers: { 'User-Agent': 'stats-reader/1.0' }, maxAgeMs: 30 * 60e3 };
   const get = async (name, fn) => { try { return await fn(); } catch (e) { errors[name] = String(e.message).slice(0, 200); return null; } };
   const own = async path => { const r = await _dpFetchFeed({ path, timeoutMs: 60_000 }); if (!r.json?.ok) throw new Error(r.error ?? r.json?.error ?? 'no answer'); return r.json; };
-  const [keiCsv, cpiCsv, corp, hy, wr, em] = await Promise.all([
+  const [keiCsv, cpiCsv, corp, hy, wr, em, bisCpi] = await Promise.all([
     get('OECD key indicators', () => _osFetch(_osUrls.oecd(_CEM_OECD.kei, q), o)), get('OECD prices', () => _osFetch(_osUrls.oecd(_CEM_OECD.cpi, q), o)),
     get('EM corporate spread', () => _fredCsv(_CEM_FRED.corp.id)), get('EM high-yield spread', () => _fredCsv(_CEM_FRED.hy.id)),
-    get('policy rates', () => own('world-rates')), get('EM currencies', () => own('em-gauges'))]);
-  return { ..._cemBuild({ keiCsv, cpiCsv, corp, hy, wr, em, errors, now: Date.now() }), generatedAt: new Date().toISOString() };
+    get('policy rates', () => own('world-rates')), get('EM currencies', () => own('em-gauges')),
+    get('BIS consumer prices', async () => _cemBisCpi(_zipReadEntry(await _osFetch(_CEM_BIS_CPI, { as: 'buffer', timeoutMs: 90_000, label: 'BIS bulk HTTP' }), /\.csv$/i).data.toString('utf8')))]);
+  return { ..._cemBuild({ keiCsv, cpiCsv, bisCpi, corp, hy, wr, em, errors, now: Date.now() }), generatedAt: new Date().toISOString() };
 }
 app.get('/api/china-em', async (req, res) => {
   try {
@@ -15802,9 +15803,13 @@ async function _buildLaborMarketScores() {
   const fredKey = process.env.FRED_KEY;
   if (!fredKey) throw new Error('FRED_KEY not configured');
   const byCcy = {}, availability = {};
+  let stored = []; try { stored = await _readSurpriseStore(); } catch (e) { console.warn('[labor] surprise store:', e.message); }
   await Promise.all(Object.keys(LABOR_UNIVERSE).map(async ccy => {
     try {
-      const { data, availability: avail, universe } = await fetchLaborData(ccy, fredKey, undefined, { nat: await _natStats('labor', ccy) });
+      const { data, availability: avail, universe: uni0 } = await fetchLaborData(ccy, fredKey, undefined, { nat: await _natStats('labor', ccy) });
+      // whole-economy wages from the calendar's prints where a country publishes them (js/laborMarketEngine.js LIVE_WAGES, 2026-12-28): reported, never scored into strength
+      const lw = _liveWages(liveCpiSeries(stored, ccy, _LIVE_WAGES[ccy]), ccy), universe = lw ? { ...uni0, wages: { ...lw.meta, replaces: uni0.wages?.series ?? null } } : uni0;
+      if (lw) { data.wages = lw.obs; avail.push({ factor: 'wages', series: lw.meta.source, n: lw.obs.size }); }
       byCcy[ccy] = laborMarketScore(data, universe);
       availability[ccy] = avail;
     } catch (e) {
