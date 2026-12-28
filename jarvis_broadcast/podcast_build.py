@@ -34,16 +34,30 @@ import podcast_core as pc  # noqa: E402
 from broadcast_core import loudnorm_measured  # noqa: E402
 try:
     import podcast_vv  # noqa: E402
+    import podcast_cb  # noqa: E402
     LOAD_ERROR = None
 except ImportError as _e:   # 22 and 23 Dec 2026: numpy was not in this Python, so three shows died on this line with no log line and no message
-    podcast_vv, LOAD_ERROR = None, f'{_e} (install jarvis_broadcast/requirements.txt into this Python: {sys.executable})'
+    podcast_vv, podcast_cb, LOAD_ERROR = None, None, f'{_e} (install jarvis_broadcast/requirements.txt into this Python: {sys.executable})'
 
 BASE = os.environ.get('JARVIS_SITE', 'https://macrofxmodel-production.up.railway.app')
 OUT = HERE / 'out'
-TTS_DIR = HERE / 'tts'   # VibeVoice on Modal (podcast_vv); its own venv lives here on the laptop
+TTS_DIR = Path(os.environ.get('HELIX_TTS_DIR') or HERE / 'tts')   # HELIX_TTS_DIR: a test build from the repo against the laptop's tts venv. Chatterbox (podcast_cb) and VibeVoice (podcast_vv) on Modal; their client venv lives here on the laptop
 # the free (Edge) voices are two: HOST (a man) and ANALYST (a woman). The four-host scripts map onto them when VibeVoice is not used.
 EDGE_SEAT = {'SOPHIE': 'ANALYST', 'HANNAH': 'ANALYST', 'TOM': 'HOST', 'GRAHAM': 'HOST', 'GUEST': 'HOST'}
 WAIT_LIMIT_S = 90 * 60
+
+
+def voice_engine(env, cb_ready: bool, vv_ready: bool) -> str:
+    """Which voices an episode is made with: 'chatterbox', 'vibevoice', 'edge', or 'hold' (make nothing, send a failure note).
+    Owner, 2026-12-22: Chatterbox for ALL podcasts. Owner, 2026-12-28: never publish on VibeVoice or Edge in its place; when
+    Chatterbox cannot run, the episode is HELD and the owner told. VibeVoice and Edge stay only as deliberate choices by hand
+    (HELIX_PODCAST_ENGINE=vibevoice|edge, or the older HELIX_PODCAST_EDGE=1). plans/OWNER_DECISIONS.md."""
+    want = 'edge' if env.get('HELIX_PODCAST_EDGE') else str(env.get('HELIX_PODCAST_ENGINE') or 'chatterbox').strip().lower()
+    if want == 'edge':
+        return 'edge'
+    if want == 'vibevoice':
+        return 'vibevoice' if vv_ready else 'hold'
+    return 'chatterbox' if cb_ready else 'hold'
 
 
 def log(msg: str) -> None:
@@ -305,18 +319,25 @@ def main(argv=None) -> int:
             info = helix_notify.podcast_voice_info(a.base, log=log)
             provider = pc.voice_provider(info, sum(len(s['text']) for s in segs))
             log(f"script: {len(segs)} lines, {j.get('words')} words, model {'used' if (j.get('model') or {}).get('used') else 'not used (' + str((j.get('model') or {}).get('reason')) + ')'}, gate {'ok' if (j.get('gate') or {}).get('ok') else 'FAILED'}")
-            # the four-voice cast on VibeVoice (Modal GPU) when set up; on any failure, this episode falls back to the free voices (no retry: paid)
+            # the engine (voice_engine): Chatterbox for every show since the owner's decision of 22 Dec 2026. A failure to voice HOLDS the
+            # episode (the outer except sends the failure note); it is never published on other voices instead (owner, 28 Dec 2026).
+            eng = voice_engine(os.environ, podcast_cb.ready(TTS_DIR), podcast_vv.ready(TTS_DIR))
+            log(f'voices: {eng}')
             clips, mix_segs, cast = None, segs, None
-            # ON for every podcast since 9 Dec 2026 (owner: "all podcasts take the same approach" as the gold episode): VibeVoice, then the Whisper
-            # transcript check with one re-voice (podcast_vv.render). HELIX_PODCAST_EDGE=1 forces the free voices.
-            if podcast_vv.ready(TTS_DIR) and not os.environ.get('HELIX_PODCAST_EDGE'):
+            if eng == 'hold':
+                raise RuntimeError('HELD, not published: Chatterbox is not set up on this laptop (tts/.venv modal, tts/chatterbox_modal.py, ~/.modal.toml)')
+            if eng == 'chatterbox':
                 try:
-                    clips, mix_segs = podcast_vv.render(segs, work, TTS_DIR, log=log)
-                    cast = podcast_vv.hosts(segs)
+                    clips, mix_segs, cbq = podcast_cb.render(segs, work, TTS_DIR, log=log)
                 except Exception as e:
-                    log(f'VibeVoice failed, using the free voices for this episode: {e}')
-                    clips, mix_segs = None, segs
-            if clips is None:
+                    raise RuntimeError(f'HELD, not published: Chatterbox could not voice the episode ({e})') from e
+                cast = podcast_vv.hosts(segs)
+                if cbq.get('still'):
+                    log(f"note: chapters still not exactly as written after the re-voice (kept on Chatterbox): {', '.join(cbq['still'])}")
+            elif eng == 'vibevoice':
+                clips, mix_segs = podcast_vv.render(segs, work, TTS_DIR, log=log)   # chosen by hand; a failure holds the episode too
+                cast = podcast_vv.hosts(segs)
+            if clips is None:       # 'edge': only when chosen by hand
                 segs = [{**g, 'speaker': EDGE_SEAT.get(str(g.get('speaker', '')).upper(), g.get('speaker'))} for g in segs]
                 clips = render_lines(a.base, segs, work, provider, reuse=reuse)
             segs = mix_segs

@@ -4,3 +4,4 @@ google-api-python-client>=2.100
 google-auth-oauthlib>=1.1
 google-auth>=2.23
 numpy>=2.0
+num2words>=0.5   # podcast_speak: numbers and dates as words for Chatterbox (2026-12-22)

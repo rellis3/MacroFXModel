@@ -48,6 +48,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install numpy pandas pyarrow scipy
+      - run: pip install numpy pandas pyarrow scipy num2words
       - name: Run forge, roe and jarvis_broadcast Python tests
         run: python scripts/run_py_tests.py

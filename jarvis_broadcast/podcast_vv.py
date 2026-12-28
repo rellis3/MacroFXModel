@@ -6,7 +6,7 @@ The Modal client lives in its own venv (JarvisBroadcast/tts/.venv), never in the
 
 The cast (owner-approved line-up, 2026-12-08), English voices from the VCTK corpus (CC BY 4.0, consented):
   SOPHIE host, TOM quant, HANNAH macro, GRAHAM sceptic; the older two-voice scripts map HOST -> SOPHIE, ANALYST -> TOM.
-A failure here is never retried (paid service): the builder falls back to the free voices for that episode.
+NOT THE DEFAULT since 2026-12-22 (owner: Chatterbox for all podcasts, podcast_cb.py); used only with HELIX_PODCAST_ENGINE=vibevoice, and a failure holds the episode.
 
 THE TRANSCRIPT CHECK (owner, 2026-12-09: every podcast goes the way the gold episode did). VibeVoice sometimes ad-libs (8 Dec: a swear word) or
 garbles a phrase. After voicing, Whisper large-v3 (tts/whisper_modal.py, Modal) transcribes each chapter and check() compares it with the script.
