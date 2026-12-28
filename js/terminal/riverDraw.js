@@ -53,13 +53,15 @@ export function closePercentile(closeQ, y) {
   return Math.min(100, 95 + 5 * (y - closeQ[4]) / ((closeQ[4] - closeQ[0]) || 1));
 }
 
+// the river's last bar can sit a few minutes before the 22:00 London close, which left "0.3 hours of the London session are left" on screen all evening (site review 2026-12-28)
+const sessionOver = (d, now) => { if (!d?.date) return false; const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(now)).map(x => [x.type, x.value])), today = `${p.year}-${p.month}-${p.day}`; return d.date < today || (d.date === today && +p.hour >= 22); };
 /** Words for the picture (no direction; the touch shares carry the "being scored" caveat in the UI, not here). */
-export function riverWords(d, asOf = null) {
+export function riverWords(d, asOf = null, now = Date.now()) {
   if (!d?.ok) return null;
   const name = d.inst, closeLo = d.close?.[0], closeHi = d.close?.[4];
   const hrs = Math.round((SLOTS - d.k) * SLOT_MIN / 60 * 10) / 10;
   if (d.lastSession && !asOf) asOf = `07:00 on ${d.date}`;
-  const left = asOf ? `As the river stood at ${asOf}, with ${hrs} hours of the session to go.` : d.k >= SLOTS ? 'The session is over.' : `${hrs} hours of the London session are left.`;
+  const left = asOf ? `As the river stood at ${asOf}, with ${hrs} hours of the session to go.` : d.k >= SLOTS || sessionOver(d, now) ? 'The session is over.' : `${hrs} hours of the London session are left.`;
   const weekend = d.lastSession ? 'Markets are closed: this is the last session, replayed. ' : '';
   const band = fin(closeLo) && fin(closeHi) ? ` Nine in ten of the ${d.library?.used ?? 'past'} sessions like today would finish ${name} between ${fmtPrice(closeLo, d.price)} and ${fmtPrice(closeHi, d.price)}.` : '';
   return `${weekend}${left}${band} It says how far, never which way.`;

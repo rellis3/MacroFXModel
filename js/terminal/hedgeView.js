@@ -51,7 +51,9 @@ export function carryOf(id, side, cv) {
   return fin(b) && fin(q) ? side * (b - q) : null;
 }
 /** The FX leg(s) of `id` with no policy rate in /api/carry-vol (CNH, ZAR: the desk reads eight central banks). */
-export const carryMissing = (id, cv) => (cv?.rates && /^[A-Z]{6}$/.test(id) ? [id.slice(0, 3), id.slice(3)].filter(c => !fin(cv.rates[c])) : []);
+// six letters is not always a pair: Silver and Copper have no currency legs and so no carry line (site review 2026-12-28: "no SIL/VER rate")
+const NOT_PAIR = new Set(['SILVER', 'COPPER', 'NATGAS']);
+export const carryMissing = (id, cv) => (cv?.rates && /^[A-Z]{6}$/.test(id) && !NOT_PAIR.has(id) ? [id.slice(0, 3), id.slice(3)].filter(c => !fin(cv.rates[c])) : []);
 const carryTxt = (c, id, cv) => (H.carryFail && /^[A-Z]{6}$/.test(id) ? `<span class="muted" data-load-failed="carry">${esc(H.carryFail)}</span>` : fin(c) ? `<span class="${c >= 0 ? 'ct-earn' : 'ct-pay'}" title="policy-rate gap, per year, before costs">${c >= 0 ? 'earns' : 'pays'} ${Math.abs(c).toFixed(2)}%/yr</span>`
   : carryMissing(id, cv).length ? `<span class="muted" title="no policy rate for ${esc(carryMissing(id, cv).join(', '))} in the carry feed">carry: no ${esc(carryMissing(id, cv).join('/'))} rate</span>` : '');
 

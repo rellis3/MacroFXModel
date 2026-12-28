@@ -9,7 +9,9 @@ export const pct = (v, dp = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}
 export const cls = v => (!fin(v) || +v === 0 ? '' : v > 0 ? 'up' : 'dn');
 export const WIN_LABEL = { '1d': '1D', '1w': '1W', '1m': '1M', '3m': '3M', ytd: 'YTD' };
 export const dayLabel = iso => (iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '–');
-const pairLabel = n => (/^[A-Z]{6}$/.test(n) ? `${n.slice(0, 3)}/${n.slice(3)}` : n === 'GOLD' ? 'Gold' : n === 'SILVER' ? 'Silver' : n);
+// a six-letter name is not always a currency pair (site review 2026-12-28: Silver was drawn as SIL/VER)
+const WORDS = { GOLD: 'Gold', SILVER: 'Silver', COPPER: 'Copper', NATGAS: 'Natural gas' };
+const pairLabel = n => WORDS[n] ?? (/^[A-Z]{6}$/.test(n) ? `${n.slice(0, 3)}/${n.slice(3)}` : n);
 export const GROUPS = [['all', 'All'], ['major', 'USD majors'], ['cross', 'Crosses'], ['metal', 'Metals']];
 
 /** Rows sorted by { key, dir } (key: 'name' or a window or 'pos52'); missing values sink to the bottom whichever way. */
