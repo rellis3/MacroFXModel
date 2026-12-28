@@ -207,3 +207,14 @@ test('country table: core inflation and wages come from the core levels, each ta
   assert.match(h, /Core inflation/); assert.match(h, /Wages/); assert.match(h, /manufacturing · Jun 26/); assert.match(h, /Q3 26/);
   assert.equal(countryRows({ st }).find(r => r.ccy === 'USD').core, null, 'without the levels feed the columns are dashes');
 });
+
+test('country table: where the calendar prints another measure and the core holds the office\'s all-items figure, the office\'s figure is the headline (Japan)', async () => {
+  const { countryRows } = await import('./ccyMacroStrip.js');
+  const st = { rows: [{ ccy: 'JPY', economy: 'Japan' }, { ccy: 'AUD', economy: 'Australia' }] };
+  const mb = { cells: { JPY: { cpi: { event: 'National Core CPI', actual: '2.6%', ms: Date.UTC(2026, 11, 17) } }, AUD: { cpi: { event: 'Monthly CPI Indicator', actual: '4.9%', ms: Date.UTC(2026, 10, 25) } } } };
+  const el = { ccys: { JPY: { cpiHeadline: { value: 2.6, date: '2026-11-01', cadence: 'monthly', source: 'CPI all items, Japan, y/y (Statistics Bureau, e-Stat)' } }, AUD: { cpiHeadline: { value: 4.9, date: '2026-11-25', source: 'ABS monthly CPI indicator y/y (calendar prints)' } } } };
+  const by = Object.fromEntries(countryRows({ st, mb, el }).map(r => [r.ccy, r]));
+  assert.deepEqual([by.JPY.cpi.v, by.JPY.cpi.tag, by.JPY.cpi.date], [2.6, null, '2026-11-01']); assert.match(by.JPY.cpi.src, /e-Stat/);
+  assert.equal(by.AUD.cpi.tag, 'Monthly CPI Indicator', 'a calendar print that IS the level the core holds stays as printed, with its name');
+  assert.equal(countryRows({ st, mb }).find(r => r.ccy === 'JPY').cpi.tag, 'National Core CPI');
+});

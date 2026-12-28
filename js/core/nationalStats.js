@@ -167,6 +167,12 @@ export const SPECS = {
   // reported beside the headline and never enters the inflation score (js/cpiEngine.js). Japan (2026-12-28, the owner's e-Stat application ID): the Statistics
   // Bureau's own table, item 0168 "all items, less food (less alcoholic beverages) and energy", the measure that matches the others; not Japan's own two
   // cores (less fresh food, 0161; less fresh food and energy, 0178), which keep processed food in.
+  // Japan's HEADLINE is the same table's all-items figure (owner yes, 2026-12-28). Until then it was the calendar's "National Core CPI" print (less fresh food):
+  // a core measure beside seven all-items ones, and 0.1 below the Bureau's own figure in each of the four months checked (Aug to Nov 2026: 1.7 / 2.1 / 2.2 / 2.6
+  // against 1.8 / 2.2 / 2.3 / 2.7). All items is also what the Bank of Japan's 2% target is set on. The calendar print still fills the releases board's
+  // "printed against expected" cell, and stands in here if e-Stat cannot be read (server.js _buildCpiScores, js/cpiEngine.js LIVE_CPI).
+  'cpi.JPY.headline': { cadence: M, isIndex: false, replaces: null, differs: 'all items; before 2026-12-28 this row was the calendar’s national core print (less fresh food)',
+    sources: [{ src: 'estat', id: '0003427113', params: 'cdTab=3&cdCat01=0001&cdArea=00000', label: 'CPI all items, Japan, y/y (Statistics Bureau, e-Stat)' }] },
   'cpi.JPY.core': { cadence: M, isIndex: false, replaces: null, sources: [{ src: 'estat', id: '0003427113', params: 'cdTab=3&cdCat01=0168&cdArea=00000', label: 'CPI less food and energy, Japan, y/y (Statistics Bureau, e-Stat)' }] },
   'cpi.EUR.core': { cadence: M, isIndex: false, replaces: null, sources: [{ src: 'eurostat', id: 'prc_hicp_minr', params: 'geo=EA&coicop18=TOT_X_NRG_FOOD&unit=RCH_A', label: 'Eurostat HICP less energy, food, alcohol and tobacco, euro area, y/y' }] },
   'cpi.CHF.core': { cadence: M, isIndex: false, replaces: null, sources: [{ src: 'eurostat', id: 'prc_hicp_minr', params: 'geo=CH&coicop18=TOT_X_NRG_FOOD&unit=RCH_A', label: 'Eurostat HICP less energy, food, alcohol and tobacco, Switzerland, y/y' }] },
