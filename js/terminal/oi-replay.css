@@ -31,6 +31,8 @@
 .or-grid.nodock { grid-template-columns: minmax(0, 1fr) 12px 0 30px; }
 /* the tab uses the whole window, not the page's 1440px column (owner 2026-12-23: a bigger chart) */
 @media (min-width: 1101px) { #oireplay { width: calc(100vw - 56px); margin-left: calc(50% - 50vw + 28px); } }
+/* site review 2026-12-28: below 1560px the page keeps a 76px column clear on the right for the round buttons, which pushed this full-width tab 30px off the left edge (the toolbar read "ARKET") and under those buttons on the right */
+@media (min-width: 1101px) and (max-width: 1559px) { #oireplay { width: calc(100vw - 112px); margin-left: calc(50% - 50vw + 58px); } }
 .or-main { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .or-wrap { position: relative; isolation: isolate; height: clamp(440px, calc(100vh - 210px), 1200px); background: var(--bg1); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
 .or-chart { position: absolute; inset: 0; z-index: 0; }
