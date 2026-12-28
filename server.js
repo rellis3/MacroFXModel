@@ -98,7 +98,7 @@ import { buildAudit as faBuildAudit, newAlarms as faNewAlarms, alarmMessage as f
 import { historyRows as faHistoryRows, summariseHistory as faSummariseHistory, clampWindow as faClampWindow, parseCalendar as faParseCalendar, eventTagger as faEventTagger, ivSourceFor as faIvSourceFor, IV_FRED as FA_IV_FRED, HISTORY_SETS as FA_HISTORY_SETS, HISTORY_LABEL as FA_HISTORY_LABEL } from './js/forecastAuditHistory.js';
 import { londonParts as _lrLondonParts }                              from './js/intradayRange.js';
 import { sessionState as _sjSession }                                 from './js/intradayRange.js';
-import { detectTouches as sjDetect, scoreTouch as sjScore, yieldEvents as sjYieldEvents, formatDigest as sjDigest, formatYield as sjYieldText, MAIN as SJ_MAIN } from './js/signalJournal.js';
+import { detectTouches as sjDetect, scoreTouch as sjScore, yieldEvents as sjYieldEvents, formatDigest as sjDigest, formatYield as sjYieldText, MAIN as SJ_MAIN, YS_ENTRY as SJ_YS_ENTRY, YS_EXIT as SJ_YS_EXIT, YS_MAX_HOLD as SJ_YS_MAX_HOLD } from './js/signalJournal.js';
 import { stopAndSize as sjStopAndSize }                               from './js/howMuch.js';
 import { directionFromZ as sjDirFromZ }                               from './js/yieldSpreadCore.js';
 import { impliedDayMove }                                             from './js/ivMetrics.js';
@@ -34768,7 +34768,8 @@ async function _sjTick() {
             await _sjSend(sjYieldText(e, _sjFmt, stop));
           } else {
             const p = e.pos, ret = (p.dir === 'LONG' ? 1 : -1) * (e.price - p.entry) / p.entry;
-            J.closed.push({ label: e.label, dir: p.dir, entry: p.entry, entryDate: p.entryDate, exit: e.price, exitDate: now.date, reason: e.reason, ret });
+            J.closed.push({ label: e.label, dir: p.dir, entry: p.entry, entryDate: p.entryDate, exit: e.price, exitDate: now.date, reason: e.reason, ret,
+              entryAt: p.entryAt ?? null, exitAt: Date.now(), entryZ: p.z ?? null, exitZ: e.z, stop: p.stop ?? null });
             delete J.positions[e.label];
             await _sjSend(sjYieldText(e, _sjFmt));
           }
@@ -34827,6 +34828,7 @@ app.get('/api/signal-journal', async (_req, res) => {
     res.json({ ok: true, started: J.started ?? null,
                today: last ? { date: last, touches: J.days[last].touches ?? [], scored: !!J.days[last].scored, hasLines: !!J.days[last].lines } : null,
                positions: J.positions ?? {}, closed: (J.closed ?? []).slice(-50),
+               rules: { entry: SJ_YS_ENTRY, exit: SJ_YS_EXIT, maxHold: SJ_YS_MAX_HOLD },
                calibration: { reach: cal(scored, x => x.odds?.reach, x => x.outcome?.reached), final: cal(scored, x => x.odds?.final, x => x.outcome?.final),
                               verdictAfter: { touches: 100, sessions: 20 } },
                yieldBook: { trades: closedRet.length, meanPct: closedRet.length ? +(closedRet.reduce((a, b) => a + b, 0) / closedRet.length * 100).toFixed(3) : null,
