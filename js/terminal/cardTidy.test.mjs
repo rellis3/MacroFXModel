@@ -74,6 +74,12 @@ test('status strip, then and now, details', () => {
   assert.match(t, /\+0\.90u from the open · up p50 hit · near the high of the day&#39;s range · range used 79% of the forecast median day \(high-low\) · core risk neutral, equities −1\.15u today/);
   assert.doesNotMatch(t, /tilt/, 'the bias engine\'s hourly tilt is off the screens (2026-12-22)');
   assert.doesNotMatch(t, /Call now/, 'an unchanged card has no "call now" row');
+  // the Pair page asks for the block in two parts (2026-12-28): the nearest levels on their own, and every other row; together they are the whole block
+  const o2 = { card, m: mm, against: ['x'], tape, risk, rows: mergedLevels(card, m) }, lv = thenNowHtml({ ...o2, part: 'levels' }), cl = thenNowHtml({ ...o2, part: 'call' });
+  assert.match(lv, /Next levels/); assert.doesNotMatch(lv, /Morning|Since/);
+  assert.match(cl, /Morning/); assert.match(cl, /Since/); assert.doesNotMatch(cl, /Next levels/);
+  assert.equal((t.match(/ct-tn-row/g) ?? []).length, (lv.match(/ct-tn-row/g) ?? []).length + (cl.match(/ct-tn-row/g) ?? []).length, 'no row is lost between the two parts');
+  assert.equal(thenNowHtml({ card: null, m: null, part: 'levels' }), '');
   // a card a session update changed: the morning as written, then the call now (owner 2026-11-29: the current card is the call)
   const u = thenNowHtml({ card: { ...card, rating: 'FLAT', size: 0, update: { label: 'London open update', was: 'SHORT', why: 'New fact contradicts the short. More.' } }, m: null, rows: [] });
   assert.match(u, /Morning<\/span><span class=""><b>short<\/b>/);

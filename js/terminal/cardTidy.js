@@ -162,6 +162,11 @@ export function thenNowHtml(o) {
   const plan = planLevels(c, m?.last);
   const change = [nl.above ? `above: ${lvl(nl.above)}` : '', nl.below ? `below: ${lvl(nl.below)}` : ''].filter(Boolean);
   const row = (k, v, cls = '') => `<div class="ct-tn-row"><span class="lbl">${k}</span><span class="${cls}">${v}</span></div>`;
+  // The Pair page leads with the market and folds the call (owner yes, 2026-12-28), so it asks for the block in two parts:
+  // 'levels' is the nearest level each side on its own (the price, the move and the range are already on the strip above it), 'call' is every other row.
+  const nextRow = change.length ? row('Next levels', E(change.join(' · '))) : '';
+  if (o.part === 'levels') return nextRow ? `<div class="ct-tn">${nextRow}</div>` : '';
+  const tail = o.part === 'call' ? '' : nextRow;
   // c is the current card (book + session updates, js/terminal/callOfRecord.js): a changed card shows the morning as written, then the call now
   const u = c?.update;
   // the kept bias system's card: the call with its read and evidence grade, then the desk's text as commentary; no conviction, no size, no plan
@@ -170,12 +175,12 @@ ${row('Desk commentary', c.commentary ? `${E(tidyText(firstSentence(c.explains))
 ${c.wouldChange ? row('Would change it', E(tidyText(firstSentence(c.wouldChange)))) : ''}
 ${o.change ? `<div class="ct-tn-chg">${o.change}</div>` : ''}
 ${m ? row('Since', E(since.join(' · ')), o.against?.length ? 'gold' : '') : ''}
-${change.length ? row('Next levels', E(change.join(' · '))) : ''}</div>`;
+${tail}</div>`;
   return `<div class="ct-tn">${c ? row('Morning', `<b>${E(WORD[u ? u.was : c.rating] ?? (u ? u.was : c.rating) ?? 'no call')}</b>${c.conviction ? `, ${E(c.conviction)} conviction` : ''}: ${E(tidyText(firstSentence(c.why)))}`) : row('Morning', '<span class="muted">no desk card for this market today</span>')}
 ${u ? row('Call now', `<b>${E(WORD[c.rating] ?? c.rating)}</b>${c.conviction && DIRN[c.rating] ? `, ${E(c.conviction)} conviction` : ''} <span class="muted">(${E(u.label ?? 'session update')}): ${E(tidyText(firstSentence(u.why)))}</span>`, 'gold') : ''}
 ${o.change ? `<div class="ct-tn-chg">${o.change}</div>` : ''}
 ${m ? row('Since', E(since.join(' · ')), o.against?.length ? 'gold' : '') : ''}
-${change.length ? row('Next levels', E(change.join(' · '))) : ''}
+${tail}
 ${fin(plan.invalid) && c ? row('Plan out', planOut(px(plan.invalid), tidyText(c.plan?.invalidation ?? c.invalidation ?? '')), 'muted') : ''}</div>`;
 }
 

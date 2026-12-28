@@ -570,6 +570,18 @@ function pairPlanFold(n, c) {
     + `<div class="sfc" data-surface="panel.asset.size"><div class="muted" style="margin-top:8px;font-size:12px">size ${c.size ?? '–'}${c.sizeBeforeCap && c.sizeBeforeCap !== c.size ? ` (from ${c.sizeBeforeCap}, capped by ${h((c.cappedBy ?? []).join(', '))})` : ''}</div></div>`;
   return globalThis.biasLead?.foldHtml(body, { hint: 'the plan as written: entry, invalidation, timing, size and its live state' }) ?? body;
 }
+// The Pair page leads with the market: price, the nearest levels, the chart and the ladder (owner yes, 2026-12-28). The call is one line under them,
+// open on a click (the choice is remembered): its read, reasons, the desk commentary with what would change it (once), the reasoning, the drivers, the plan.
+// Nothing left the page: the three short rows that repeated the call, the commentary's first sentence and "would change it" are the lines no longer drawn.
+const PAIR_CALL_LS = 'desk.pair.call.v1', PAIR_LEAD = ['rates', 'opt'];
+function pairCallFold(n, c) {
+  // a card with no desk commentary has nowhere else to say what would change it, and an older card carries its morning rows: both keep the call rows
+  const rows = c.call && c.commentary ? '' : `<div data-lv-thennow="${h(n)}" data-part="call">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '', part: 'call' })}</div>`;
+  return `<details class="acall" id="tt-p-call"${lsGet(PAIR_CALL_LS) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${rateChipC(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${readHtml(c)}${keptScoreHtml(c)}</div>
+${callLinesHtml(c, true)}${commentaryHtml(c, true)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
+${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.tidyText(c.why))}</p>`)}${whatDrivesHtml(n)}${pairPlanFold(n, c)}</details>`;
+}
 async function renderPair() {
   const root = el('pair'); if (!root) return;
   await ready();
@@ -583,14 +595,13 @@ async function renderPair() {
 <div data-lv-pstrip="${h(n)}"></div>
 <div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c ? gradeChip(c) : ''}</span></div>
 <h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
-${c ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it.">The call</span>${rateChipC(c)}${readHtml(c)}${globalThis.deskUpdChip?.(n) ?? ''}${keptScoreHtml(c)}</div>
-${callLinesHtml(c, true)}${impactLineHtml(D.impact?.[n], { full: true })}${commentaryHtml(c, true)}
-<div data-lv-thennow="${h(n)}">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '' })}</div>${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}` : '<div class="muted">There is no card for this market today.</div>'}
+<div data-lv-thennow="${h(n)}" data-part="levels"></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
 <div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>
 ${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
-${c ? `${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.tidyText(c.why))}</p>`)}${whatDrivesHtml(n)}${pairPlanFold(n, c)}` : ''}
-<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and today's forecast lines (open, up and down p50 / p75 / p90); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p></div>
+<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and today's forecast lines (open, up and down p50 / p75 / p90); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p>
+${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
+${deep ? `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
 <div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
 ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
@@ -622,6 +633,8 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
   pairChart(n, c);
   const mine = () => T.pair === n;
   if (!deep) loadCards(n, c, legs, PAIR_ORDER);
+  else loadCards(n, c, legs, PAIR_LEAD);   // what is priced and where the option levels sit stay on the page; the other reference cards are one click away
+  const fold = el('tt-p-call'); if (fold) fold.addEventListener('toggle', () => lsSet(PAIR_CALL_LS, fold.open ? 'open' : 'shut'));
   // the last 24 h of high-impact surprises for this market's own currencies (js/terminal/surpriseRollup.js); no print, no card
   getJson('/api/release-surprises?n=300').then(r => {
     const b = mine() && el('tt-p-sp'); if (!b || !r?.ok || !legs) return;

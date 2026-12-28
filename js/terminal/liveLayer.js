@@ -310,7 +310,7 @@ export function patch(doc = document) {
   });
   doc.querySelectorAll('[data-lv-thennow]').forEach(el => {
     const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
-    set(el, CT.thenNowHtml({ card: c, m, against: againstCall(card?.rating, m), tape: LIVE?.tape, risk: LIVE?.risk, rows: CT.mergedLevels(c, m), change: globalThis.deskViewChangeHtml?.(card) ?? '' }));
+    set(el, CT.thenNowHtml({ card: c, m, against: againstCall(card?.rating, m), tape: LIVE?.tape, risk: LIVE?.risk, rows: CT.mergedLevels(c, m), change: globalThis.deskViewChangeHtml?.(card) ?? '', part: el.dataset.part || undefined }));
   });
   doc.querySelectorAll('[data-lv-ladder]').forEach(el => {
     const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
