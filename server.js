@@ -9240,7 +9240,7 @@ app.get('/api/china-em', async (req, res) => {
 // Each is cached (series refresh slowly) and goes two ways: the Desk Terminal and the Desk Pack.
 const _mb = {};
 async function _mbCached(key, hours, build) {
-  const c = _mb[key]; if (c?.data && Date.now() - c.at < hours * 3600e3) return c.data;
+  const c = _mb[key]; if (c?.data && Date.now() - c.at < (c.data.partial === true ? 0.25 : hours) * 3600e3) return c.data;
   try { const data = await build(); _mb[key] = { at: Date.now(), data }; return data; }
   catch (e) { if (c?.data) return { ...c.data, warning: e.message }; throw e; }
 }
@@ -9559,6 +9559,7 @@ const _totBoardBuild = async () => {
 };
 _mbRoute('/api/tot-board', 'totboard', 12, _totBoardBuild);
 // GET /api/fci-board: financial conditions for the US, the euro area, the UK and Japan (js/financialConditionsCore.js). Cached 6 h.
+let _fciBisLast = null;   // { at, by }: the last good BIS effective-exchange-rate pull of this process
 const _fciBoardBuild = async () => {   // named (2026-12-07): the macro-regime core reads it in process
   const FCI = await import('./js/financialConditionsCore.js'), errors = {}, series = {};
   const safe = async (k, f) => { try { const v = await f(); if (v) series[k] = v; } catch (e) { errors[k] = e.message; } };
@@ -9572,7 +9573,11 @@ const _fciBoardBuild = async () => {   // named (2026-12-07): the macro-regime c
     (async () => { try { jgb = await _yfJgb(); } catch (e) { errors.JGB = e.message; } })(),
     safe('BIS', async () => {
       const start = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString().slice(0, 10);
-      const by = FCI.parseBisEerDaily(await _gbText(_osUrls.bis('WS_EER', 'D.N.B.US+XM+GB+JP', `startPeriod=${start}&format=csv`), 90_000));
+      // The BIS answers 503 for hours at a time (site review 2026-12-28: the FX column read "did not load" on all four regions, and each region's index was quietly
+      // averaged over one part fewer). The last good pull of this process stands in, named as such; the board's own one-week staleness rule still drops an old copy.
+      let by;
+      try { by = FCI.parseBisEerDaily(await _gbText(_osUrls.bis('WS_EER', 'D.N.B.US+XM+GB+JP', `startPeriod=${start}&format=csv`), 90_000)); if (Object.keys(by).length) _fciBisLast = { at: Date.now(), by }; }
+      catch (e) { if (!_fciBisLast) throw e; by = _fciBisLast.by; errors.BIS = `${e.message}; showing the pull of ${new Date(_fciBisLast.at).toISOString().slice(0, 16).replace('T', ' ')} UTC`; }
       for (const [k, v] of Object.entries(by)) series[k] = v;
       return null;
     }),
@@ -9586,7 +9591,8 @@ const _fciBoardBuild = async () => {   // named (2026-12-07): the macro-regime c
   const from = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString().slice(0, 10);
   for (const k of Object.keys(series)) series[k] = (series[k] ?? []).filter(p => p.date >= from);
   const board = FCI.fciBoard(series, { errors });
-  return { ok: board.regions.some(r => r.ok), fetchedAt: new Date().toISOString(), ...board };
+  // a board built while a source was down is kept for 15 minutes, not 6 hours, so it mends itself when the source comes back
+  return { ok: board.regions.some(r => r.ok), fetchedAt: new Date().toISOString(), partial: Object.keys(errors).length > 0, ...board };
 };
 _mbRoute('/api/fci-board', 'fciboard', 6, _fciBoardBuild);
 // GET /api/taylor-board: a Taylor rule per bank against its policy rate and the futures 12 months out (js/taylorRuleCore.js). KV and memory
@@ -25677,10 +25683,20 @@ async function _stockBondCorr() {
 // 5- and 20-session change, and a short history for a sparkline. Not a risk flag
 // (it does not vote on the CALM/CAUTION/RISK_OFF level), so adding it changes no
 // existing read. Cached with the risk-flags payload.
+// ONE MOVE (site review 2026-12-28): the risk state, the Fear complex, the Wider-market tile and Insight each made their own Yahoo pull on their own cache, so the
+// same evening read 89.68, 82.73, 89.68 and 89.64. All four now read this one series: the last 400 days of FINISHED daily closes, held 30 minutes. A bar dated
+// today is left out until New York has closed (17:00), the same rule the VIX flag follows ('Cboe close <date>'): an unfinished bar is a different number every minute.
+let _moveMemo = { at: 0, pts: null };
+const _nyNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, hour: +p.hour }; };
+async function _moveDaily() {
+  if (_moveMemo.pts && Date.now() - _moveMemo.at < 30 * 60e3) return _moveMemo.pts;
+  const m = await fetchYahooOHLC('^MOVE', Math.floor(Date.now() / 1000) - 400 * 86400), ny = _nyNow();
+  const pts = [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([date, v]) => ({ date, value: +v.close.toFixed(2) })).filter(p => Number.isFinite(p.value) && (p.date < ny.date || (p.date === ny.date && ny.hour >= 17)));
+  if (pts.length >= 30) _moveMemo = { at: Date.now(), pts };
+  return _moveMemo.pts ?? pts;
+}
 async function _moveIndex() {
-  const toUnix = Math.floor(Date.now() / 1000);
-  const m = await fetchYahooOHLC('^MOVE', toUnix - 400 * 86400);
-  const pts = [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([date, v]) => ({ date, value: +v.close.toFixed(2) }));
+  const pts = await _moveDaily();
   if (pts.length < 30) return null;
   const vals = pts.map(p => p.value), last = vals[vals.length - 1];
   const yr = vals.slice(-252);
@@ -26343,7 +26359,7 @@ async function _refreshDrillBundleRun() {
       catch (e) { console.warn('[drill]', k, e.message); }
     }
     for (const [k, t] of Object.entries(_YAHOO_EQ)) {
-      try { const d = await _yahooDaily(t); raw[k] = new Map(d.filter(o => o.date >= since).map(o => [o.date, o.value])); }
+      try { const d = k === 'move' ? await _moveDaily() : await _yahooDaily(t); raw[k] = new Map(d.filter(o => o.date >= since).map(o => [o.date, o.value])); }   // move: the one shared series (_moveDaily)
       catch (e) { console.warn('[drill]', k, e.message); }
     }
     for (const [k, t] of Object.entries(_YAHOO_STOCK)) {
@@ -39743,7 +39759,8 @@ const _stateRoutes = createStateRoutes({ kv, port: PORT, fetchD1: _btFetchD1, re
   deepFred: key => _deepFredSeries(key),
   fredKeyless: async key => { const id = _FREDHISTORY_SERIES[key]; if (!id || _isBoeSeries(id)) return null; return _fredCsv(id); },   // public CSV, archived as it is read
   yahooDaily: ticker => _fetchYahooDaily(ticker, 500),
-  history: () => _historySources(),   // arrow: _historySources is declared further down (TDZ)
+  // arrow: _historySources is declared further down (TDZ). MOVE's newest closes come from the one shared series (_moveDaily), so the Fear complex ends on the same close as the risk state
+  history: async () => { const h = await _historySources(), mv = await _moveDaily().catch(() => null); if (!mv?.length || !h?.series?.MOVE) return h; const { mergeByDate } = await import('./js/marketHistory.js'); const ny = _nyNow(); return { ...h, series: { ...h.series, MOVE: mergeByDate(h.series.MOVE, mv).filter(p => p.date < ny.date || (p.date === ny.date && ny.hour >= 17)) } }; },
   liquidity: () => _stateLiquidityRaw(),
   // Dealer gamma on the ETF and index option chains (Cboe delayed quotes, the parser and ladder the OI page uses for
   // the four indices). QQQ carries ~3x NDX's gamma, so a CME/index-only read misses most of it. Cached 6 h.
