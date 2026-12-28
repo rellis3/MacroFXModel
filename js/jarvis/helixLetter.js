@@ -33,6 +33,7 @@ import { chainPeriod } from './chainMap.js';
 import { sinceLast } from './helixLetterLead.js';
 import { correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
 import { pushOk } from './helixBroadcast.js';
+import { oneSnapshot } from './helixLetterSnapshot.js';
 
 const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_TTL = 10 * 60_000;
 const NOINDEX = 'noindex, nofollow, noarchive';
@@ -235,6 +236,9 @@ export async function mount(app, deps) {
       const e = { ...req.body, id: v.id };
       // the one consistency check on the programme's own words (the video script and the paper are the same scene texts)
       if (DAILY(e)) await coreCheck(e, `Helix Letter ${v.id} (and its video script)`);
+      // one price snapshot per edition (js/jarvis/helixLetterSnapshot.js, 2026-12-28): the story and the sections were written minutes before the board was read, so the
+      // same session move stood at two or three values in one issue. The written figures are brought to the edition's own board; what changed is kept on the issue.
+      if (DAILY(e)) { try { const snap = oneSnapshot(e); e.consistency = { ...(e.consistency ?? {}), snapshot: { changed: snap.changed, changes: snap.changes.slice(0, 40) } }; if (snap.changed) console.log(`[helix-letter] ${v.id}: ${snap.changed} session-move figure(s) brought to the edition's own board`); } catch (err) { console.warn('[helix-letter] one snapshot:', err.message); } }
       await r2.putJSON(`helix/letter/${v.id}.json`, e);
       const idx = (await readForWrite(r2, INDEX_KEY)) ?? { editions: [] };
       const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
