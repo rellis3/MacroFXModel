@@ -9576,10 +9576,10 @@ const _fciBoardBuild = async () => {   // named (2026-12-07): the macro-regime c
       // The BIS answers 503 for hours at a time (site review 2026-12-28: the FX column read "did not load" on all four regions, and each region's index was quietly
       // averaged over one part fewer). The last good pull of this process stands in, named as such; the board's own one-week staleness rule still drops an old copy.
       let by;
-      // the API first; then the BIS bulk file (another BIS server, the same series); then this process's last good pull
+      // the API first; then the BIS bulk file (another BIS server, the same series); then this process's last good pull. The bulk file is the FLAT one (one row per day): the column-layout file the fair-value board reads has no readable daily rows
       try { by = FCI.parseBisEerDaily(await _gbText(_osUrls.bis('WS_EER', 'D.N.B.US+XM+GB+JP', `startPeriod=${start}&format=csv`), 90_000)); if (Object.keys(by).length) _fciBisLast = { at: Date.now(), by }; }
       catch (e) {
-        try { by = FCI.parseBisEerDailyBulk(_zipReadEntry(await _osFetch(_GB_EER_BULK, { as: 'buffer', timeoutMs: 120_000, label: 'BIS bulk HTTP' }), /\.csv$/i).data, { from: start }); if (!Object.keys(by).length) throw new Error('no daily rows in the bulk file'); _fciBisLast = { at: Date.now(), by }; notes.BIS = `the BIS API was down (${e.message}); read from the BIS bulk file instead`; }
+        try { by = FCI.parseBisEerDailyBulk(_zipReadEntry(await _osFetch('https://data.bis.org/static/bulk/WS_EER_csv_flat.zip', { as: 'buffer', timeoutMs: 120_000, label: 'BIS bulk HTTP' }), /\.csv$/i).data, { from: start }); if (!Object.keys(by).length) throw new Error('no daily rows in the bulk file'); _fciBisLast = { at: Date.now(), by }; notes.BIS = `the BIS API was down (${e.message}); read from the BIS bulk file instead`; }
         catch (e2) { if (!_fciBisLast) throw new Error(`${e.message}; bulk file: ${e2.message}`); by = _fciBisLast.by; errors.BIS = `${e.message}; showing the pull of ${new Date(_fciBisLast.at).toISOString().slice(0, 16).replace('T', ' ')} UTC`; }
       }
       for (const [k, v] of Object.entries(by)) series[k] = v;
