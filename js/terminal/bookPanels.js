@@ -23,6 +23,8 @@ const S = { view: (() => { try { return localStorage.getItem('deskTerminalFlowVi
 const once = (k, f) => (S.cache[k] ??= f().then(r => { if (!r || r.ok === false) setTimeout(() => { delete S.cache[k]; }, 60_000); return r; }));
 const bookKey = () => callsKey(cards());
 const riskRead = () => once(`risk|${bookKey()}`, () => getJson('/api/desk-risk?book=published'));
+// the effective-bets figure the site calls its headline: the 500-day factor model (/api/book-risk), the one Record > Analytics prints
+const factorRead = () => once(`bkr|${bookKey()}`, () => getJson('/api/book-risk?book=published'));
 const scenRead = () => once(`scen|${bookKey()}`, () => getJson('/api/scenarios?full=1&book=published'));
 const ccyView = () => D?.ccy ?? D?.run?.head?.book?.currencies ?? {};   // the currency read the Currencies tab shows
 const cards = () => D?.cards ?? D?.run?.head?.book?.instruments ?? {};   // the current cards (book + session updates, js/terminal/callOfRecord.js): one call per market
@@ -35,17 +37,17 @@ const onKey = (x, go) => { x.onclick = e => { e.preventDefault?.(); go(); }; x.o
 // ── Overview: book intelligence ──
 async function drawBookIntel(el) {
   if (!el || !D?.run?.head?.ok || globalThis.deskSurfaceOn?.('panel.ov.bookintel') === false) return;   // the module-ready call below is not gated by the page: a viewer's book data is withheld, so the panel must never be built for them
-  const draw = (risk, scen) => {
+  const draw = (risk, scen, factor = null) => {
     const m = scen?.ok ? scenarioMatrix(scen, cards(), { groups: BV.concentration(cards(), risk?.ok ? risk : null) }) : null;
-    const x = bookIntel({ run: D.run, cards: cards(), risk, matrix: m });
+    const x = bookIntel({ run: D.run, cards: cards(), risk, matrix: m, factor });
     el.innerHTML = `<div class="card bi"><div class="ch"><span class="lbl">Book intelligence</span><span class="r muted">${h(EQUAL_SIZE)} · descriptive, not a forecast</span></div>
 <div class="bi-tiles">${x.tiles.map(t => `<div class="bi-tile"><div class="lbl">${h(t.k)}</div><div class="v ${h(t.tone)}">${h(t.v)}</div><div class="s">${h(t.s)}</div></div>`).join('')}</div>
 <ul class="bi-list">${x.bullets.map(b => `<li>${h(b)}</li>`).join('')}</ul>
 <div class="tt-note">Written by template from the published calls, their daily correlations and the scenario engine. Card-σ: one call at size 1 moving one usual day (one daily σ). No model call.</div></div>`;
   };
   if (!el.innerHTML) draw(null, null);
-  const [risk, scen] = await Promise.all([riskRead(), scenRead()]);
-  if (el.isConnected) draw(risk, scen);
+  const [risk, scen, factor] = await Promise.all([riskRead(), scenRead(), factorRead()]);
+  if (el.isConnected) draw(risk, scen, factor);
 }
 
 // ── Overview: what the published calls add up to, and what could go wrong with them ──

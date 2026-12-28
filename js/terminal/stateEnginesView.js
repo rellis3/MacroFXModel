@@ -25,7 +25,7 @@ const SB = {
   'no-link': ['No clear link', 'the daily moves of shares and bonds were not clearly linked'],
 };
 export function stockBondRow(sb) {
-  const q = 'Growth fear or inflation fear';
+  const q = 'Shares against bonds, 20 days';   // a market pattern, not the macro regime word (site review 2026-12-28)
   if (!sb?.held || !SB[sb.state]) return { id: 'stock-bond', q, off: sb?.why ?? 'not served yet' };
   const [word, why] = SB[sb.state], L = sb.lasts, moves = fin(sb.stocksPct) && fin(sb.bondsPct) ? `Shares ${sg(sb.stocksPct)}, long US bonds ${sg(sb.bondsPct)} over 20 days: ` : '';
   return { id: 'stock-bond', q, word, say: cap(`${moves}${why}.`), asOf: sb.asOf,

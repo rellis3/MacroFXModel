@@ -28,7 +28,7 @@ const list = xs => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')
  * ctx: { run, cards (the calls on screen; default the run's own), risk (the /api/desk-risk body, optional), matrix (scenarioMatrix, optional) }.
  * Returns { tiles: [{ k, v, s, tone }], bullets: [string], facts } (facts: the numbers, for tests).
  */
-export function bookIntel({ run, cards: shown = null, risk = null, matrix = null }) {
+export function bookIntel({ run, cards: shown = null, risk = null, matrix = null, factor = null }) {
   const book = run?.head?.book ?? {}, cards = shown ?? book.instruments ?? {}, ccyView = book.currencies && Object.keys(book.currencies).length ? book.currencies : run?.debate?.currency?.view?.currencies ?? {};
   const live = liveCards(cards), isFx = n => /^fx_/.test(groupOf(n) ?? ''), fx = live.filter(([n]) => isFx(n)).length, pub = live.some(([, c]) => c.call);
   const tone = book.global?.tone ?? run?.debate?.global?.view?.tone ?? null, core = !!book.global?.toneFrom && book.global.toneFrom !== 'desk', conv = core ? null : run?.debate?.global?.view?.conviction ?? null;   // the desk's conviction was about its own ruling, not about the core's word
@@ -39,7 +39,10 @@ export function bookIntel({ run, cards: shown = null, risk = null, matrix = null
   const tally = viewTally(viewCheck(cards, ccyView));
   const worst = worstRow(matrix);
   const worstCards = worst ? Object.entries(worst.cells).filter(([, v]) => Number.isFinite(v) && v < 0).sort((a, b) => a[1] - b[1]).slice(0, 3).map(([n]) => n) : [];
-  const eb = risk?.ok ? { bets: risk.effectiveBets, of: risk.cards, days: risk.days } : null;
+  // ONE effective-bets figure (site review 2026-12-28: 4.73 here, 3.55 "the headline figure" on Analytics): the factor model's when it has loaded; the short-window
+  // figure from the daily correlations only until then, and it says which it is
+  const fb = factor?.ok && Number.isFinite(factor.concentration?.effectiveBets) ? { bets: factor.concentration.effectiveBets, of: factor.cards, days: factor.days } : null;
+  const eb = fb ?? (risk?.ok ? { bets: risk.effectiveBets, of: risk.cards, days: risk.days, short: true } : null);
   const cut = top ? (book.exposure?.cuts ?? []).find(c => c.ccy === top.key) : null;
   // for the published calls only a currency that a currency-pair call sits on can run against the currency read: gold is priced in dollars, it is not a dollar view
   const vsView = exposureAgainstView(pub ? Object.fromEntries(rows.filter(r => r.cards.some(c => isFx(c.name))).map(r => [r.key, r.net])) : book.exposure?.after ?? null, ccyView);
@@ -51,7 +54,7 @@ export function bookIntel({ run, cards: shown = null, risk = null, matrix = null
   const tiles = [
     { k: core ? 'Risk state' : 'Global call', v: toneTxt(tone), s: core ? 'the core risk state' : conv ? `${conv} conviction · the Head's ruling` : "the Head's ruling", tone: /off/i.test(tone ?? '') ? 'dn' : /on/i.test(tone ?? '') ? 'up' : '' },
     { k: 'Largest net currency', v: top ? `${sideTxt(top.net, top.key)} ${n2(Math.abs(top.net))}` : '–', s: top ? `${top.cards.length} call${top.cards.length === 1 ? '' : 's'} · one unit per call${priced(top)}${cap && !pub ? ` · cap ±${cap}` : ''}` : pub ? 'no call on a currency' : 'no FX lean', tone: '' },
-    { k: 'Effective bets', v: eb ? `${n2(eb.bets)} of ${eb.of}` : '–', s: eb ? `independent bets · ${eb.days} sessions' correlations` : (risk?.error ?? risk?.reason ?? 'risk read not loaded'), tone: '' },
+    { k: 'Effective bets', v: eb ? `${n2(eb.bets)} of ${eb.of}` : '–', s: eb ? `independent bets · ${eb.short ? `short-window variant, ${eb.days} sessions' correlations` : `the ${eb.days}-day factor model, as on Analytics`}` : (risk?.error ?? risk?.reason ?? 'risk read not loaded'), tone: '' },
     { k: 'Largest scenario loss', v: worst ? `${sgn(worst.total)} card-σ` : '–', s: worst ? `${worst.label}${worst.totalPct != null ? ` · ${sgn(worst.totalPct)}% of the book's gross size` : ''} · 1 card-σ = one size-1 ${callW} moving one usual day (one daily σ)` : matrix ? 'no listed scenario loses' : 'scenarios not loaded', tone: worst ? 'dn' : '' },
     { k: 'Against currency view', v: tally.judged ? `${tally.against.length} of ${tally.judged}` : '–', s: tally.judged ? `FX cards with a direction · ${tally.agree} agree with their currencies' biases${noViewTxt ? ` · ${noViewTxt}` : ''}` : pub && !fx ? 'none of the calls is on a currency pair' : 'no FX card with a ruling on its legs', tone: tally.against.length ? 'gold' : '' },
   ];
