@@ -1,0 +1,243 @@
+{
+ "id": "yield-gap-shock-bidask",
+ "verdict": "underpowered",
+ "ranAt": "2026-12-28T19:38:00Z",
+ "seed": 20261228,
+ "B": 2000,
+ "prereg": "forge/YIELD_GAP_SHOCK_BIDASK_PREREG.md",
+ "preregCommit": "0a541317d",
+ "branch": "main (laptop)",
+ "cells": [
+  {
+   "name": "F5-h3 honest bid/ask fill, 2016-11 to 2026-08",
+   "n": 5326,
+   "days": 1384,
+   "est": 0.03433932982863329,
+   "lo": -0.03447388923823174,
+   "hi": 0.10383203126190799,
+   "mde": 0.09878994321438551,
+   "p": 0.1675,
+   "bar": 0,
+   "verdict": "underpowered"
+  }
+ ],
+ "perCall": {
+  "honest": 0.0046,
+  "note": "audit 2026-12-28: the headline is the mean of daily books (prereg section 3); per call the honest net is +0.0046. Days with one call average +0.164, days with five or more -0.004"
+ },
+ "audit": {
+  "date": "2026-12-28",
+  "overall": "numbers and verdict reproduce exactly; three disclosures",
+  "items": [
+   "Yahoo daily opens are 00:00 UTC, i.e. 01:00 London in summer: scale of sig only, about 0.001 on gross",
+   "the A1 screen removed 5 real moves of 6 calls: unscreened 0.0329 vs 0.0343",
+   "breakdowns (byYear, byPair, bySide) are per call and do not reconcile with the day-weighted net",
+   "all financing rates used are modelled, none observed"
+  ]
+ },
+ "study": "yield-gap-shock-bidask",
+ "window": [
+  "2016-11-01",
+  "2026-08-22"
+ ],
+ "rule": {
+  "input": "F5",
+  "h": 3,
+  "q": 1.5
+ },
+ "dropped": {
+  "calls": 5410,
+  "noBar": 78,
+  "noBar07": 82,
+  "noFinancing": 0
+ },
+ "screenedCalls": 6,
+ "gates": {
+  "ciLow": false,
+  "placebo": true,
+  "bothHalves": false,
+  "control": true
+ },
+ "mde": 0.09878994321438551,
+ "honest": {
+  "calls": 5326,
+  "days": 1384,
+  "net": 0.03433932982863329,
+  "hit": 0.49286518963574916,
+  "netCI": [
+   -0.03447388923823174,
+   0.10383203126190799
+  ],
+  "pOneSided": 0.1675
+ },
+ "honestUnscreened": {
+  "calls": 5332,
+  "days": 1384,
+  "net": 0.032885785116167805,
+  "hit": 0.49287321830457614,
+  "netCI": [
+   -0.0353049002483399,
+   0.09741215842906073
+  ],
+  "pOneSided": 0.176
+ },
+ "optimistic": {
+  "calls": 5326,
+  "days": 1384,
+  "net": 0.05787636085575019,
+  "hit": 0.5005632745024409,
+  "netCI": [
+   -0.012001217312099658,
+   0.12303486337583386
+  ],
+  "pOneSided": 0.056
+ },
+ "withFinancing": {
+  "calls": 5326,
+  "days": 1384,
+  "net": 0.017519246911039666,
+  "hit": 0.48798347728126173,
+  "netCI": [
+   -0.047979714616495535,
+   0.08671104447526563
+  ],
+  "pOneSided": 0.2875
+ },
+ "mirror": {
+  "calls": 5326,
+  "days": 1384,
+  "net": -0.13355921797695988,
+  "hit": 0.46845662786331205,
+  "netCI": [
+   -0.2014991592740292,
+   -0.06419139966664908
+  ],
+  "pOneSided": 1
+ },
+ "oandaMidGross": {
+  "calls": 5326,
+  "days": 1384,
+  "net": 0.08429305500038328,
+  "hit": 0.511828764551258
+ },
+ "yahooGross": {
+  "calls": 5326,
+  "days": 1384,
+  "net": 0.08326912179028445,
+  "hit": 0.5101389410439354
+ },
+ "entry07honest": {
+  "calls": 5312,
+  "days": 1382,
+  "net": 0.023727731151544924,
+  "hit": 0.4907756024096386,
+  "netCI": [
+   -0.04033252181988912,
+   0.09268787711321486
+  ],
+  "pOneSided": 0.2465
+ },
+ "placebo": {
+  "mean": -0.04917026730323733,
+  "p95": -0.01761923541296324,
+  "pctOfHonest": 1
+ },
+ "halves": {
+  "h1": {
+   "calls": 2334,
+   "days": 652,
+   "net": -0.015273169576174328,
+   "hit": 0.4781491002570694
+  },
+  "h2": {
+   "calls": 2992,
+   "days": 732,
+   "net": 0.07852969815094826,
+   "hit": 0.5043449197860963
+  }
+ },
+ "parentSplit": {
+  "2016-22": {
+   "calls": 3979,
+   "days": 929,
+   "net": 0.005204466006579387,
+   "hit": 0.4983664237245539,
+   "netCI": [
+    -0.07365920413125372,
+    0.08227786359683208
+   ],
+   "pOneSided": 0.4465
+  },
+  "2023-26": {
+   "calls": 1341,
+   "days": 452,
+   "net": 0.09967992568950582,
+   "hit": 0.4780014914243102,
+   "netCI": [
+    -0.02907701884499967,
+    0.21868089322839743
+   ],
+   "pOneSided": 0.058
+  }
+ },
+ "cost": {
+  "meanSigmaSqrtH": 0.050500495106280026,
+  "medianSigmaSqrtH": 0.04434757865519018,
+  "roundTripDailySigmaMean": 0.08746942333146045,
+  "roundTripDailySigmaMedian": 0.07681225942344645,
+  "p90": 0.14475350838986,
+  "parentFlat": 0.03,
+  "financingMean": -0.016375804214533142,
+  "byWeekday": {
+   "0": 0.0912,
+   "1": 0.0868,
+   "2": 0.0923,
+   "3": 0.0857,
+   "4": 0.0815
+  }
+ },
+ "byYear": {
+  "2016": -0.156,
+  "2017": 0.002,
+  "2018": -0.009,
+  "2019": -0.065,
+  "2020": -0.12,
+  "2021": 0.072,
+  "2022": 0.058,
+  "2023": 0.2,
+  "2024": -0.051,
+  "2025": 0.048,
+  "2026": -0.144
+ },
+ "byPair": {
+  "AUDCAD": -0.274,
+  "AUDUSD": -0.121,
+  "GBPCAD": -0.114,
+  "EURGBP": -0.113,
+  "GBPAUD": -0.073,
+  "EURJPY": -0.032,
+  "EURAUD": -0.02,
+  "EURCAD": -0.005,
+  "GBPUSD": 0.028,
+  "AUDJPY": 0.078,
+  "CADJPY": 0.08,
+  "GBPJPY": 0.092,
+  "USDJPY": 0.142,
+  "EURUSD": 0.144,
+  "USDCAD": 0.205
+ },
+ "bySide": {
+  "short": -0.004,
+  "long": 0.013
+ },
+ "control": {
+  "parentOOSnet": 0.1312539536620007,
+  "banked": 0.131,
+  "withinTol": true,
+  "calls": 1348,
+  "corrOandaMidYahoo": 0.9962859856652023,
+  "corrOk": true,
+  "pass": true
+ },
+ "verdictWord": "UNDERPOWERED"
+}
