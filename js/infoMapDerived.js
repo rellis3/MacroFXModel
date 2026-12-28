@@ -32,11 +32,14 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
+     "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/surpriseHoloCore.js"
     ],
     "today": [
@@ -91,12 +94,14 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/calendarDrillsCore.js",
      "js/terminal/ccyMacroStrip.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
      "js/terminal/mapLayers.js",
      "js/terminal/newsView.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/surpriseHoloCore.js"
     ],
     "today": [
@@ -158,12 +163,14 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/calendarDrillsCore.js",
      "js/terminal/ccyMacroStrip.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
      "js/terminal/mapLayers.js",
      "js/terminal/newsView.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/surpriseHoloCore.js"
     ],
     "today": [
@@ -219,10 +226,12 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/surpriseHoloCore.js"
     ],
     "today": [
@@ -268,11 +277,13 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
      "js/terminal/mapLayers.js",
      "js/terminal/newsView.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/surpriseHoloCore.js"
     ],
     "today": [
@@ -318,11 +329,13 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/surpriseHoloCore.js"
     ],
     "today": [
@@ -371,11 +384,13 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/ccyCardCore.js",
      "js/terminal/ccyMacroStrip.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/surpriseHoloCore.js"
     ],
     "today": [
@@ -423,11 +438,13 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyMacroStrip.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/economiesView.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEngines.js",
      "js/terminal/macroEnginesCore.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/surpriseHoloCore.js"
     ],
     "today": [
@@ -583,7 +600,7 @@ export const DERIVED = {
     {
      "file": "state.html",
      "exists": true,
-     "lastModified": "2026-12-23",
+     "lastModified": "2026-12-27",
      "hub": [
       "live"
      ]
@@ -702,6 +719,7 @@ export const DERIVED = {
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
      "js/terminal/oiReplayView.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/replayViz.js",
      "js/terminal/sinceLast.js",
@@ -741,7 +759,7 @@ export const DERIVED = {
     {
      "file": "state.html",
      "exists": true,
-     "lastModified": "2026-12-23",
+     "lastModified": "2026-12-27",
      "hub": [
       "live"
      ]
@@ -768,9 +786,11 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/ccyMacroStrip.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/regimeBoardView.js",
      "js/terminal/stateEnginesView.js"
     ],
@@ -1293,6 +1313,7 @@ export const DERIVED = {
      "js/terminal/cbSummaryCore.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/dataAge.js",
+     "js/terminal/dataStatusView.js",
      "js/terminal/factorScorecardCore.js",
      "js/terminal/fedPathYieldsView.js",
      "js/terminal/helixFactCheckCore.js",
@@ -1567,6 +1588,7 @@ export const DERIVED = {
      "js/terminal/replayViz.js",
      "js/terminal/spreadsDerived.js",
      "js/terminal/spreadsLibrary.js",
+     "js/terminal/tabGroupsCore.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/worldMonitorCore.js"
     ],
@@ -2274,7 +2296,7 @@ export const DERIVED = {
     {
      "id": "funding-stress",
      "known": true,
-     "verdict": "null"
+     "verdict": "underpowered"
     },
     {
      "id": "repo-stress-range",
@@ -2862,6 +2884,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
+     "js/terminal/plumbingView.js",
      "js/terminal/regimeBoardView.js"
     ],
     "today": [
@@ -3051,7 +3074,7 @@ export const DERIVED = {
     {
      "file": "cot-extremes.html",
      "exists": true,
-     "lastModified": "2026-12-23",
+     "lastModified": "2026-12-27",
      "hub": [
       "macro"
      ]
@@ -4377,7 +4400,7 @@ export const DERIVED = {
     {
      "id": "funding-stress",
      "known": true,
-     "verdict": "null"
+     "verdict": "underpowered"
     },
     {
      "id": "repo-stress-range",
@@ -5806,5 +5829,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 293,
  "packFeeds": 121,
- "generatedAt": "2026-12-27"
+ "generatedAt": "2026-12-28"
 };
