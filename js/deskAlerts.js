@@ -73,7 +73,9 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
       text: `${r.name ?? r.area} leading indicator moved into <b>${r.phase}</b> (${r.cli}, ${r.chg3m > 0 ? '+' : ''}${r.chg3m} over 3 months, ${r.period})` };
   }
   for (const b of Object.values(drift?.banks ?? {})) {
-    if (b.drift == null) continue;
+    // no speech since a newer statement: the bank is back to "in line", so an older hawkish / dovish state is cleared (site review 2026-12-28: BoC and RBA stood as
+    // "more dovish than its statement" from November while the statements board said "no speeches since the statement")
+    if (b.drift == null) { if (b.bank) out[`drift:${b.bank}`] = { state: 'inline', alert: false, data: { drift: null, speeches: 0 }, text: `${b.bank} has had no speeches since its ${b.statement?.date ?? 'last'} statement` }; continue; }
     const st = b.big ? (b.drift > 0 ? 'hawkish' : 'dovish') : 'inline';
     out[`drift:${b.bank}`] = { state: st, alert: st !== 'inline', data: { drift: b.drift, speeches: b.speeches },
       text: st === 'inline' ? `${b.bank} speakers are back close to its last statement (drift ${b.drift > 0 ? '+' : ''}${b.drift})` : `${b.bank} speakers sound <b>${b.label}</b> than its last statement: drift ${b.drift > 0 ? '+' : ''}${b.drift} over ${b.speeches} speech${b.speeches === 1 ? '' : 'es'} (statement ${b.statement?.score ?? '?'} on ${b.statement?.date ?? '?'})${b.latest?.[0] ? `; latest ${b.latest[0].speaker ?? '?'} ${b.latest[0].score}` : ''}` };

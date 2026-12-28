@@ -86,7 +86,11 @@ function computeAll() {
 // ── drawing ──
 const sgn = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`);
 const firstSentence = t => { const m = String(t ?? '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t ?? '')).trim(); };
-const winWord = w => (w === 'live' ? 'since the close' : w === 1 ? 'today' : `over ${w} days`);
+// the one-day window is the last daily print, which is not today at a weekend, on a holiday or before the day's close (site review 2026-12-28: the 24 Dec close read
+// as 'today' on the 28th). LAST_DAY is the session the one-day figures are for (set at each draw from the follow-through check's lead market).
+let LAST_DAY = null;
+const londonToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+const winWord = w => (w === 'live' ? 'since the close' : w === 1 ? (LAST_DAY && LAST_DAY < londonToday() ? `on the last close (${dm(LAST_DAY)})` : 'today') : `over ${w} days`);
 
 const dm = d => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
 function stripHtml(st, win) {
@@ -204,7 +208,7 @@ function patCard(title, sub, verdict, line, chart, why) {
 
 function draw() {
   const root = S.root; if (!root || !S.inputs) return;
-  const A = computeAll(), { idea, win } = A;
+  const A = computeAll(), { idea, win } = A; LAST_DAY = A.ft?.day ?? null;
   if (!Object.values(A.stories.byWin).some(Boolean) && !Object.values(A.links).some(l => l?.length)) { root.innerHTML = `<div class="card"><p class="muted">The chain data did not load, so there is nothing to read.</p></div>`; return; }
   const q8 = A.checks.find(q => q.n === 8);
   const shift = A.stories.shifted ? `<span class="chip gold" title="The story on the shortest window differs from the 20-day story">today's story differs from the month's</span>` : '';

@@ -82,7 +82,7 @@ export function followThrough(vals = {}, win = 1) {
   else if (moved.length >= 2) { verdict = 'followed'; line = `${lead.label} moved ${lead.text} and ${moved.length} of ${others.length} FX and rates markets moved past their noise band with it: the market is treating it as macro.${offTxt}`; }
   else if (moved.length === 1) { verdict = 'partial'; line = `${lead.label} moved ${lead.text}; only ${moved[0].label} followed past its noise band. Half a macro story.${offTxt}`; }
   else { verdict = 'contained'; line = `${lead.label} moved ${lead.text} and no FX or rates market moved past its noise band with it. On the rule of thumb this check comes from (untested here) that reads as positioning rather than a macro story.${offTxt}`; }
-  return { win, rows, lead, moved: moved.length, of: others.length, verdict, line };
+  return { win, rows, lead, moved: moved.length, of: others.length, verdict, line, day: leadDay || null };   // day: the session the one-day figures are for
 }
 
 // ── two clocks (Pattern W): the same market pushed one way today and the other way over the month ──

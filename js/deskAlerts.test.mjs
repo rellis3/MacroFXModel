@@ -19,7 +19,7 @@ t('board payloads become keyed states', () => {
   assert.equal(s['skewslope:JPY'].state, 'event'); assert.equal(s['skewslope:EUR'].state, 'normal');
   assert.equal(s['fair:CH'].state, 'over'); assert.equal(s['fair:JP'].state, 'inside');
   assert.equal(s['cli:USA'].state, 'slowdown');
-  assert.equal(s['drift:Fed'].state, 'hawkish'); assert.equal(s['drift:ECB'], undefined);
+  assert.equal(s['drift:Fed'].state, 'hawkish'); assert.equal(s['drift:ECB'].state, 'inline'); assert.equal(s['drift:ECB'].alert, false);   // no speech since the statement clears an older state (2026-12-28)
 });
 t('carry collapse: a top pair whose ratio halves in five days', () => {
   let h = {};

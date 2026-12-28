@@ -52,7 +52,7 @@ export function sanitizeStore(raw) {
 export const COLUMNS = [
   { id: 'inst', label: 'Market', help: 'Click a row to select it: the Pair page, chart and Replay follow when linked selection is on.', align: 'l' },
   { id: 'last', label: 'Last', help: 'The latest price from the terminal\'s own OANDA bars (mid).', align: 'r' },
-  { id: 'chg', label: '24h', help: 'Change against the close 24 hours before the latest bar. While a market is shut it is the last day of trading.', align: 'r' },
+  { id: 'chg', label: '24h', help: 'Change against the close 24 hours before the latest bar (the price tape at the top shows the move since today\'s open, so the two differ). While a market is shut it is the last day of trading.', align: 'r' },
   { id: 'used', label: 'Range used', help: 'The site\'s one definition (the core, /api/core/range-used): today\'s high minus low since 00:00 London, divided by the forecast\'s fitted median daily high-low range for that market and day (100% = the forecast median day). The same number as the asset cards. While a market is shut: the last finished session. Only for markets the forecast covers.', align: 'r' },
   { id: 'iv', label: 'IV / σ', help: 'The options-implied daily sigma divided by the forecast sigma. Above the band: options price more movement than the lines assume; below: less. How much, not which way. Only the markets with an implied-vol number.', align: 'r' },
   { id: 'call', label: 'The call', help: 'The site\'s one call for this market: the kept bias system (swing book and asset bias), with its evidence grade (validated rule, or untested lean with no measured edge). A dash when there is no card for it. Direction is context only (null in the Evidence Book), never a signal.', align: 'l' },
@@ -75,7 +75,7 @@ export function lastAndChange(bars) {
   const target = b.time - 86400;
   let ref = null;
   for (let i = bars.length - 1; i >= 0; i--) if (bars[i].time <= target) { ref = +bars[i].close; break; }
-  return { last, chgPct: fin(ref) && ref > 0 ? (last / ref - 1) * 100 : null, at: b.time * 1000 };
+  return { last, chgPct: fin(ref) && ref > 0 ? (last / ref - 1) * 100 : null, at: b.time * 1000, forming: !!b.forming };
 }
 
 export function fmtPrice(n) {
@@ -177,7 +177,9 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
       used, usedMode, usedOf: usedMode === 'live' ? { forecastDate: live.forecastDate ?? null, basis: live.basis ?? null, ...(live.line ? { line: live.line } : {}) } : usedMode === 'last' ? { forecastDate: last.date ?? null, basis: 'hl_p50' } : null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
       call: deskCallOf(cards?.[inst]), dist: planDistance(cards?.[inst], lc.last),
       next: ev ? { ...ev, when: inWords(ev.ms, now) } : null,
-      age: ageOf(lc.at ?? b?.asOf, now, closed),
+      // the age of the QUOTE, not of the bar it sits in: a forming hourly bar opened up to an hour ago while its close is the price just read (site review
+      // 2026-12-28: every row said "57m" in amber beside a live price). Forming bar = when the bars were read; a finished bar = when it closed.
+      age: ageOf(lc.forming && b?.asOf ? b.asOf : lc.at != null ? (lc.forming ? lc.at : lc.at + 3600e3) : b?.asOf, now, closed),
       why: { used: used != null ? null : live?.why ?? (ru?.markets || t ? 'no range reading for this market yet' : 'the forecast does not cover this market'), iv: t && !fin(t.ratio) ? 'no implied-vol number for this market' : t ? null : 'no implied-vol number for this market' },
     };
   });

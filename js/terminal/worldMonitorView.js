@@ -34,7 +34,7 @@ export function sourcesHtml(data) {
 export function worldMonitorHtml(data) {
   if (!data?.ok) return `<div class="card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span></div><p class="muted">${esc(data?.error ?? 'The world monitor is not available yet.')}</p></div>`;
   return `<div class="card wm-card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span><span class="r">${sourcesHtml(data)}</span></div>
-<div class="scroll fxp-box"><table class="wm-t"><thead><tr><th>Market</th><th class="n">Level</th><th class="n">1D</th><th class="n">1W</th><th class="n">YTD</th><th class="n" title="z of the 1d move against the past year of 1d moves">z 1D</th><th class="n">As of</th></tr></thead>
+<div class="scroll fxp-box"><table class="wm-t"><thead><tr><th>Market</th><th class="n" title="The last finished daily close, dated in the As of column: not the live price on the tape">Last close</th><th class="n">1D</th><th class="n">1W</th><th class="n">YTD</th><th class="n" title="z of the 1d move against the past year of 1d moves">z 1D</th><th class="n">As of</th></tr></thead>
 ${(data.sections ?? []).map(sectionHtml).join('')}</table></div>
 <p class="muted fxp-foot">${esc(data.note ?? '')}</p></div>`;
 }
