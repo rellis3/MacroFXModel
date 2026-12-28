@@ -104,6 +104,14 @@ test('state document: expire() makes the next read build again, so a newer print
   assert.equal(typeof r.expire, 'function'); r.expire(); assert.equal(r.peek(), null);
 });
 
+test('state document: an expire() that lands while a build is running is honoured (the build read its inputs before the newer print)', async () => {
+  const { createStateRoutes } = await import('../stateRoutes.js');
+  const mk = () => createStateRoutes({ kv: { get: async () => null }, port: 1, fetchD1: async () => [] });
+  const a = mk(), pa = a.get(); await pa; assert.ok(a.peek(), 'a build nobody expired is kept');
+  const b = mk(), pb = b.get(); b.expire(); const doc = await pb;
+  assert.ok(doc, 'the request that started the build still gets its document'); assert.equal(b.peek(), null, 'but it is not kept as fresh');
+});
+
 test('headline words: one word each for credit, liquidity and growth, the other readings listed as named parts; nothing when a source is missing', async () => {
   const { headlineWords, headlineWordsHtml } = await import('./plumbingView.js');
   const { creditCycle } = await import('../statePlaybook.js');

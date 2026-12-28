@@ -40,7 +40,7 @@ export const MAX_GAP_DAYS = 10;
 // `readers` (optional) hand over state the server already holds in memory, so this route never triggers a heavy
 // build: { globalRead, riskFlags, funding, nowcast, oiToday, cotState, volForecast } → value | Promise<value>.
 export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = console, keylessPauseMs = 400 }) {
-  let cache = { at: 0, doc: null }, building = null;
+  let cache = { at: 0, doc: null }, building = null, dirty = false;
   const local = async (p, ms = 15_000) => {
     try { const r = await fetch(`http://127.0.0.1:${port}/api/${p}`, { signal: AbortSignal.timeout(ms) }); return r.ok ? await r.json() : null; }
     catch { return null; }
@@ -189,7 +189,9 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
 
   async function get(force = false) {
     if (!force && cache.doc && Date.now() - cache.at < TTL_MS) return { ...cache.doc, cached: true };
-    if (!building) building = build().then(doc => { cache = { at: Date.now(), doc }; return doc; }).finally(() => { building = null; });
+    // a build that was expired while it ran read its inputs before the newer print landed: its document answers this request but is not kept as fresh
+    // (2026-12-28: the Treasury top-up landed mid-build after a restart and the old yields were then served as current for ten minutes)
+    if (!building) { dirty = false; building = build().then(doc => { cache = { at: dirty ? 0 : Date.now(), doc }; return doc; }).finally(() => { building = null; }); }
     return { ...(await building), cached: false };
   }
 
@@ -207,6 +209,6 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
   /** The last built document if it is under maxAgeMs old, else null. Never builds: the published check reads what the boards were last served. */
   const peek = (maxAgeMs = 30 * 60e3) => (cache.doc && Date.now() - cache.at < maxAgeMs ? cache.doc : null);
   /** A series it reads gained a newer print (server.js _vixTopUp): the next request builds a new document; the one in memory is still served meanwhile by nobody. */
-  const expire = () => { cache = { ...cache, at: 0 }; };
+  const expire = () => { cache = { ...cache, at: 0 }; if (building) dirty = true; };
   return { mount, get, peek, expire };
 }
