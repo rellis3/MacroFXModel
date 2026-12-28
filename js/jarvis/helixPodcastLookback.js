@@ -205,7 +205,7 @@ function checkMeeting(it, c) {
     const m0 = (b?.path?.meetings ?? []).find(m => String(m.date).slice(0, 10) === it.date);
     const fw = it.ccy === 'USD' ? (c.fed?.windows ?? []).find(w => String(w.ref).slice(0, 10) === it.date) : null;
     const same = (x, y) => earNum(x) === earNum(y);
-    const now = fin(it.pricedBp) && m0 && fin(m0.stepBp) ? ` The meeting has not happened yet; futures ${same(Math.abs(m0.stepBp), Math.abs(it.pricedBp)) && (m0.direction === 'cut') === (it.pricedBp < 0) ? 'still' : 'now'} price about ${bp(Math.abs(m0.stepBp))} of ${m0.direction === 'cut' ? 'cutting' : 'hiking'}.`
+    const now = fin(it.pricedBp) && m0 && fin(m0.stepBp) ? ` The meeting has not happened yet; futures ${same(Math.abs(m0.stepBp), Math.abs(it.pricedBp)) && (m0.direction === 'cut') === (it.pricedBp < 0) ? 'still' : 'now'} price ${Math.abs(m0.stepBp) < 2 ? 'almost no change' : `about ${bp(Math.abs(m0.stepBp))} of ${m0.stepBp < 0 ? 'cutting' : 'hiking'}`}.`   // the sign of the step, not the direction word: minus 0.7 is labelled a hold and read "0.7 of hiking" (27 Dec 2026)
       : fin(it.probHike) && fw && fin(fw.hike) ? ` The meeting has not happened yet; options ${same(fw.hike, it.probHike) ? 'still' : 'now'} put about ${earNum(fw.hike)} percent on a higher rate.` : ' The meeting has not happened yet.';
     return res(it, OUTCOME.notYet, `${said}${now} Why it matters: a shift in that pricing between episodes is the market changing its mind before the bank speaks.`);
   }

@@ -289,7 +289,7 @@ export function statFacts(inst, table) {
 // running: the desk reads the same report as crowded AGAINST a falling trend, with a net bet of only 2% of open interest). Says the side, how extreme, the size
 // of the net bet, the 13-week trend and our test's verdict, from /api/cot-state's own fields (js/cotState.js). Never the words long or short (the podcast's lint).
 export function cotSay(name, cv, reportDate) {
-  const when = `In the latest CFTC report, for the week to ${isoDayWords(reportDate)},`;
+  const when = `In the latest CFTC report, for positions on ${isoDayWords(reportDate)},`;
   if (!cv?.crowd) return `${when} speculators' positioning in ${name} is not at an extreme.`;
   const up = cv.crowd > 0, pct = Number.isFinite(+cv.pct) ? Math.round(up ? +cv.pct : 100 - +cv.pct) : null;
   const out = [`${when} speculators are positioned for ${name} to go ${up ? 'higher' : 'lower'}${pct != null ? `, more one-sided than in ${pct} percent of past reports` : ''}.`];

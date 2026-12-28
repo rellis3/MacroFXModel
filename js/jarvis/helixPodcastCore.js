@@ -154,7 +154,7 @@ export const GLOSSARY = {
   'surprise': { plain: 'how far a data release came in from the consensus forecast, measured against how wrong forecasts usually are', why: 'it separates genuinely unexpected news from noise' },
   'front end': { plain: 'the short end of the yield curve, bonds of about two years or less', why: 'it moves most on what the central bank is expected to do next' },
   'rates path': { plain: 'the sequence of central-bank decisions that futures prices imply, meeting by meeting', why: 'it is the market putting money on what the central bank will do, and a release can shift it in minutes' },
-  'CFTC report': { plain: 'the weekly Commitments of Traders report from the US futures regulator, showing what speculators hold', why: 'it is the one public, regular look at positioning, though it is a few days old when it comes out' },
+  'CFTC report': { plain: 'the Commitments of Traders report from the US futures regulator, out twice a week, showing what speculators hold', why: 'it is the one public, regular look at positioning, though it is a few days old when it comes out' },
   'top of the K': { plain: 'in a K-shaped economy, the upper arm: people who own assets and do well as prices rise, while the lower arm stays flat or falls', why: 'it explains how spending can stay strong while many households struggle' },
   'risk premium': { plain: 'the extra return investors demand for holding something risky rather than something safe', why: 'when fear rises it gets bigger, and prices of risky things fall to pay for it' },
   'geopolitical risk index': { plain: 'a count of how often major newspapers write about wars, terrorism and tensions between countries, built by two Federal Reserve economists', why: 'it turns a vague sense of world tension into a number you can compare over time' },
@@ -183,7 +183,7 @@ export const TEACH = {
   'priced in': { like: 'a sale everyone already knew about: the shop is busy before it opens, so opening day itself changes little' },
   'crowded': { like: 'a packed cinema exit: it tells you how hard it would be to get out if the film turned bad, not whether it will', ask: 'So does crowded mean it is about to turn?' },
   'open interest': { like: 'two numbers answer two questions. How one-sided the speculators are compared with past reports says how unusual their lean is; their net bet as a share of open interest says how big it is. A lean can be unusual and still small', ask: 'So is that a big bet or not?' },
-  'CFTC report': { like: 'a weekly photo of who is sitting on which side of the room, a few days old by the time you see it' },
+  'CFTC report': { like: 'a photo, taken twice a week, of who is sitting on which side of the room, two days old by the time you see it' },
   'momentum': { like: 'assuming a team on a winning streak keeps winning for a few more games', ask: 'What does a momentum system actually do?' },
   'screen': { like: 'a first-round interview: getting through it gets you to the real interview, not the job', ask: 'If it passed the screen, why does it not count?' },
   'out-of-sample': { like: 'marking a student on a new exam paper rather than the practice paper they revised from', ask: 'Why does it matter that the data was new?' },
@@ -624,9 +624,9 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   if (ry && fin(ry.value) && !flash) push('priced', 'real10', `The US ten-year real yield is ${rateNum(ry.value)} percent${fin(ry.chg5dBp) ? `, ${upDown(ry.chg5dBp)} ${bpWords(ry.chg5dBp)} over five sessions` : ''}.`, `/api/real-yields (${clip(ry.source, 30)})`, ry.date ?? null);
   const cot = raw.cot?.ok !== false ? raw.cot : null;
   const crowded = Object.entries(cot?.instruments ?? {}).filter(([, v]) => v && v.crowd).slice(0, 4);
-  if (crowded.length && !flash) push('priced', 'crowd', `In the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}, speculators are crowded in ${crowded.map(([k, v]) => `${PAIR_SAY[k] ?? k}, positioned for it to go ${v.crowd > 0 ? 'higher' : 'lower'}`).join('; ')}. That says who would have to act if they were wrong, not which way price goes.`, '/api/cot-state', cot.reportDate ?? null,
+  if (crowded.length && !flash) push('priced', 'crowd', `In the latest CFTC report, for positions on ${isoDayWords(cot.reportDate)}, speculators are crowded in ${crowded.map(([k, v]) => `${PAIR_SAY[k] ?? k}, positioned for it to go ${v.crowd > 0 ? 'higher' : 'lower'}`).join('; ')}. That says who would have to act if they were wrong, not which way price goes.`, '/api/cot-state', cot.reportDate ?? null,
     { kind: 'crowding', markets: crowded.map(([k, v]) => ({ key: k, crowd: v.crowd > 0 ? 1 : -1 })) });
-  else if (cot && !flash) push('priced', 'crowd', `Nothing is crowded in the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}.`, '/api/cot-state', cot.reportDate ?? null);
+  else if (cot && !flash) push('priced', 'crowd', `Nothing is crowded in the latest CFTC report, for positions on ${isoDayWords(cot.reportDate)}.`, '/api/cot-state', cot.reportDate ?? null);
   // A NUMBER NEVER TRAVELS ALONE (2026-12-19): the dollar plumbing as the core reads it (five steps, /api/funding-read `plumbing`) and US high-yield credit with
   // the desk's stress line (/api/credit-board). Before this the podcast heard credit only through the chain's spreads and funding only as SOFR against IORB.
   if (!flash) push('priced', 'plumbing', plumbingSay(raw.funding), '/api/funding-read (the plumbing read, js/fundingRead.js)', raw.funding?.plumbing?.asOf ?? null);
