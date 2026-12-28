@@ -66,3 +66,23 @@ test('tagDim names the input and leaves every number alone', () => {
   assert.deepEqual(tagDim({ score: 0.4, z: 1 }, { quarterly: true, series: 'FRED' }), { score: 0.4, z: 1, cadence: 'quarterly' }); assert.equal(tagDim(null, {}), null);
   assert.equal(ppiCompositeScore({}, {}).pressure, null);
 });
+
+test('Japan core inflation from e-Stat: the monthly rows only, newest last; a refusal throws with e-Stat\'s words; no application ID, no read', async () => {
+  const { estatSeries, fetchSeries, SPECS } = await import('./nationalStats.js');
+  const reply = JSON.parse(readFileSync(new URL('./fixtures/estat_cpi_core_jp.json', import.meta.url), 'utf8'));
+  const s = estatSeries(reply);
+  assert.deepEqual(s.at(-1), { date: '2026-11-01', value: 2.3 }); assert.equal(s[0].date, '2025-01-01'); assert.ok(s.every((r, i) => !i || r.date > s[i - 1].date));
+  const withYear = { GET_STATS_DATA: { RESULT: { STATUS: 0 }, STATISTICAL_DATA: { DATA_INF: { VALUE: [{ '@time': '2025000000', $: '9.9' }, { '@time': '2025100000', $: '9.9' }, { '@time': '2026000101', $: '1.5' }, { '@time': '2026000202', $: '' }] } } } };
+  assert.deepEqual(estatSeries(withYear), [{ date: '2026-01-01', value: 1.5 }]);
+  assert.throws(() => estatSeries({ GET_STATS_DATA: { RESULT: { STATUS: 100, ERROR_MSG: 'The application ID is not specified.' } } }), /e-Stat: The application ID is not specified/);
+  assert.equal(SPECS['cpi.JPY.core'].sources[0].src, 'estat');
+  const had = process.env.ESTAT_APP_ID; delete process.env.ESTAT_APP_ID;
+  await assert.rejects(fetchSeries('cpi.JPY.core', { fetchImpl: async () => { throw new Error('must not be called'); } }), /no application ID set/);
+  process.env.ESTAT_APP_ID = 'SECRETKEY123';
+  try {
+    const seen = []; const fetchImpl = async url => { seen.push(String(url)); return new Response(JSON.stringify(reply), { status: 200, headers: { 'content-type': 'application/json' } }); };
+    const r = await fetchSeries('cpi.JPY.core', { now: Date.parse('2026-12-28T12:00:00Z'), fetchImpl });
+    assert.equal(r.points.at(-1).value, 2.3); assert.match(seen[0], /^https:\/\/api\.e-stat\.go\.jp\/.*statsDataId=0003427113&cdTab=3&cdCat01=0168&cdArea=00000/);
+    await assert.rejects(fetchSeries('cpi.JPY.core', { fetchImpl: async url => { throw new Error('boom at ' + url); } }), e => !/SECRETKEY123/.test(e.message));
+  } finally { if (had == null) delete process.env.ESTAT_APP_ID; else process.env.ESTAT_APP_ID = had; }
+});

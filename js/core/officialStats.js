@@ -20,6 +20,8 @@ export const HOSTS = ['www.mof.go.jp', 'api.statistiken.bundesbank.de', 'www.ban
   'obr.uk', 'www.gov.uk',
   // 2026-12-23: the Australian Bureau of Statistics' release pages and workbooks (js/core/nationalStats.js)
   'www.abs.gov.au',
+  // 2026-12-28: Japan's official statistics portal (the owner's application ID, env ESTAT_APP_ID; js/core/nationalStats.js)
+  'api.e-stat.go.jp',
   // 2026-12-23: the offices' release schedules (js/core/officialCalendar.js)
   'www.stats.govt.nz', 'www.stat.go.jp', 'www.esri.cao.go.jp', 'api.beta.ons.gov.uk', 'apps.bea.gov'];
 
@@ -53,6 +55,8 @@ export const URLS = {
   bojFm01: (code, from) => `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=${code}&startDate=${from}`,
   /** BoJ time-series data API, any database, e.g. ('CO', <Tankan code>) or ('PR01', <producer price code>). */
   boj: (db, code, from) => `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=${db}&code=${code}&startDate=${from}`,
+  /** e-Stat (Japan) statistical data, JSON, English labels; needs the registered application ID. query e.g. 'cdTab=3&cdCat01=0168&cdArea=00000'. */
+  estat: (appId, statsDataId, query) => `https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?appId=${encodeURIComponent(appId)}&statsDataId=${statsDataId}&${query}&lang=E&metaGetFlg=N&cntGetFlg=N`,
   /** Bank of Canada Valet: the series of one group (a survey, a chart). */
   valetGroup: id => `https://www.bankofcanada.ca/valet/groups/${id}/json`,
   /** The latest release page of an ABS statistic, topic e.g. 'economy/finance/monthly-household-spending-indicator'; it links that release's workbooks. */

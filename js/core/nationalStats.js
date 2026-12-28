@@ -48,6 +48,12 @@ export function absSeries(sheets, id) {
   }
   throw new Error(`ABS: series ${id} not in the workbook`);
 }
+/** e-Stat getStatsData reply -> the MONTHLY values (time 'YYYY00MMMM'; yearly and fiscal-year rows carry other codes and are left out). A refusal throws with e-Stat's own words. */
+export function estatSeries(j) {
+  const d = j?.GET_STATS_DATA, st = d?.RESULT?.STATUS;
+  if (st == null || Number(st) >= 100) throw new Error(`e-Stat: ${String(d?.RESULT?.ERROR_MSG ?? 'no reply').slice(0, 120)}`);
+  return clean([].concat(d?.STATISTICAL_DATA?.DATA_INF?.VALUE ?? []).map(x => { const m = /^(\d{4})00(\d{2})(\d{2})$/.exec(String(x?.['@time'] ?? '')); return m && m[2] === m[3] && +m[2] >= 1 && +m[2] <= 12 && x.$ !== '' && x.$ != null ? { date: `${m[1]}-${m[2]}-01`, value: Number(x.$) } : null; })).filter(r => r.date >= `${FROM}`);
+}
 /** Bank of Canada Valet observations of one series, [{ d, ID: { v } }]. */
 export const valetSeries = (j, id) => clean((j?.observations ?? []).map(o => ({ date: o.d, value: parseFloat(o[id]?.v) })));
 
@@ -69,6 +75,12 @@ const read = {
   async statcan(s, f) { return clean(statcanSeries(await f(URLS.statcanLatestN, { ...json, method: 'POST', headers: { ...UA, 'Content-Type': 'application/json' }, body: JSON.stringify([{ vectorId: s.id, latestN: 324 }]) }))); },
   async eurostat(s, f) { return clean(jsonStatSeries(await f(URLS.eurostat(s.id, `${s.params}&sinceTimePeriod=${FROM}-01`), json))); },
   async valet(s, f) { return valetSeries(await f(URLS.valet(s.id, `start_date=${FROM}-01-01`), json), s.id); },
+  /** The application ID is the owner's (env ESTAT_APP_ID): never written to a log or an error, and without one the series is simply not read. */
+  async estat(s, f) {
+    const id = String(globalThis.process?.env?.ESTAT_APP_ID ?? '').trim(); if (!id) throw new Error('e-Stat: no application ID set (ESTAT_APP_ID)');
+    try { return estatSeries(await f(URLS.estat(id, s.id, s.params), { ...json, label: 'e-Stat HTTP' })); }
+    catch (e) { throw new Error(String(e?.message ?? e).split(id).join('…')); }
+  },
   async boj(s, f) { return bojSeries(await f(URLS.boj(s.db, s.id, `${FROM}01`), json), s.quarterly); },
   async abs(s, f) {
     const page = await f(URLS.absRelease(s.page), { timeoutMs: 60_000, headers: { 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 30 * 60e3 });
@@ -152,8 +164,10 @@ export const SPECS = {
   'cpi.NZD.headline': { cadence: Q, isIndex: false, replaces: 'CPALTT01NZQ659N', maxDiff: 0, sources: [o('cpi', 'NZL', 'Q', 'Stats NZ CPI y/y (OECD, quarterly at source)')] },
   // CORE INFLATION for every economy that publishes one we can read without a key (owner yes, 2026-12-28; the site review: "core inflation is not comparable
   // across countries": only the US had it). One definition where it exists: all items less food and energy, y/y. The US stays on FRED (CPILFESL). Core is
-  // reported beside the headline and never enters the inflation score (js/cpiEngine.js). Japan has none: the Statistics Bureau's service needs a
-  // registered key, the OECD holds no Japanese prices after mid-2026, and the calendar's BoJ trimmed-mean print misses months.
+  // reported beside the headline and never enters the inflation score (js/cpiEngine.js). Japan (2026-12-28, the owner's e-Stat application ID): the Statistics
+  // Bureau's own table, item 0168 "all items, less food (less alcoholic beverages) and energy", the measure that matches the others; not Japan's own two
+  // cores (less fresh food, 0161; less fresh food and energy, 0178), which keep processed food in.
+  'cpi.JPY.core': { cadence: M, isIndex: false, replaces: null, sources: [{ src: 'estat', id: '0003427113', params: 'cdTab=3&cdCat01=0168&cdArea=00000', label: 'CPI less food and energy, Japan, y/y (Statistics Bureau, e-Stat)' }] },
   'cpi.EUR.core': { cadence: M, isIndex: false, replaces: null, sources: [{ src: 'eurostat', id: 'prc_hicp_minr', params: 'geo=EA&coicop18=TOT_X_NRG_FOOD&unit=RCH_A', label: 'Eurostat HICP less energy, food, alcohol and tobacco, euro area, y/y' }] },
   'cpi.CHF.core': { cadence: M, isIndex: false, replaces: null, sources: [{ src: 'eurostat', id: 'prc_hicp_minr', params: 'geo=CH&coicop18=TOT_X_NRG_FOOD&unit=RCH_A', label: 'Eurostat HICP less energy, food, alcohol and tobacco, Switzerland, y/y' }] },
   'cpi.GBP.core': { cadence: M, isIndex: false, replaces: null, sources: [o('cpiCore', 'GBR', 'M', 'CPI less food and energy, UK, y/y (OECD from ONS)')] },
