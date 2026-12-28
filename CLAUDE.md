@@ -32,6 +32,15 @@ pushed copies from scratchpad worktrees (rebased, so new ids), and nothing ever 
 - `git status -sb` should say `## main...origin/main` with no "ahead"/"behind". If it doesn't, check `git cherry origin/main main` before
   anything else: `-` lines are already on GitHub. Never reset over a `+` line until it is on GitHub.
 
+## Owner decisions are written down the moment they are made
+
+On 2026-12-22 the owner chose Chatterbox for all podcasts. The session's handoff turned that into "unconfirmed", nothing was built, and
+a week of episodes went out on the rejected voices.
+
+- `plans/OWNER_DECISIONS.md` is the list of standing decisions. Read it before you change, build or run anything in an area it covers.
+- When the owner says "going forward", "from now on", "use this for all" or picks between options, write the row in the same turn,
+  before any other work. A decision you cannot build now goes in as TO BUILD. It is never re-asked, and a summary never calls it unconfirmed.
+
 ## Build on the core (one true analysis)
 
 Owner, 2026-12-04: every build follows the layered core so there is one true analysis. Read `plans/CORE_BRAIN_ARCHITECTURE.md` first.
