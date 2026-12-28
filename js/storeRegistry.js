@@ -77,6 +77,8 @@ export const STORES = {
   cb_rate_futures_v1: R('Central-bank rate futures (IBKR)', 1),
   core_compare_log_v1: L('Core brain compare log, first shared copy (2026-12-02 only; superseded by core_compare_log_<dataset>, read once to carry it across)', 365, { market: false }),
   xccy_basis_v1: R('Cross-currency basis inputs: CME FX futures + spot (IBKR)', 1),
+  bond_fut_m5_v1: R('Bond futures, 5-minute bars over the last 10 days (IBKR), same contracts as bond_fut_m15_v1', 1),
+  bond_fut_m15_v1: R('Bond futures, 15-minute bars (IBKR): US 2/5/10/30-year, Bund, Schatz, Gilt; in the place of the OANDA bond CFDs that stopped on 2026-12-04', 1),
   xccy_basis_hist: R('Cross-currency basis daily history (bp)', 3, { market: false }),
   options_skew_v1: R('Options skew: risk reversals, butterflies, ATM vol (IBKR)', 1),
   options_skew_hist: R('Options skew daily history', 3, { market: false }),

@@ -94,6 +94,8 @@ function isAllowedKVKey(key) {
     'residual_fx8_forward_v1',
     'xccy_basis_v1',
     'xccy_basis_hist',
+    'bond_fut_m5_v1',
+    'bond_fut_m15_v1',   // the laptop's IBKR bond futures, 15-minute bars (scripts/rates_line/refresh_bond_futures.py; js/bondFutures.js)
     'options_skew_v1',
     'options_skew_hist',
     'index_book_ibkr_spx_v1',
@@ -1130,6 +1132,8 @@ export default {
             'residual_fx8_forward_v1',
             'xccy_basis_v1',
             'xccy_basis_hist',
+            'bond_fut_m15_v1',
+            'bond_fut_m5_v1',
             // options_skew_*: the laptop's IBKR options-skew pull and its daily history (scripts/rates_line/refresh_options_skew.py).
             'options_skew_v1',
             'options_skew_hist',

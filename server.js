@@ -409,7 +409,8 @@ import { loadTradeLabBars, loadFullArchivePacked } from './js/tradeLabDataSource
 import { findImpulseRetracements } from './js/impulseRetracementGeometry.js';
 import { runImpulseEmaRange } from './js/impulseEmaRangeV1Engine.js';
 import { runLiveValidation } from './js/liveValidationCore.js';
-import { OANDA_INSTRUMENT_MAP, clampToNow, fetchIntradayOnce, fetchIntraday } from './js/oandaIntraday.js';
+import { OANDA_INSTRUMENT_MAP, clampToNow, fetchIntradayOnce, fetchIntraday, setStandIn as _oandaSetStandIn } from './js/oandaIntraday.js';
+import { KV_KEY as _BF_KV, KV_KEY_M5 as _BF_KV5, storeKeyFor as _bfKeyFor, barsFor as _bfBars, status as _bfStatus, serves as _bfServes } from './js/bondFutures.js';
 import { buildSnapshot as _buildReleaseSnapshot, snapPlan as _snapPlan, parseReleaseKey as _parseReleaseKey, withLivePrints as _withLivePrints } from './js/jarvis/releaseSnapCore.js';
 import { buildGrid, bipower, jumpFraction, detectJumps, nextBarFlagLevel, scoreAgainstTimeOfDay, STEP_MIN, BARS_PER_DAY } from './js/jumpDiffusionCore.js';
 import { _londonParts } from './js/londonSession.js';
@@ -10398,6 +10399,26 @@ svcInterval('deskScore', async () => {
   _dsStart(today, { reflect: true });
 }, 10 * 60_000);
 
+// ── Bond futures in the place of OANDA's dead bond CFDs (js/bondFutures.js; owner yes 2026-12-28) ───────────────────────────────────────────────
+// The laptop pushes 15-minute bars of seven bond futures from IB Gateway every 15 minutes (scripts/rates_line/refresh_bond_futures.py, KV bond_fut_m15_v1).
+// Held in memory and re-read from KV at most every five minutes. The OANDA intraday fetcher asks for them when OANDA's own bars have stopped (setStandIn):
+// every reader of USB02Y/05Y/10Y/30Y_USD, DE10YB_EUR and UK10YB_GBP at M15 or coarser gets the future's bars without being changed.
+const _bfCache = {};   // KV key -> { at, store }
+async function _bfStore(key = _BF_KV) {
+  const c = _bfCache[key] ??= { at: 0, store: null };
+  if (c.store && Date.now() - c.at < 5 * 60_000) return c.store;
+  try { const raw = await kv.get(key); const p = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null; const store = p?.data?.roots ? p.data : p?.roots ? p : null; if (store) { c.at = Date.now(); c.store = store; } else c.at = Date.now() - 4 * 60_000; }
+  catch (e) { console.warn('[bond-futures]', e.message); }
+  return c.store;
+}
+const _bfStandIn = async (oanda, gran, o) => (_bfServes(oanda, gran) ? _bfBars(await _bfStore(_bfKeyFor(gran)), oanda, gran, o) : null);
+_oandaSetStandIn(_bfStandIn);
+// GET /api/bond-futures: what is held (one row per future: contract, bars, newest bar). ?full=1 adds the stored bars (the laptop job reads them to carry a root that failed).
+app.get('/api/bond-futures', async (req, res) => {
+  try { res.set('Cache-Control', 'no-store'); const store = await _bfStore(); res.json({ ok: !!store, at: store?.at ?? null, source: store?.source ?? null, rows: _bfStatus(store), fiveMinute: _bfStatus(await _bfStore(_BF_KV5)).map(x => ({ root: x.root, bars: x.bars, last: x.last })), ...(req.query.full === '1' ? { store } : {}), ...(store ? {} : { error: 'no bond futures pushed yet (scripts/rates_line/refresh_bond_futures.py on the laptop)' }) }); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 // ── Rates vs Nasdaq regime (js/ratesRegime.js) ───────────────────────────────
 // Context only: "are rates driving Nasdaq right now?" (rolling 20-day same-bar link between the US 2y bond CFD and
 // NAS100) and "how much of today's move is rates?". Built from plans/RATES_NASDAQ_WORKLOG.md: the same-bar link is the
@@ -10416,7 +10437,8 @@ async function _ratesRegimeTick(opts = {}) {
     // OANDA stopped printing its bond CFDs on 2026-12-04 and the regime froze there. The CFD was priced off the CBOT 2-year note future; the laptop loads that
     // future's 1-minute bars into R2 every night (fut_m1/ZT). When OANDA's bars end more than five days before Nasdaq's, the future is the 2y leg: over
     // 16 Nov to 4 Dec the two moved 0.97 together bar by bar, and every one of 363 bars with a real move had the same sign (owner yes, 2026-12-28).
-    let bondSource = 'oanda';
+    // first choice since 2026-12-28: the same future from IB Gateway, every 15 minutes (the fetcher's stand-in, js/bondFutures.js); the nightly R2 file is the fallback
+    let bondSource = bond.standIn ? 'ib-futures' : 'oanda';
     if (!(bond.at(-1)?.time > (nq.at(-1)?.time ?? 0) - 5 * 86400)) {
       const F = await import('./js/futM1.js'), fromMs = Date.parse(from + 'T00:00:00Z'), zt = F.utcBars(await _futM1Rows('ZT', fromMs, Date.now()), { fromMs });
       if (zt.at(-1)?.time > (bond.at(-1)?.time ?? 0)) { bond = zt; bondSource = 'futures'; }
@@ -10429,7 +10451,7 @@ async function _ratesRegimeTick(opts = {}) {
     if (cur.ok) {
       const d = cur.window.to;
       daily = daily.filter(r => r.date !== d).concat([{ date: d, corr: cur.corr, beta: cur.betaPctPerBp, band: cur.band.key }]).slice(-400);
-      msg = prev && !cur.stale && bondSource === 'oanda' ? _ratesRegimeAlert(prev, cur) : null;     // first run after deploy: record, do not page; a once-a-day futures file never pages
+      msg = prev && !cur.stale && bondSource !== 'futures' ? _ratesRegimeAlert(prev, cur) : null;     // first run after deploy: record, do not page; a once-a-day futures file never pages
       if (msg && !opts.silent && tgOn('ratesRegime') && state.tg?.token && state.tg?.chatId) sent = await sendTelegram(state.tg.token, state.tg.chatId, msg);
       await _durablePut(_RR_KV, JSON.stringify({ state: cur, daily, updatedAt: new Date().toISOString(), lastAlert: msg ? { at: new Date().toISOString(), text: msg, sent } : (prev?.lastAlert ?? null) }));
     }
@@ -20855,11 +20877,17 @@ const YIELD_COUPLING_LEGS = {
 
 const _yieldCoupCache = new Map();
 async function _fetchCouplingCandles(instrument, gran, count) {
-  const cs = await _pxCandles(instrument, { granularity: gran, count, price: 'M' }, { timeoutMs: 20_000, label: (st, b) => `OANDA ${st}: ${(b || 'err').slice(0, 160)}` });
+  const cs = await _pxCandles(instrument, { granularity: gran, count, price: 'M' }, { timeoutMs: 20_000, label: (st, b) => `OANDA ${st}: ${(b || 'err').slice(0, 160)}` }).catch(e => { if (_bfServes(instrument, gran)) return []; throw e; });   // a stopped bond CFD: the future stands in below
   // Ascending [{ t:ISO, v:close }]. `t` is the raw OANDA ISO time (a shared join key).
-  return cs
+  const out = cs
     .filter(c => c.complete && c.mid)
     .map(c => ({ t: c.time, v: Number(c.mid.c) }));
+  // a bond CFD OANDA has stopped printing: the exchange future's bars in its place (js/bondFutures.js), stamped as OANDA stamps its own so the join on `t` holds
+  if (_bfServes(instrument, gran) && !(Date.parse(out.at(-1)?.t ?? 0) > Date.now() - 5 * 864e5)) {
+    const alt = await _bfStandIn(instrument, gran, { count }).catch(() => null);
+    if (alt?.length) return alt.map(b => ({ t: new Date(b.time * 1000).toISOString().replace('.000Z', '.000000000Z'), v: b.close }));
+  }
+  return out;
 }
 
 // Paginated forward fetch from `fromISO` to now (OANDA caps count at 5000/page).
@@ -25504,7 +25532,7 @@ async function _buildDataHealth() {
   const _MANUAL_BY_DESIGN = { eodReview: 'Written only when you press its button (a paid model call).', 'kv:eod_review_v1': 'Written only when you press its button (a paid model call).',
     'kv:morning_brief_v1': 'The morning brief is written by hand, by design (a paid model call).', 'kv:morning_brief_intel_v1': 'The market intelligence brief is written by hand, by design (a paid model call).',
     'kv:chain_read_v1': 'The chain read is written only when you press its button (a paid model call).' };
-  const _LAPTOP_FED = ['kv:cb_rate_futures_v1', 'kv:options_skew_v1', 'kv:index_book_ibkr_spx_v1', 'kv:index_book_ibkr_ndx_v1', 'kv:index_book_ibkr_rut_v1', 'kv:index_book_ibkr_spy_v1', 'kv:index_book_ibkr_qqq_v1', 'kv:index_book_ibkr_iwm_v1', 'kv:xccy_basis_v1', 'kv:xccy_basis_hist', 'kv:release_layer2_v1', 'kv:zq_path_v1', 'kv:cog_line_live_v1'];
+  const _LAPTOP_FED = ['kv:cb_rate_futures_v1', 'kv:options_skew_v1', 'kv:index_book_ibkr_spx_v1', 'kv:index_book_ibkr_ndx_v1', 'kv:index_book_ibkr_rut_v1', 'kv:index_book_ibkr_spy_v1', 'kv:index_book_ibkr_qqq_v1', 'kv:index_book_ibkr_iwm_v1', 'kv:xccy_basis_v1', 'kv:xccy_basis_hist', 'kv:bond_fut_m15_v1', 'kv:bond_fut_m5_v1', 'kv:release_layer2_v1', 'kv:zq_path_v1', 'kv:cog_line_live_v1'];
   for (const s of srcs) {
     if (_MANUAL_BY_DESIGN[s.id]) { s.kind = 'manual'; s.manualNote = _MANUAL_BY_DESIGN[s.id]; }
     else if (_LAPTOP_FED.includes(s.id)) s.updatedBy = 'a task on your laptop (IBKR)';
