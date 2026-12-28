@@ -21,7 +21,7 @@ const pc = v => (v == null || !Number.isFinite(+v) ? '–' : `${Math.round(v * 1
 function matrix(res, esc) {
   const W = res.windows;
   const rows = [
-    { l: '2Y yield', always: true, fn: w => bp(w.y2) },
+    { l: '2Y yield, since the date in the column head', always: true, fn: w => bp(w.y2) },   // not the curve card's 20D (28 calendar days): this is from the day the earlier futures strip was taken
     { l: '2s10s slope', always: true, fn: w => bp(w.s2s10) },
     { l: '10Y yield', always: true, fn: w => bp(w.y10) },
     ...[...new Set(W.flatMap(w => (w.horizons ?? []).map(x => x.meeting)))].sort().map(d => ({ l: `Priced fed funds after the ${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })} meeting`, fn: w => { const x = w.horizons?.find(z => z.meeting === d) ?? null; return x ? `${x.agoRateAfter != null ? bp(x.dBp) : '–'}${x.thin ? ' <span class="chip gold" title="a contract on the way to this meeting traded almost nothing">thin</span>' : ''}` : '–'; }, cls: w => { const x = w.horizons?.find(z => z.meeting === d); return x?.dBp > 0 ? 'up' : x?.dBp < 0 ? 'dn' : ''; } })),
