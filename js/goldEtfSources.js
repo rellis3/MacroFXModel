@@ -27,6 +27,8 @@ export function isoDate(s) {
   return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : null;
 }
 const num = v => { const n = Number(String(v ?? '').replace(/[,$\s]/g, '')); return Number.isFinite(n) ? n : null; };
+/** A dollar figure that may be written short: "53,764 M" (iShares from mid-December 2026; it was the full number), "53.8 B", or the full number. */
+export const dollars = v => { const m = /^\s*\$?\s*([\d,.]+)\s*([KMB])?\s*$/i.exec(String(v ?? '')), n = m ? Number(m[1].replace(/,/g, '')) : NaN; return Number.isFinite(n) ? n * ({ K: 1e3, M: 1e6, B: 1e9 }[(m[2] ?? '').toUpperCase()] ?? 1) : null; };
 
 /** The SPDR archive sheet as rows (SheetJS sheet_to_json header:1) -> [{ date, tonnes, aum }] ascending; holiday and blank rows are skipped, never filled. */
 export function parseSpdrArchive(rows) {
@@ -52,7 +54,7 @@ export function parseIsharesPage(html) {
     const key = t.indexOf(`"${name}":{`);
     if (key < 0) return null;
     const seg = t.slice(key, key + 700), v = /"formattedValue":"([^"]*)"/.exec(seg), d = /"formattedAsOfDate":"([^"]*)"/.exec(seg);
-    return v ? { value: num(v[1]), asOf: isoDate(d?.[1]) } : null;
+    return v ? { value: name === 'totalNetAssetsFundLevel' ? dollars(v[1]) : num(v[1]), asOf: isoDate(d?.[1]) } : null;
   };
   const tn = grab('tonnes'), na = grab('totalNetAssetsFundLevel');
   if (!tn || tn.value == null || tn.value <= 0) throw new Error('iShares IAU page: no "Tonnes in Trust" value found');
