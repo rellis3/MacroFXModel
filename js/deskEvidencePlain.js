@@ -893,6 +893,7 @@ export const EVIDENCE_PLAIN = {
   "fred-untested-range-inst": "the same 49 Federal Reserve data series, looked at one market at a time, add to the desk's forecast of next week's price range in euro-dollar, dollar-yen, gold, the Nasdaq or the S&P",
   "macro-input-horizon-map": "from a London-midnight start, trading the direction of a macro input (the two-year yield gap's change or level, or yesterday's data surprises) calls currency moves one to 20 days ahead after costs in 2023-26, beyond random sides and price momentum",
   "macro-input-horizon-map-F5": "after an unusually big five-day change in the two-year yield gap between currencies, trading in its direction from midnight and holding three days makes money after costs in 2023-26",
+  "yield-gap-shock-bidask": "the yield-gap shock rule still comes out ahead once the real quoted prices at midnight replace an assumed cost",
   "macro-input-horizon-map-confirm-F5-h3": "the frozen yield-gap shock rule, trading the direction of an unusually big five-day change in the two-year yield gap from midnight and holding three days, makes money after costs in 2005-2015, a decade no earlier test used",
   "macro-input-horizon-map-confirm-L-h10": "the frozen carry rule, trading the side of the two-year yield gap's level from midnight and holding ten days, makes money after costs in 2005-2015",
   "macro-input-horizon-map-confirm-L-h20": "the frozen carry rule, trading the side of the two-year yield gap's level from midnight and holding 20 days, makes money after costs in 2005-2015",

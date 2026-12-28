@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -70,6 +70,23 @@
   }
  ],
  "cards": [
+  {
+   "id": "yield-gap-shock-bidask",
+   "programme": "Bias",
+   "column": "done",
+   "title": "The yield-gap shock rule filled at real bid and ask prices",
+   "theory": "An unusually big five-day change in the two-year yield gap points the pair the same way for about three days",
+   "why": "Its 2005-15 pass used an assumed cost; the Evidence Book asked for a re-run at real spreads before it could leave shadow",
+   "objective": "Expected value per trade after the real spread at London midnight, 15 pairs, 2016-11 to 2026-08",
+   "steps": [
+    "5,326 calls on 1,384 days; fills at the worst quote inside the entry and exit minutes",
+    "+0.034 a day-book [-0.035, +0.104], +0.005 a call; halves -0.015 / +0.079",
+    "Before costs +0.084; the real round trip is 0.088 of a daily sigma against 0.03 assumed",
+    "Bug audit: figures reproduce exactly; Yahoo opens are 00:00 UTC, not London midnight (about 0.001)"
+   ],
+   "outcome": "UNDERPOWERED: real spreads take most of it; what is left spans zero. Stays shadow-only",
+   "verdict": "UNDERPOWERED"
+  },
   {
    "id": "oi-hedge-bot",
    "programme": "Options & OI",

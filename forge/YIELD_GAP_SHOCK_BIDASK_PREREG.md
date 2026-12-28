@@ -65,3 +65,10 @@ One scored cell (F5, h = 3, |z| ≥ 1.5, honest fill), one alpha of 0.05. The op
 - VALIDATED: the Book's condition "a bid/ask M1 re-run holds" is met; the trigger stays shadow-only until its forward record is opened (protocol step 7), with the caveat in §2 attached to every mention.
 - NULL: the rule does not survive real midnight spreads on 2016-26; the parent entry gets that line, and the trigger is described as a gross effect that costs remove at this entry hour.
 - UNDERPOWERED: the cost is measured and reported; the cell cannot say either way; the parent's status (shadow only) is unchanged.
+
+## Amendments
+
+**A1 — POST-HOC (results seen), 2026-12-28.** From the independent bug audit; it demotes and describes, it promotes nothing.
+- "Yahoo London-midnight snapshots" in the Data row and §3 is wrong for summer: Yahoo's daily open is the 00:00 UTC price all year (01:00 London in BST). The fills and the signal are unaffected; the sigma scale moves gross by about 0.001. Recorded as a data fault.
+- §1 says "mean net result per trade"; §3 fixes the daily portfolio (mean over the day's calls, then the mean of days), which is what was scored and bootstrapped. The per-call mean (+0.005) is printed beside the per-day headline (+0.034).
+- The A1 screen inherited from the parent removed five real moves among six calls; the unscreened figure is printed and gives the same verdict.
