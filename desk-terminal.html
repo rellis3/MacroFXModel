@@ -833,6 +833,10 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   if (b.dataset.t === 'macro') { try { macroShown(); } catch { /* the page is still starting (a #macro link clicks this before the script has finished): load() paints the section */ } }
   else if (/^#macro/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ignore */ } }
   globalThis.onTerminalTab?.(b.dataset.t);   // the Chain, Pair, Changed, Options and Research tabs (js/terminal/terminalTabs.js)
+  // the address follows the tab (site review 2026-12-28: it kept reading #overview/today on every tab, so a reload, a bookmark or a shared link opened the wrong page).
+  // Tabs with an address of their own (Today's sections, Macro's sections, a market's page, the Deep dive, a replay link) keep it; every other tab is #tab/<id>.
+  try { const t = b.dataset.t, own = { overview: /^#overview/, macro: /^#macro/, pair: /pair=/, deep: /^#deep/, replay: /^#replay/ }[t];
+    if (!own) history.replaceState(null, '', '#tab/' + t); else if (/^#tab\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch { /* a sandboxed frame */ }
   try { if (matchMedia('(max-width:820px)').matches) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch { /* ignore */ }
   try { localStorage.setItem('deskTerminalTab', b.dataset.t); } catch { /* private window */ }
 });
@@ -849,7 +853,9 @@ function tabGroups() {
 }
 tabGroups(); addEventListener('deskaccess', tabGroups); setTimeout(tabGroups, 800); setTimeout(tabGroups, 3000);
 try { let q = 0; new MutationObserver(() => { clearTimeout(q); q = setTimeout(tabGroups, 120); }).observe(document.head, { childList: true, subtree: true, characterData: true }); } catch { /* old browser: the timers above cover it */ }
-try { const t = localStorage.getItem('deskTerminalTab'); if (t) document.querySelector(`#tabs [data-t="${t}"]`)?.click(); } catch { /* ignore */ }
+try { const h = location.hash, linked = h.match(/^#tab\/([a-z0-9]+)$/i)?.[1], t = linked && document.querySelector(`#tabs [data-t="${linked}"]`) ? linked : (/^#(overview|macro|deep|replay)|pair=/.test(h) ? null : localStorage.getItem('deskTerminalTab'));   // a link names its tab; an address of another kind is followed by its own reader
+  if (t) document.querySelector(`#tabs [data-t="${t}"]`)?.click(); } catch { /* ignore */ }
+addEventListener('hashchange', () => { const t = location.hash.match(/^#tab\/([a-z0-9]+)$/i)?.[1], b = t && document.querySelector(`#tabs [data-t="${t}"]`); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); });
 if (/^#macro/.test(location.hash)) document.querySelector('#tabs [data-t="macro"]')?.click();   // a shared #macro/rates link lands on that section
 if (/^#media/.test(location.hash) || /[?&]ep=/.test(location.search)) document.querySelector('#tabs [data-t="media"]')?.click();   // the Command Hub shortcut (desk-terminal.html#media) lands on the Media tab
 
