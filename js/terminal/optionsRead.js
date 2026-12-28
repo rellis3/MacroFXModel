@@ -91,13 +91,13 @@ export function readCards(e, { id = null } = {}) {
   const c2 = card(2, 'Which levels are in reach',
     cw == null && pw == null ? null : `${pw == null ? '–' : f(pw)} / ${cw == null ? '–' : f(cw)}`,
     cw == null && pw == null ? 'No walls in today\'s book.'
-      : `Put wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}. ${move == null ? 'No implied move to compare.' : near === 2 ? 'Both inside the implied move.' : near === 1 ? 'One inside the implied move.' : 'Both outside the implied move.'}`,
+      : `${e?.expiry || fin(e?.dte) ? `Main expiry${e?.expiry ? ` ${e.expiry}` : ''}${fin(e?.dte) ? `, ${e.dte}d` : ''}: p` : 'P'}ut wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}. ${move == null ? 'No implied move to compare.' : near === 2 ? 'Both inside the implied move.' : near === 1 ? 'One inside the implied move.' : 'Both outside the implied move.'}`,
     'null', 'Our own captures, 3.5 years of Databento gold and 6 years of euro all found these lines no more respected than shifted placebo lines beside them. Where the book sits, not where price will turn.', 'panel.opt.lines');
 
   // ③ long or short gamma: the core's one state, a position. The tested range sentence is quoted on the S&P 500 only.
   const gv = gammaVerdict(id), g = e?.gamma ?? null, q = gammaEvidenceOf(id).quote;
   const c3 = card(3, 'Are dealers long or short gamma', g?.state ? gammaShort(g) : null,
-    !g?.state ? `${gammaLine(g).replace(/^n/, 'N')}.` : `At ${f(g.price)}${gammaSwitch(g) ? `; ${gammaSwitch(g)}` : ''}. ${gammaMoved(g) ? `${gammaMoved(g)} ` : ''}${q ? `${q} ` : ''}${gammaTimes(g)}.`,
+    !g?.state ? `${gammaLine(g).replace(/^n/, 'N')}.` : `At ${f(g.price)}${gammaSwitch(g) ? `; across the whole book (every expiry) ${gammaSwitch(g)}` : ''}. ${gammaMoved(g) ? `${gammaMoved(g)} ` : ''}${q ? `${q} ` : ''}${gammaTimes(g)}.`,
     gv.tag, gv.why, 'panel.opt.dealers');
 
   // ④ calmer or more nervous — at-the-money IV and the shape of the term structure.
@@ -143,5 +143,5 @@ export function readHtml(cards, { asOf = null } = {}) {
       + '</button>';
   };
   return `<div class="oprd-grid">${cards.map(one).join('')}</div>`
-    + `<p class="or-foot muted">Six questions in the order OI Lab v2 asks them. Every card says what the Evidence Book found for it: five of the six are readings of the book, not tested claims.${asOf ? ` Book saved ${esc(asOf)}.` : ''}</p>`;
+    + `<p class="or-foot muted">Six questions in the order OI Lab v2 asks them. Every card says what the Evidence Book found for it: five of the six are readings of the book, not tested claims.${asOf ? ` Book saved ${esc(String(asOf).replace('T', ' ').slice(0, 16))}.` : ''}</p>`;
 }

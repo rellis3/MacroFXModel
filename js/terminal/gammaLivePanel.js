@@ -27,7 +27,7 @@ export function readPrefs(raw) {
 }
 /** The option lines to draw: the Profile's (its minor ones left to OI Lab), or the stored entry's four when the Profile has not loaded. */
 export function optionLines(profile, D) {
-  if (profile?.lines?.length) return profile.lines.filter(l => !MINOR_LINES.has(l.type)).map(l => ({ price: l.price, title: l.label, color: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[0], lineStyle: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[1], lineWidth: l.strength >= 0.7 ? 2 : 1 }));
+  if (profile?.lines?.length) return profile.lines.filter(l => !MINOR_LINES.has(l.type)).map(l => ({ price: l.price, title: profile.meta?.book ? `${l.label} · ${profile.meta.book}` : l.label, color: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[0], lineStyle: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[1], lineWidth: l.strength >= 0.7 ? 2 : 1 }));
   if (!D) return [];
   return [['gex_flip', D.flip, 'GEX FLIP'], ['max_pain', D.mp, 'MAX PAIN'], ['call_wall', D.cw, 'CALL WALL'], ['put_wall', D.pw, 'PUT WALL']].filter(([, p]) => fin(p) && Math.abs(p - D.spot) < 3 * D.rm)
     .map(([k, price, title]) => ({ price, title, color: LINE_STYLE[k][0], lineStyle: LINE_STYLE[k][1], lineWidth: 1 }));
@@ -102,7 +102,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, idOf = 
   const stat = () => {
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
     $('#gl-stat').textContent = [fin(c) ? c.toFixed(S.dp) : '', S.gamma ? gammaLine(S.gamma) : ''].filter(Boolean).join(' · ');
-    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
+    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries only, so its zero gamma and walls are not the whole-book sign change or the main-expiry walls in the tiles below (each is named for its book)` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
       S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? 'Blue dotted lines are today\'s volatility forecast.' : '',
       'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');
   };

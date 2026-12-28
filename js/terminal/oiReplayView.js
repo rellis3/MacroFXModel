@@ -320,7 +320,7 @@ ${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from h
     const d = selDay();
     if (!d) { sideEl.innerHTML = '<p class="muted">No day selected.</p>'; return; }
     const T = clockT(), at = K.dayAt(d, T), price = replay() ? at.last : d.close, oi = d.oi;
-    const reg = d.reg && T >= d.act ? `<span class="or-tag or-bd-${K.REGIME_TONE[d.reg.label]}">${esc(d.reg.label === 'neutral' ? 'neutral' : d.reg.label.replace('γ', 'gamma'))}</span>` : '';
+    const reg = d.reg && T >= d.act ? `<span class="or-tag or-bd-${K.REGIME_TONE[d.reg.label]}" title="Where this day's open sat against the main expiry's gamma flip. A label for the replay day, not the dealer gamma state on the Options read (that is the whole book, now).">open vs the main-expiry flip: ${esc(d.reg.label === 'neutral' ? 'near it' : d.reg.label === 'long γ' ? 'above' : 'below')}</span>` : '';
     const head = `<div class="or-h"><span class="or-k">Selected day</span>${reg}</div>
 <div class="or-date">${blind ? 'Blind day' : esc(K.dayLabel(d.date))}</div>
 <div class="muted or-sub">${esc(K.nameOf(meta.pair))}${!oi ? ' · no capture for this day' : T < d.act ? ' · the book has not landed yet' : ` · one-day move ${fmt(d.dm)} (${esc(oi.dayMoveSource)}) · ${d.carried ? `capture carried from ${blind ? 'an earlier day' : esc(d.carried.slice(5))}` : `capture ${K.hhmm(d.capT)}`}${oi.strongBook ? ` · strongest book ${esc(K.SOURCES.find(s => s.id === oi.strongBook)?.label.replace(' book', '') ?? oi.strongBook)}` : ''}`}</div>

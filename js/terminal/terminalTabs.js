@@ -1137,7 +1137,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     // the read: six questions, each carrying its Evidence Book verdict
     const rd = el('opt-read');
     if (rd) {
-      rd.innerHTML = C ? ORD.readHtml(ORD.readCards(C, { id }), { asOf: C.oiAsOf ?? C.savedAt ?? null })
+      rd.innerHTML = C ? ORD.readHtml(ORD.readCards(C, { id }), { asOf: C.savedAt ?? C.oiAsOf ?? null })
         : LF.failed(core) ? LF.html('The read', core) : `<div class="card muted">No core option book for ${h(name)} today, so there is no read. The panels below show whatever each one holds.</div>`;
       rd.querySelectorAll('[data-goto]').forEach(b => (b.onclick = () => {
         // the panel may sit in another section of the tab: open that one first
