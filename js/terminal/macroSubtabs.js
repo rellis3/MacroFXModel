@@ -36,7 +36,7 @@ const shortOf = b => b.replace(/^panel\.macro\./, '');
 export const SUB_FEEDS = {
   policy: ['speech-drift', 'policy-extra', 'rates-board', 'cb-path/boe', 'cb-pricing', 'taylor-board'],
   rates: ['curve-board', 'term-premium', 'rates-extra', 'real-yields'],
-  economy: ['nowcast', 'leading-indicators', 'releases-board', 'state?part=countries', 'labor-market'],   // the last two: the plain country table (site review step 5)
+  economy: ['nowcast', 'leading-indicators', 'releases-board', 'state?part=countries', 'labor-market', 'core/econ-levels'],   // the last two: the plain country table (site review step 5)
   credit: ['credit-board', 'credit-cycle', 'liquidity-board', 'xccy-basis', 'funding-read?spark=0', 'credit-liquidity', 'fci-board'],
   markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'carry-vol', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board'],
 };

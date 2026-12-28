@@ -181,3 +181,20 @@ test('line charts carry a scale: the highest and lowest value with their unit in
 test('yield and policy-rate charts label their axis in percent', () => {
   for (const f of ['ratesBoardView.js', 'boePathView.js', 'fedPathYieldsViz.js']) assert.match(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'), /\$\{v\.toFixed\(2\)\}%<\/text>/, f);
 });
+
+test('country table: core inflation and wages come from the core levels, each tagged when it is not the like-for-like measure', async () => {
+  const { countryRows, countryTableHtml } = await import('./ccyMacroStrip.js');
+  const st = { rows: [{ ccy: 'USD', economy: 'United States' }, { ccy: 'CAD', economy: 'Canada' }, { ccy: 'JPY', economy: 'Japan' }, { ccy: 'EUR', economy: 'Euro area' }] };
+  const el = { ccys: {
+    USD: { cpiCore: { value: 2.93, date: '2026-11-01', cadence: 'monthly' }, wageGrowth: { value: 2.97, date: '2026-11-01', cadence: 'monthly' } },
+    CAD: { cpiCore: { value: 1.9, date: '2026-11-01', cadence: 'monthly', source: 'CPI less food, energy and indirect taxes, Canada, y/y (Bank of Canada)', differs: 'also leaves out indirect taxes (the Bank of Canada’s CPI-XFET)' }, wageGrowth: { value: -1.9, date: '2026-06-01', cadence: 'monthly' } },
+    EUR: { wageGrowth: { value: 3.4, date: '2026-07-01', cadence: 'quarterly', source: 'Eurostat labour cost index, wages and salaries, euro area, y/y' } }, JPY: {} } };
+  const by = Object.fromEntries(countryRows({ st, el }).map(r => [r.ccy, r]));
+  assert.deepEqual([by.USD.core.v, by.USD.core.tag, by.USD.wages.tag], [2.93, null, null]);
+  assert.deepEqual([by.CAD.core.tag, by.CAD.wages.tag, by.CAD.wages.v], ['also less indirect taxes', 'manufacturing', -1.9]);
+  assert.deepEqual([by.EUR.wages.tag, by.EUR.wages.quarter, by.EUR.core], [null, true, null]);
+  assert.equal(by.JPY.core, null);
+  const h = countryTableHtml({ st, el });
+  assert.match(h, /Core inflation/); assert.match(h, /Wages/); assert.match(h, /manufacturing · Jun 26/); assert.match(h, /Q3 26/);
+  assert.equal(countryRows({ st }).find(r => r.ccy === 'USD').core, null, 'without the levels feed the columns are dashes');
+});

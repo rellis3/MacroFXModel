@@ -60,6 +60,7 @@ const OECD = {
   retail: 'OECD.SDD.STES,DSD_STES@DF_INDSERV,/CAN+CHE+DEU+GBR+JPN+NZL.M+Q.TOVM.IX.G47.Y._Z._Z.N',
   labour: 'OECD.SDD.TPS,DSD_LFS@DF_IALFS_INDIC,/AUS.LF_WAP+UNE_LF...Y._T.Y_GE15..M',
   cpi: 'OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,/NZL.Q.N.CPI.PA._T.N.GY',
+  cpiCore: 'OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,/GBR+AUS+NZL.M+Q.N.CPI.PA._TXCP01_NRG.N.GY',   // all items less food and energy, y/y
   gdp: 'OECD.SDD.STES,DSD_KEI@DF_KEI,/NZL.Q.B1GQ_Q.GR._T.Y.G1',
 };
 const read = {
@@ -67,6 +68,7 @@ const read = {
   async ons(s, f) { return clean(onsSeries(await f(URLS.ons(s.path, s.id, s.dataset), json)).filter(r => r.date >= `${FROM}`)); },
   async statcan(s, f) { return clean(statcanSeries(await f(URLS.statcanLatestN, { ...json, method: 'POST', headers: { ...UA, 'Content-Type': 'application/json' }, body: JSON.stringify([{ vectorId: s.id, latestN: 324 }]) }))); },
   async eurostat(s, f) { return clean(jsonStatSeries(await f(URLS.eurostat(s.id, `${s.params}&sinceTimePeriod=${FROM}-01`), json))); },
+  async valet(s, f) { return valetSeries(await f(URLS.valet(s.id, `start_date=${FROM}-01-01`), json), s.id); },
   async boj(s, f) { return bojSeries(await f(URLS.boj(s.db, s.id, `${FROM}01`), json), s.quarterly); },
   async abs(s, f) {
     const page = await f(URLS.absRelease(s.page), { timeoutMs: 60_000, headers: { 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 30 * 60e3 });
@@ -125,9 +127,18 @@ export const SPECS = {
   'labor.GBP.unemployment': { cadence: M, isIndex: false, replaces: 'LRHUTTTTGBM156S', maxDiff: 0, sources: [{ src: 'ons', path: 'employmentandlabourmarket/peoplenotinwork/unemployment', id: 'mgsx', dataset: 'lms', label: 'ONS unemployment rate, 16 and over' }] },
   'labor.GBP.participation': { cadence: M, isIndex: false, replaces: 'LRACTTTTGBQ156S', maxDiff: 0.11, was: Q, sources: [{ src: 'ons', path: 'employmentandlabourmarket/peopleinwork/employmentandemployeetypes', id: 'mgwg', dataset: 'lms', label: 'ONS activity rate, 16 and over, monthly' }] },
   'labor.GBP.wages': { cadence: M, isIndex: false, replaces: 'LCEAMN01GBM659S', maxDiff: 0.17, sources: [{ src: 'ons', path: 'employmentandlabourmarket/peopleinwork/earningsandworkinghours', id: 'k5cb', dataset: 'emp', label: 'ONS average weekly earnings, manufacturing, y/y' }] },
+  // EUR labour is the EURO AREA's (owner yes, 2026-12-28, the same move as GDP on 2026-12-27): it was Germany's, so the euro's unemployment read 4.1 beside the
+  // calendar's 6.6. Eurostat's own aggregate (EA21 since Bulgaria joined in 2026, back-calculated). FRED's euro-area copies stopped in 2023. The level differs
+  // from Germany's by design; the labour score reads the TREND of each series against its own history, with the rules it already had.
+  'labor.EUR.unemployment': { cadence: M, isIndex: false, replaces: 'LRHUTTTTDEM156S', maxDiff: 7.3, diffAt: '2013 Mar, the euro crisis: 12.3 against Germany’s 5.0 (2.5 now)', differs: 'the euro area, not Germany alone (Germany’s rate is about 2.5 points lower)',
+    sources: [{ src: 'eurostat', id: 'une_rt_m', params: 'geo=EA21&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT', label: 'Eurostat unemployment rate, euro area' }] },
+  'labor.EUR.participation': { cadence: Q, isIndex: false, replaces: 'LRAC64TTDEQ156S', maxDiff: 5.24, diffAt: '2021 Q1 (4.7 now)', differs: 'the euro area, not Germany alone (Germany’s rate is about 5 points higher)',
+    sources: [{ src: 'eurostat', id: 'lfsi_emp_q', params: 'geo=EA21&s_adj=SA&age=Y15-64&sex=T&unit=PC_POP&indic_em=ACT', label: 'Eurostat activity rate, 15 to 64, euro area, quarterly' }] },
+  'labor.EUR.wages': { cadence: Q, isIndex: false, replaces: 'LCEAMN01DEQ659S', maxDiff: 3.74, diffAt: '2025 Q1: 3.6 against German manufacturing’s -0.1', differs: 'the euro area’s whole-economy wages and salaries (labour cost index), not German manufacturing hourly earnings',
+    sources: [{ src: 'eurostat', id: 'lc_lci_r2_q', params: 'geo=EA21&s_adj=SCA&unit=PCH_SM&lcstruct=D11&nace_r2=B-S', label: 'Eurostat labour cost index, wages and salaries, euro area, y/y' }] },
   'labor.AUD.unemployment': { cadence: M, isIndex: false, replaces: 'LRHUTTTTAUM156S', maxDiff: 0.01, sources: [o('labour', 'AUS', 'M', 'OECD unemployment rate, Australia', { MEASURE: 'UNE_LF', ADJUSTMENT: 'Y' })] },
   'labor.AUD.participation': { cadence: M, isIndex: false, replaces: 'LRACTTTTAUM156S', maxDiff: 0.07, sources: [o('labour', 'AUS', 'M', 'OECD participation rate, Australia', { MEASURE: 'LF_WAP', ADJUSTMENT: 'Y' })] },
-  // NOT switched, on purpose (2026-12-23): the wage prints for EUR, AUD, CAD and NZD. What is newer measures something else: the ABS Wage Price Index
+  // NOT switched, on purpose (2026-12-23): the wage prints for AUD, CAD and NZD (EUR moved to the euro area on 2026-12-28, above). What is newer measures something else: the ABS Wage Price Index
   // differs from the held series by up to 4.6 points, StatCan's household-survey wage by up to 19 and the Eurostat labour cost index by up to 2.1.
   // They stay on FRED with their age shown; wages do not enter the labour score.
 
@@ -139,6 +150,16 @@ export const SPECS = {
   'ppi.AUD.headline': { cadence: Q, isIndex: true, replaces: null, sources: [{ src: 'abs', page: 'economy/price-indexes-and-inflation/producer-price-indexes-australia', file: '642701', id: 'A2314865F', label: 'ABS producer prices, final demand, quarterly' }] },
 
   'cpi.NZD.headline': { cadence: Q, isIndex: false, replaces: 'CPALTT01NZQ659N', maxDiff: 0, sources: [o('cpi', 'NZL', 'Q', 'Stats NZ CPI y/y (OECD, quarterly at source)')] },
+  // CORE INFLATION for every economy that publishes one we can read without a key (owner yes, 2026-12-28; the site review: "core inflation is not comparable
+  // across countries": only the US had it). One definition where it exists: all items less food and energy, y/y. The US stays on FRED (CPILFESL). Core is
+  // reported beside the headline and never enters the inflation score (js/cpiEngine.js). Japan has none: the Statistics Bureau's service needs a
+  // registered key, the OECD holds no Japanese prices after mid-2026, and the calendar's BoJ trimmed-mean print misses months.
+  'cpi.EUR.core': { cadence: M, isIndex: false, replaces: null, sources: [{ src: 'eurostat', id: 'prc_hicp_minr', params: 'geo=EA&coicop18=TOT_X_NRG_FOOD&unit=RCH_A', label: 'Eurostat HICP less energy, food, alcohol and tobacco, euro area, y/y' }] },
+  'cpi.CHF.core': { cadence: M, isIndex: false, replaces: null, sources: [{ src: 'eurostat', id: 'prc_hicp_minr', params: 'geo=CH&coicop18=TOT_X_NRG_FOOD&unit=RCH_A', label: 'Eurostat HICP less energy, food, alcohol and tobacco, Switzerland, y/y' }] },
+  'cpi.GBP.core': { cadence: M, isIndex: false, replaces: null, sources: [o('cpiCore', 'GBR', 'M', 'CPI less food and energy, UK, y/y (OECD from ONS)')] },
+  'cpi.AUD.core': { cadence: M, isIndex: false, replaces: null, differs: 'all items less food and energy, not the RBA’s trimmed mean', sources: [o('cpiCore', 'AUS', 'M', 'CPI less food and energy, Australia, y/y (OECD from ABS)')] },
+  'cpi.NZD.core': { cadence: Q, isIndex: false, replaces: null, sources: [o('cpiCore', 'NZL', 'Q', 'CPI less food and energy, New Zealand, y/y (OECD from Stats NZ, quarterly)')] },
+  'cpi.CAD.core': { cadence: M, isIndex: false, replaces: null, differs: 'also leaves out indirect taxes (the Bank of Canada’s CPI-XFET)', sources: [{ src: 'valet', id: 'STATIC_CPIXFET', label: 'CPI less food, energy and indirect taxes, Canada, y/y (Bank of Canada)' }] },
   'gdp.NZD.growth': { cadence: Q, isIndex: false, replaces: 'NAEXKP01NZQ657S', maxDiff: 0.66, diffAt: '2025 Q2, Stats NZ’s yearly revision with the Q3 release', sources: [o('gdp', 'NZL', 'Q', 'OECD GDP growth q/q, New Zealand')] },
 };
 

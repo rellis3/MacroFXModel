@@ -84,22 +84,27 @@ export function open(ccy, famKey) {
  * THE COUNTRY TABLE (site review step 5, owner 2026-12-27): the eight economies side by side in the SAME units, each figure with its own date. Display only: every number is
  * one the site already holds. GDP is the growth engine's quarter on quarter, NOT annualised, one method for all eight (st = /api/state?part=countries data; the euro row is
  * the euro area's own series from 2026-12-27; it was Germany's). Inflation, unemployment and the PMI are the calendar's own latest prints (mb = /api/macro-engines-board), each named when it is not the plain
- * headline (Japan's is core CPI); unemployment falls back to the labour store's level (lab = /api/labor-market). Core inflation and wages are left out: each is held
- * like for like for one economy only. A missing figure is a dash, never a guess.
+ * headline (Japan's is core CPI); unemployment falls back to the labour store's level (lab = /api/labor-market). Core inflation and wages (owner yes, 2026-12-28) come from the
+ * core's economic levels (el = /api/core/econ-levels data): core is all items less food and energy from each statistics office (Japan has no source we can read), and a wage
+ * figure that is not whole-economy pay is tagged with what it is. A missing figure is a dash, never a guess.
  */
 const CT_ORDER = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'NZD', 'CHF'];
 const ctDay = ms => (Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : null);
-export function countryRows({ st = null, lab = null, mb = null } = {}) {
+const CT_WAGE_WHOLE = new Set(['USD', 'EUR']);   // US total private pay, the euro area's labour cost index; the rest are manufacturing hourly earnings
+export function countryRows({ st = null, lab = null, mb = null, el = null } = {}) {
   const by = Object.fromEntries((st?.rows ?? []).map(r => [r.ccy, r]));
   const cal = (x, plain) => (x && !x.stopped && Number.isFinite(parseFloat(x.actual)) ? { v: parseFloat(x.actual), date: ctDay(x.ms), tag: plain.test(String(x.event ?? '').trim()) ? null : (x.event ?? null), src: `${x.event ?? 'calendar print'} (calendar print)` } : null);
   return CT_ORDER.filter(c => by[c] || mb?.cells?.[c]).map(c => {
     const r = by[c] ?? {}, cell = mb?.cells?.[c] ?? {}, L = lab?.byCcy?.[c]?.dims?.unemploymentTrend, u = cell.labour, pmi = cell.pmi;
     const uCal = u && !u.stopped && /unemployment rate/i.test(u.event ?? '') && Number.isFinite(parseFloat(u.actual)) ? { v: parseFloat(u.actual), date: ctDay(u.ms), src: `${u.event} (calendar print)` } : null;
+    const lv = el?.ccys?.[c] ?? {}, lev = (x, tag, what) => (Number.isFinite(x?.value) ? { v: x.value, date: x.date ?? null, quarter: x.cadence === 'quarterly', tag, src: x.source ?? what } : null);
     const uLab = Number.isFinite(L?.latestLevel) ? { v: L.latestLevel, date: L.latestDate ?? null, src: L.source ?? 'labour store' } : null;
     return { ccy: c, economy: r.economy ?? c,
       gdp: Number.isFinite(r.growth?.gdpQoq ?? r.growth?.gdpYoy) ? { v: r.growth.gdpQoq ?? r.growth.gdpYoy, date: r.growth.gdpQuarter ?? null, quarter: true, tag: null, src: 'real GDP, quarter on quarter, not annualised' } : null,
       cpi: cal(cell.cpi, /^(final |flash |prelim\w* )?cpi y\/y$/i),
+      core: lev(lv.cpiCore, /indirect taxes/.test(lv.cpiCore?.differs ?? '') ? 'also less indirect taxes' : null, 'CPI less food and energy, y/y'),
       unemp: uCal ?? uLab,
+      wages: lev(lv.wageGrowth, CT_WAGE_WHOLE.has(c) ? null : 'manufacturing', c === 'USD' ? 'average hourly earnings, total private, y/y' : 'hourly earnings, manufacturing, y/y'),
       pmi: cal(pmi, /manufacturing pmi$/i) };      // a survey that is not a manufacturing PMI (Canada's Ivey, Business NZ) is named under its figure
   });
 }
@@ -110,9 +115,9 @@ export function countryTableHtml(inputs, { flag = {} } = {}) {
   const when = x => (x.quarter && /^\d{4}-\d{2}/.test(String(x.date ?? '')) ? `Q${Math.floor((+x.date.slice(5, 7) - 1) / 3) + 1} ${x.date.slice(2, 4)}` : md(x.date));
   const td = (x, dp, unit) => (x ? `<td class="n" title="${esc(x.src)}${x.date ? ` · ${esc(x.date)}` : ''}">${x.v.toFixed(dp)}${unit}<br><span class="muted" style="font-size:11px">${esc([x.tag, when(x)].filter(Boolean).join(' · '))}</span></td>` : '<td class="n muted" title="not held">–</td>');
   return `<div class="card scroll" style="margin-bottom:14px"><div class="ch"><span class="lbl">The eight economies, side by side</span><span class="r muted">same units in every row · the date under each figure is the period or release it belongs to</span></div>
-<table><thead><tr><th>Economy</th><th class="n">GDP<br><span class="muted" style="font-weight:400">% on the quarter, not annualised</span></th><th class="n">Inflation<br><span class="muted" style="font-weight:400">CPI % y/y</span></th><th class="n">Unemployment<br><span class="muted" style="font-weight:400">%</span></th><th class="n">Factory survey<br><span class="muted" style="font-weight:400">PMI, 50 = flat</span></th></tr></thead>
-<tbody>${rows.map(r => `<tr><td><b>${flag[r.ccy] ?? ''} ${esc(r.economy)}</b></td>${td(r.gdp, 2, '%')}${td(r.cpi, 1, '%')}${td(r.unemp, 1, '%')}${td(r.pmi, 1, '')}</tr>`).join('')}</tbody></table>
-<p class="muted" style="font-size:12px;margin:8px 0 0">Latest published figures, not forecasts. Hover a figure for its source. GDP is one method for all eight, so the US figure is not the annualised headline (4.3% annualised is about 1.05% on the quarter). A label under a figure means it is not the plain headline measure. Core inflation and wages are not shown: each is held like for like for one economy only. The surprise-against-consensus view of the same releases is the board below.</p></div>`;
+<table><thead><tr><th>Economy</th><th class="n">GDP<br><span class="muted" style="font-weight:400">% on the quarter, not annualised</span></th><th class="n">Inflation<br><span class="muted" style="font-weight:400">CPI % y/y</span></th><th class="n">Core inflation<br><span class="muted" style="font-weight:400">less food and energy, % y/y</span></th><th class="n">Unemployment<br><span class="muted" style="font-weight:400">%</span></th><th class="n">Wages<br><span class="muted" style="font-weight:400">% y/y</span></th><th class="n">Factory survey<br><span class="muted" style="font-weight:400">PMI, 50 = flat</span></th></tr></thead>
+<tbody>${rows.map(r => `<tr><td><b>${flag[r.ccy] ?? ''} ${esc(r.economy)}</b></td>${td(r.gdp, 2, '%')}${td(r.cpi, 1, '%')}${td(r.core, 1, '%')}${td(r.unemp, 1, '%')}${td(r.wages, 1, '%')}${td(r.pmi, 1, '')}</tr>`).join('')}</tbody></table>
+<p class="muted" style="font-size:12px;margin:8px 0 0">Latest published figures, not forecasts. Hover a figure for its source. GDP is one method for all eight, so the US figure is not the annualised headline (4.3% annualised is about 1.05% on the quarter). A label under a figure means it is not the plain headline measure. Core inflation is all items less food and energy from each statistics office; Japan publishes none we can read, and its headline is already core. Wages are whole-economy pay for the US and the euro area and manufacturing pay elsewhere, so compare their direction, not their level. The surprise-against-consensus view of the same releases is the board below.</p></div>`;
 }
 
 globalThis.ccyMacro = { stripHtml, miniHtml, rowParts, ribbonSvg, scorecardHtml, plainRuling, pairFit, countryTableHtml };   // the Currencies card's wording and fit rules ride along (js/terminal/ccyCardCore.js)

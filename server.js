@@ -15837,9 +15837,12 @@ async function _buildCpiScores() {
   await Promise.all(Object.keys(CPI_UNIVERSE).map(async ccy => {
     try {
       const { data, availability: avail, universe } = await fetchCpiData(ccy, fredKey, undefined, { nat: await _natStats('cpi', ccy) });
-      const live = universe.discontinued && LIVE_CPI[ccy] ? liveCpiSeries(stored, ccy) : null;
+      // a national CORE series (js/core/nationalStats.js, 2026-12-28) does not stand in for a stopped headline: the headline still comes from the calendar's
+      // prints, and a currency with neither still says why it has no read
+      const base = CPI_UNIVERSE[ccy], live = base.discontinued && !data.headline && LIVE_CPI[ccy] ? liveCpiSeries(stored, ccy) : null;
       if (live) { data.headline = live; avail.push({ factor: 'headline', series: LIVE_CPI[ccy].measure, n: live.size }); }
-      byCcy[ccy] = cpiScore(data, live ? { ...CPI_UNIVERSE[ccy], headline: { isIndex: false, quarterly: !!LIVE_CPI[ccy].quarterly }, live: LIVE_CPI[ccy] } : universe);
+      byCcy[ccy] = cpiScore(data, live ? { ...universe, discontinued: base.discontinued, headline: { isIndex: false, quarterly: !!LIVE_CPI[ccy].quarterly }, live: LIVE_CPI[ccy] }
+        : base.discontinued && !data.headline ? { ...universe, discontinued: base.discontinued } : universe);
       availability[ccy] = avail;
     } catch (e) {
       availability[ccy] = [{ error: e.message }];
