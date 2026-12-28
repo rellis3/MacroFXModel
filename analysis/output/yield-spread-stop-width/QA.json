@@ -1,0 +1,56 @@
+{
+  "id": "yield-spread-stop-width",
+  "at": "2026-12-28T19:47:42.158Z",
+  "outcomes": [
+    {
+      "code": "PASS",
+      "detail": "no check fired. That is what this says: the six checks found nothing, NOT that the result is sound",
+      "numbers": {},
+      "kind": "none",
+      "blocks": []
+    }
+  ],
+  "verdictWord": "underpowered",
+  "notes": [],
+  "inputs": {
+    "prereg": "forge/YIELD_SPREAD_STOP_WIDTH_PREREG.md",
+    "preregRegistered": "2026-12-28",
+    "preregFirstCommit": {
+      "sha": "ec713f0c",
+      "date": "2026-12-28T19:41:47+00:00",
+      "shallowRoot": false
+    },
+    "resultsJson": "analysis/output/yield-spread-stop-width/results.json",
+    "resultsMd": "analysis/output/yield-spread-stop-width/RESULTS.md",
+    "resultsFirstCommit": null,
+    "ranAt": "2026-12-28T19:46:57Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "underpowered",
+    "verdictSource": "results.json verdict",
+    "seed": 20261228,
+    "B": 2000,
+    "blocks": 108,
+    "bar": 0.1,
+    "barSource": "prereg §5 table",
+    "gateN": null,
+    "registeredMde": 0.22,
+    "registeredMdeProse": null,
+    "controls": [
+      "placebo",
+      "placebo_pct",
+      "placebo_dif_pct",
+      "placebo_mean",
+      "mirror_abs"
+    ],
+    "splits": [
+      "halves",
+      "years"
+    ],
+    "latestScoredDate": {
+      "key": "window.1",
+      "date": "2026-08-21"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}
