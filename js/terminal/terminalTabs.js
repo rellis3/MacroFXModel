@@ -586,9 +586,14 @@ function pairCallFold(n, c) {
 ${callLinesHtml(c, true)}${commentaryHtml(c, true)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
 ${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.tidyText(c.why))}</p>`)}${whatDrivesHtml(n)}${pairPlanFold(n, c)}</details>`;
 }
+// The reference cards are found by id (tt-p-<key>), and the Pair page and the Deep dive can both hold one: a card left in the hidden tab took the loader's answer and the
+// visible one stayed on "Loading rates…" for ever (found by the second walk, 2026-12-28, after the Pair page gained its own rates and options cards). The tab being
+// drawn takes the ids: any left in the other tab are released first.
+const releaseCardIds = other => el(other)?.querySelectorAll('[id^="tt-p-"]').forEach(x => x.removeAttribute('id'));
 async function renderPair() {
   const root = el('pair'); if (!root) return;
   await ready();
+  releaseCardIds('deep');
   const list = pairList();
   if (!T.pair || !list.includes(T.pair)) T.pair = (location.hash.match(/pair=([A-Z0-9]+)/i)?.[1] ?? '').toUpperCase() || Object.entries(D.cards ?? {}).sort((a, b) => (b[1].size ?? 0) - (a[1].size ?? 0))[0]?.[0] || 'EURUSD';
   const n = T.pair, c = D.cards?.[n], legs = PV.legsOf(n), deep = deepOn();
@@ -706,6 +711,7 @@ async function renderDeep() {
   const sec = sectionOf(hashed?.section) ?? sectionOf(T.deepSection) ?? sectionOf(lsGet(DEEP_LS)) ?? DEEP_SECTIONS[0];
   T.deepSection = sec.key;
   const n = T.pair, c = D.cards?.[n], legs = PV.legsOf(n);
+  releaseCardIds('pair');
   const opts = Object.entries(GROUPS).map(([g, gl]) => { const xs = list.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('');
   root.innerHTML = `<div class="tt-pick"><label class="lbl" for="dd-sel">Market</label><select id="dd-sel">${opts}</select><button type="button" class="btn" id="dd-pair">&larr; ${h(nice(n))} page</button><span class="muted" style="margin-left:auto">the reference cards for one market, one section at a time</span></div>
 <h2 style="margin:10px 0 8px;font:700 22px var(--sans)">${h(nice(n))} <span class="muted" style="font-weight:500;font-size:15px">deep dive</span></h2>
