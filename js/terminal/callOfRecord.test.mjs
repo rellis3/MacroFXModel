@@ -96,7 +96,7 @@ test('the grade chip is words on the card (no hover needed), and the lines under
   const C = R.publicCards(DESK, ENV);
   assert.match(R.gradeChip(C.EURUSD), />validated rule<\/span>$/); assert.match(R.gradeChip(C.EURUSD), /class="chip ev-grade gold"/); assert.match(R.gradeChip(C.EURUSD), /title="Validated rule firing: 2y yield-gap shock, 53\.1%/);
   assert.match(R.gradeChip(C.GOLD), />untested lean<\/span>$/); assert.doesNotMatch(R.gradeChip(C.GOLD), /gold/);
-  assert.match(R.gradeChip(C.NZDUSD), />no view<\/span>$/); assert.match(R.gradeChip(C.BTCUSD), />no view<\/span>$/); assert.match(R.gradeChip(C.BTCUSD), /not covered by the bias system yet/);
+  assert.match(R.gradeChip(C.NZDUSD), />no call<\/span>$/, 'a flat call is not "no view": they are different calls (2026-12-28)'); assert.match(R.gradeChip(C.BTCUSD), />no view<\/span>$/); assert.match(R.gradeChip(C.BTCUSD), /not covered by the bias system yet/);
   assert.match(R.callChip(C.EURUSD), /class="chip up" data-call="LONG"[^>]*>▲ LONG</); assert.match(R.callChip(C.BTCUSD), />NO VIEW</); assert.doesNotMatch(R.callChip(C.BTCUSD), /chip (up|dn)/);
   const L = R.callLines(C.EURUSD).map(l => l.k); assert.deepEqual(L, ['call', 'evidence', 'layers', 'changed']);
   assert.equal(R.layersText(C.EURUSD), 'Rates and policy +1 · Dollar +0.12');

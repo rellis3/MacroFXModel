@@ -142,7 +142,7 @@
     if (!card) return '';
     if (card.call === 'UNAVAILABLE') return '<span class="chip ev-grade ev-unavailable" data-grade="unavailable" title="' + esc(card.callWhy || UNAVAILABLE) + '">' + UNAVAILABLE + '</span>';
     var tag = card.tag || '-', dirn = card.call === 'LONG' || card.call === 'SHORT';
-    var word = dirn ? GRADE[tag === '-' ? 'U' : tag] : GRADE['-'];
+    var word = dirn ? GRADE[tag === '-' ? 'U' : tag] : card.call === 'FLAT' ? 'no call' : GRADE['-'];   // FLAT and NO VIEW are different calls: a flat card's chip does not say 'no view' (site review 2026-12-28)
     return '<span class="chip ev-grade' + (dirn && tag === 'V' ? ' gold' : '') + '" data-grade="' + (dirn ? tag : '-') + '" title="' + esc(((card.evidence && card.evidence.text) || '') + (card.callWhy && !dirn ? ' ' + card.callWhy : '')) + '">' + word + '</span>' + watchChip(card);
   }
   /** The call as a chip: "▲ LONG" / "▼ SHORT" / "● FLAT" / "NO VIEW" / "call unavailable", coloured only for a side. */

@@ -463,7 +463,7 @@ const CALL_V = { LONG: 'bullish', SHORT: 'bearish', FLAT: 'neutral', 'NO VIEW': 
 const callWordC = c => (c?.call ? (globalThis.deskIsViewer?.() ? CALL_V : CALL_O)[c.call] ?? 'no view' : 'no card');
 // the read beside the call ("LEAN BULLISH"), and the lines under it (the reason, the evidence sentence, the top layers, changed, stale)
 const readHtml = c => (c?.label && c.label !== c.call && c.call !== 'UNAVAILABLE' && !(globalThis.deskIsViewer?.() && String(c.label).toLowerCase() === CALL_V[c.call]) ?   // a desk-login viewer's chip already says BULLISH / BEARISH: do not print the read twice
-  `<span class="muted" style="font-size:12px;letter-spacing:.03em">${esc(c.label)}</span>` : '');
+  `<span class="muted" style="font-size:12px;letter-spacing:.03em"${c.call === 'FLAT' && /lean/i.test(c.label) ? ' title="The layers lean this way, but not far enough for a call: the call is flat"' : ''}>${c.call === 'FLAT' && /lean/i.test(c.label) ? `layers ${esc(String(c.label).toLowerCase())}, too weak for a call` : esc(c.label)}</span>` : '');
 const callLinesHtml = (c, full = false) => globalThis.callOfRecord?.callLinesHtml(c, { full }) ?? '';
 const commentaryHtml = (c, full = false) => globalThis.callOfRecord?.commentaryHtml(c, { full }) ?? '';
 const px = v => (Number.isFinite(+v) ? (+v).toFixed(+v >= 1000 ? 1 : +v >= 100 ? 2 : +v >= 10 ? 3 : 5) : '–');
