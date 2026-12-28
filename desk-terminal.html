@@ -423,7 +423,9 @@ const UNIVERSE = { fx_majors: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD',
 const groupOf = n => Object.keys(UNIVERSE).find(g => UNIVERSE[g].includes(n)) ?? 'other';
 const NAME = { NQ: 'Nasdaq 100', SPX500: 'S&P 500', US30: 'Dow 30', US2000: 'Russell 2000', DE30: 'DAX', UK100: 'FTSE 100', GOLD: 'Gold', SILVER: 'Silver', COPPER: 'Copper', PLATINUM: 'Platinum', PALLADIUM: 'Palladium', WTI: 'WTI crude', BRENT: 'Brent crude', NATGAS: 'Natural gas', SOYBEAN: 'Soybeans', WHEAT: 'Wheat', CORN: 'Corn', SUGAR: 'Sugar', BTCUSD: 'Bitcoin' };
 const nice = n => NAME[n] ?? (n.length === 6 ? `${n.slice(0, 3)}/${n.slice(3)}` : n);
-globalThis.nice = nice;   // the module scripts name a market the same way (the At a glance tiles, the short drivers box)
+globalThis.nice = nice;
+// when the desk run wrote its text (London clock; the date too when it is not today): printed beside every piece of desk commentary
+globalThis.deskRunAt = () => { const t = Date.parse(D?.run?.finishedAt ?? ''); if (!Number.isFinite(t)) return ''; const f = (o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...o }).format(new Date(t)); const day = f({ day: 'numeric', month: 'short' }), today = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' }).format(new Date()); return f({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + (day === today ? '' : ' on ' + day); };   // the module scripts name a market the same way (the At a glance tiles, the short drivers box)
 // SCORE-DISPLAY BEGIN · mirrors js/scoreDisplay.js (js/scoreDisplay.test.mjs runs this copy against the module).
 // Scores are signed −5..+5: the sign is the direction, the size strength × conviction, 0 = no view, null ("–") = no data.
 const DIR = { STRONG_LONG: 2, LONG: 1, FLAT: 0, NEUTRAL: 0, SHORT: -1, STRONG_SHORT: -2 };

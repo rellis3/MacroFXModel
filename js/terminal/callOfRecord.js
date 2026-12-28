@@ -184,6 +184,9 @@
     opts = opts || {};
     if (!card) return '';
     var head = '<span class="lbl" title="Written by the desk run (a language model reading the desk\'s feeds) to explain the call above. It does not set the call, and it is untested.">Desk commentary</span>';
+    // every figure in the text is the morning's (site review 2026-12-28: read beside live panels, the morning's 355bp and today's 353bp looked like two answers)
+    var at = opts.at != null ? opts.at : (typeof globalThis !== 'undefined' && typeof globalThis.deskRunAt === 'function' ? globalThis.deskRunAt() : '');
+    if (at) head += ' <span class="muted" data-commentary-at style="font-size:11.5px">written ' + esc(at) + '; its figures are as of then, the panels are live</span>';
     var since = card.callMoved ? ' <span class="muted" data-call-moved="true">The call has changed since this morning\'s commentary, so what it said about the earlier call is left out.</span>' : '';
     if (!card.commentary) return '<div class="cor-com" data-commentary="none" style="margin:6px 0 2px;font-size:12.5px">' + head + (since || ' <span class="muted">' + NO_COMMENTARY + '</span>') + '</div>';
     var ag = card.agrees === true ? '<span class="chip" data-agrees="true" title="' + esc(card.agreeWhy) + '">evidence for</span>' : card.agrees === false ? '<span class="chip gold" data-agrees="false" title="' + esc(card.agreeWhy) + '">evidence against</span>' : '';
