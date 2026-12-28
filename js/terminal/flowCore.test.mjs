@@ -46,17 +46,19 @@ test('the glance block: every part escaped, a missing feed says not available, e
   const m = F.buildGlance({ run: { ok: true, head: { ok: true, book: { headline: 'A <b>bold</b> day', global: { tone: 'risk_on', conviction: 'high' } } }, date: '2026-11-16' }, ws: null, ranking: ['USD', 'NZD'], now: NOW, dqText: 'DATA 129/134' });
   const h = F.glanceHtml(m);
   assert.ok(h.includes('data-surface="panel.ov.glance"'));
-  assert.ok(!h.includes('bold'), 'the book one-liner is not repeated in the glance (Today\'s book prints it)');
+  // 2026-12-28: the block answers the walk's eight questions, so the desk's one-liner is its eighth tile (the book itself now sits under the Desk pill, not right below); printed once, escaped
+  assert.equal(h.split('A &lt;b&gt;bold&lt;/b&gt; day').length - 1, 1); assert.ok(!h.includes('<b>bold</b>'));
+  assert.deepEqual([...h.matchAll(/fl-lbl">(\d) /g)].map(x => +x[1]), [1, 2, 3, 4, 5, 6, 7, 8], 'the eight questions, in the walk\'s order');
   assert.ok(F.glanceHtml(F.buildGlance({ run: { ok: true, head: { ok: true, book: {} }, date: '2026-11-16' }, dqText: 'DATA <i>x</i>', now: NOW })).includes('&lt;i&gt;x&lt;/i&gt;'), 'stored text is escaped');
   const tie = F.buildGlance({ run: { ok: true, head: { ok: true, book: {} } }, ranking: ['USD', 'CHF', 'EUR', 'GBP'], biases: { USD: { bias: 2 }, CHF: { bias: 0 }, EUR: { bias: -1 }, GBP: { bias: -1 } }, now: NOW });
   assert.match(F.glanceHtml(tie), /<b class="dn">EUR and GBP<\/b> tie as weakest/, 'a tie is said as a tie (27 Nov: six currencies at -1)');
   assert.equal(F.endsText(F.deskEnds(['USD', 'EUR'], { USD: { bias: 1 }, EUR: { bias: -1 } })), 'USD strongest, EUR weakest');
   // REGIME is the core risk state (2026-12-22). With no core read the tile says so and prints NO other risk word in its place; the desk's word is commentary
-  assert.match(h, /Regime<\/span><span class="fl-na">not available<\/span><span class="fl-sub">the core risk state is not available/);
+  assert.match(h, /What mood<\/span><span class="fl-na">not available<\/span><span class="fl-sub">the core risk state is not available/);
   assert.match(h, /data-risk-desk>the desk&#39;s word \(commentary\): <b>Risk-on<\/b>|data-risk-desk>the desk's word \(commentary\): <b>Risk-on<\/b>/);
   assert.doesNotMatch(h, /fl-big[^>]*>Risk-on/, 'the LLM regime word is never the big word');
   assert.doesNotMatch(h, /fl-lbl">World stress/, 'world stress is a component under the Regime tile, not a second risk word in its own tile');
-  assert.match(h, /Most unusual<\/span><span class="fl-na">not available/);
+  assert.match(h, /most unusual<\/span><span class="fl-na">not available/);
   assert.match(h, /no high-impact release in sight/);
   assert.match(h, /feeds 129\/134/);
   for (const g of ['ov.regime', 'insight.unusual', 'tab.cal']) assert.ok(h.includes(`data-go="${g}"`), g);
@@ -157,7 +159,7 @@ test('the Regime tile leads with the core risk state, lists its components by na
   const tape = { label: 'mixed', score: 0.11, legs: { equities: -1.15 }, equity: { u: -1.15, word: 'down' } };
   const run = { ok: true, head: { ok: true, book: { global: { tone: 'risk_on', conviction: 'low' } } }, date: '2026-12-22' };
   const m = F.buildGlance({ run, ws, risk, flags, tape, now: NOW }), h = F.glanceHtml(m);
-  assert.match(h, /<span class="fl-lbl">Regime<\/span><b class="fl-big fl" data-risk-word="neutral">Neutral<\/b><span class="fl-sub">core risk state · <b>R −0\.12<\/b> · 05:31 issue of 22 Dec, on daily closes to 21 Dec, not live prices<\/span>/);
+  assert.match(h, /<span class="fl-lbl">2 · What mood<\/span><b class="fl-big fl" data-risk-word="neutral">Neutral<\/b><span class="fl-sub">core risk state · <b>R −0\.12<\/b> · 05:31 issue of 22 Dec, on daily closes to 21 Dec, not live prices<\/span>/);
   assert.match(h, /data-risk-note>core risk neutral; equities −1\.15u today; world stress at watch</);
   assert.match(h, /data-risk-comp="flags">daily stress flags \(closes of 21 Dec\): <b class="">calm<\/b>/);
   assert.match(h, /data-risk-comp="world">world stress tiles \(2 areas\): <b class="gold">watch<\/b>/);
@@ -168,4 +170,17 @@ test('the Regime tile leads with the core risk state, lists its components by na
   // the header chip is built from the same lead: the same word
   const chip = leadChip(riskLead({ risk, flags, ws, tape }), tape);
   assert.ok(chip.text.includes(`risk: ${m.risk.key}`)); assert.equal(m.risk.key, 'neutral');
+});
+
+test('the four question tiles read the page\'s own stores and compute nothing of their own', () => {
+  const markets = { EURUSD: { nowU: -1.56, rangeUsed: 0.84 }, GOLD: { nowU: 0.4, rangeUsed: 1.2 }, NAS100: { nowU: 2.1, rangeUsed: 0.5 }, DEAD: { nowU: null } };
+  assert.deepEqual(F.movedOf(markets).rows.map(r => r.key), ['NAS100', 'EURUSD', 'GOLD']);
+  const r = F.rangeOf(markets); assert.equal(r.over, 1); assert.equal(r.n, 3); assert.equal(r.rows[0].key, 'GOLD');
+  const p = F.pricedOf({ USD: { date: '2027-01-27', text: '12% chance of a hike' }, JPY: { date: '2027-01-20', text: 'a hold is priced' }, EUR: { date: '2026-12-10', text: 'past' } }, Date.parse('2026-12-28T12:00Z'));
+  assert.deepEqual(p.rows.map(x => x.ccy), ['JPY', 'USD'], 'soonest first, a past meeting is left out');
+  const c = F.crowdOf({ ok: true, reportDate: '2026-12-21', instruments: { EURUSD: { pct: 0, crowd: -1 }, GOLD: { pct: 55, crowd: 0 }, NQ: { pct: 95, crowd: 1 } } });
+  assert.equal(c.n, 2); assert.equal(c.of, 3); assert.deepEqual(c.rows.map(x => [x.key, x.side]), [['EURUSD', 'short'], ['NQ', 'long']]);
+  assert.equal(F.movedOf(null), null); assert.equal(F.rangeOf({}), null); assert.equal(F.pricedOf(null), null); assert.equal(F.crowdOf({ ok: false }), null);
+  const h = F.glanceHtml(F.buildGlance({ run: { ok: true, head: { ok: true, book: {} } }, markets, priced: { JPY: { date: '2027-01-20', text: 'a <hold> is priced' } }, cot: { ok: true, reportDate: '2026-12-21', instruments: { EURUSD: { pct: 0, crowd: -1 } } }, now: Date.parse('2026-12-28T12:00Z') }), { nice: k => (k === 'NAS100' ? 'Nasdaq 100' : k) });
+  assert.match(h, /Nasdaq 100 <span class="up">\+2\.10u/); assert.match(h, /1 of 3 past a usual day/); assert.match(h, /JPY 20 Jan/); assert.match(h, /a &lt;hold&gt; is priced/); assert.match(h, /1 of 1 crowded/); assert.match(h, /CFTC positions of 21 Dec/);
 });

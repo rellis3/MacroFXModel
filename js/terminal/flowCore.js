@@ -127,8 +127,36 @@ export function freshness(run, dqText = '', now = Date.now()) {
   return parts.join(' · ') || null;
 }
 
+// ── the four tiles added 2026-12-28 (owner: "all the panels in a top down analysis of questions a trader would ask"). The block now answers the Morning walk's
+// eight questions (js/terminal/morningWalkCore.js STEPS) in its order. Each reads a store the page already reads; none computes a market number of its own. ──
+const sgn = (v, dp = 2) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(dp)}`;
+/** What moved: the largest moves from the open in u (a market's own usual day), from /api/market-live's markets. -> { rows: [{ key, u }], n } or null. */
+export function movedOf(markets, cap = 3) {
+  const rows = Object.entries(markets ?? {}).filter(([, m]) => fin(m?.nowU)).map(([key, m]) => ({ key, u: m.nowU })).sort((a, b) => Math.abs(b.u) - Math.abs(a.u));
+  return rows.length ? { rows: rows.slice(0, cap), n: rows.length } : null;
+}
+/** How far: the share of the forecast median day already used (the core's one definition, rangeUsed), from the same markets. -> { over, n, rows: [{ key, used }] } or null. */
+export function rangeOf(markets, cap = 3) {
+  const rows = Object.entries(markets ?? {}).filter(([, m]) => fin(m?.rangeUsed)).map(([key, m]) => ({ key, used: m.rangeUsed })).sort((a, b) => b.used - a.used);
+  return rows.length ? { over: rows.filter(r => r.used >= 1).length, n: rows.length, rows: rows.slice(0, cap) } : null;
+}
+/** What is priced: the soonest central-bank meetings with the move priced for each (cbPricingCore.nextPriced: { [ccy]: { date, text } }). -> { rows: [{ ccy, date, text }] } or null. */
+export function pricedOf(priced, now = Date.now(), cap = 2) {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const rows = Object.entries(priced ?? {}).filter(([, p]) => p?.date && p.text && String(p.date) >= day).map(([ccy, p]) => ({ ccy, date: String(p.date), text: String(p.text) })).sort((a, b) => a.date.localeCompare(b.date));
+  return rows.length ? { rows: rows.slice(0, cap), n: rows.length } : null;
+}
+/** Where the crowd is: markets where speculators sit in the top or bottom tenth of their own history (/api/cot-state: crowd +1 long, -1 short). -> { rows, n, of, reportDate } or null. */
+export function crowdOf(cot, cap = 3) {
+  if (!cot?.ok || !cot.instruments) return null;
+  const all = Object.entries(cot.instruments).filter(([, x]) => x && fin(x.pct));
+  if (!all.length) return null;
+  const rows = all.filter(([, x]) => x.crowd === 1 || x.crowd === -1).map(([key, x]) => ({ key, side: x.crowd > 0 ? 'long' : 'short', pct: x.pct })).sort((a, b) => Math.abs(b.pct - 50) - Math.abs(a.pct - 50));
+  return { rows: rows.slice(0, cap), n: rows.length, of: all.length, reportDate: cot.reportDate ?? null };
+}
+
 /** The whole model from what the page holds. Every part is null when its feed is missing (the view then says "not available"). */
-export function buildGlance({ run = null, ws = null, ranking = null, biases = null, strength = null, rank = null, expected = null, events = null, dqText = '', now = Date.now(), risk = null, flags = null, tape = null } = {}) {
+export function buildGlance({ run = null, ws = null, ranking = null, biases = null, strength = null, rank = null, expected = null, events = null, dqText = '', now = Date.now(), risk = null, flags = null, tape = null, markets = null, priced = null, cot = null } = {}) {
   const ok = !!(run?.ok && run.head?.ok !== false);
   return {
     regime: ok ? regimeOf(run) : null,                                  // the desk's word (commentary)
@@ -138,6 +166,7 @@ export function buildGlance({ run = null, ws = null, ranking = null, biases = nu
     strength: strengthOf(ok ? ranking : null, strength, biases),
     unusual: unusualOf(rank, expected),
     next: nextRelease(events, now),
+    moved: movedOf(markets), range: rangeOf(markets), priced: pricedOf(priced, now), crowd: crowdOf(cot),
     fresh: freshness(ok ? run : null, dqText, now),
   };
 }
@@ -147,28 +176,46 @@ const tile = (label, body, { go = '', cls = '', title = '' } = {}) =>
 const na = '<span class="fl-na">not available</span>';
 
 /** The glance block's HTML (every string escaped). Tiles with a data-go open the board that holds the detail. */
-export function glanceHtml(m) {
-  const t = [];
+export function glanceHtml(m, { nice = k => k } = {}) {
+  const t = [], dm = d => { const x = new Date(`${d}T12:00:00Z`); return Number.isNaN(+x) ? d : `${x.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()]}`; };
+  // 1 WHAT MOVED: the largest moves from the open, each in its own usual day
+  t.push(tile('1 \u00b7 What moved', m.moved ? m.moved.rows.map((r, i) => `<${i ? 'span class="fl-sub"' : 'b class="fl-med"'}>${esc(nice(r.key))} <span class="${r.u > 0 ? 'up' : r.u < 0 ? 'dn' : ''}">${esc(sgn(r.u))}u</span></${i ? 'span' : 'b'}>`).join('') + `<span class="fl-sub fl-dim">from the open; 1u is that market's usual day</span>` : na,
+    { go: 'tab.assets', title: 'The largest moves since the open across the markets the live layer reads, each measured in u (the market\'s own usual day), so a quiet market and a wild one compare. Opens Markets, biggest movers first.' }));
   // REGIME: the core risk state leads (word, R, the issue and closes behind it); its components sit beneath it, each named for what it is and dated;
   // the desk's own word is carried as commentary. One risk word on the page: the header chip prints the same one (js/terminal/liveLayer.js tapeChip).
   const L = m.risk;
   if (L?.ok) {
     const comp = c => `<span class="fl-sub fl-comp" data-risk-comp="${esc(c.id)}">${esc(c.name)}: <b class="${c.level === 'stress' ? 'dn' : c.level === 'watch' ? 'gold' : c.id === 'equity' ? (c.word === 'up' ? 'up' : c.word === 'down' ? 'dn' : '') : ''}">${esc(c.word)}</b>${c.detail ? ` <span class="fl-dim">${esc(c.id === 'equity' ? c.detail.split(',')[0] : c.detail.split(';')[0])}</span>` : ''}</span>`;
-    t.push(tile('Regime', `<b class="fl-big ${L.cls}" data-risk-word="${esc(L.key)}">${esc(L.word)}</b><span class="fl-sub">core risk state · <b>${esc(L.scoreText)}</b> · ${esc(L.inputs)}</span>${L.note ? `<span class="fl-sub fl-warn" data-risk-note>${esc(L.note)}</span>` : ''}${L.stale ? `<span class="fl-sub fl-warn">stale: ${esc(L.staleWhy ?? '')}</span>` : ''}${L.components.map(comp).join('')}${L.desk ? `<span class="fl-sub fl-comp" data-risk-desk>the desk's word (commentary): <b>${esc(L.desk.word)}</b>${L.desk.conviction ? `, ${esc(L.desk.conviction)} conviction` : ''}</span>` : ''}`,
+    t.push(tile('2 \u00b7 What mood', `<b class="fl-big ${L.cls}" data-risk-word="${esc(L.key)}">${esc(L.word)}</b><span class="fl-sub">core risk state · <b>${esc(L.scoreText)}</b> · ${esc(L.inputs)}</span>${L.note ? `<span class="fl-sub fl-warn" data-risk-note>${esc(L.note)}</span>` : ''}${L.stale ? `<span class="fl-sub fl-warn">stale: ${esc(L.staleWhy ?? '')}</span>` : ''}${L.components.map(comp).join('')}${L.desk ? `<span class="fl-sub fl-comp" data-risk-desk>the desk's word (commentary): <b>${esc(L.desk.word)}</b>${L.desk.conviction ? `, ${esc(L.desk.conviction)} conviction` : ''}</span>` : ''}`,
       { go: 'ov.regime', cls: 'fl-wide', title: `The site's one risk word: the core risk state (${L.scale}). Beneath it, its components, each by its own rule and date: the daily stress flags, the world stress tiles, the equity leg of the live price tape. The desk's regime word is commentary.` }));
-  } else t.push(tile('Regime', `${na}<span class="fl-sub">${esc(L?.missing ?? 'the core risk state is not available')}</span>${m.regime ? `<span class="fl-sub fl-comp" data-risk-desk>the desk's word (commentary): <b>${esc(m.regime.word)}</b></span>` : ''}`, { go: 'ov.regime', title: 'The core risk state is not available; no other risk word is shown in its place' }));
+  } else t.push(tile('2 \u00b7 What mood', `${na}<span class="fl-sub">${esc(L?.missing ?? 'the core risk state is not available')}</span>${m.regime ? `<span class="fl-sub fl-comp" data-risk-desk>the desk's word (commentary): <b>${esc(m.regime.word)}</b></span>` : ''}`, { go: 'ov.regime', title: 'The core risk state is not available; no other risk word is shown in its place' }));
+  // 3 WHAT IS PRICED: the soonest central-bank meetings and the move the market prices for each
+  t.push(tile('3 \u00b7 What is priced', m.priced ? m.priced.rows.map((r, i) => `<${i ? 'span class="fl-sub"' : 'b class="fl-med"'}>${esc(r.ccy)} ${esc(dm(r.date))}</${i ? 'span' : 'b'}><span class="fl-sub">${esc(r.text)}</span>`).join('') : `${na}<span class="fl-sub">open Rates for each bank</span>`,
+    { go: 'macro.policy', title: 'The next central-bank meetings and the chance of a move priced for each, from the meeting-by-meeting board. Opens Rates: one row per bank.' }));
+  // 4 WHAT IS RELEASED
+  t.push(tile('4 \u00b7 What is released', m.next ? `<b class="fl-med">${esc(m.next.country)} ${esc(m.next.event)}</b><span class="fl-sub">in ${esc(m.next.in)}</span>` : '<span class="fl-sub">no high-impact release in sight</span>', { go: 'tab.cal', title: 'The next high-impact release. Opens the calendar, with what each release did before' }));
+  // 5 HOW FAR: the share of the forecast day already used (the part of the desk with tested results behind it: size, never side)
+  const R = m.range;
+  t.push(tile('5 \u00b7 How far today', R ? `<b class="fl-med">${esc(R.over)} of ${esc(R.n)} past a usual day</b><span class="fl-sub">most used: ${R.rows.map(r => `${esc(nice(r.key))} ${esc(Math.round(r.used * 100))}%`).join(' \u00b7 ')}</span><span class="fl-sub fl-dim">range used against the forecast median day; size, not side</span>` : na,
+    { go: 'tab.assets', title: 'Range used: today\'s high-low so far against the forecast median day for that market (the core\'s one definition). The forecast says how far, never which way. Opens Markets.' }));
   const s = m.strength;
   if (s?.price || s?.desk) {
     const end = (x, word) => (x ? `<b class="${word === 'strongest' ? 'up' : 'dn'}">${esc(x.ccy)}</b> ${esc(fmtStrength(x.score))}` : `no clear ${word === 'strongest' ? 'leader' : 'laggard'}`);
     const price = s.price ? `<span class="fl-sub">price (${esc(s.price.pill)}): ${s.price.flat ? 'no currency has moved' : `${end(s.price.top, 'strongest')} · ${end(s.price.bottom, 'weakest')}`}</span>` : '';
     const desk = s.desk ? `<span class="fl-sub">desk read: ${s.desk.bottomTied?.length === 0 ? esc(endsText(s.desk)) : `<b class="up">${esc(s.desk.top)}</b> ${s.desk.topTied?.length > 1 ? 'tie as strongest' : 'strongest'} · <b class="dn">${esc(s.desk.bottom)}</b> ${s.desk.bottomTied?.length > 1 ? 'tie as weakest' : 'weakest'}`}</span>` : '';
-    t.push(tile('Currency strength', `${price}${desk}`, { go: 'ccy.strength', title: `Two different measures: what price did (the core dataset, ${s.price?.words ?? 'today'}, in ${UNIT.name}: ${UNIT.short}; a leader is named only past the noise floor) and what the desk rules. Open the currency strength board for all eight` }));
-  } else t.push(tile('Currency strength', na));
-  t.push(tile('Most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.usual != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot; ${esc(Math.round(m.unusual.usual))} is usual, ${esc(Math.round(m.unusual.lo))} to ${esc(Math.round(m.unusual.hi))} is ordinary</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
-  t.push(tile('Next release', m.next ? `<b class="fl-med">${esc(m.next.country)} ${esc(m.next.event)}</b><span class="fl-sub">in ${esc(m.next.in)}</span>` : '<span class="fl-sub">no high-impact release in sight</span>', { go: 'tab.cal', title: 'The calendar, with what each release did before' }));
-  return `<div class="fl-glance" data-surface="panel.ov.glance" role="region" aria-label="The market at a glance"><div class="fl-head"><span class="fl-title">At a glance</span>${m.fresh ? `<span class="fl-age">${esc(m.fresh)}</span>` : ''}</div>`
+    t.push(tile('6 \u00b7 Strong and weak', `${price}${desk}`, { go: 'ccy.strength', title: `Two different measures: what price did (the core dataset, ${s.price?.words ?? 'today'}, in ${UNIT.name}: ${UNIT.short}; a leader is named only past the noise floor) and what the desk rules. Open the currency strength board for all eight` }));
+  } else t.push(tile('6 \u00b7 Strong and weak', na));
+  // 7 WHERE THE CROWD IS: speculators in the top or bottom tenth of their own history (CFTC)
+  const C = m.crowd;
+  t.push(tile('7 \u00b7 Where the crowd is', C ? (C.n ? `<b class="fl-med">${esc(C.n)} of ${esc(C.of)} crowded</b><span class="fl-sub">${C.rows.map(r => `${esc(nice(r.key))} <span class="${r.side === 'long' ? 'up' : 'dn'}">${r.side}</span>`).join(' \u00b7 ')}</span>` : `<b class="fl-med">none crowded</b><span class="fl-sub">no market in the top or bottom tenth of its own history</span>`) + (C.reportDate ? `<span class="fl-sub fl-dim">CFTC positions of ${esc(dm(C.reportDate))}</span>` : '') : na,
+    { go: 'tab.pos', title: 'Markets where speculators\' net position is in the top or bottom tenth of its own three-year history (CFTC). The tested result is about pullbacks in a crowded trend, not tops and bottoms. Opens Positioning.' }));
+  // 8 WHAT THE DESK THINKS: commentary, read last
+  t.push(tile('8 \u00b7 What the desk thinks', m.ruling ? `<span class="fl-sub" style="color:var(--tx)">${esc(m.ruling)}</span><span class="fl-sub fl-dim">an argument over this morning's data, not a tested forecast</span>` : `${na}<span class="fl-sub">no desk run today</span>`,
+    { go: 'ov.desk', cls: 'fl-wide', title: 'The desk run\'s one-line read of the day. Commentary: read it last, with your own picture already formed. Opens The desk.' }));
+  t.push(tile('Also \u00b7 most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.usual != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot; ${esc(Math.round(m.unusual.usual))} is usual, ${esc(Math.round(m.unusual.lo))} to ${esc(Math.round(m.unusual.hi))} is ordinary</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
+  return `<div class="fl-glance" data-surface="panel.ov.glance" role="region" aria-label="The market at a glance"><div class="fl-head"><span class="fl-title">At a glance \u00b7 the day in eight questions</span>${m.fresh ? `<span class="fl-age">${esc(m.fresh)}</span>` : ''}</div>`
     // the book's one-liner is not repeated here: "Today's book" prints it just below (review 2026-11-27: the same line twice in a row)
-    + `<div class="fl-tiles">${t.join('')}</div><p class="fl-note">Context for the day, not a trade signal. Each tile opens the board behind it.</p></div>`;
+    + `<div class="fl-tiles">${t.join('')}</div><p class="fl-note">Context for the day, not a trade signal. Each tile opens the board behind it; the Morning button in the top bar walks the same eight one at a time, with the evidence behind each.</p></div>`;
 }
 
 // ── F9 Analytics split ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
