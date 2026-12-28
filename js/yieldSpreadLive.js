@@ -2,7 +2,7 @@
 // Reads three existing routes (/api/yield-spread/plan, /api/signal-journal, /api/ohlc-range) and draws one card per
 // pair. It computes no signal of its own: z comes from the plan, trades from the Signal Journal. Pure helpers are
 // exported for js/yieldSpreadLive.test.mjs; mount(el) does the I/O.
-import { directionFromZ } from './yieldSpreadCore.js';
+import { directionFromZ, stopHit } from './yieldSpreadCore.js';
 
 const DAY = 86_400_000;
 const noon = d => Date.parse(`${d}T12:00:00Z`);
@@ -37,21 +37,14 @@ export function nextForeignDate(quoteObsDate, lagDays, today) {
   return null;
 }
 
-/** First bar that touched the stop after entry, or null. The journal stores a stop but never acts on it. */
-export function stopTouch(pos, bars) {
-  if (!Number.isFinite(pos?.stop)) return null;
-  const from = pos.entryAt ? pos.entryAt / 1000 : noon(pos.entryDate) / 1000;
-  return bars.find(b => b.t >= from && (pos.dir === 'LONG' ? b.low <= pos.stop : b.high >= pos.stop)) ?? null;
-}
-
 /** One row per pair: open trades first, then nearest to the entry line. */
 export function buildRows(plan, journal, today) {
   const rules = { entry: 2, exit: 1.5, maxHold: 20, ...(journal?.rules ?? {}) };
   const rows = Object.entries(plan?.signals ?? {}).map(([key, s]) => {
-    const pos = journal?.positions?.[s.label] ?? null;
+    const pos = journal?.positions?.[s.label] ?? null, stopped = journal?.stopped?.[s.label] ?? null;
     const abs = Math.abs(s.z), prev = s.history?.at(-2)?.z;
-    const state = !Number.isFinite(s.z) ? 'none' : pos ? 'open' : abs >= rules.entry ? 'trigger' : abs >= rules.exit ? 'near' : 'quiet';
-    return { key, label: s.label, z: s.z, spread: s.spread, history: s.history ?? [], pos, state,
+    const state = !Number.isFinite(s.z) ? 'none' : pos ? 'open' : stopped ? 'stopped' : abs >= rules.entry ? 'trigger' : abs >= rules.exit ? 'near' : 'quiet';
+    return { key, label: s.label, z: s.z, spread: s.spread, history: s.history ?? [], pos, stopped, state,
       dir: pos?.dir ?? (Number.isFinite(s.z) ? directionFromZ(s.z, !!s.inverted) : null),
       toEntry: Number.isFinite(s.z) ? Math.max(0, rules.entry - abs) : null,
       moving: Number.isFinite(prev) ? (abs > Math.abs(prev) ? 'rising' : abs < Math.abs(prev) ? 'fading' : 'flat') : null,
@@ -59,7 +52,8 @@ export function buildRows(plan, journal, today) {
       held: pos ? weekdaysHeld(pos.entryDate, today) : null,
       closed: (journal?.closed ?? []).filter(c => c.label === s.label) };
   });
-  rows.sort((a, b) => (b.state === 'open') - (a.state === 'open') || Math.abs(b.z ?? 0) - Math.abs(a.z ?? 0));
+  const rank = r => (r.state === 'open' ? 2 : r.state === 'stopped' ? 1 : 0);
+  rows.sort((a, b) => rank(b) - rank(a) || Math.abs(b.z ?? 0) - Math.abs(a.z ?? 0));
   return { rules, rows };
 }
 
@@ -71,7 +65,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const digits = label => (/JPY/.test(label) ? 3 : 5);
 const signed = (v, d = 2) => `${v >= 0 ? '+' : ''}${v.toFixed(d)}`;
 const dayTxt = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const STATE = { open: 'Open', trigger: 'Past entry line', near: 'Near', quiet: 'Quiet', none: 'No data' };
+const STATE = { open: 'Open', stopped: 'Stopped out', trigger: 'Past entry line', near: 'Near', quiet: 'Quiet', none: 'No data' };
 
 function drawCard(r, rules, bars, x0, x1) {
   const X = t => L + (t - x0) / (x1 - x0) * (W - L - R);
@@ -111,14 +105,15 @@ function drawCard(r, rules, bars, x0, x1) {
     + `<polyline class="ln" points="${zs.map(h => `${X(noon(h.date)).toFixed(1)},${Z(h.z).toFixed(1)}`).join(' ')}"/>`;
   const cross = h => `<line class="cx" x1="0" x2="0" y1="6" y2="${h - 22}" visibility="hidden"/>`;
 
-  const last = bars.at(-1)?.close, touch = r.pos ? stopTouch(r.pos, bars) : null;
+  const last = bars.at(-1)?.close, touch = r.pos ? stopHit(r.pos, bars) : null;
   let text;
   if (r.pos) {
     text = `Paper ${r.pos.dir.toLowerCase()} from ${r.pos.entry.toFixed(dg)} on ${dayTxt(noon(r.pos.entryDate))}`
       + (last ? `, now <b>${signed(returnPct(r.pos.dir, r.pos.entry, last))}%</b> before costs` : '')
-      + `. Closes when z is within ±${rules.exit}, or after ${rules.maxHold} weekdays (${r.held} so far).`
-      + (touch ? `<div class="ysl-warn">⚠ Price touched the stop (${r.pos.stop.toFixed(dg)}) on ${dayTxt(touch.t * 1000)}. The journal ignores stops, so it still counts this trade as open.</div>` : '');
-  } else if (r.state === 'trigger') text = `Past the entry line: the journal opens a paper ${r.dir.toLowerCase()} at its next weekday check.`;
+      + `. Closes at the stop, when z is within ±${rules.exit}, or after ${rules.maxHold} weekdays (${r.held} so far).`
+      + (touch ? `<div class="ysl-warn">⚠ Price touched the stop (${r.pos.stop.toFixed(dg)}) on ${dayTxt(touch.t * 1000)}. The journal closes it at its next weekday check (07:00 to 21:00 London).</div>` : '');
+  } else if (r.stopped) text = `Paper ${r.stopped.dir.toLowerCase()} stopped out on ${dayTxt(r.stopped.stoppedAt)} at ${r.stopped.stoppedPrice.toFixed(dg)}: <b>${signed(returnPct(r.stopped.dir, r.stopped.entry, r.stopped.stoppedPrice))}%</b> before costs. No new trade here until z is within ±${rules.exit}, or ${rules.maxHold} weekdays after entry.`;
+  else if (r.state === 'trigger') text = `Past the entry line: the journal opens a paper ${r.dir.toLowerCase()} at its next weekday check.`;
   else if (r.state === 'none') text = 'No z-score in the latest plan.';
   else text = `${r.toEntry.toFixed(2)} short of the entry line, and ${r.moving ?? 'flat'}. It would be a <b>${r.dir.toLowerCase()}</b>.`;
   const data = [r.since ? `Spread ${r.spread.toFixed(2)}, unchanged since ${r.since.atLeast ? 'at least ' : ''}${dayTxt(noon(r.since.date))}` : Number.isFinite(r.spread) ? `Spread ${r.spread.toFixed(2)}` : '',
@@ -161,18 +156,18 @@ export async function mount(el) {
   const bars = Object.fromEntries(await Promise.all(rows.map(async r => {
     try {
       const j = await get(`/api/ohlc-range?symbol=${r.label.slice(0, 3)}_${r.label.slice(3)}&granularity=H1&from=${from}&to=${today}`);
-      return [r.key, j.values.map(v => ({ t: v.t, high: +v.high, low: +v.low, close: +v.close })).filter(b => b.t * 1000 >= x0)];
+      return [r.key, j.values.map(v => ({ t: v.t, high: +v.high, low: +v.low, open: +v.open, close: +v.close })).filter(b => b.t * 1000 >= x0)];
     } catch { return [r.key, []]; }
   })));
   const names = f => rows.filter(f).map(r => r.label).join(', ') || 'none';
   const closed = [...(journal.closed ?? [])].reverse();
-  el.innerHTML = `<div class="ysl-sum"><span>Open <b>${names(r => r.state === 'open')}</b></span><span>Past entry line, not open <b>${names(r => r.state === 'trigger')}</b></span><span>Near <b>${names(r => r.state === 'near')}</b></span><span>Closed so far <b>${journal.yieldBook?.trades ?? closed.length} of ${journal.yieldBook?.verdictAfter ?? 30}</b> needed to judge</span></div>
-    <div class="muted">Opens when z is past ±${rules.entry} (shaded). Closes inside ±${rules.exit} (dashed) or after ${rules.maxHold} weekdays. ▲ long entry, ▼ short entry, ■ exit. Plan updated ${new Date(plan.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. These rules are fixed in the journal; the <a href="bot-config.html">bot settings</a> do not change them, apart from the z window, lags and pairs.</div>
+  el.innerHTML = `<div class="ysl-sum"><span>Open <b>${names(r => r.state === 'open')}</b></span><span>Stopped out, waiting for z to reset <b>${names(r => r.state === 'stopped')}</b></span><span>Past entry line, not open <b>${names(r => r.state === 'trigger')}</b></span><span>Near <b>${names(r => r.state === 'near')}</b></span><span>Closed so far <b>${journal.yieldBook?.trades ?? closed.length} of ${journal.yieldBook?.verdictAfter ?? 30}</b> needed to judge</span></div>
+    <div class="muted">Opens when z is past ±${rules.entry} (shaded). Closes at the stop, inside ±${rules.exit} (dashed) or after ${rules.maxHold} weekdays. ▲ long entry, ▼ short entry, ■ exit. Plan updated ${new Date(plan.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. These rules are fixed in the journal; the <a href="bot-config.html">bot settings</a> do not change them, apart from the z window, lags and pairs.</div>
     <div class="ysl-grid">${rows.map(r => drawCard(r, rules, bars[r.key], x0, x1)).join('')}</div>
     <h3>All pairs</h3>${table(['Pair', 'State', 'Direction', 'z', 'To entry line', 'z is', 'Return now'], rows.map(r => {
       const last = bars[r.key].at(-1)?.close;
-      return [esc(r.label), STATE[r.state], r.dir?.toLowerCase() ?? '–', Number.isFinite(r.z) ? signed(r.z) : '–', r.pos || r.toEntry == null ? '–' : r.toEntry.toFixed(2), r.moving ?? '–', r.pos && last ? `${signed(returnPct(r.pos.dir, r.pos.entry, last))}%` : '–'];
+      return [esc(r.label), STATE[r.state], r.dir?.toLowerCase() ?? '–', Number.isFinite(r.z) ? signed(r.z) : '–', r.pos || r.stopped || r.toEntry == null ? '–' : r.toEntry.toFixed(2), r.moving ?? '–', r.pos && last ? `${signed(returnPct(r.pos.dir, r.pos.entry, last))}%` : '–'];
     }))}
-    <h3>Closed paper trades</h3>${closed.length ? table(['Pair', 'Direction', 'Opened', 'Entry', 'Closed', 'Exit', 'Why', 'Before costs'], closed.map(c => [esc(c.label), c.dir.toLowerCase(), c.entryDate, c.entry.toFixed(digits(c.label)), c.exitDate, c.exit.toFixed(digits(c.label)), esc(c.reason), `${signed(c.ret * 100)}%`])) : '<div class="muted">None yet.</div>'}`;
+    <h3>Closed paper trades</h3>${closed.length ? table(['Pair', 'Direction', 'Opened', 'Entry', 'Closed', 'Exit', 'Why', 'Before costs', 'Without the stop'], closed.map(c => [esc(c.label), c.dir.toLowerCase(), c.entryDate, c.entry.toFixed(digits(c.label)), c.exitDate, c.exit.toFixed(digits(c.label)), esc(c.reason), `${signed(c.ret * 100)}%`, c.noStop ? `${signed(c.noStop.ret * 100)}%` : c.reason === 'stop hit' ? 'still running' : 'same'])) : '<div class="muted">None yet.</div>'}`;
   for (const r of rows) wireHover(el.querySelector(`[data-key="${r.key}"]`), r, bars[r.key], x0, x1);
 }

@@ -362,7 +362,7 @@ async function loadJournal() {
     const calHtml = `<table class="lr-t"><tr><th>Forward check</th><th>touches</th><th>sessions</th><th>history said</th><th>happened</th></tr>`
       + calRow('reach the next line', C.reach) + calRow('stay the day extreme', C.final) + '</table>'
       + `<div class="muted" style="margin-top:4px">Verdict after ${C.verdictAfter?.touches ?? 100} touches and ${C.verdictAfter?.sessions ?? 20} sessions. `
-      + `Yield-spread book: ${Y.trades ?? 0} closed trades${Y.trades ? `, mean ${Y.meanPct}% , ${Math.round(Y.winRate * 100)}% wins` : ''} (history +0.24%, 55%; verdict after ${Y.verdictAfter ?? 30}).</div>`;
+      + `Yield-spread book: ${Y.trades ?? 0} closed trades${Y.trades ? `, mean ${Y.meanPct}% , ${Math.round(Y.winRate * 100)}% wins` : ''} with stops. Same trades without stops: ${Y.noStop?.trades ? `mean ${Y.noStop.meanPct}%, ${Math.round(Y.noStop.winRate * 100)}% wins` : 'none finished yet'} (compare this one with history, +0.24%, 55%, which had no stop; verdict after ${Y.verdictAfter ?? 30}).</div>`;
     $('dpJournal').innerHTML = posHtml + '<div style="height:8px"></div>' + touchHtml + '<div style="height:8px"></div>' + calHtml;
   } catch (e) { $('dpJournal').textContent = `Journal unavailable: ${e.message}`; }
 }

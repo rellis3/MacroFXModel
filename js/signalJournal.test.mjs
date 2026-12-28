@@ -1,5 +1,6 @@
 // node js/signalJournal.test.mjs
-import { detectTouches, scoreTouch, touchOdds, guidance, hourBucket, yieldEvents, formatDigest, formatYield } from './signalJournal.js';
+import { detectTouches, scoreTouch, touchOdds, guidance, hourBucket, yieldEvents, formatDigest, formatYield, closeAtStop, finishStopped, reviseClosed, yieldBook, formatStop } from './signalJournal.js';
+import { stopHit } from './yieldSpreadCore.js';
 
 let fail = 0;
 const ok = (name, cond) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}`); if (!cond) fail++; };
@@ -43,6 +44,27 @@ const E2 = yieldEvents({ gbpusd: { label: 'GBPUSD', z: 1.9 } }, pos, { GBPUSD: 1
 ok('exit after 20 days held', E2.length === 1 && E2[0].kind === 'exit' && /20 days/.test(E2[0].reason));
 
 ok('digest text', /EURUSD/.test(formatDigest(T)) && formatDigest([]) === null);
+// stops: Amendment 1
+{
+  const near = (a, b) => Math.abs(a - b) < 1e-9, B = (t, open, high, low) => ({ t, open, high, low, close: open });
+  const L = { dir: 'LONG', entry: 100, entryDate: '2026-12-16', entryAt: 1000_000, z: -5, stop: 99 };
+  ok('stop: a bar that began before entry is ignored', stopHit(L, [B(900, 100, 100, 98)]) === null);
+  ok('stop: fills at the stop', stopHit(L, [B(1000, 100, 101, 99.5), B(1300, 100, 100, 98.5)]).price === 99);
+  ok('stop: a gap fills at the open', stopHit(L, [B(1300, 98, 98.2, 97)]).price === 98);
+  ok('stop: short side', stopHit({ ...L, dir: 'SHORT', stop: 101 }, [B(1300, 100, 101.2, 100)]).price === 101 && stopHit({ ...L, dir: 'SHORT', stop: 101 }, [B(1300, 100, 100.9, 90)]) === null);
+  ok('stop: none stored, never hit', stopHit({ ...L, stop: null }, [B(1300, 1, 1, 1)]) === null);
+  const J = { positions: { GBPUSD: L }, closed: [] };
+  const c = closeAtStop(J, 'GBPUSD', { t: 1300, price: 99 }, '2026-12-16');
+  ok('stop: closed at the stop and parked', near(c.ret, -0.01) && !J.positions.GBPUSD && J.stopped.GBPUSD.entry === 100);
+  const plan = z => ({ gbpusd: { label: 'GBPUSD', z } }), ev = z => yieldEvents(plan(z), { ...J.stopped, ...J.positions }, { GBPUSD: 103 }, () => 5, () => 'LONG');
+  ok('stop: no re-entry while z is still extreme', ev(-3).length === 0);
+  ok('stop: no-stop result unknown until the old exit', yieldBook(J.closed).trades === 1 && yieldBook(J.closed).noStop.trades === 0);
+  finishStopped(J, ev(-1.4)[0], '2026-12-30', 5);
+  ok('stop: old exit kept beside it', near(c.ret, -0.01) && near(c.noStop.ret, 0.03) && !J.stopped.GBPUSD && yieldBook(J.closed).noStop.meanPct === 3);
+  ok('stop: the pair can trade again afterwards', ev(-3)[0].kind === 'entry');
+  const old = reviseClosed({ label: 'AUDUSD', dir: 'LONG', entry: 100, exit: 102, exitDate: '2026-12-28', reason: 'z reverted', ret: 0.02 }, { t: 1300, price: 99 }, '2026-12-16');
+  ok('stop: an earlier close is revised, old result kept', near(old.ret, -0.01) && old.noStop.ret === 0.02 && old.noStop.reason === 'z reverted' && /Replaces the \+2\.00%/.test(formatStop(old)));
+}
 ok('yield text', /ENTRY — EURUSD SHORT/.test(formatYield(E.find(e => e.kind === 'entry'))) && /EXIT — GBPUSD/.test(formatYield(E.find(e => e.kind === 'exit'))));
 
 console.log(fail ? `${fail} FAILED` : 'all passed');
