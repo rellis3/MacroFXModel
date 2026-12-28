@@ -101,6 +101,8 @@ def chatterbox(spec: dict, exaggeration: float = 0.5, cfg_weight: float = 0.5) -
     weights.commit()
     load_s = time.time() - t0
     refs, pieces, t1 = _refs(spec), [], time.time()
+    # the lines arrive ALREADY speakable (jarvis_broadcast/podcast_speak.py, applied where the job is built):
+    # text policy belongs in one place, and this way neither the Modal image nor the client needs num2words
     for seat, text in spec["lines"]:
         w = m.generate(text, audio_prompt_path=refs[seat], exaggeration=exaggeration, cfg_weight=cfg_weight)
         a = w.squeeze(0).detach().cpu().numpy() if isinstance(w, torch.Tensor) else np.asarray(w).reshape(-1)
