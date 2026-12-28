@@ -74,16 +74,29 @@ def _write_wav(path: Path, a: np.ndarray, sr: int):
         w.writeframes((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
-def _voice(ps: list[dict], out: Path, tts_dir: Path, timeout: int, seed: int) -> dict:
+def takes_reusable(out: Path, spec_text: str, n: int) -> bool:
+    """The takes already in `out` were voiced from exactly this job (same lines, seed and cast) and are all there: a rebuild re-uses them, no GPU."""
+    spec, done = out / 'cb_parts.json', out / 'done.json'
+    try:
+        same = spec.exists() and spec.read_text(encoding='utf-8') == spec_text and json.loads(done.read_text(encoding='utf-8')).get('parts') == n
+    except Exception:
+        return False
+    return same and all((out / f'part_{i:03d}.wav').exists() and (out / f'part_{i:03d}.wav').stat().st_size > 1000 for i in range(n))
+
+
+def _voice(ps: list[dict], out: Path, tts_dir: Path, timeout: int, seed: int, log=print) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'done.json').unlink(missing_ok=True)
-    spec = out / 'cb_parts.json'
-    spec.write_text(json.dumps(job(ps, seed), ensure_ascii=False), encoding='utf-8')
-    r = V._modal(tts_dir, [str(tts_dir / 'chatterbox_modal.py'), '--spec', str(spec), '--out', str(out)], timeout)
-    done = out / 'done.json'
-    if r.returncode != 0 or not done.exists():
-        tail = '\n'.join((r.stdout + r.stderr).strip().splitlines()[-6:])
-        raise RuntimeError(f'Chatterbox Modal run failed (exit {r.returncode}): {tail[:600]}')
+    spec, done = out / 'cb_parts.json', out / 'done.json'
+    spec_text = json.dumps(job(ps, seed), ensure_ascii=False)
+    if takes_reusable(out, spec_text, len(ps)):
+        log(f'Chatterbox: re-using the {len(ps)} take(s) already voiced from this same script in {out.name}/ (no GPU)')
+    else:
+        done.unlink(missing_ok=True)
+        spec.write_text(spec_text, encoding='utf-8')
+        r = V._modal(tts_dir, [str(tts_dir / 'chatterbox_modal.py'), '--spec', str(spec), '--out', str(out)], timeout)
+        if r.returncode != 0 or not done.exists():
+            tail = '\n'.join((r.stdout + r.stderr).strip().splitlines()[-6:])
+            raise RuntimeError(f'Chatterbox Modal run failed (exit {r.returncode}): {tail[:600]}')
     info = json.loads(done.read_text(encoding='utf-8'))
     raw = [out / f'part_{i:03d}.wav' for i in range(len(ps))]
     if info.get('parts') != len(ps) or not all(c.exists() and c.stat().st_size > 1000 for c in raw):
@@ -128,7 +141,7 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
     if not ps:
         raise RuntimeError('no lines to voice')
     log(f"Chatterbox: {len(ps)} parts, {sum(len(p['text'].split()) for p in ps)} words, on Modal")
-    info = _voice(ps, work / 'cb', tts_dir, timeout, SEED)
+    info = _voice(ps, work / 'cb', tts_dir, timeout, SEED, log=log)
     clips = info['clips']
     log(f"Chatterbox: done in {info.get('gen_s', 0):.0f} s on the GPU; pacing shortened {info['paced_pauses']} pauses ({info['paced_cut_s']} s)")
     try:
@@ -146,7 +159,7 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
     still = []
     if bad:
         try:
-            r2 = _voice([ps[i] for i in bad], work / 'cb_redo', tts_dir, timeout, RETRY_SEED)
+            r2 = _voice([ps[i] for i in bad], work / 'cb_redo', tts_dir, timeout, RETRY_SEED, log=log)
             h2, _ = V._transcribe(r2['clips'], work / 'cb_redo_transcripts.json', tts_dir, timeout, music=False)
         except Exception as e:
             log(f're-voice: could not run ({e}); the first takes are kept')
@@ -171,3 +184,10 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
 
 def _segs(ps):
     return [{'speaker': p['speaker'], 'chapter': p['chapter'], 'text': p['text']} for p in ps]
+
+
+def voice_line(text: str, speaker: str, out: Path, tts_dir: Path, log=print, timeout: int = 1800) -> Path:
+    """One extra line on Chatterbox in the cast's voice (the weekly's intro to Helix's clip, 2026-12-28), made speakable first. Raises when it cannot be voiced."""
+    seat = V.seat(speaker)
+    ps = [{'chapter': '', 'speaker': seat, 'text': V.clean(text), 'lines': [[seat, PS.speakable(V.clean(text))]]}]
+    return _voice(ps, out, tts_dir, timeout, SEED, log=log)['clips'][0]

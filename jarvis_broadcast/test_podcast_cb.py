@@ -117,3 +117,61 @@ def test_a_modal_failure_raises_so_the_builder_holds():
                 assert 'Chatterbox Modal run failed' in str(e)
     finally:
         V._modal = orig
+
+
+def test_the_clip_is_introduced_by_a_host_then_plays_then_the_hosts_carry_on():
+    import podcast_core as pc
+    segs = [{'speaker': 'SOPHIE', 'chapter': 'Welcome', 'text': 'hi'},
+            {'speaker': 'TOM', 'chapter': "The week's argument", 'text': 'On Wednesday morning the story was'},
+            {'speaker': 'SOPHIE', 'chapter': "The week's argument", 'text': 'What would have shown it wrong'}]
+    k = pc.argument_index(segs)
+    assert k == 1 and pc.intro_speaker(segs, k) == 'SOPHIE'          # the second voice introduces, the first line's host carries on
+    line = pc.clip_intro('2026-12-23')
+    assert line == "Here's how Helix put it on Wednesday's morning video."
+    c2, s2 = pc.splice_clip(['l0', 'l1', 'l2'], segs, 'clip.wav', 'the story', intro={'clip': 'intro.wav', 'text': line, 'speaker': 'SOPHIE'})
+    assert c2 == ['l0', 'intro.wav', 'clip.wav', 'l1', 'l2']
+    assert [s['speaker'] for s in s2] == ['SOPHIE', 'SOPHIE', 'CLIP', 'TOM', 'SOPHIE']
+    assert all(s['chapter'] == "The week's argument" for s in s2[1:4])   # after the stinger, inside the chapter
+    one = [{'speaker': 'TOM', 'chapter': "The week's argument", 'text': 'x'}]
+    assert pc.intro_speaker(one, 0) == 'TOM'
+
+
+def test_a_stock_market_record_is_never_the_weeks_clip():
+    import podcast_core as pc
+    from broadcast_core import is_stock_story
+    assert is_stock_story("Measured against each market's own typical day, the largest move was in Hang Seng. This is the plain record of what moved and when.")
+    assert not is_stock_story('Credit spreads have widened to a one-year high while equities are sold.')
+    names = ['morning-thesis-2026-12-23.wav', 'morning-thesis-2026-12-24.wav']
+    from datetime import date
+    assert pc.thesis_clip_for(names, date(2026, 12, 27), skip={'2026-12-23'}) == '2026-12-24'
+    assert pc.thesis_clip_for(names, date(2026, 12, 27), skip={'2026-12-23', '2026-12-24'}) is None
+
+
+def test_the_builder_drops_a_clip_it_cannot_introduce():
+    with tempfile.TemporaryDirectory() as d:
+        cdir = Path(d) / 'clips'; cdir.mkdir()
+        _tone(cdir / 'morning-thesis-2026-12-23.wav')
+        (cdir / 'morning-thesis-2026-12-23.json').write_text(json.dumps({'text': 'Credit spreads widened.'}))
+        segs = [{'speaker': 'TOM', 'chapter': "The week's argument", 'text': 'x'}, {'speaker': 'SOPHIE', 'chapter': "The week's argument", 'text': 'y'}]
+        orig = pb.OUT
+        pb.OUT = Path(d)
+        try:
+            from datetime import date
+            assert pb.with_thesis_clip(['a', 'b'], segs, date(2026, 12, 27)) == (['a', 'b'], segs)            # no intro voice: no clip
+            c2, s2 = pb.with_thesis_clip(['a', 'b'], segs, date(2026, 12, 27), voice_intro=lambda t, w: f'intro-{w}.wav')
+            assert c2[:2] == ['intro-SOPHIE.wav', cdir / 'morning-thesis-2026-12-23.wav'] and s2[0]['text'].startswith("Here's how Helix put it on Wednesday")
+            (cdir / 'morning-thesis-2026-12-23.json').write_text(json.dumps({'text': 'Largest move. This is the plain record of what moved and when.'}))
+            assert pb.with_thesis_clip(['a', 'b'], segs, date(2026, 12, 27), voice_intro=lambda t, w: 'i.wav') == (['a', 'b'], segs)   # stock story: no clip
+        finally:
+            pb.OUT = orig
+
+
+def test_takes_voiced_from_the_same_job_are_reused():
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d)
+        spec = json.dumps({'parts': [{'lines': [['SOPHIE', 'hi']], 'seed': 1}]})
+        assert not cb.takes_reusable(out, spec, 1)
+        (out / 'cb_parts.json').write_text(spec, encoding='utf-8'); (out / 'done.json').write_text(json.dumps({'parts': 1}))
+        _tone(out / 'part_000.wav')
+        assert cb.takes_reusable(out, spec, 1)
+        assert not cb.takes_reusable(out, spec.replace('hi', 'hello'), 1)    # another script: voiced afresh

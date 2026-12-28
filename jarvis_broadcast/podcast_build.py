@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import helix_notify  # noqa: E402
 import podcast_core as pc  # noqa: E402
-from broadcast_core import loudnorm_measured  # noqa: E402
+from broadcast_core import is_stock_story, loudnorm_measured  # noqa: E402
 try:
     import podcast_vv  # noqa: E402
     import podcast_cb  # noqa: E402
@@ -191,17 +191,40 @@ def render_lines(base: str, segs: list[dict], work: Path, provider: str | None, 
     return clips
 
 
-def with_thesis_clip(clips: list, segs: list[dict], day) -> tuple[list, list[dict]]:
-    """The weekly's "The week's argument" opens on Helix's own voice: the week's Monday thesis clip (else the earliest kept), from out/clips (record_broadcast.save_thesis_clip)."""
+def with_thesis_clip(clips: list, segs: list[dict], day, voice_intro=None) -> tuple[list, list[dict]]:
+    """The weekly's "The week's argument" opens on Helix's own voice: the week's Monday thesis clip (else the earliest kept), from out/clips (record_broadcast.save_thesis_clip).
+    A host always introduces it ("Here's how Helix put it on Wednesday's morning video."), voiced by voice_intro(text, speaker) -> wav path; with no intro voice the
+    clip is left out (owner, 2026-12-28: the clip alone was heard as a bad reader). A clip of the stock "plain record of what moved" story is never used."""
     cdir = OUT / 'clips'
     try:
-        d = pc.thesis_clip_for([p.name for p in cdir.iterdir()], day) if cdir.exists() else None
-        if not d:
+        if not cdir.exists():
             log('thesis clip: none kept this week; the argument opens on the hosts')
             return clips, segs
+        names = [p.name for p in cdir.iterdir()]
+        stock = set()
+        for n in names:
+            if n.startswith('morning-thesis-') and n.endswith('.json'):
+                try:
+                    if is_stock_story(json.loads((cdir / n).read_text(encoding='utf-8')).get('text')):
+                        stock.add(n[len('morning-thesis-'):-len('.json')])
+                except Exception:
+                    pass
+        d = pc.thesis_clip_for(names, day, skip=stock)
+        if not d:
+            log('thesis clip: none kept this week' + (f" (left out as the stock market record, not a desk story: {', '.join(sorted(stock))})" if stock else '') + '; the argument opens on the hosts')
+            return clips, segs
+        k = pc.argument_index(segs)
+        if k is None:
+            log('thesis clip: not used (no argument chapter)')
+            return clips, segs
+        if voice_intro is None:
+            log('thesis clip: not used (no host voice to introduce it)')
+            return clips, segs
         meta = json.loads((cdir / f'morning-thesis-{d}.json').read_text(encoding='utf-8'))
-        c2, s2 = pc.splice_clip(clips, segs, cdir / f'morning-thesis-{d}.wav', meta.get('text') or '')
-        log(f"thesis clip: {d} {'played before the week' + chr(39) + 's argument' if len(c2) > len(clips) else 'not used (no argument chapter)'}")
+        who, line = pc.intro_speaker(segs, k), pc.clip_intro(d)
+        intro = {'clip': voice_intro(line, who), 'text': line, 'speaker': who}
+        c2, s2 = pc.splice_clip(clips, segs, cdir / f'morning-thesis-{d}.wav', meta.get('text') or '', intro=intro)
+        log(f"thesis clip: {d}, introduced by {who} (\"{line}\"), played before the week's argument")
         return c2, s2
     except Exception as e:
         log(f'thesis clip: skipped ({e})')
@@ -352,7 +375,8 @@ def main(argv=None) -> int:
                 clips = render_lines(a.base, segs, work, provider, reuse=reuse)
             segs = mix_segs
             if a.kind == 'weekly':
-                clips, segs = with_thesis_clip(clips, segs, now.date())
+                vi = (lambda t, who: podcast_cb.voice_line(t, who, work / 'cb_intro', TTS_DIR, log=log)) if eng == 'chatterbox' else None
+                clips, segs = with_thesis_clip(clips, segs, now.date(), voice_intro=vi)
         (work / 'script.json').write_text(json.dumps(j, indent=1, ensure_ascii=False), encoding='utf-8')
         title = pc.episode_title(a.kind, now.date(), (release or {}).get('name'), j.get('episodeTitle')) + (' (dry run)' if a.dry_run else '')
         mp3 = work / f'{ep}.mp3'

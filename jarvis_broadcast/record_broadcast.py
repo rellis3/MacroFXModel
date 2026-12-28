@@ -822,7 +822,7 @@ def dry_capture(out_dir: Path, seconds: float = 70.0) -> dict:
 def save_thesis_clip(base: str, cap: dict, now: datetime) -> str | None:
     """Keep the morning video's own reading of the desk's story (out/clips/morning-thesis-<date>.wav + .json), for the weekly podcast's "The week's argument".
     Never fails the run: a missing story, subtitle file or match just keeps no clip (said in the log)."""
-    from broadcast_core import parse_srt, thesis_span, clips_to_prune
+    from broadcast_core import parse_srt, thesis_span, clips_to_prune, is_stock_story
     d = now.date().isoformat()
     srt = next(iter(sorted(Path(cap['work']).glob('*.srt'))), None)
     audio = Path(cap.get('audioNorm') or Path(cap['work']) / 'audio-norm.wav')
@@ -832,6 +832,8 @@ def save_thesis_clip(base: str, cap: dict, now: datetime) -> str | None:
     say = ((j.get('story') or j).get('thesis') or {}).get('say')
     if not say:
         return 'no story for today'
+    if is_stock_story(say):
+        return 'the story is the plain record of moves (no desk story today): no clip kept'
     span = thesis_span(parse_srt(srt.read_text(encoding='utf-8')), say)
     if not span:
         return 'the story was not found in the subtitles'

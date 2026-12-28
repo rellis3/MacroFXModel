@@ -537,6 +537,16 @@ def thesis_span(cues: list[dict], say: str, opener: str = 'the story this mornin
     return None
 
 
+STOCK_STORY = 'this is the plain record of what moved and when'
+
+
+def is_stock_story(say: str) -> bool:
+    """The story Helix falls back to on a day with no desk story (js/jarvis/helixStoryCore.js: "Measured against each market's own typical
+    day, the largest move ... This is the plain record of what moved and when."). It is not an argument, so it is never kept as the weekly's
+    clip (owner, 2026-12-28: the 23 Dec clip of it played in the weekly and sounded like a bad reader)."""
+    return STOCK_STORY in ' '.join(str(say or '').lower().split())
+
+
 def clips_to_prune(names: list[str], today: date, keep_days: int = 28) -> list[str]:
     """Thesis clips older than keep_days (morning-thesis-YYYY-MM-DD.wav / .json)."""
     out = []

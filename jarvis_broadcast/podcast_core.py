@@ -306,22 +306,47 @@ def voice_provider(info: dict | None, chars: int) -> str | None:
 
 
 # ───────── THE WEEK'S ARGUMENT opens on Helix's own voice (owner 2026-12-10: "Helix replays its own words"): Monday's thesis clip from the morning video ─────────
-def thesis_clip_for(names: list[str], build_day) -> str | None:
-    """The clip to play for the week that ends on build_day (the Sunday): Monday's, else the earliest weekday of that week we kept. names: files in the clips folder."""
+def thesis_clip_for(names: list[str], build_day, skip=()) -> str | None:
+    """The clip to play for the week that ends on build_day (the Sunday): Monday's, else the earliest weekday of that week we kept. names: files in the clips folder.
+    skip: dates whose clip is not a desk story (broadcast_core.is_stock_story), passed over."""
     from datetime import timedelta
     monday = build_day - timedelta(days=build_day.weekday())          # the Monday of that week (a Sunday build: six days back)
     week = [(monday + timedelta(days=k)).isoformat() for k in range(5)]
     for d in week:
-        if f'morning-thesis-{d}.wav' in names:
+        if f'morning-thesis-{d}.wav' in names and d not in skip:
             return d
     return None
 
 
-def splice_clip(clips: list, segs: list[dict], clip_path, text: str, chapter_word: str = 'argument') -> tuple[list, list[dict]]:
-    """Put the clip before the first line of the chapter whose title has chapter_word, in that chapter (so the stinger plays first, then Helix's voice, then the hosts).
+def argument_index(segs: list[dict], chapter_word: str = 'argument'):
+    return next((i for i, s in enumerate(segs) if chapter_word in str(s.get('chapter') or '').lower()), None)
+
+
+def splice_clip(clips: list, segs: list[dict], clip_path, text: str, chapter_word: str = 'argument', intro: dict | None = None) -> tuple[list, list[dict]]:
+    """Put the clip before the first line of the chapter whose title has chapter_word, in that chapter: the stinger, then (intro) a host saying it is a clip,
+    then Helix's voice, then the hosts carry on (owner, 2026-12-28: the clip alone sounded like a bad reader). intro: {'clip': path, 'text', 'speaker'}.
     Unchanged when no such chapter. speaker 'CLIP' so the gaps treat it as its own voice."""
-    k = next((i for i, s in enumerate(segs) if chapter_word in str(s.get('chapter') or '').lower()), None)
+    k = argument_index(segs, chapter_word)
     if k is None:
         return clips, segs
-    seg = {'speaker': 'CLIP', 'text': text, 'chapter': segs[k].get('chapter'), 'clip': str(clip_path)}
-    return clips[:k] + [clip_path] + clips[k:], segs[:k] + [seg] + segs[k:]
+    ch = segs[k].get('chapter')
+    seg = {'speaker': 'CLIP', 'text': text, 'chapter': ch, 'clip': str(clip_path)}
+    pre_c, pre_s = ([intro['clip']], [{'speaker': intro['speaker'], 'text': intro['text'], 'chapter': ch}]) if intro else ([], [])
+    return clips[:k] + pre_c + [clip_path] + clips[k:], segs[:k] + pre_s + [seg] + segs[k:]
+
+
+def clip_intro(day_iso: str) -> str:
+    """What a host says just before Helix's clip plays: "Here's how Helix put it on Wednesday's morning video." """
+    from datetime import date as _d
+    return f"Here's how Helix put it on {_d.fromisoformat(day_iso).strftime('%A')}'s morning video."
+
+
+def intro_speaker(segs: list[dict], k: int) -> str:
+    """The host who introduces the clip: the chapter's second voice, so the first line's host carries on after it; the first host if only one speaks."""
+    ch, first = segs[k].get('chapter'), segs[k].get('speaker')
+    for s in segs[k:]:
+        if s.get('chapter') != ch:
+            break
+        if s.get('speaker') not in (first, 'CLIP'):
+            return s.get('speaker')
+    return first
