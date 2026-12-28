@@ -1,0 +1,226 @@
+{
+ "all / gamma share 20%+": {
+  "n": 259,
+  "base": 0.098,
+  "round_controlled": 0.105,
+  "hour_controlled": 0.093,
+  "by_market_flagged": {
+   "AUDUSD": 33,
+   "EURUSD": 37,
+   "GBPUSD": 36,
+   "GOLD": 2,
+   "NQ": 2,
+   "SPX500": 3,
+   "US2000": 33,
+   "US30": 20,
+   "USDCAD": 38,
+   "USDCHF": 28,
+   "USDJPY": 27
+  },
+  "leave_one_market": {
+   "AUDUSD": 0.085,
+   "EURUSD": 0.114,
+   "GBPUSD": 0.1,
+   "GOLD": 0.096,
+   "NQ": 0.102,
+   "SPX500": 0.095,
+   "US2000": 0.078,
+   "US30": 0.086,
+   "USDCAD": 0.106,
+   "USDCHF": 0.106,
+   "USDJPY": 0.113
+  },
+  "without_best_3_dates": 0.066,
+  "best_dates": [
+   "2026-09-16",
+   "2026-11-05",
+   "2026-10-01"
+  ],
+  "flagged_dates": 77,
+  "median_range_ratio": [
+   1.194,
+   1.08
+  ]
+ },
+ "all / gamma share 40%+": {
+  "n": 65,
+  "base": 0.148,
+  "round_controlled": 0.153,
+  "hour_controlled": 0.137,
+  "by_market_flagged": {
+   "AUDUSD": 12,
+   "EURUSD": 2,
+   "GBPUSD": 7,
+   "US2000": 5,
+   "US30": 4,
+   "USDCAD": 15,
+   "USDCHF": 15,
+   "USDJPY": 5
+  },
+  "leave_one_market": {
+   "AUDUSD": 0.079,
+   "EURUSD": 0.16,
+   "GBPUSD": 0.158,
+   "GOLD": 0.147,
+   "NQ": 0.147,
+   "SPX500": 0.147,
+   "US2000": 0.148,
+   "US30": 0.132,
+   "USDCAD": 0.185,
+   "USDCHF": 0.17,
+   "USDJPY": 0.158
+  },
+  "without_best_3_dates": 0.105,
+  "best_dates": [
+   "2026-11-05",
+   "2026-09-16",
+   "2026-11-25"
+  ],
+  "flagged_dates": 41,
+  "median_range_ratio": [
+   1.377,
+   1.093
+  ]
+ },
+ "all / OI share 20%+": {
+  "n": 274,
+  "base": 0.108,
+  "round_controlled": 0.119,
+  "hour_controlled": 0.099,
+  "by_market_flagged": {
+   "AUDUSD": 39,
+   "EURUSD": 32,
+   "GBPUSD": 41,
+   "GOLD": 4,
+   "NQ": 3,
+   "SPX500": 6,
+   "US2000": 42,
+   "US30": 20,
+   "USDCAD": 30,
+   "USDCHF": 32,
+   "USDJPY": 25
+  },
+  "leave_one_market": {
+   "AUDUSD": 0.111,
+   "EURUSD": 0.11,
+   "GBPUSD": 0.109,
+   "GOLD": 0.102,
+   "NQ": 0.109,
+   "SPX500": 0.108,
+   "US2000": 0.091,
+   "US30": 0.097,
+   "USDCAD": 0.119,
+   "USDCHF": 0.114,
+   "USDJPY": 0.112
+  },
+  "without_best_3_dates": 0.063,
+  "best_dates": [
+   "2026-09-16",
+   "2026-11-25",
+   "2026-11-05"
+  ],
+  "flagged_dates": 75,
+  "median_range_ratio": [
+   1.168,
+   1.083
+  ]
+ },
+ "all / OI share 30%+": {
+  "n": 135,
+  "base": 0.145,
+  "round_controlled": 0.154,
+  "hour_controlled": 0.127,
+  "by_market_flagged": {
+   "AUDUSD": 21,
+   "EURUSD": 13,
+   "GBPUSD": 16,
+   "US2000": 17,
+   "US30": 9,
+   "USDCAD": 24,
+   "USDCHF": 21,
+   "USDJPY": 14
+  },
+  "leave_one_market": {
+   "AUDUSD": 0.099,
+   "EURUSD": 0.147,
+   "GBPUSD": 0.157,
+   "GOLD": 0.144,
+   "NQ": 0.145,
+   "SPX500": 0.144,
+   "US2000": 0.144,
+   "US30": 0.138,
+   "USDCAD": 0.153,
+   "USDCHF": 0.182,
+   "USDJPY": 0.148
+  },
+  "without_best_3_dates": 0.079,
+  "best_dates": [
+   "2026-09-16",
+   "2026-11-25",
+   "2026-11-05"
+  ],
+  "flagged_dates": 61,
+  "median_range_ratio": [
+   1.305,
+   1.085
+  ]
+ },
+ "ind / gamma share 20%+": {
+  "n": 58,
+  "base": 0.207,
+  "round_controlled": 0.228,
+  "hour_controlled": 0.192,
+  "by_market_flagged": {
+   "NQ": 2,
+   "SPX500": 3,
+   "US2000": 33,
+   "US30": 20
+  },
+  "leave_one_market": {
+   "NQ": 0.228,
+   "SPX500": 0.201,
+   "US2000": 0.188,
+   "US30": 0.198
+  },
+  "without_best_3_dates": 0.161,
+  "best_dates": [
+   "2026-11-05",
+   "2026-09-01",
+   "2026-12-10"
+  ],
+  "flagged_dates": 37,
+  "median_range_ratio": [
+   1.328,
+   1.094
+  ]
+ },
+ "ind / OI share 20%+": {
+  "n": 71,
+  "base": 0.182,
+  "round_controlled": 0.202,
+  "hour_controlled": 0.176,
+  "by_market_flagged": {
+   "NQ": 3,
+   "SPX500": 6,
+   "US2000": 42,
+   "US30": 20
+  },
+  "leave_one_market": {
+   "NQ": 0.192,
+   "SPX500": 0.193,
+   "US2000": 0.169,
+   "US30": 0.167
+  },
+  "without_best_3_dates": 0.138,
+  "best_dates": [
+   "2026-11-05",
+   "2026-09-01",
+   "2026-12-10"
+  ],
+  "flagged_dates": 46,
+  "median_range_ratio": [
+   1.186,
+   1.095
+  ]
+ }
+}

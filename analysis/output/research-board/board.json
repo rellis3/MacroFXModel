@@ -88,6 +88,23 @@
    "verdict": "UNDERPOWERED"
   },
   {
+   "id": "oi-strength-sweep",
+   "programme": "Options & OI",
+   "column": "done",
+   "title": "Do option levels above a strength cut-off react at the first touch?",
+   "theory": "A level holding a large share of the day's gamma or open interest should hold price, or bounce it, more than an ordinary level",
+   "why": "Owner question from a gamma-wall chart: is there a strength above which levels work",
+   "objective": "Hold rate, bounce and next-hour move at flagged levels against the other levels, 17 cut-offs fixed before outcomes, own captures with weeklies",
+   "steps": [
+    "11 markets, 88 dates, 2,051 first touches, 21 Aug to 23 Dec",
+    "hold: every cut-off leans +2 to +8 points, none clear of zero; bounce: zero",
+    "next-hour range +10% to +21% after a 20%+ level, about half of it the kind of day",
+    "dominant levels barely exist on Nasdaq, S&P and gold (2, 3 and 2 touches)"
+   ],
+   "outcome": "Exploratory: no cut-off makes a level hold or bounce; a dominant level is followed by a larger move either way (5 of 90 cells survive the correction). A lead for a forward test, not a result",
+   "verdict": "EXPLORATORY"
+  },
+  {
    "id": "oi-hedge-bot",
    "programme": "Options & OI",
    "column": "done",
