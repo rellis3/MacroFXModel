@@ -185,7 +185,7 @@ function overlay(ctx, g, api, H, camera, recs, field, ticks) {
   // lane heads: bank and rate today, total priced (with an arrow); each is a click target
   for (const r of recs) {
     const p = H.toScreen([r.x, 0, Z0 + 0.45], camera); if (!p.vis || nb >= BOX.length) continue;
-    const name = cp ? r.ln.bank : `${r.ln.bank} ${fin(r.ln.policy) ? r.ln.policy.toFixed(3).replace(/\.?0+$/, '') + '%' : ''}`, tot = cp ? `${arrow(r.ln.totalBp)}${bpText(r.ln.totalBp)}` : `${arrow(r.ln.totalBp)}${bpText(r.ln.totalBp)} by ${dateLabel(r.ln.meetings.at(-1).date, now)}`;
+    const name = cp ? r.ln.bank : `${r.ln.bank} ${fin(r.ln.policy) ? r.ln.policy.toFixed(3).replace(/0$/, '') + '%' : ''}`, tot = cp ? `${arrow(r.ln.totalBp)}${bpText(r.ln.totalBp)}` : `${arrow(r.ln.totalBp)}${bpText(r.ln.totalBp)} by ${dateLabel(r.ln.meetings.at(-1).date, now)}`;
     ctx.font = `600 ${cp ? 11 : 12}px ui-monospace,monospace`; const w1 = ctx.measureText(name).width; ctx.font = '11px ui-monospace,monospace'; const w = Math.max(w1, ctx.measureText(tot).width) + 6;
     const b = BOX[nb++]; Object.assign(b, { x: p.x - w / 2, y: p.y + 4, w, h: 28, pri: 50, text: name, sub: tot, col: toneOf(C, r.ln.totalBp), ax: p.x, ay: p.y, kind: 'h', rec: r, tries: HEAD_TRIES });
   }
@@ -231,7 +231,7 @@ function readout(ctx, g, M, focus, now) {
   if (focus) {
     const ln = focus.ln, rows = ln.meetings, h = 62 + rows.length * 15;
     ctx.globalAlpha = fade * 0.75; ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(x - 8, y0 - 14, w + 16, h);
-    ctx.globalAlpha = fade; ctx.fillStyle = C.blue; ctx.font = '600 12px ui-monospace,monospace'; ctx.fillText(`${ln.name}  ·  ${fin(ln.policy) ? ln.policy.toFixed(3).replace(/\.?0+$/, '') + '% now' : ''}`, x, y0);
+    ctx.globalAlpha = fade; ctx.fillStyle = C.blue; ctx.font = '600 12px ui-monospace,monospace'; ctx.fillText(`${ln.name}  ·  ${fin(ln.policy) ? ln.policy.toFixed(3).replace(/0$/, '') + '% now' : ''}`, x, y0);
     ctx.font = '11px ui-monospace,monospace'; ctx.fillStyle = C.tx2; ctx.fillText(clip(ln.src, 52), x, y0 + 15);
     ctx.fillText('meeting      step     total    rate', x, y0 + 34);
     rows.forEach((m, i) => { const yy = y0 + 50 + i * 15; ctx.fillStyle = C.tx; ctx.fillText(dateLabel(m.date, now).padEnd(12), x, yy); ctx.fillStyle = toneOf(C, m.stepBp); ctx.fillText(`${arrow(m.stepBp)}${bpText(m.stepBp)}`.padEnd(9), x + 86, yy); ctx.fillStyle = toneOf(C, m.cumBp); ctx.fillText(bpText(m.cumBp).padEnd(8), x + 158, yy); ctx.fillStyle = C.tx2; ctx.fillText(fin(m.rate) ? `${m.rate.toFixed(2)}%` : '', x + 224, yy); });
@@ -244,7 +244,7 @@ function readout(ctx, g, M, focus, now) {
   ctx.font = '11px ui-monospace,monospace';
   L.forEach((l, i) => {
     const yy = y0 + 20 + i * 17, len = Math.abs(l.totalBp) / mx * bw;
-    ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.fillText(l.bank, x, yy); ctx.fillStyle = C.tx2; ctx.fillText(fin(l.policy) ? `${l.policy.toFixed(3).replace(/\.?0+$/, '')}%` : '', x + 46, yy);
+    ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.fillText(l.bank, x, yy); ctx.fillStyle = C.tx2; ctx.fillText(fin(l.policy) ? `${l.policy.toFixed(3).replace(/0$/, '')}%` : '', x + 46, yy);
     ctx.globalAlpha = fade * 0.4; ctx.fillStyle = C.tx2; ctx.fillRect(bx + bw, yy - 9, 1, 11);
     ctx.globalAlpha = fade * 0.85; ctx.fillStyle = toneOf(C, l.totalBp); ctx.fillRect(l.totalBp < 0 ? bx + bw - len : bx + bw + 1, yy - 7, len, 7);
     ctx.globalAlpha = fade; ctx.fillText(`${arrow(l.totalBp)}${bpText(l.totalBp)}`, x + 222, yy);
@@ -259,7 +259,7 @@ function readout(ctx, g, M, focus, now) {
 function readoutCompact(ctx, g, M, focus, now) {
   const { W, C, fade } = g; ctx.textAlign = 'left'; ctx.font = '11px ui-monospace,monospace';
   if (focus) {
-    const ln = focus.ln; ctx.globalAlpha = fade; ctx.fillStyle = C.blue; ctx.fillText(`${ln.bank} ${fin(ln.policy) ? ln.policy.toFixed(3).replace(/\.?0+$/, '') + '%' : ''} · ${arrow(ln.totalBp)}${bpText(ln.totalBp)} by ${dateLabel(ln.meetings.at(-1).date, now)}`, 16, 124);
+    const ln = focus.ln; ctx.globalAlpha = fade; ctx.fillStyle = C.blue; ctx.fillText(`${ln.bank} ${fin(ln.policy) ? ln.policy.toFixed(3).replace(/0$/, '') + '%' : ''} · ${arrow(ln.totalBp)}${bpText(ln.totalBp)} by ${dateLabel(ln.meetings.at(-1).date, now)}`, 16, 124);
     ctx.fillStyle = C.tx2; ctx.fillText(clip(ln.src, 44), 16, 140); button(ctx, g, W - 100, 120, 'ALL LANES', 'rp:all', 84, 30); return;
   }
   const e = M.lanes[0], h = M.lanes.at(-1); ctx.globalAlpha = fade;

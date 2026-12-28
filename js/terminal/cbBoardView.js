@@ -56,7 +56,7 @@ export function dimsHtml(dims) {
 }
 
 const nextLine = n => (n ? `Next ${n.days === 0 ? 'today' : `${esc(dshort(n.date))} (${n.days === 1 ? 'tomorrow' : `in ${n.days} days`})`}` : 'Next meeting not on the calendar');
-const rateLine = r => (r && fin(r.rate) ? `policy rate <b class="mono">${(+r.rate).toFixed(3).replace(/\.?0+$/, '')}%</b>${r.asOf ? ` <span class="muted">(${esc(r.asOf)})</span>` : ''}` : '');
+const rateLine = r => (r && fin(r.rate) ? `policy rate <b class="mono">${(+r.rate).toFixed(3).replace(/0$/, '')}%</b>${r.asOf ? ` <span class="muted">(${esc(r.asOf)})</span>` : ''}` : '');
 const link = b => ownerLink(b.page, `Read the ${esc(b.doc)}`, { target: '_blank', suffix: ' →', hide: true });   // the sentiment pages are owner-only: a viewer gets no link
 
 /** One tile. beige = the Beige Book's tile, passed to the Fed's tile only (its change chip). */
