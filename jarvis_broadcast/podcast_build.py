@@ -245,11 +245,18 @@ def main(argv=None) -> int:
     ap.add_argument('--no-upload', action='store_true')
     ap.add_argument('--replace', action='store_true', help='rebuild and OVERWRITE an episode already on the feed (same id, same place, no second notice); implies --force')
     ap.add_argument('--template', action='store_true', help='ask the server for the template script (no model call)')
+    ap.add_argument('--script', default=None, help='voice an existing script.json (a re-voice or a test): no call to the server for a script, so no model call')
+    ap.add_argument('--date', default=None, help='the episode date YYYY-MM-DD (a re-voice of an earlier episode); default today')
+    ap.add_argument('--no-notify', action='store_true', help='a test build: never send a failure note (28 Dec 2026: two test builds sent the owner real FAILED notes)')
     ap.add_argument('--release-key'), ap.add_argument('--release-ms', type=float), ap.add_argument('--release-ccy'), ap.add_argument('--release-name')
     a = ap.parse_args(argv)
     if a.replace:
         a.force = True
     part, now = pc.PARTS[a.kind], datetime.now()
+    if a.date:
+        now = datetime.combine(date.fromisoformat(a.date), now.time())
+    if a.no_notify:
+        helix_notify.notify_failed = lambda *x, **k: log('failure note NOT sent (--no-notify)') or False
     release = {'key': a.release_key, 'ms': a.release_ms, 'ccy': a.release_ccy, 'name': a.release_name} if a.kind == 'flash' else None
     if a.kind == 'flash' and not a.dry_run and not a.release_ms:
         log('a flash needs --release-ms (special_check.py passes it)')
@@ -301,7 +308,10 @@ def main(argv=None) -> int:
                     log(f"re-using the script of the earlier failed build ({len(j.get('segments') or [])} lines)")
                 except Exception:
                     j = None
-            if not reuse:
+            if a.script:
+                j, reuse = json.loads(Path(a.script).read_text(encoding='utf-8')), False
+                log(f"voicing the existing script {a.script} ({len(j.get('segments') or [])} lines): no script call to the server")
+            elif not reuse:
                 j = helix_notify.podcast_script(a.base, a.kind, release, model=not a.template, log=log)
             if j and j.get('skip'):      # a themed show with nothing to make today (no big release tomorrow, a quiet research week): not a failure
                 log(f"{a.kind} podcast: nothing to make today ({j.get('reason')})")
