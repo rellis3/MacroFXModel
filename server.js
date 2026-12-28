@@ -42336,19 +42336,23 @@ async function _pcRun() {
   // the state document (the Chain tab, the regime board, the fear complex) keeps its own copy of these series: read as last built, never built for the check (site review, 2026-12-27)
   const stDoc = _stateRoutes.peek?.() ?? null, stKey = { real: 'tips' };
   if (stDoc?.tiers) readers['/api/state'] = Object.fromEntries(stDoc.tiers.flatMap(t => t.readings ?? []).map(x => [stKey[x.key] ?? x.key, x]).filter(([k, x]) => KEYS.includes(k) && x.asOf && Number.isFinite(x.last)).map(([k, x]) => [k, { date: String(x.asOf).slice(0, 10), value: x.last }]));
+  // the week map keeps one figure a week per series, dated the week's Friday, and is rebuilt once a day (it showed VIX 15.7 beside the core's 14.82 until 2026-12-27): read as held
+  // in memory and held against the core's last print on or before that Friday (js/jarvis/publishedCheck.js checkWeekly).
+  const wkFaults = _weekMap.data?.series ? PC.checkWeekly(_weekMap.data.series, Object.fromEntries(KEYS.map(k => [k, held?.series?.[k]?.points ?? []])), KEYS) : [];
   const L = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(now).split(':'), eds = (index?.editions ?? []).filter(x => x.part === 'morning' || x.part === 'evening');
   const top = eds[0] ?? null, e = top ? (await get(`helix/letter/public/${top.id}`))?.edition ?? null : null, wrote = Date.parse(e?.editor?.at ?? e?.builtAt ?? '');
   // the live words (a risk state, a forecast) are held against the core only while they are fresh; the currency ranking moves by the minute and was checked as it was written
   const f0 = e && now - wrote < 90 * 60_000 ? await _hxFacts(e.date) : null, facts = f0 ? { ...f0, strength: null, ranges: f0.ranges?.date === e.date ? f0.ranges : null } : null;
   return { at: new Date(now).toISOString(), day, sha: _BUILD_INFO.shortSha ?? null, issue: e ? { id: top.id, editorAt: e.editor?.at ?? null, textChecked: !!facts } : null, page: e ? PC.checkPage(e, { held, facts }) : [],
-    readers: [...PC.checkReaders(core, readers), ...PC.checkCot(cotSrc)], core, routes: Object.keys(readers), missing: index?.editions ? PC.missingIssue(eds.map(x => x.id), { date: day, min: +L[0] * 60 + +L[1], dow: new Date(`${day}T12:00:00Z`).getUTCDay() }) : null };
+    readers: [...PC.checkReaders(core, readers), ...wkFaults, ...PC.checkCot(cotSrc)], core, routes: [...Object.keys(readers), ...(_weekMap.data?.series ? ['/api/weekmap'] : [])], missing: index?.editions ? PC.missingIssue(eds.map(x => x.id), { date: day, min: +L[0] * 60 + +L[1], dow: new Date(`${day}T12:00:00Z`).getUTCDay() }) : null };
 }
 async function _pcTick() {
   if (_pcBusy) return; _pcBusy = true;
   try {
     const PC = await import('./js/jarvis/publishedCheck.js'), raw = await kv.getStrict(PC.KV_KEY), prev = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {}, r = await _pcRun();
     if (r.readers.some(x => x.id.includes('/api/drill-series:'))) _refreshDrillBundle().catch(() => {});
-    if (r.readers.some(x => x.id.includes('/api/rates:'))) _refreshRates().catch(() => {});      // the rates page's pull is six-hourly: a newer print brings it forward      // the charts' bundle is rebuilt once a day: a newer print brings it forward
+    if (r.readers.some(x => x.id.includes('/api/rates:'))) _refreshRates().catch(() => {});
+    if (r.readers.some(x => x.id.includes('/api/weekmap:'))) _refreshWeekMap().catch(() => {});      // the week map is rebuilt once a day: a newer print brings it forward      // the rates page's pull is six-hourly: a newer print brings it forward      // the charts' bundle is rebuilt once a day: a newer print brings it forward
     if (r.readers.some(x => x.id === 'behind:cot')) { await fetch(`http://127.0.0.1:${PORT}/api/cot-extremes?refresh=1`, { signal: AbortSignal.timeout(120_000) }).catch(() => null); _cotSrcCache = { at: 0, data: null }; }      // the CFTC published on another day than Friday: fetch it now
     const { due, next } = PC.toTell({ ...r, scope: r.issue?.id ?? '', now: Date.now() }, prev);
     await kv.put(PC.KV_KEY, JSON.stringify({ ...next, last: r }));      // saved before sending, so a restart never resends

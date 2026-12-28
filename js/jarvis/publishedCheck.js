@@ -70,6 +70,23 @@ export function checkReaders(core, readers, { tol = 0.011 } = {}) {
   return out;
 }
 
+/**
+ * A reader that keeps ONE figure a week per series, dated the week's Friday, and only for weeks that have ended (the week map): series = { key: { latest: { date, value } } },
+ * points = { key: [[date, value], ...] } as the core holds them, ascending. Its figure is held against the core's last print ON OR BEFORE that Friday, never against a print
+ * of the week still running (which the map is not meant to hold yet). It is behind only once the core holds a print a full week past its Friday. alias: reader name -> core name.
+ */
+export function checkWeekly(series, points, keys, { tol = 0.011, route = '/api/weekmap', alias = { real: 'tips' } } = {}) {
+  const out = [];
+  for (const [name, x] of Object.entries(series ?? {})) {
+    const key = alias[name] ?? name, l = x?.latest, pts = (points?.[key] ?? []).filter(q => fin(q?.[1]));
+    if (!keys.includes(key) || !l?.date || !fin(l.value) || !pts.length) continue;
+    const at = pts.filter(q => q[0] <= l.date).at(-1), newest = pts.at(-1);
+    if (Date.parse(newest[0]) - Date.parse(l.date) >= 7 * 864e5) out.push({ id: `behind:${route}:${key}`, text: `${route} ends ${key} at the week of ${l.date}; the core holds ${newest[1]} of ${newest[0]}` });
+    else if (at && Math.abs(at[1] - l.value) > tol) out.push({ id: `differs:${route}:${key}`, text: `${route} serves ${key} ${l.value} for the week of ${l.date}; the core holds ${at[1]} of ${at[0]}` });
+  }
+  return out;
+}
+
 /** The positioning report, from /api/cot-source: a fault only while the CFTC lists a newer one than we serve. [] otherwise. */
 export const checkCot = s => (s?.state === 'ours-behind' ? [{ id: 'behind:cot', text: `positioning is the ${s.held} report; the CFTC has published ${s.atSource}` }] : []);
 

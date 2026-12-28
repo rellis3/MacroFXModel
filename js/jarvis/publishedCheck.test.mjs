@@ -31,3 +31,14 @@ test('a page fault is told at once and once; a route only when it has been behin
   const c = at(8 * H, b.next); assert.deepEqual(c.due.map(x => x.id), ['behind:/api/x:vix']); assert.deepEqual(at(9 * H, c.next).due, []);
   assert.deepEqual(at(8 * H, at(4 * H, b.next, []).next).due, [], 'it caught up in between: the clock starts again');
 });
+
+test('a weekly reader (the week map): held against the core as of its Friday, never against the week still running; behind only a full week on', async () => {
+  const { checkWeekly } = await import('./publishedCheck.js');
+  const points = { vix: [['2026-12-23', 15.68], ['2026-12-24', 14.82], ['2026-12-28', 16.4]], tips: [['2026-12-24', 2.87]], us10y: [['2026-12-24', 5.04], ['2026-12-28', 5.1]] }, keys = ['vix', 'tips', 'us10y'];
+  const f = s => checkWeekly(s, points, keys).map(x => x.id);
+  assert.deepEqual(f({ vix: { latest: { date: '2026-12-25', value: 14.82 } }, real: { latest: { date: '2026-12-25', value: 2.87 } }, dxy: { latest: { date: '2026-12-25', value: 125 } } }), [], "Monday's print is not the map's to hold yet");
+  assert.deepEqual(f({ vix: { latest: { date: '2026-12-25', value: 15.68 } } }), ['differs:/api/weekmap:vix'], 'the Friday figure is not the last print before it');
+  assert.deepEqual(f({ us10y: { latest: { date: '2026-12-18', value: 4.98 } } }), ['behind:/api/weekmap:us10y']);
+  assert.match(checkWeekly({ vix: { latest: { date: '2026-12-25', value: 15.68 } } }, points, keys)[0].text, /serves vix 15\.68 for the week of 2026-12-25; the core holds 14\.82 of 2026-12-24/);
+  assert.deepEqual(checkWeekly(null, points, keys), []); assert.deepEqual(f({ vix: { latest: { date: '2026-12-25', value: 1 } } , x: null }).length, 1);
+});
