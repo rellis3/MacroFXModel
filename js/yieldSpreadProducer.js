@@ -49,6 +49,7 @@ export async function refreshYieldSpreadPlan({ getConfig, computeSignals, kvPut,
     zWindow: cfg.zWindow,
     maxHoldDays: cfg.maxHoldDays,
     orient: cfg.orient !== false,
+    pubLagForeignDays: cfg.pubLagForeignDays,
     universe: pairs,
     signals,   // { pair: { z, spread, asOf, inverted, label, pip } }
   };

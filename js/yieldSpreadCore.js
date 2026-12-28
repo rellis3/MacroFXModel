@@ -155,3 +155,17 @@ export function summarizeYieldSpread(trades, { costPct = 0.02, periodsPerYear = 
     byTier,
   };
 }
+
+/**
+ * First bar after entry that reached the paper trade's stop: { t, price } or null. The fill is the stop, or the bar's
+ * open when price gapped through it. Bars that began before the entry are skipped (their range includes earlier prices).
+ */
+export function stopHit(pos, bars) {
+  if (!Number.isFinite(pos?.stop) || !Number.isFinite(pos?.entryAt)) return null;
+  const long = pos.dir === 'LONG';
+  for (const b of bars ?? []) {
+    if (b.t * 1000 < pos.entryAt) continue;
+    if (long ? b.low <= pos.stop : b.high >= pos.stop) return { t: b.t, price: long ? Math.min(pos.stop, b.open) : Math.max(pos.stop, b.open) };
+  }
+  return null;
+}

@@ -47,6 +47,24 @@ line".*
   - "decaying" if the mean is below 0 with the interval wholly below +0.24%.
 - No verdict on anything before those counts.
 
+## Amendment 1 (2026-12-28): yield-spread paper trades close at their stop
+
+**Made after seeing results.** The journal stored a stop on every entry and never acted on it. On 2026-12-28 the owner asked
+for stops to count. At that point one trade had closed (AUDUSD, +1.54%) and two were open and in profit (GBPUSD,
+USDCAD), both of which had already traded through their stops on 2026-12-16.
+
+- **Exit:** the first of the stop, |z| ≤ 1.5, or 20 trading days. The stop is the one stored at entry. It fills at the
+  stop, or at the open of the 5-minute bar when price gaps through. Mid prices, before spread.
+- **No re-entry** after a stop until the original rule would have closed the trade. Otherwise the book reopens the same
+  trade at the next check, because z is still past 2.
+- **Applied to every trade from the start**, winners included, so the record is not a mix of rules. A trade that closed
+  before this has its stop rebuilt from that day's stored σ and the same how-much rules; bars on its exit day are not used
+  when its exit time was not stored.
+- **The old rule is still recorded.** Each stopped trade is followed to its original exit and stored as `noStop`.
+- **Scoring:** the +0.24% per trade and 55% wins come from a history with **no stop**. The "decaying" test therefore uses the
+  no-stop results. The with-stop results have no historical benchmark and get no verdict from that comparison.
+- The 30-trade count is unchanged.
+
 ## Not done
 
 - No orders and no bots: alerts and a journal only.

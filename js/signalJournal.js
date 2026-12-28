@@ -7,7 +7,7 @@
  *   reach-odds >= 45%  -> "more often goes on than not"
  *   otherwise          -> "no lean"
  * Never an entry call: no fade/continue edge exists at the lines (Evidence Book). Direction comes only from the
- * yield-spread book (entry |z| >= 2.0, exit |z| <= 1.5 or 20 trading days).
+ * yield-spread book (entry |z| >= 2.0, exit at the stop, |z| <= 1.5 or 20 trading days).
  *
  * Scoring at the close: did the touch reach the next rung by 22:00 London; was the touch's extreme the day's last.
  */
@@ -98,6 +98,52 @@ export function yieldEvents(signals, positions, prices, tradingDaysHeld, directi
   return ev;
 }
 
+// ── Stops (forge/SIGNAL_JOURNAL_PREREG.md, Amendment 1, 2026-12-28) ──────────────────────────────────────────────
+// A stopped trade closes at its stop, and the original position moves to `stopped`, where it is still followed to the
+// exit it would have had without a stop. While it is there the pair takes no new trade: z is usually still past the
+// entry line, so the book would otherwise reopen the same trade at the next check.
+const tradeRet = (dir, entry, exit) => (dir === 'LONG' ? 1 : -1) * (exit - entry) / entry;
+
+/** Close an open position at its stop. Mutates J; returns the closed record. */
+export function closeAtStop(J, label, hit, exitDate) {
+  const p = J.positions[label];
+  const rec = { label, dir: p.dir, entry: p.entry, entryDate: p.entryDate, exit: hit.price, exitDate, reason: 'stop hit',
+    ret: tradeRet(p.dir, p.entry, hit.price), entryAt: p.entryAt ?? null, exitAt: hit.t * 1000, entryZ: p.z ?? null, exitZ: null, stop: p.stop, noStop: null };
+  J.closed.push(rec);
+  (J.stopped ??= {})[label] = { ...p, stoppedAt: hit.t * 1000, stoppedDate: exitDate, stoppedPrice: hit.price };
+  delete J.positions[label];
+  return rec;
+}
+
+/** The original rule's exit arrives for a trade already stopped out: store it beside the stopped result. */
+export function finishStopped(J, e, date, at) {
+  const p = J.stopped[e.label];
+  const rec = J.closed.findLast(c => c.label === e.label && c.reason === 'stop hit' && c.entryAt === (p.entryAt ?? null));
+  if (rec) rec.noStop = { exit: e.price, exitDate: date, exitAt: at, exitZ: e.z, reason: e.reason, ret: tradeRet(p.dir, p.entry, e.price) };
+  delete J.stopped[e.label];
+  return rec ?? null;
+}
+
+/** Apply the stop to a trade that closed on z before stops counted; its old result becomes `noStop`. */
+export function reviseClosed(c, hit, exitDate) {
+  c.noStop = { exit: c.exit, exitDate: c.exitDate, exitAt: c.exitAt ?? null, exitZ: c.exitZ ?? null, reason: c.reason, ret: c.ret };
+  Object.assign(c, { exit: hit.price, exitDate, exitAt: hit.t * 1000, exitZ: null, reason: 'stop hit', ret: tradeRet(c.dir, c.entry, hit.price) });
+  return c;
+}
+
+/** The book with stops, and the same trades without them (only those whose no-stop exit is known). */
+export function yieldBook(closed) {
+  const stat = r => ({ trades: r.length, meanPct: r.length ? +(r.reduce((a, b) => a + b, 0) / r.length * 100).toFixed(3) : null,
+    winRate: r.length ? +(r.filter(x => x > 0).length / r.length).toFixed(3) : null });
+  const C = closed ?? [];
+  return { ...stat(C.map(c => c.ret)), noStop: stat(C.filter(c => c.reason !== 'stop hit' || c.noStop).map(c => (c.noStop ?? c).ret)), verdictAfter: 30 };
+}
+
+export function formatStop(c, fmtPrice = (n, v) => String(v)) {
+  return `🛑 <b>Yield-spread STOP — ${c.label}</b> (paper)\nPrice reached the stop on ${c.exitDate} · out at ${fmtPrice(c.label, c.exit)} · trade ${c.ret >= 0 ? '+' : ''}${(c.ret * 100).toFixed(2)}% before costs`
+    + (c.noStop ? `\nReplaces the ${c.noStop.ret >= 0 ? '+' : ''}${(c.noStop.ret * 100).toFixed(2)}% exit sent earlier, which ignored the stop` : '');
+}
+
 const pc = v => (v == null ? '—' : `${Math.round(v * 100)}%`);
 
 export function formatDigest(touches, fmtPrice = (n, v) => String(v)) {
@@ -115,7 +161,7 @@ export function formatYield(e, fmtPrice = (n, v) => String(v), stop = null) {
   if (e.kind === 'entry') {
     return `🧭 <b>Yield-spread ENTRY — ${e.label} ${e.dir}</b>\nSpread z ${e.z.toFixed(2)} (entry ≥ ${YS_ENTRY}) · price ${fmtPrice(e.label, e.price)}`
       + (stop ? `\nStop ${fmtPrice(e.label, stop.price)} (${stop.sigma}σ min, how-much rules) · size on the Daily Plan` : '')
-      + `\nBook history: +0.24%/trade, 55% wins (1976–2014, untouched) · exit at |z| ≤ ${YS_EXIT} or ${YS_MAX_HOLD} days`;
+      + `\nBook history: +0.24%/trade, 55% wins (1976–2014, untouched) · exit at ${stop ? 'the stop, ' : ''}|z| ≤ ${YS_EXIT} or ${YS_MAX_HOLD} days (that history had no stop)`;
   }
   const r = e.pos ? (e.pos.dir === 'LONG' ? 1 : -1) * (e.price - e.pos.entry) / e.pos.entry * 100 : null;
   return `✅ <b>Yield-spread EXIT — ${e.label}</b> (${e.reason})\nz ${e.z.toFixed(2)} · price ${fmtPrice(e.label, e.price)}` + (r != null ? ` · trade ${r >= 0 ? '+' : ''}${r.toFixed(2)}% before costs` : '');

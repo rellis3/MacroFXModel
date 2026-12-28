@@ -234,7 +234,7 @@ export async function computeYieldSpreadSignals(opts = {}, pairKeys = Object.key
       // day-over-day "moving toward / away from the gate" arrow. Cheap — the full
       // series is already computed; we just slice the tail.
       const histN = opts.historyDays ?? 30;
-      const history = dates.slice(-histN).map(d => { const zi = zByDate.get(d); return { date: d, z: +zi.z.toFixed(3) }; });
+      const history = dates.slice(-histN).map(d => { const zi = zByDate.get(d); return { date: d, z: +zi.z.toFixed(3), spread: +zi.spread.toFixed(4) }; });
       // Each leg's last RAW observation date: `asOf` is the forward-filled z series' end (always today), so a dead
       // leg (GBP's 3-month rate, last print 2026-01) looked current. Reported only; nothing here uses it.
       const lastObs = a => { let m = ''; if (a instanceof Map) { for (const [d, v] of a) if (Number.isFinite(+v) && d > m) m = d; }

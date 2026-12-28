@@ -32,6 +32,21 @@
   .verdict.bad  { background:#2a1212; border:1px solid #6b1f1f; color:#e69a9a; }
   .verdict.warn { background:#2a2312; border:1px solid #6b551f; color:#e6cf9a; }
   .scroll { overflow-x:auto; }
+  .panel h3 { margin:20px 0 6px; font-size:14px; } .panel a { color:#7db4ee; }
+  .ysl-sum { display:flex; flex-wrap:wrap; gap:6px 22px; margin-bottom:8px; color:var(--dim); } .ysl-sum b { color:var(--fg); }
+  .ysl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:14px; margin-top:14px; }
+  .ysl-card { background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:12px 14px; min-width:0; }
+  .ysl-head { display:flex; align-items:center; gap:10px; font-size:15px; } .ysl-z { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .ysl-chip { font-size:12px; padding:1px 9px; border-radius:10px; border:1px solid var(--border); color:var(--dim); }
+  .ysl-chip.open { border-color:var(--blu); color:var(--fg); } .ysl-chip.trigger, .ysl-chip.near { border-color:var(--amb); color:var(--fg); }
+  .ysl-txt { font-size:13px; margin:6px 0 8px; min-height:40px; } .ysl-warn { color:#f4c77b; margin-top:4px; }
+  .ysl-cap, .ysl-data, .ysl-read { font-size:12px; color:var(--dim); } .ysl-read { color:var(--fg); font-variant-numeric:tabular-nums; }
+  .ysl-card svg { display:block; width:100%; height:auto; touch-action:pan-y; } .ysl-card svg text { fill:var(--dim); font-size:11px; }
+  .ysl-card .g { stroke:var(--border); } .ysl-card .ln { fill:none; stroke:var(--blu); stroke-width:2; stroke-linejoin:round; }
+  .ysl-card .held { fill:var(--blu); opacity:.1; } .ysl-card .zone { fill:var(--amb); opacity:.13; }
+  .ysl-card .ex, .ysl-card .en, .ysl-card .st { stroke:var(--dim); stroke-dasharray:4 4; } .ysl-card .en { stroke:var(--fg); stroke-dasharray:none; opacity:.6; } .ysl-card .st { stroke:var(--amb); }
+  .ysl-card .mk { fill:var(--fg); stroke:var(--panel2); stroke-width:2; } .ysl-card .cx { stroke:var(--dim); }
+  @media (max-width:560px) { .wrap { padding:12px; } .panel { padding:14px 12px; } .ysl-card svg text { font-size:15px; } }
 </style>
 </head>
 <body>
@@ -44,6 +59,11 @@
   our earlier work found performance DECAYED as |z| grew, the opposite of what their sizing assumes.</div>
 </header>
 <div class="wrap">
+  <div class="panel">
+    <h2>Live paper trades and what is building</h2>
+    <div class="banner" style="margin-bottom:12px">Paper record only, no orders. The strategy is <b>not validated</b>: re-run on data as it was actually published, it had a Sharpe of 0.09 and won 46% of trades. The rates are monthly, so z jumps when a new figure lands and then fades on its own. A z near the line is not a forecast that a trade is coming.</div>
+    <div id="ysLive" class="muted">Loading live trades…</div>
+  </div>
   <div class="banner">⚠️ <b>Built, not proven — audit for lookahead first.</b> Needs live <code>FRED_KEY</code> + M1 (Railway). The
   foreign short rates are MONTHLY and released ~a month late, so the <b>publication lags</b> (default US 2d / foreign 45d)
   are ON to avoid trading on unreleased data. Set both to 0 to reproduce the no-lag (lookahead) run for an A/B — a big
@@ -102,6 +122,11 @@
     </div>
   </div>
 </div>
+<script type="module">
+import { mount } from './js/yieldSpreadLive.js';
+const el = document.getElementById('ysLive'); el.className = '';
+mount(el).catch(e => { el.textContent = `Live view failed: ${e.message}`; });
+</script>
 <script>
 const $ = id => document.getElementById(id);
 const fmt = (v, d=1) => (v==null || isNaN(v)) ? '–' : (+v).toFixed(d);

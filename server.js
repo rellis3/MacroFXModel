@@ -98,9 +98,9 @@ import { buildAudit as faBuildAudit, newAlarms as faNewAlarms, alarmMessage as f
 import { historyRows as faHistoryRows, summariseHistory as faSummariseHistory, clampWindow as faClampWindow, parseCalendar as faParseCalendar, eventTagger as faEventTagger, ivSourceFor as faIvSourceFor, IV_FRED as FA_IV_FRED, HISTORY_SETS as FA_HISTORY_SETS, HISTORY_LABEL as FA_HISTORY_LABEL } from './js/forecastAuditHistory.js';
 import { londonParts as _lrLondonParts }                              from './js/intradayRange.js';
 import { sessionState as _sjSession }                                 from './js/intradayRange.js';
-import { detectTouches as sjDetect, scoreTouch as sjScore, yieldEvents as sjYieldEvents, formatDigest as sjDigest, formatYield as sjYieldText, MAIN as SJ_MAIN } from './js/signalJournal.js';
+import { detectTouches as sjDetect, scoreTouch as sjScore, yieldEvents as sjYieldEvents, formatDigest as sjDigest, formatYield as sjYieldText, closeAtStop as sjCloseAtStop, finishStopped as sjFinishStopped, reviseClosed as sjReviseClosed, yieldBook as sjYieldBook, formatStop as sjStopText, MAIN as SJ_MAIN, YS_ENTRY as SJ_YS_ENTRY, YS_EXIT as SJ_YS_EXIT, YS_MAX_HOLD as SJ_YS_MAX_HOLD } from './js/signalJournal.js';
 import { stopAndSize as sjStopAndSize }                               from './js/howMuch.js';
-import { directionFromZ as sjDirFromZ }                               from './js/yieldSpreadCore.js';
+import { directionFromZ as sjDirFromZ, stopHit as sjStopHit }                               from './js/yieldSpreadCore.js';
 import { impliedDayMove }                                             from './js/ivMetrics.js';
 import { parseForexFactory as _calParseFF, parseNasdaq as _calParseNasdaq, upcoming as _calUpcoming, printed as _calPrinted, calendarHealth as _calHealth } from './js/calendarFeed.js';
 import { ladderPathChain, describeSide }                            from './js/ladderPathStats.js';   // "at the p50 line, what happens next?" — the conditional rung chain
@@ -34727,6 +34727,44 @@ async function _sjSend(text) {
   return sendTelegram(state.tg.token, state.tg.chatId, text).catch(() => false);
 }
 const _sjSessionBars = (bars, date) => bars.filter(b => { const p = _lrLondonParts(b.t); return p.date === date && p.hour < 22; });
+// Price bars covering `since` (ms) to now: the 5-minute cache when it reaches back that far, else a one-off range fetch.
+async function _sjBarsSince(cfg, since) {
+  const bars = await _sjBars(cfg);
+  if (bars.length && bars[0].t * 1000 <= since) return bars;
+  const older = await fetchOandaCandleRange(_liqGateOandaSym(cfg.oandaInstrument), 'M5', new Date(since).toISOString(), new Date().toISOString());
+  return older.map(b => ({ t: b.t, open: +b.open, high: +b.high, low: +b.low, close: +b.close }));
+}
+// Stops on the yield-spread paper trades (Amendment 1). Returns true when the journal changed.
+async function _sjStops(J, byName) {
+  let dirty = false;
+  const dateOf = t => _lrLondonParts(t).date;
+  for (const [label, p] of Object.entries(J.positions)) {
+    if (!byName[label] || !Number.isFinite(p.stop) || !p.entryAt) continue;
+    try {
+      const from = p.stopCheckedTo ?? p.entryAt, bars = await _sjBarsSince(byName[label], from);
+      const hit = sjStopHit(p, bars);
+      if (hit) { await _sjSend(sjStopText(sjCloseAtStop(J, label, hit, dateOf(hit.t)), _sjFmt)); dirty = true; }
+      else if (bars.length && bars.at(-1).t * 1000 - from > 12 * 3600_000) { p.stopCheckedTo = bars.at(-1).t * 1000; dirty = true; }
+    } catch (e) { console.warn('[signal-journal] stop', label, e.message); }
+  }
+  // trades closed before stops counted carry no `stop`: rebuild it from that day's stored lines, then apply it
+  for (const c of J.closed ?? []) {
+    if ('stop' in c || !byName[c.label]) continue;
+    const sig = J.days[c.entryDate]?.lines?.[c.label]?.sigma_used_pct;
+    const entryAt = c.entryAt ?? [...Object.values(J.positions), ...Object.values(J.stopped ?? {}), ...J.closed].find(x => x.entryDate === c.entryDate && x.entryAt)?.entryAt;
+    const hm = sig && entryAt ? sjStopAndSize({ instrument: c.label, price: c.entry, sigmaPct: sig, side: c.dir === 'LONG' ? 'long' : 'short' }) : null;
+    if (!hm) { console.warn('[signal-journal] no stop can be rebuilt for', c.label, c.entryDate); continue; }
+    try {
+      const end = c.exitAt ?? Date.parse(`${c.exitDate}T00:00:00Z`);   // exit time unknown: stop at the start of the exit day
+      const bars = (await _sjBarsSince(byName[c.label], entryAt)).filter(b => b.t * 1000 < end);
+      Object.assign(c, { stop: hm.stop_price, entryAt });
+      const hit = sjStopHit(c, bars);
+      if (hit) await _sjSend(sjStopText(sjReviseClosed(c, hit, dateOf(hit.t)), _sjFmt));
+      dirty = true;
+    } catch (e) { console.warn('[signal-journal] stop (closed)', c.label, e.message); }
+  }
+  return dirty;
+}
 async function _sjTick() {
   if (!process.env.OANDA_KEY || !forecastState.latest) return;
   const now = _lrLondonParts(Date.now() / 1000);
@@ -34776,6 +34814,7 @@ async function _sjTick() {
   // 2. yield-spread entries / exits (direction), during London 07-21 on weekdays
   if (wd !== 0 && wd !== 6 && now.hour >= 7 && now.hour < 21) {
     try {
+      if (await _sjStops(J, byName)) dirty = true;
       const raw = await kv.get('yield_spread_plan');
       const parsed = raw ? JSON.parse(raw) : null;
       const plan = parsed?.data ?? parsed;
@@ -34785,7 +34824,7 @@ async function _sjTick() {
           const cfg = byName[s.label];
           if (cfg) { try { prices[s.label] = (await _sjBars(cfg)).at(-1)?.close; } catch { /* skip */ } }
         }
-        const ev = sjYieldEvents(plan.signals, J.positions, prices, pos => _sjTradingDays(pos.entryDate, now.date),
+        const ev = sjYieldEvents(plan.signals, { ...J.stopped, ...J.positions }, prices, pos => _sjTradingDays(pos.entryDate, now.date),
           s => sjDirFromZ(s.z, !!s.inverted));
         for (const e of ev) {
           if (e.kind === 'entry') {
@@ -34794,9 +34833,12 @@ async function _sjTick() {
             const stop = hm ? { price: hm.stop_price, sigma: hm.min_stop_sigma } : null;
             J.positions[e.label] = { dir: e.dir, entry: e.price, entryDate: now.date, entryAt: Date.now(), z: e.z, stop: stop?.price ?? null };
             await _sjSend(sjYieldText(e, _sjFmt, stop));
+          } else if (J.stopped?.[e.label]) {
+            sjFinishStopped(J, e, now.date, Date.now());   // recorded beside the stopped result, no alert
           } else {
             const p = e.pos, ret = (p.dir === 'LONG' ? 1 : -1) * (e.price - p.entry) / p.entry;
-            J.closed.push({ label: e.label, dir: p.dir, entry: p.entry, entryDate: p.entryDate, exit: e.price, exitDate: now.date, reason: e.reason, ret });
+            J.closed.push({ label: e.label, dir: p.dir, entry: p.entry, entryDate: p.entryDate, exit: e.price, exitDate: now.date, reason: e.reason, ret,
+              entryAt: p.entryAt ?? null, exitAt: Date.now(), entryZ: p.z ?? null, exitZ: e.z, stop: p.stop ?? null });
             delete J.positions[e.label];
             await _sjSend(sjYieldText(e, _sjFmt));
           }
@@ -34851,14 +34893,13 @@ app.get('/api/signal-journal', async (_req, res) => {
                realised: r.length ? +(r.filter(got).length / r.length).toFixed(3) : null };
     };
     const last = dates.at(-1);
-    const closedRet = (J.closed ?? []).map(c => c.ret);
     res.json({ ok: true, started: J.started ?? null,
                today: last ? { date: last, touches: J.days[last].touches ?? [], scored: !!J.days[last].scored, hasLines: !!J.days[last].lines } : null,
-               positions: J.positions ?? {}, closed: (J.closed ?? []).slice(-50),
+               positions: J.positions ?? {}, stopped: J.stopped ?? {}, closed: (J.closed ?? []).slice(-50),
+               rules: { entry: SJ_YS_ENTRY, exit: SJ_YS_EXIT, maxHold: SJ_YS_MAX_HOLD },
                calibration: { reach: cal(scored, x => x.odds?.reach, x => x.outcome?.reached), final: cal(scored, x => x.odds?.final, x => x.outcome?.final),
                               verdictAfter: { touches: 100, sessions: 20 } },
-               yieldBook: { trades: closedRet.length, meanPct: closedRet.length ? +(closedRet.reduce((a, b) => a + b, 0) / closedRet.length * 100).toFixed(3) : null,
-                            winRate: closedRet.length ? +(closedRet.filter(r => r > 0).length / closedRet.length).toFixed(3) : null, verdictAfter: 30 } });
+               yieldBook: sjYieldBook(J.closed) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
