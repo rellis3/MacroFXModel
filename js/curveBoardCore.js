@@ -78,7 +78,9 @@ export function buildCurveBoard({ S, coupling = null, episodes = null, now = Dat
   return { ok: true, builtAt: new Date(now).toISOString(), asOf, tenors: tenorKeys, curves, slopes, memory: { weeks: memory, tally }, move, t2, t10,
     coupling: cp || cp2 ? { fx: coupling.symbol ?? 'EUR/USD', asOf: coupling.availability?.[0]?.last ?? null, ten: coup(cp), two: coup(cp2) } : null,
     episodes: episodes?.ok ? { spread: fin(episodes.now?.spread) ? Math.round(episodes.now.spread * 10) / 10 : null, link20: fin(episodes.now?.link20) ? Math.round(episodes.now.link20 * 100) / 100 : null, stale: !!episodes.stale, n: evs.length, tally4,
-      pending: episodes.now?.pending ? { dir: episodes.now.pending.legDir, retraced: episodes.now.pending.retraced ?? null } : null, asOfT: episodes.asOfT ?? null } : null };
+      pending: episodes.now?.pending ? { dir: episodes.now.pending.legDir, retraced: episodes.now.pending.retraced ?? null } : null, asOfT: episodes.asOfT ?? null,
+      // the contracts the spread is on NOW (the engine rolls them; the view names them instead of a fixed pair of months)
+      legs: (L => (L?.usd?.length && L?.eur?.length ? { usd: L.usd.at(-1), eur: L.eur.at(-1) } : null))(episodes.legs ?? episodes.case1?.legs) } : null };
 }
 
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(+v).toFixed(d);

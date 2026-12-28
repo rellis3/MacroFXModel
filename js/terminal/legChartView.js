@@ -14,7 +14,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ asset: st.
 const tok = (n, fb) => { try { return getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || fb; } catch (e) { return fb; } };   // the terminal's theme tokens, so every theme paints the chart
 const jget = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u} HTTP ${r.status}`); return r.json(); };
 const COLS = [['blue2', 'royalblue'], ['gold', 'orange'], ['pur', 'mediumpurple'], ['up', 'mediumseagreen'], ['dn', 'tomato'], ['tx', 'white']];
-const CUSTOM0 = { a: 'I2', b: 'SR3U6', asRate: true, invert: true, inBps: true };
+const CUSTOM0 = { a: 'I2', b: 'SR32', asRate: true, invert: true, inBps: true };   // the rolling second quarterly contracts (SR3U6, a fixed month, expired 15 Dec 2026 and the line went dead)
 const nqRead = r => (r && typeof r === 'object' ? [r.regime, r.sign, r.gap].filter(Boolean).join('. ') : String(r ?? ''));
 
 const CSS = '#ttlc .lc-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}#ttlc .lc-row label{display:flex;gap:6px;align-items:center}#ttlc .lc-row select{max-width:100%}'
@@ -37,7 +37,11 @@ export async function mountLegChart(root = document) {
   const assets = (meta.assets ?? []).map(a => a.key);
   if (!assets.includes(st.asset)) st.asset = assets.includes(DEFAULT_STATE.asset) ? DEFAULT_STATE.asset : assets[0];
   st.custom = { ...CUSTOM0, ...(st.custom ?? {}) };
-  const legs = meta.legs ?? [], legKind = n => legs.find(l => l.name === n)?.kind ?? 'rate', legLabel = n => legs.find(l => l.name === n)?.label ?? n;
+  const legs = meta.legs ?? [];
+  // a saved choice of a fixed contract month that has since expired moves to the rolling contract of the same family (site review 2026-12-28)
+  { const dead = n => { const l = legs.find(x => x.name === n); return !!l && !l.stitched && Number.isFinite(Date.parse(l.asOf)) && Date.now() - Date.parse(l.asOf) > 7 * 864e5; };
+    if (st.custom.b && dead(st.custom.b) && /^SR3[A-Z]\d$/.test(st.custom.b)) st.custom.b = 'SR32'; if (st.custom.a && dead(st.custom.a) && /^I[A-Z]\d$/.test(st.custom.a)) st.custom.a = 'I2'; }
+  const  legKind = n => legs.find(l => l.name === n)?.kind ?? 'rate', legLabel = n => legs.find(l => l.name === n)?.label ?? n;
   const customPreset = () => { const c = st.custom, o = { id: 'custom', asRate: c.asRate, invert: c.invert, inBps: c.inBps }; return c.b ? { ...o, label: `My line: ${legLabel(c.a)} minus ${legLabel(c.b)}${c.invert ? ', flipped' : ''}`, kind: 'spread', eur: c.a, usd: c.b } : { ...o, label: `My line: ${legLabel(c.a)}${c.invert ? ', flipped' : ''}`, kind: 'leg', leg: c.a }; };
   const P = id => (id === 'custom' ? customPreset() : PRESETS.find(p => p.id === id));
   st.overlays = (Array.isArray(st.overlays) ? st.overlays : []).filter(id => id === 'custom' || PRESETS.some(p => p.id === id));
