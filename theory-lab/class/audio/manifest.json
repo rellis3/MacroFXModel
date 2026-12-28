@@ -199,6 +199,12 @@
    "md5": "9cff8a90091783c6d9d2f8ebd93f63c4",
    "timing": "c20da7af"
   },
+  "credit-spreads-cds": {
+   "bytes": 2950899,
+   "sha256": "d911b2b3098f8fb23e139730d4399bfed511ae77f44932581944984fe46fa48b",
+   "md5": "3df308c6850d1a88065a410a62efeaad",
+   "timing": "7ef7e988"
+  },
   "cross-currency-basis": {
    "bytes": 3038107,
    "sha256": "287eb2b8ee03088cfd0e51ede955615f5ed27796d99f157d1c6b249842001f1d",
@@ -283,6 +289,12 @@
    "md5": "d8b2eed46e1c4b57f1ae0acdf8454734",
    "timing": "b011a784"
   },
+  "equity-indices-basics": {
+   "bytes": 3260540,
+   "sha256": "d6d1a4497cf2c9ea99eded437d4a5f8367f83584d9288dd3215e20ef7cda85ae",
+   "md5": "ffa646f6a14d9ee47b0f8f74e0e350b3",
+   "timing": "da7f64e8"
+  },
   "event-trading-playbook": {
    "bytes": 7245101,
    "sha256": "eef5273acffbc66ad3f7edded4e32474561407b77d262c6459c5fc805e635288",
@@ -318,6 +330,12 @@
    "sha256": "f7a0946fbcf36861f00cd717aede07a45355a42bfbccf5c316eab21aef042d93",
    "md5": "55b7bc31c14dc190b4f46a8aeb3061ab",
    "timing": "70ecfa75"
+  },
+  "fed-funds-futures-rate-expectations": {
+   "bytes": 2810045,
+   "sha256": "82b8a6a386c30ba40edf33b72c2a61a0ab3c57612f4bc6cf087f6c85a49e2909",
+   "md5": "0ae71458f902c8f3759848d04abf37f1",
+   "timing": "e7d0bcef"
   },
   "fft-option-pricing-carr-madan": {
    "bytes": 6890518,
@@ -379,6 +397,18 @@
    "md5": "81b8eeec9d5c226fee63acafc3ae7f5c",
    "timing": "3253b731"
   },
+  "futures-contracts-ticks-margin": {
+   "bytes": 2735739,
+   "sha256": "8cd08e24b409d4ce1d3405a82409a290fa4d56237dde77dae74e57ff2fe7d9e0",
+   "md5": "7d486f8fc70384d532c90fe7cf45059d",
+   "timing": "e897cdd2"
+  },
+  "futures-curve-roll": {
+   "bytes": 2675986,
+   "sha256": "3190a3c1c8f843ee35a00173e13d8d85529d6c5336975fe203d0e7541dc7b907",
+   "md5": "446873407239296d5bcfccef2f742fbb",
+   "timing": "bd430214"
+  },
   "fx-fixings-wm-reuters": {
    "bytes": 7418689,
    "sha256": "2856b6df02b07fc0df40cfc4b5747611c941a8d097deeb0129600d6ceb010c9c",
@@ -421,6 +451,12 @@
    "md5": "4d408b583a13702bfd0a054c924c44e5",
    "timing": "da1fae63"
   },
+  "gold-what-drives-it": {
+   "bytes": 2824254,
+   "sha256": "cdfca14d8220573a4e08f28fb2014aeb6654f137f85470dec441937d63427530",
+   "md5": "0c901f808d84a9028f01c10c022f9537",
+   "timing": "f5cb3365"
+  },
   "gradient-boosting": {
    "bytes": 6630354,
    "sha256": "0c208f2c6850464b3b853b5453d5123083450fb03d6315dbce5922c392ffd908",
@@ -432,6 +468,12 @@
    "sha256": "04daee3914e3a2185b2c458db6d81223b432e5de73df7b2a2299c20c5f8b91a2",
    "md5": "e67427cfb40c9be006438eb0a284ea11",
    "timing": "4de6567c"
+  },
+  "growth-gdp-pmi": {
+   "bytes": 2854568,
+   "sha256": "3bc59934336cc60687b718fbd23c7272a56726e38cb6671cb1472e97a88fabac",
+   "md5": "1c5c244291de23e3a4b275c4cafd1611",
+   "timing": "e33af2c7"
   },
   "hamiltonian-monte-carlo-nuts": {
    "bytes": 6893920,
@@ -480,6 +522,12 @@
    "sha256": "149d9b47d8ff36eb17d15a053885b718c68885f96fa9e6c6863f63ef54340116",
    "md5": "685922b1db687b8b59688c3e36b9ed97",
    "timing": "9c039e09"
+  },
+  "hypothesis-testing-p-values": {
+   "bytes": 2758230,
+   "sha256": "20ba4ac1f01367922224945e2e93d28c980586566e4bbd48a9a7e7eb6c5f6a76",
+   "md5": "606efa2af7858e3300718357f5d5a20b",
+   "timing": "bad364bc"
   },
   "implied-vol-smile-skew": {
    "bytes": 4943470,
@@ -679,6 +727,12 @@
    "md5": "51e646543c8e96568aec573a5b80ea06",
    "timing": "86b73605"
   },
+  "intraday-patterns-volume": {
+   "bytes": 3269091,
+   "sha256": "43dd2dfbba03de3833890e891fa5e2fe01b52bee6292c852db380fc73f2fa76c",
+   "md5": "16609976f10518b4e4bbc950a17734e1",
+   "timing": "d90ce3ce"
+  },
   "investor-mood-forced-selling": {
    "bytes": 7050421,
    "sha256": "be57e3ae4b8b1bec9f34c0c4ea6ef7c469a2115594107f961eb518036af03f70",
@@ -690,6 +744,12 @@
    "sha256": "334fe56441dc26a50a8924f658f2d4866e874bf664f4d6af9485ca3d8cad01a7",
    "md5": "97656dcdf22a8a55a48802ab96dfbc4b",
    "timing": "ce587647"
+  },
+  "jobs-report-payrolls": {
+   "bytes": 3145132,
+   "sha256": "5f796d9e56fa3ecd8658820b805b99f45d95aecaf5859e0f1bc01ef481bd0e2c",
+   "md5": "2ed8f3b2beaca8ca04d74f28299402f9",
+   "timing": "2d3110e9"
   },
   "kalman-filter": {
    "bytes": 7671676,
@@ -841,6 +901,12 @@
    "md5": "57f6509065862a9dc601a94a887d5a6d",
    "timing": "beed85cb"
   },
+  "oil-energy-markets": {
+   "bytes": 2728582,
+   "sha256": "174cafae302a10a8194dada77f8f08d3b2c1e4a92ecde2b56fef4cc97bc94bf5",
+   "md5": "92a145a8d063fd4d2cb460e44f303216",
+   "timing": "248cc231"
+  },
   "open-interest-walls-max-pain": {
    "bytes": 6875682,
    "sha256": "2e068ecae42b7eafae5483df4efb660693f196229eff8a4d9f7aab86cc260a9c",
@@ -960,6 +1026,12 @@
    "sha256": "4342c09d560379159b28c1410a244fc0e0a01fe7b97d0e8989d81752cc7f94ae",
    "md5": "69cdefb5b05464cb56b005be474906ea",
    "timing": "18c4c679"
+  },
+  "python-first-analysis": {
+   "bytes": 2909028,
+   "sha256": "4cf1ea69b48262d45684dcd2c17d8347f02903bb7eaf586aa70d9eee14cb85dd",
+   "md5": "055a6fa1219a823a021fd651b75ad843",
+   "timing": "67c4ddef"
   },
   "q-learning-temporal-difference": {
    "bytes": 6881274,

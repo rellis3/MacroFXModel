@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Futures: Contracts, Ticks &amp; Daily Margin — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Futures &amp; Commodities / Futures: Contracts, Ticks &amp; Daily Margin</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Futures &amp; Commodities · Lesson 1 of 4</div>
+  <h1 class="tl-title">Futures: Contracts, Ticks &amp; Daily Margin</h1>
+  <p class="tl-dek">What a futures contract is, what one tick is worth, and why your account is settled in cash every evening whether you close the trade or not.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — how the contracts and the account work, not a way to make money</span>
+    <span>~18 min read</span>
+    <span>Prereqs: <a href="leverage-margin-order-types.html">Leverage, Margin &amp; Order Types</a></span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="futures-contracts-ticks-margin-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=futures-contracts-ticks-margin">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 8 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li>A <strong>futures contract</strong> is a standard agreement to buy or sell a fixed amount of something on a set date, at a price agreed today. It trades on an exchange.</li>
+      <li>A <strong>clearing house</strong> stands between buyer and seller, so neither depends on the other paying up.</li>
+      <li><strong>Tick value</strong> = smallest price step × contract size. One tick is $5.00 on the E-mini Nasdaq-100 (NQ), $0.50 on the Micro (MNQ), $10 on gold (GC), $1 on Micro gold (MGC) and $6.25 on the euro (6E).</li>
+      <li><strong>Margin</strong> is a deposit, and gains and losses are paid in cash every day. Fall below the <strong>maintenance</strong> level and you must pay back up to the <strong>initial</strong> level or lose the position.</li>
+      <li><strong>Volume</strong> counts trades done today. <strong>Open interest</strong> counts contracts still alive.</li>
+      <li><strong>Real-world episode:</strong> on 6 May 2010 one seller began feeding 75,000 E-mini S&amp;P 500 contracts, about $4.1 billion, into a nervous market. Prices fell more than 5% in four and a half minutes.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A buyer on the left and a seller on the right, with the clearing house between them. The price falls 100 points in a day, so 200 dollars moves from the buyer to the clearing house and on to the seller that evening. Below, a long bar shows the 50,000 dollar contract and a short bar shows the 4,400 dollar deposit each side puts up.">
+      <rect class="tlp-box blue" x="20" y="40" width="130" height="62" rx="8"/>
+      <text class="tlp-blue" x="85" y="68" text-anchor="middle" font-size="15" font-weight="700">buyer</text>
+      <text class="tlp-text2" x="85" y="88" text-anchor="middle" font-size="12">long 1 MNQ</text>
+      <rect class="tlp-box amber" x="225" y="40" width="150" height="62" rx="8"/>
+      <text class="tlp-amber" x="300" y="68" text-anchor="middle" font-size="15" font-weight="700">clearing house</text>
+      <text class="tlp-text2" x="300" y="88" text-anchor="middle" font-size="12">stands in the middle</text>
+      <rect class="tlp-box green" x="450" y="40" width="130" height="62" rx="8"/>
+      <text class="tlp-green" x="515" y="68" text-anchor="middle" font-size="15" font-weight="700">seller</text>
+      <text class="tlp-text2" x="515" y="88" text-anchor="middle" font-size="12">short 1 MNQ</text>
+      <line class="tlp-line red thick" x1="154" y1="71" x2="212" y2="71"/><path class="tlp-red" d="M211,65 L221,71 L211,77 Z"/>
+      <line class="tlp-line green thick" x1="379" y1="71" x2="437" y2="71"/><path class="tlp-green" d="M436,65 L446,71 L436,77 Z"/>
+      <text class="tlp-red" x="187" y="60" text-anchor="middle" font-size="13" font-weight="700">$200</text>
+      <text class="tlp-green" x="412" y="60" text-anchor="middle" font-size="13" font-weight="700">$200</text>
+      <text class="tlp-text3" x="300" y="22" text-anchor="middle" font-size="12">Index down 100 points today: the cash moves tonight, not at the end</text>
+      <rect class="tlp-box blue" x="20" y="146" width="560" height="28" rx="5"/>
+      <text class="tlp-blue" x="300" y="165" text-anchor="middle" font-size="14" font-weight="700">the contract: $2 × 25,000 = $50,000</text>
+      <rect class="tlp-box amber" x="20" y="186" width="49" height="28" rx="4"/>
+      <text class="tlp-amber" x="80" y="205" font-size="14" font-weight="700">the deposit each side puts up: $4,400 (illustrative)</text>
+      <text class="tlp-text3" x="20" y="244" font-size="12">Both bars are drawn to the same scale. MNQ is the Micro Nasdaq-100 future.</text>
+    </svg>
+    <figcaption>A future is a standard contract, a small deposit on both sides, and gains and losses paid in cash every day.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">What is a futures contract, in one breath?</p>
+      <p data-who="Quant">A deal made today to buy or sell something on a later date, at a price fixed now. The size and the date are set by the exchange, so every contract is the same.</p>
+      <p data-who="Trader">Who needs that?</p>
+      <p data-who="Quant">A farmer who has to sell wheat in the autumn, and a baker who has to buy it. Both fear the price moving. They swap that fear for a fixed price.</p>
+      <p data-who="Trader">And if one of them does not pay?</p>
+      <p data-who="Quant">That is what the clearing house is for. It becomes the buyer to every seller and the seller to every buyer. You never face the farmer. You face the clearing house.</p>
+      <p data-who="Trader">How much is one contract?</p>
+      <p data-who="Quant">Take the Micro Nasdaq future. It is worth two dollars for each point of the index. With the index at twenty-five thousand, one contract controls fifty thousand dollars. You put down a deposit of perhaps a tenth of that.</p>
+      <p data-who="Trader">And when I lose?</p>
+      <p data-who="Quant">You pay that evening. If the index falls a hundred points, two hundred dollars leaves your account tonight and goes to whoever was on the other side.</p>
+      <p data-who="Trader">Even if I have not closed the trade?</p>
+      <p data-who="Quant">Even then. And if the account drops under a floor called the maintenance margin, you must top it up or the broker closes you. You can be right about the month and still be out by Wednesday.</p>
+      <p data-who="Trader">Do these deposits stay the same?</p>
+      <p data-who="Quant">No. The clearing house raises them when markets get wild. In early 2026 it raised the gold margin from six percent of the contract to eight, and then nine, in about a week.</p>
+      <p data-who="Trader">So the one-line version?</p>
+      <p data-who="Quant">Know what one tick is worth, know the full size of what you hold, and keep far more in the account than the minimum.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Shares, gold, oil and interest rates all have large futures markets. Even if you trade something else, such as a CFD
+    on the Nasdaq, the price you see is often built from a future. So it pays to know what the contract is, how big it
+    is, and what happens to the money each evening.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A farmer, a baker and a price for the autumn</h3>
+    <p>
+      In spring a farmer knows she will have 5,000 bushels of wheat to sell in September. A baker knows he will need
+      5,000 bushels. She fears a low price; he fears a high one. They agree on $6.00 today. (All prices here are made up.)
+    </p>
+    <p>
+      Suppose wheat is $5.00 in September. She sells her wheat locally for $25,000, and her futures contract, which
+      fixed a sale at $6.00, pays her the missing $5,000. Suppose instead it is $7.00. She sells the wheat for $35,000
+      and hands over $5,000 on the future. Either way she ends with <strong>$30,000</strong>, and the baker's cost is
+      $30,000 too.
+    </p>
+    <p style="margin-bottom:0">
+      Using a future to remove a risk you already have is called <strong>hedging</strong>. Someone with no wheat who
+      takes one side to profit from the price is a <strong>speculator</strong>. The market needs both: the speculator
+      is often who the farmer trades with.
+    </p>
+  </div>
+
+  <p>
+    Private deals like this are old. The problem was that private promises differ in size, date and quality, and
+    people break them. The Chicago Board of Trade, founded in 1848, brought in standard contracts in the 1860s.
+    Once every contract is identical, you can sell yours to a stranger without a conversation.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>Who is on the other side: exchange, clearing house, CFD</h2>
+  <p>
+    An <strong>exchange</strong>, such as CME Group in Chicago, runs the market where orders meet. A
+    <strong>clearing house</strong> then steps in: it becomes the buyer to every seller and the seller to every
+    buyer. If the person you traded with goes bust tomorrow, your contract is still good.
+  </p>
+  <p>
+    The clearing house can make that promise because it collects a deposit from both sides and settles gains and
+    losses daily. The daily cash is the price of not having to trust strangers.
+  </p>
+  <p>
+    Many beginners meet the same markets through a <strong>CFD</strong> (contract for difference) or a spot FX account.
+    Those are <strong>over the counter</strong>: a private deal between you and the broker.
+  </p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Other side</td><td><strong>Future:</strong> the clearing house. <strong>CFD or retail spot:</strong> your broker.</td></tr>
+      <tr><td>Price</td><td><strong>Future:</strong> one order book that everyone trades in. <strong>CFD:</strong> the broker's own quote.</td></tr>
+      <tr><td>Size</td><td><strong>Future:</strong> whole contracts of a fixed size. <strong>CFD:</strong> almost any size you like.</td></tr>
+      <tr><td>Expiry</td><td><strong>Future:</strong> a fixed last day. <strong>CFD:</strong> often none.</td></tr>
+      <tr><td>Cost of holding</td><td><strong>Future:</strong> built into the price of the later month. <strong>CFD:</strong> usually a financing charge each night.</td></tr>
+      <tr><td>Volume</td><td><strong>Future:</strong> published for the whole market. <strong>CFD:</strong> at best, that one broker's activity.</td></tr>
+    </table>
+  </div>
+  <p>
+    Neither is better for everyone. A CFD can be tiny, which suits a small account. A future shows you the real order
+    book and does not depend on one firm's quote.
+  </p>
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You swap football stickers with a child from another school, and a teacher holds something from each of you until the swap is done. If the other child runs off, the teacher still gives you your sticker. The clearing house is the teacher.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Reading a contract specification</h2>
+  <p>
+    Every contract has a <strong>specification</strong> page on the exchange's website. Six lines matter: the
+    <strong>size</strong> (how much one contract covers), the <strong>tick</strong> (the smallest price step), the
+    <strong>tick value</strong> (that step in money), the <strong>contract months</strong>, the <strong>last trading
+    day</strong> and the <strong>settlement</strong> method.
+  </p>
+
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">From one tick to the cash that moves tonight, one piece at a time</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \text{tick value} = \color{#fbbf24}{\text{tick} \times \text{size}} \]</div>
+      <p>Micro Nasdaq-100: the price moves in steps of 0.25 of an index point, and each point is worth $2. So one tick is 0.25 × $2 = $0.50.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{\text{notional} = \text{price} \times \text{size}} \]</div>
+      <p>The full amount you control. At an index level of 25,000 it is 25,000 × $2 = $50,000. This is what your profit and loss is counted on.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \text{cash today} = \color{#fbbf24}{(P_{\text{today}} - P_{\text{yesterday}})} \times \text{size} \]</div>
+      <p>Each evening the exchange sets a settlement price. The change since the last one, times the size, is paid in cash. Down 100 points is 100 × $2 = $200 out of a buyer's account.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{\text{cash today} = (P_{\text{today}} - P_{\text{yesterday}}) \times \text{size} \times n} \]</div>
+      <p>Multiply by the number of contracts \(n\), positive if you bought and negative if you sold. Three contracts: $600. The seller receives what the buyer pays.</p>
+    </div>
+  </div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>P</code><span>the settlement price: the official price at the end of each day</span></div>
+    <div class="tl-eq-chip c2"><code>size</code><span>units in one contract, or dollars per index point</span></div>
+    <div class="tl-eq-chip c4"><code>n</code><span>contracts held: plus if long (bought), minus if short (sold)</span></div>
+  </div>
+
+  <h3>Five contracts, worked through</h3>
+  <p>Sizes and ticks below are CME's, checked in December 2026. The prices used for the contract values are round illustrative numbers, not quotes.</p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td><strong>NQ</strong><br>E-mini Nasdaq-100</td><td>$20 × the index. Tick 0.25 point = 0.25 × $20 = <strong>$5.00</strong>. At 25,000, one contract is $500,000.</td></tr>
+      <tr><td><strong>MNQ</strong><br>Micro Nasdaq-100</td><td>$2 × the index. Tick 0.25 point = 0.25 × $2 = <strong>$0.50</strong>. At 25,000, $50,000. A tenth of NQ.</td></tr>
+      <tr><td><strong>GC</strong><br>Gold</td><td>100 troy ounces. Tick $0.10 an ounce = 0.10 × 100 = <strong>$10.00</strong>. At $4,000 an ounce, $400,000.</td></tr>
+      <tr><td><strong>MGC</strong><br>Micro gold</td><td>10 troy ounces. Tick $0.10 an ounce = 0.10 × 10 = <strong>$1.00</strong>. At $4,000, $40,000.</td></tr>
+      <tr><td><strong>6E</strong><br>Euro FX</td><td>€125,000. Tick $0.00005 per euro = 0.00005 × 125,000 = <strong>$6.25</strong>. At 1.2000, $150,000. A pip (0.0001) is two ticks, $12.50.</td></tr>
+    </table>
+  </div>
+
+  <h3>Months, expiry and settlement</h3>
+  <p>
+    Each contract belongs to a <strong>contract month</strong>. NQ and MNQ list March, June, September and December.
+    GC lists every month. The code joins product, month letter and year: NQH7 is the March 2027 Nasdaq contract
+    (H is March, M June, U September, Z December).
+  </p>
+  <p>
+    On its last day a contract settles in one of two ways. <strong>Cash settlement</strong> means a final payment and
+    nothing else: NQ stops trading at 9:30 a.m. New York time on the third Friday of the month and the difference is
+    paid. <strong>Physical delivery</strong> means the goods change hands. Gold, the euro and US crude oil are
+    deliverable. A speculator who does not want delivery closes, or moves to a later month, before that. How that move
+    works, and what it does to your return, is the <a href="futures-curve-roll.html">next lesson</a>.
+  </p>
+  <div class="tl-solid red">
+    <strong>The trap: counting contracts instead of size.</strong> "One contract" is $50,000 of MNQ or $500,000 of NQ
+    at the same index level. One wrong letter on the order ticket is ten times the position.
+  </div>
+
+  <h3>Hours, volume and open interest</h3>
+  <p>
+    Nasdaq futures trade almost round the clock: from 6 p.m. New York time on Sunday to 5 p.m. on Friday, with an hour's
+    break from 5 p.m. to 6 p.m. each day. For most of the year that break is 10 p.m. to 11 p.m. in London. Being open is
+    not the same as being busy, and a thin market moves further on the same order.
+  </p>
+  <p>
+    <strong>Volume</strong> is how many contracts traded during the day. <strong>Open interest</strong> is how many
+    are still open at the end of it. Follow three traders:
+  </p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>1</td><td>Ann buys 10 from Bob. Both are new. Volume 10, open interest <strong>10</strong>.</td></tr>
+      <tr><td>2</td><td>Ann sells her 10 to Cat, who is new. Volume 20, open interest still <strong>10</strong>: the contracts changed hands.</td></tr>
+      <tr><td>3</td><td>Bob buys back 4, from Cat. Both are shrinking. Volume 24, open interest <strong>6</strong>.</td></tr>
+    </table>
+  </div>
+  <p>
+    So volume only goes up during the day, and open interest can go either way. Every open contract has one buyer and
+    one seller, so high open interest does not mean "more buyers". Who holds which side is the subject of
+    <a href="positioning-cot-report.html">the positioning report lesson</a>.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>Margin, and the money that moves every day</h2>
+  <p>
+    Futures margin is a <strong>good-faith deposit</strong>, not a loan and not a fee. There are two levels:
+  </p>
+  <ul>
+    <li><strong>Initial margin:</strong> what you need in the account to open the position.</li>
+    <li><strong>Maintenance margin:</strong> the floor. If the account settles below it you get a margin call, and must pay back up to the <em>initial</em> level, not just to the floor.</li>
+  </ul>
+  <p>
+    The daily payment of gains and losses is called <strong>variation margin</strong>, and the process is
+    <strong>marking to market</strong>. CME's teaching pages put margin at typically 3% to 12% of the contract's
+    value. The clearing house sets a minimum, your broker may ask for more, and both change it as
+    markets calm down or heat up. Look the number up on the day. The figures below are illustrative and will not match today's.
+  </p>
+  <div class="tl-math">\[ \text{room} = \frac{\text{account} - \text{maintenance}}{\text{size} \times n} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>room</code><span>how far the price can move against you before a margin call</span></div>
+    <div class="tl-eq-chip c2"><code>account</code><span>cash in the account after last night's settlement</span></div>
+    <div class="tl-eq-chip c4"><code>maintenance</code><span>the floor for all \(n\) contracts together</span></div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative prices and margins)</div>
+    <h3>$5,000, one Micro Nasdaq contract, four evenings</h3>
+    <p>
+      You buy one MNQ at 25,000. Initial margin is $4,400, maintenance $4,000. You control $50,000 with $5,000, which is
+      10:1. Your room is \((5{,}000 - 4{,}000) / 2 = 500\) points, a 2% move.
+    </p>
+    <div class="tl-symbols">
+      <table>
+        <tr><td>Day 1</td><td>Settles 25,100. +100 points, <strong>+$200</strong>. Account $5,200. The gain is real cash, paid tonight.</td></tr>
+        <tr><td>Day 2</td><td>Settles 24,700. −400 points, <strong>−$800</strong>. Account $4,400.</td></tr>
+        <tr><td>Day 3</td><td>Settles 24,450. −250 points, <strong>−$500</strong>. Account $3,900, under the $4,000 floor. <strong>Margin call:</strong> pay in $500 to get back to $4,400.</td></tr>
+        <tr><td>Day 4</td><td>Settles 24,800. +350 points, <strong>+$700</strong>. Account $5,100, if you paid.</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">
+      Check it: you put in $5,000 + $500, and the trade is 200 points down, −$400. That leaves $5,100. If you did not pay
+      on day 3, the broker closed you near the low, and day 4 happened without you.
+    </p>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You and a friend bet on how tall a sunflower will grow. Instead of paying at the end of summer, you settle up every night with coins from a jar. If your jar gets nearly empty, you must refill it or you are out of the game, even if your sunflower would have won.</p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>A winning trade that can still throw you out</h3>
+    <div class="tl-predict" data-answer="5500" data-tol="50" data-unit="$">
+      <div class="tl-predict-q"><strong>Predict first.</strong> One MNQ, bought at 25,000. Over ten days it falls as low as 24,250, then finishes at 25,300. Maintenance margin is $4,000. What is the smallest starting account that never gets a margin call? Lock in a guess, then use the first slider to check.</div>
+      <div class="tl-predict-reveal"><p><strong>$5,500.</strong> The worst settlement is 750 points down, and 750 × $2 = $1,500. Add the $4,000 floor and you need $5,500. That is $1,100 more than the $4,400 needed to open the trade.</p></div>
+    </div>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Ten evenings in a futures account</div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of a futures account at the end of each of ten days while the index falls 750 points and then recovers to finish 300 points higher. Red bars are days the account settled below the maintenance margin line, and the amber piece on top is the money that had to be paid in.">
+      <line x1="70" y1="20" x2="70" y2="245" style="stroke:var(--border)"/>
+      <line x1="70" y1="245" x2="610" y2="245" style="stroke:var(--text3)"/>
+      <g id="fm-bars"></g>
+      <line id="fm-ini" x1="70" x2="610" y1="124" y2="124" style="stroke:var(--amber);stroke-width:1.6;stroke-dasharray:6,4"/>
+      <line id="fm-mnt" x1="70" x2="610" y1="135" y2="135" style="stroke:var(--red);stroke-width:1.6;stroke-dasharray:6,4"/>
+      <g font-size="10" font-family="'DM Mono',monospace" style="fill:var(--text3)">
+        <text x="64" y="249" text-anchor="end">0</text><text id="fm-ytop" x="64" y="29" text-anchor="end">$8,000</text>
+        <text x="94.5" y="260" text-anchor="middle">open</text><text x="143.5" y="260" text-anchor="middle">1</text><text x="192.5" y="260" text-anchor="middle">2</text><text x="241.5" y="260" text-anchor="middle">3</text><text x="290.5" y="260" text-anchor="middle">4</text><text x="339.5" y="260" text-anchor="middle">5</text><text x="388.5" y="260" text-anchor="middle">6</text><text x="437.5" y="260" text-anchor="middle">7</text><text x="486.5" y="260" text-anchor="middle">8</text><text x="535.5" y="260" text-anchor="middle">9</text><text x="584.5" y="260" text-anchor="middle">10</text>
+        <text x="94.5" y="275" text-anchor="middle">25,000</text><text x="143.5" y="275" text-anchor="middle">25,100</text><text x="192.5" y="275" text-anchor="middle">24,700</text><text x="241.5" y="275" text-anchor="middle">24,450</text><text x="290.5" y="275" text-anchor="middle">24,800</text><text x="339.5" y="275" text-anchor="middle">24,600</text><text x="388.5" y="275" text-anchor="middle">24,250</text><text x="437.5" y="275" text-anchor="middle">24,500</text><text x="486.5" y="275" text-anchor="middle">24,900</text><text x="535.5" y="275" text-anchor="middle">25,150</text><text x="584.5" y="275" text-anchor="middle">25,300</text>
+        <text x="340" y="294" text-anchor="middle">day, and the settlement price that evening</text>
+      </g>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Money in the account at the start</span><span class="tl-live" id="fm-acct-val">$5,000</span></div>
+        <input type="range" id="fm-acct" min="4000" max="14000" step="100" value="5000">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Contracts</span><span class="tl-live" id="fm-con-val">1</span></div>
+        <input type="range" id="fm-con" min="1" max="2" step="1" value="1">
+      </div>
+    </div>
+    <div class="tl-readout">
+      Leverage at the start <b id="fm-lev">10.0:1</b> · margin calls <b id="fm-calls">1</b> · money added <b id="fm-added">$500</b> · account on day 10 <b id="fm-end">$6,100</b>
+    </div>
+    <div class="tl-readout"><b id="fm-status">Margin call on day 3. The trade ends $600 up, but only if you could pay in $500 on the way.</b></div>
+    <div class="tl-hint">Illustrative prices and margins. Amber dashes: initial margin. Red dashes: maintenance margin. A red bar settled below the floor; the amber piece is what you had to pay in.</div>
+    <div class="tl-chart-caption">
+      Same prices, same winning trade. The starting account decides whether you were still there at the end. With two
+      contracts you need $11,000 to get through untouched.
+    </div>
+  </div>
+  <script>
+(function(){
+  // Ten illustrative daily settlements of a Micro Nasdaq-100 future, $2 a point. Below maintenance: pay back up to initial.
+  var acct = document.getElementById('fm-acct');
+  if (!acct) return;
+  var con = document.getElementById('fm-con');
+  var $ = function(id){ return document.getElementById('fm-' + id); };
+  var P = [25000,25100,24700,24450,24800,24600,24250,24500,24900,25150,25300], MULT = 2, INI = 4400, MNT = 4000;
+  function money(v){ return (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US'); }
+  function update(){
+    var a = parseInt(acct.value, 10), n = parseInt(con.value, 10), ini = INI * n, mnt = MNT * n;
+    var open = a >= ini, bal = a, added = 0, calls = [], rows = [{ b: a, top: 0 }];
+    if (open) for (var i = 1; i < P.length; i++){
+      bal += (P[i] - P[i - 1]) * MULT * n;
+      var need = bal < mnt ? ini - bal : 0;
+      rows.push({ b: bal, top: need });
+      if (need){ calls.push(i); added += need; bal += need; }
+    }
+    var mx = ini;
+    rows.forEach(function(r){ mx = Math.max(mx, r.b + r.top); });
+    mx = Math.ceil((mx + 200) / 2000) * 2000;
+    function y(v){ return 245 - 220 * v / mx; }
+    var h = '';
+    rows.forEach(function(r, i){
+      var x = 70 + 49 * i + 8, col = !open ? 'var(--text3)' : r.top ? 'var(--red)' : 'var(--blue)', t = y(Math.max(0, r.b));
+      h += '<rect x="' + x + '" y="' + t.toFixed(1) + '" width="33" height="' + (245 - t).toFixed(1) + '" rx="2" style="fill:' + col + ';opacity:.75"/>';
+      if (r.top) h += '<rect x="' + x + '" y="' + y(r.b + r.top).toFixed(1) + '" width="33" height="' + (t - y(r.b + r.top)).toFixed(1) + '" rx="2" style="fill:var(--amber)"/>';
+    });
+    $('bars').innerHTML = h;
+    ['y1', 'y2'].forEach(function(k){ $('ini').setAttribute(k, y(ini).toFixed(1)); $('mnt').setAttribute(k, y(mnt).toFixed(1)); });
+    $('ytop').textContent = money(mx);
+    $('acct-val').textContent = money(a); $('con-val').textContent = n;
+    $('lev').textContent = (P[0] * MULT * n / a).toFixed(1) + ':1';
+    $('calls').textContent = open ? calls.length : '—';
+    $('added').textContent = open ? money(added) : '—';
+    $('end').textContent = open ? money(bal) : '—';
+    var win = (P[10] - P[0]) * MULT * n, s;
+    if (!open) s = 'Cannot open: ' + n + (n > 1 ? ' contracts need ' : ' contract needs ') + money(ini) + ' of initial margin.';
+    else if (calls.length) s = 'Margin call on day ' + calls.join(' and day ') + '. The trade ends ' + money(win) + ' up, but only if you could pay in ' + money(added) + ' on the way.';
+    else s = 'No margin call. The trade ends ' + money(win) + ' up and you never had to add money.';
+    $('status').textContent = s;
+  }
+  acct.addEventListener('input', update); con.addEventListener('input', update); update();
+})();
+  </script>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>Money = price change × size × contracts. Sizes: NQ $20 a point, GC 100 ounces, MGC 10 ounces, 6E €125,000.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>One NQ rises 30 points. That is \(30 / 0.25 = 120\) ticks at $5.00 each, or \(30 \times 20 =\) <span class="tl-blank" data-answer="600" data-tol="0.5" data-unit="$"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>Gold goes from $4,000.00 to $4,012.50 an ounce. That is <span class="tl-blank" data-answer="125" data-tol="0.5"></span> ticks. One GC gains <span class="tl-blank" data-answer="1250" data-tol="1" data-unit="$"></span> and one MGC gains <span class="tl-blank" data-answer="125" data-tol="0.5" data-unit="$"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>You are long two 6E at 1.2000 with $8,000. The maintenance margin is an illustrative $2,500 a contract. Notional <span class="tl-blank" data-answer="300000" data-tol="1" data-unit="$"></span>; loss if the euro settles at 1.1965 <span class="tl-blank" data-answer="875" data-tol="1" data-unit="$"></span>; the lowest settlement that does not trigger a call <span class="tl-blank" data-answer="1.188" data-tol="0.0001"></span>. That is a 1% move.</p>
+    </div>
+  </div>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>Choosing between NQ and MNQ</h3>
+    <p>
+      You have $20,000 and want to risk 1%, $200, on a trade with a 40-point stop (illustrative). One NQ risks
+      40 × $20 = $800, or 4%. One MNQ risks 40 × $2 = $80. So the plan fits <strong>two MNQ</strong> ($160), and it does
+      not fit even one NQ.
+    </p>
+    <p style="margin-bottom:0">
+      What the margin allows is the wrong question. Size comes from the loss at the stop, as in
+      <a href="leverage-margin-order-types.html">Leverage, Margin &amp; Order Types</a>. Micro contracts let a smaller
+      account hit the size it means.
+    </p>
+  </div>
+
+  <!-- WB:dailymargin:START -->
+  <div class="wb" id="wb-dailymargin" data-title="One contract, settled every evening">
+    <script type="application/json">{"w":600,"h":720,"intro":"One futures contract, four evenings. Watch the cash move before anyone closes the trade. Press play, or step through.","steps":[{"cap":"You buy one Micro Nasdaq future. Someone else sells it. You never meet: the clearing house stands between you, as buyer to every seller and seller to every buyer.","do":[{"box":"bu","x":20,"y":20,"w":140,"h":64,"text":"you: long","tone":"blue","size":20},{"box":"ch","x":220,"y":20,"w":160,"h":64,"text":"clearing house","tone":"amber","size":20},{"box":"se","x":440,"y":20,"w":140,"h":64,"text":"seller: short","tone":"green","size":20},{"arrow":["bu","ch"]},{"arrow":["se","ch"]}]},{"cap":"The contract is worth $2 for each index point. At 25,000 that is $50,000. The smallest step, one tick, is 0.25 of a point: 50 cents.","do":[{"box":"no","x":20,"y":108,"w":270,"h":64,"text":"one contract","tone":"blue","sub":"$2 × 25,000 = $50,000","size":19},{"box":"tk","x":310,"y":108,"w":270,"h":64,"text":"one tick","tone":"purple","sub":"0.25 × $2 = $0.50","size":19}]},{"cap":"You have $5,000. You need $4,400 to open: the initial margin. The floor is $4,000: the maintenance margin. These figures are made up; real ones change all the time.","do":[{"chart":"c","x":20,"y":196,"w":560,"h":320,"title":"Your account each evening","xd":[0,4.5],"yd":[3500,5550],"yt":[[5000,"$5,000"],[4400,"$4,400"],[4000,"$4,000"]],"xt":[[0,"25,000"],[1,"25,100"],[2,"24,700"],[3,"24,450"],[4,"24,800"]],"pl":74,"pr":20},{"series":"in","chart":"c","pts":[[0,4400],[4.5,4400]],"tone":"amber","dash":true,"ms":600},{"series":"mt","chart":"c","pts":[[0,4000],[4.5,4000]],"tone":"red","dash":true,"ms":600},{"dot":"d0","chart":"c","at":[0,5000],"text":"start","tone":"blue","dx":12,"dy":26,"anchor":"start"}]},{"cap":"Evening one. The index settles 100 points up, at 25,100. $200 arrives in your account tonight, from the seller, though nobody has closed anything.","do":[{"series":"s1","chart":"c","pts":[[0,5000],[1,5200]],"tone":"blue","ms":800}]},{"cap":"Evening two. It settles 400 points lower. $800 goes the other way. You have $4,400.","do":[{"series":"s2","chart":"c","pts":[[1,5200],[2,4400]],"tone":"blue","ms":900}]},{"cap":"Evening three. Another 250 points down costs $500. You settle at $3,900, under the floor. That is a margin call.","do":[{"series":"s3","chart":"c","pts":[[2,4400],[3,3900]],"tone":"red","ms":900},{"dot":"mc","chart":"c","at":[3,3900],"text":"margin call","tone":"red","dx":-12,"dy":16,"anchor":"end"}]},{"cap":"You must pay back up to $4,400, the initial level, not just to the floor. That is $500. If you do not, the broker closes you here.","do":[{"series":"s4","chart":"c","pts":[[3,3900],[3,4400]],"tone":"amber","ms":500},{"box":"py","x":40,"y":536,"w":250,"h":64,"text":"pay in $500","tone":"amber","sub":"back to $4,400","size":20},{"box":"cl","x":310,"y":536,"w":250,"h":64,"text":"or you are closed","tone":"red","sub":"near the low","size":20}]},{"cap":"Evening four. The index settles 350 points up. If you paid, $700 comes back and you have $5,100. If you did not, you missed it.","do":[{"series":"s5","chart":"c","pts":[[3,4400],[4,5100]],"tone":"green","ms":900}]},{"cap":"You can be right in the end and still be out by Wednesday. So work out how far the price can go before you are asked for money: here, $1,000 of room ÷ $2 a point = 500 points.","do":[{"icon":"w","name":"warn","x":30,"y":622,"s":0.6,"tone":"amber"},{"note":"en","x":335,"y":655,"text":"room = (account − floor) ÷ $ per point","size":21,"anchor":"middle","tone":"purple"}]}]}</script>
+  </div>
+  <!-- WB:dailymargin:END -->
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>It actually happened: the flash crash, 6 May 2010</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>75,000 contracts and no price limit</h3>
+    <p>
+      The afternoon of 6 May 2010 was already tense, with worries about European debt and a thinning order book. At
+      2:32 p.m. New York time a large mutual fund group started a program to sell 75,000 June E-mini S&amp;P 500
+      futures, to hedge shares it already owned. That contract is $50 times the index, so the order was worth about
+      $4.1 billion.
+    </p>
+    <p>
+      The program aimed to sell at 9% of the volume traded in the previous minute, "but without regard to price or
+      time", in the words of the official report. As fast traders began passing contracts back and forth, volume jumped,
+      so the program sold faster. In the 14 seconds from 2:45:13, high-frequency firms traded over 27,000 contracts
+      while adding only about 200 to their net holding. Volume was huge. Real buyers were scarce.
+    </p>
+    <p>
+      From 2:41 to 2:45:27 the E-mini fell more than 5%, to a low of 1,056. Resting buy orders were down to fewer than
+      1,050 contracts, under 1% of that morning's level. At 2:45:28 the exchange's Stop Logic function paused trading for
+      <strong>five seconds</strong>. Buying interest came back, and the price began to recover.
+    </p>
+    <p style="margin-bottom:0">
+      The report's emphasis has been disputed. CME pointed out that the 75,000 contracts were 1.3% of the day's 5.7
+      million.
+    </p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative position)</div>
+    <h3>What five minutes did to one contract</h3>
+    <p style="margin-bottom:0">
+      Long one E-mini S&amp;P 500 from 1,111 to the low of 1,056: 55 points × $50 = <strong>$2,750</strong>, a 5% fall, in
+      under five minutes. The order size checks out too: \(\$4.1\text{ billion} / (75{,}000 \times \$50) \approx 1{,}093\),
+      an index level inside that afternoon's range.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link"><b>A nervous market</b>6 May 2010: debt worries, a thinning order book</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link shock"><b>2:32 p.m.</b>75,000 E-minis for sale, paced by volume, not price</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson: volume is not depth</b>Contracts change hands fast; few real buyers</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>2:45:28 p.m.</b>Down over 5%; the exchange pauses for five seconds</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>Buyers return and the price climbs back</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>The clearing house guarantees the contract, not the price</h3>
+    <p style="margin-bottom:0">
+      A clearing house makes sure the other side pays. That is no help to anyone whose stop order sold at the low. An
+      exchange gives you a reliable counterparty and one public order book. It cannot promise that somebody wants to buy
+      at the price you hoped for.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>How practitioners use this</h2>
+  <p>
+    Careful traders think in notional and in dollars per point, not in contracts. They keep a cushion well above
+    the margin, because margin tends to rise when prices are wildest. Gold shows how it can work: from 13 January 2026 CME
+    set gold margins as a percentage of the contract's value instead of a fixed dollar sum, so the deposit now
+    moves with the price too.
+  </p>
+  <p>
+    They also use the <strong>busy month</strong>. Volume gathers in one or two contract months, and that is where it is
+    easiest to get in and out near the quoted price.
+  </p>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where new futures traders go wrong</h3>
+    <p><strong>Funding the account to the minimum.</strong> Then one ordinary bad day is a margin call.</p>
+    <p><strong>Trusting a small intraday deposit.</strong> Some brokers ask for much less if you close before the session ends. The contract is just as big.</p>
+    <p><strong>Assuming you cannot owe money.</strong> The EU and UK negative balance protection was written for CFDs. On a futures account, assume a gap can cost more than you put in, and read your broker's terms.</p>
+    <p style="margin-bottom:0"><strong>Forgetting the calendar.</strong> Know your contract's last trading day, and for a deliverable contract the earlier date by which your broker wants you out.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2026-01-30">
+    <div class="tl-drill-label">Scenario drill · 30 January 2026</div>
+    <h3>The deposit goes up while you are holding</h3>
+    <p>It is Friday evening, 30 January 2026. Gold has just had its largest fall within a day since the early 1980s and has traded below $5,000 an ounce. CME says the margin on its 100-ounce gold future (GC) will rise from 6% to 8% of the contract's value after Monday's close. You are long one GC with $35,000 in the account (an illustrative position; use $4,900 as the gold price). What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Nothing. $35,000 covers the margin, so only a further fall can hurt you.<div class="tl-drill-why">It covers today's margin: 6% of $490,000 is $29,400. After Monday's close 8% is $39,200. You are $4,200 short even if gold does not move.</div></li>
+      <li data-verdict="ok">Pay in $5,000 so the account holds $40,000.<div class="tl-drill-why">That meets the new margin with $800 to spare. On 100 ounces, $800 is an $8 move in gold, in a week when gold was moving hundreds.</div></li>
+      <li data-verdict="good">Swap the one GC for three Micro contracts (MGC), 30 ounces in all.<div class="tl-drill-why">The position is now $147,000. At the same 8% rate it needs $11,760, and gold would have to fall about $775 an ounce to use up the rest of the $35,000. You kept the view and cut the size.</div></li>
+      <li data-verdict="bad">Wait for the margin call and decide then.<div class="tl-drill-why">A broker can want the money at once and can close the position if it does not arrive. You would be choosing in the worst minutes, or not choosing at all.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The 8% rate took effect after the close on Monday 2 February. CME then raised it again, to 9%, after the close on Friday 6 February; at $4,900 that is $44,100 a contract. During the 6 February session spot gold touched $4,654.29, about $246 below $4,900. That is a loss of about $24,600 on one GC, and about $7,400 on three MGC. The rates quoted are CME's standard ones; accounts classed as higher risk paid a tenth more (8.8% instead of 8%). Ask your broker which rate applies to you.</p><p class="tl-drill-sources">Sources: <a href="https://www.cmegroup.com/notices/clearing/2026/01/26-041.html">CME Clearing, advisory 26-041, January 2026</a>; <a href="https://news.metal.com/newscontent/103751166-CME-Raises-Gold-Silver-Margins-in-Wake-of-Historic-Precious-Metals-Crash">SMM / FX Leaders, 2 February 2026</a>; <a href="https://www.kitco.com/news/off-the-wire/2026-02-06/cme-group-hikes-gold-silver-margins-again-volatility-grips-markets">Reuters via Kitco, 6 February 2026</a>.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A future is a standard promise.</strong> Fixed size, fixed date, price agreed today, with a clearing house between the two sides.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Tick value = tick × size.</strong> NQ $5.00, MNQ $0.50, GC $10, MGC $1, 6E $6.25.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cash moves every evening.</strong> Price change × size × contracts, paid whether or not you close.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Below maintenance, you pay back to initial.</strong> Or the broker closes you, even in a trade that would have won.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Margin is not fixed.</strong> Gold's went from 6% to 9% of contract value in about a week in early 2026.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>High volume does not mean easy to sell.</strong> On 6 May 2010 volume soared while buy orders fell below 1% of the morning's level.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 08</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. One GC contract falls from $4,000.00 to $3,993.00 an ounce. How many ticks is that, and how much money?</summary>
+    <div class="tl-answer">A fall of $7.00 is 70 ticks of $0.10. At $10 a tick that is $700. Or directly: $7 × 100 ounces. On one MGC it is $70.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. Initial margin is $4,400, maintenance $4,000. Your account settles at $3,700. How much must you pay in?</summary>
+    <div class="tl-answer">$700. A call takes you back to the initial level, so \(4{,}400 - 3{,}700 = 700\), not the $300 that would only reach the floor.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. How can a clearing house promise that contracts will be paid?</summary>
+    <div class="tl-answer">It holds a deposit from both sides and settles gains and losses every day, so a loser's debt has little time to grow. It is also the counterparty to both, so one trader failing does not break the other's contract.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. A day's volume is 50,000 contracts and open interest falls by 2,000. What does that tell you?</summary>
+    <div class="tl-answer">On balance contracts were closed: 2,000 fewer are open. The other trading passed positions between holders or opened and closed them within the day. It does not say whether buyers or sellers were in charge, because each contract has one of each.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. You hold two MNQ with $12,000. Maintenance is $4,000 each. How many points can the index fall before a call?</summary>
+    <div class="tl-answer">The floor is $8,000, so there is $4,000 of room. Two contracts lose $4 a point, so \(4{,}000 / 4 = 1{,}000\) points: 4% from 25,000.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>CME Group, contract specifications for <a href="https://www.cmegroup.com/markets/equities/nasdaq/e-mini-nasdaq-100.contractSpecs.html">E-mini Nasdaq-100</a>, <a href="https://www.cmegroup.com/markets/equities/nasdaq/micro-e-mini-nasdaq-100.contractSpecs.html">Micro E-mini Nasdaq-100</a>, <a href="https://www.cmegroup.com/markets/metals/precious/gold.contractSpecs.html">Gold</a> and <a href="https://www.cmegroup.com/markets/fx/g10/euro-fx/specs">Euro FX</a> — the source for the sizes and ticks here. Check them before you trade.</li>
+    <li>CME Group, <a href="https://www.cmegroup.com/education/courses/introduction-to-futures/margin-know-what-is-needed"><em>Margin: Know What's Needed</em></a> — initial and maintenance margin from the exchange group itself.</li>
+    <li>US Commodity Futures Trading Commission and Securities and Exchange Commission, <em>Findings Regarding the Market Events of May 6, 2010</em>, 30 September 2010 — the official minute-by-minute account.</li>
+    <li>CME Group, <a href="https://www.cmegroup.com/media-room/press-releases/2010/10/01/cme-group-statementonthejointcftcsecreportregardingtheeventsofma">statement on the joint CFTC/SEC report</a>, 1 October 2010 — the exchange's reply.</li>
+    <li>John C. Hull, <em>Options, Futures, and Other Derivatives</em>, Pearson — the standard textbook; the early chapters cover margin and daily settlement.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="leverage-margin-order-types.html">Leverage, Margin &amp; Order Types</a> <span>· notional, margin calls and what a stop really does</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="futures-curve-roll.html">The Futures Curve: Contango, Backwardation &amp; the Roll</a> <span>· why later months cost more or less</span></li>
+        <li><a href="equity-indices-basics.html">Share Indices: What the S&amp;P 500 and Nasdaq-100 Are</a> <span>· what NQ is a contract on</span></li>
+        <li><a href="positioning-cot-report.html">Positioning &amp; the COT Report</a> <span>· who holds the open interest</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> once you can turn a price move into dollars, and know what is taken from the account tonight, the futures lessons that follow can be about price alone.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="leverage-margin-order-types.html">← Leverage, Margin &amp; Order Types</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="futures-curve-roll.html">The Futures Curve: Contango, Backwardation &amp; the Roll →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

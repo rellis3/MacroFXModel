@@ -1,0 +1,919 @@
+{
+ "slug": "credit-spreads-cds",
+ "hash": "7ef7e988",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 493.311,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.288,
+     "Two friends ask to borrow £100."
+    ],
+    [
+     5.568,
+     7.893,
+     "One has always paid everybody back."
+    ],
+    [
+     8.173,
+     10.776,
+     "You ask for £4 on top next year."
+    ]
+   ],
+   "end": 10.776
+  },
+  {
+   "start": 11.526,
+   "sents": [
+    [
+     11.526,
+     14.939,
+     "The other is good company, but has let people down before."
+    ],
+    [
+     15.219,
+     16.585,
+     "You ask for more."
+    ]
+   ],
+   "end": 16.585
+  },
+  {
+   "start": 17.335,
+   "sents": [
+    [
+     17.335,
+     20.428,
+     "Part of the extra covers the times you will lose out."
+    ],
+    [
+     20.708,
+     24.057,
+     "Part of it is just because you would rather not have the worry."
+    ]
+   ],
+   "end": 24.057
+  },
+  {
+   "start": 24.807,
+   "sents": [
+    [
+     24.807,
+     29.607,
+     "Swap the friends for a government and a company, and that extra is called the credit spread."
+    ],
+    [
+     29.887,
+     32.255,
+     "This class shows you what is inside it."
+    ]
+   ],
+   "end": 32.255
+  },
+  {
+   "start": 33.555,
+   "sents": [
+    [
+     33.555,
+     35.881,
+     "A bond is a loan you can trade."
+    ],
+    [
+     36.161,
+     40.001,
+     "Its yield is the return you earn each year if everything is paid."
+    ]
+   ],
+   "end": 40.001
+  },
+  {
+   "start": 40.751,
+   "sents": [
+    [
+     40.751,
+     43.353,
+     "Say a government bond yields 4 percent."
+    ],
+    [
+     43.633,
+     47.324,
+     "A company bond of the same length yields 5.2 percent."
+    ]
+   ],
+   "end": 47.324
+  },
+  {
+   "start": 48.074,
+   "sents": [
+    [
+     48.074,
+     51.402,
+     "The difference, 1.2 percent, is the credit spread."
+    ],
+    [
+     51.682,
+     58.21,
+     "In the market you will hear it as 120 basis points, because a basis point is a hundredth of a percent."
+    ]
+   ],
+   "end": 58.21
+  },
+  {
+   "start": 58.96,
+   "sents": [
+    [
+     58.96,
+     61.669,
+     "Default means the borrower breaks its promise."
+    ],
+    [
+     61.949,
+     64.509,
+     "It misses a payment, or it goes bankrupt."
+    ]
+   ],
+   "end": 64.509
+  },
+  {
+   "start": 65.809,
+   "sents": [
+    [
+     65.809,
+     68.689,
+     "Lend $100,000 to this company."
+    ],
+    [
+     68.969,
+     72.276,
+     "The spread brings in $1,200 extra a year."
+    ]
+   ],
+   "end": 72.276
+  },
+  {
+   "start": 73.026,
+   "sents": [
+    [
+     73.026,
+     74.477,
+     "Now the losses."
+    ],
+    [
+     74.757,
+     78.213,
+     "Suppose the chance of default is half a percent a year."
+    ],
+    [
+     78.493,
+     82.311,
+     "If it happens, you get 40 cents back on each dollar and lose 60."
+    ]
+   ],
+   "end": 82.311
+  },
+  {
+   "start": 83.061,
+   "sents": [
+    [
+     83.061,
+     86.816,
+     "Half a percent times 60 percent is 0.3 percent."
+    ],
+    [
+     87.096,
+     90.424,
+     "That is $300 a year, the expected loss."
+    ]
+   ],
+   "end": 90.424
+  },
+  {
+   "start": 91.174,
+   "sents": [
+    [
+     91.174,
+     94.353,
+     "The other $900 is a risk premium."
+    ],
+    [
+     94.633,
+     95.955,
+     "Why so much?"
+    ],
+    [
+     96.235,
+     100.374,
+     "Because defaults come together, in recessions, when you can least afford them."
+    ]
+   ],
+   "end": 100.374
+  },
+  {
+   "start": 101.124,
+   "sents": [
+    [
+     101.124,
+     102.809,
+     "And look at the bad year."
+    ],
+    [
+     103.089,
+     105.777,
+     "One default costs $60,000."
+    ],
+    [
+     106.057,
+     109.385,
+     "That is fifty years of the extra income, gone at once."
+    ]
+   ],
+   "end": 109.385
+  },
+  {
+   "start": 110.685,
+   "sents": [
+    [
+     110.685,
+     112.669,
+     "You can run the sum backwards."
+    ],
+    [
+     112.949,
+     117.877,
+     "Divide the spread by the share you would lose, and you get the default rate hidden in the price."
+    ],
+    [
+     118.157,
+     123.768,
+     "If the spread is large, or if you would lose little each time, it takes a lot of defaults to explain it."
+    ]
+   ],
+   "end": 123.768
+  },
+  {
+   "start": 124.518,
+   "sents": [
+    [
+     124.518,
+     128.678,
+     "1.2 divided by 0.6 is 2 percent a year."
+    ]
+   ],
+   "end": 128.678
+  },
+  {
+   "start": 129.428,
+   "sents": [
+    [
+     129.428,
+     132.479,
+     "Now a weaker company, with a spread of 6 percent."
+    ],
+    [
+     132.759,
+     134.785,
+     "That gives 10 percent a year."
+    ],
+    [
+     135.065,
+     137.583,
+     "What is its chance of lasting five years?"
+    ]
+   ],
+   "end": 137.583,
+   "ask": {
+    "q": "Ten percent of the surviving companies default each year. What share is left after five years?",
+    "at": 137.583,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 146.333,
+   "sents": [
+    [
+     146.333,
+     149.042,
+     "It is about 61 percent, not 50."
+    ],
+    [
+     149.322,
+     154.719,
+     "Each year the 10 percent applies only to companies that are still alive, so the curve bends."
+    ]
+   ],
+   "end": 154.719
+  },
+  {
+   "start": 155.469,
+   "sents": [
+    [
+     155.469,
+     157.432,
+     "But this rule is too gloomy."
+    ],
+    [
+     157.712,
+     160.443,
+     "It treats the whole spread as expected loss."
+    ],
+    [
+     160.723,
+     168.979,
+     "The Bank for International Settlements found triple B spreads were about eight times the expected loss, in the five years to 2003."
+    ]
+   ],
+   "end": 168.979
+  },
+  {
+   "start": 170.279,
+   "sents": [
+    [
+     170.279,
+     173.393,
+     "Rating agencies put a letter on the same risk."
+    ],
+    [
+     173.673,
+     175.423,
+     "Triple A is the best."
+    ],
+    [
+     175.703,
+     178.625,
+     "Down to triple B is called investment grade."
+    ]
+   ],
+   "end": 178.625
+  },
+  {
+   "start": 179.375,
+   "sents": [
+    [
+     179.375,
+     182.426,
+     "Below that is high yield, also called junk."
+    ]
+   ],
+   "end": 182.426
+  },
+  {
+   "start": 183.176,
+   "sents": [
+    [
+     183.176,
+     187.955,
+     "Here is what S and P counted, from 1981 to 2024."
+    ],
+    [
+     188.235,
+     193.824,
+     "Of all investment-grade companies, fewer than 1 in 100 defaulted within five years."
+    ],
+    [
+     194.104,
+     197.923,
+     "Of all high-yield companies, it was about 14 in 100."
+    ]
+   ],
+   "end": 197.923
+  },
+  {
+   "start": 198.673,
+   "sents": [
+    [
+     198.673,
+     200.465,
+     "Letters change slowly."
+    ],
+    [
+     200.745,
+     204.179,
+     "Spreads change all day, so the market often moves first."
+    ],
+    [
+     204.459,
+     207.937,
+     "And many funds are only allowed to hold investment grade."
+    ],
+    [
+     208.217,
+     214.105,
+     "So when a company slips from triple B to double B, some of its lenders have to sell, whatever they think of it."
+    ]
+   ],
+   "end": 214.105
+  },
+  {
+   "start": 215.405,
+   "sents": [
+    [
+     215.405,
+     218.221,
+     "Now credit default swaps, or C D S."
+    ],
+    [
+     218.501,
+     220.186,
+     "Think of insurance."
+    ],
+    [
+     220.466,
+     224.498,
+     "You pay a premium each year, and someone else takes the risk of default."
+    ]
+   ],
+   "end": 224.498
+  },
+  {
+   "start": 225.248,
+   "sents": [
+    [
+     225.248,
+     230.261,
+     "On $10 million, a premium of 1 percent is $100,000 a year."
+    ],
+    [
+     230.541,
+     232.867,
+     "If nothing happens, the seller keeps it."
+    ]
+   ],
+   "end": 232.867
+  },
+  {
+   "start": 233.617,
+   "sents": [
+    [
+     233.617,
+     236.753,
+     "The seller pays out only if a credit event happens."
+    ],
+    [
+     237.033,
+     241.982,
+     "That means bankruptcy, failure to pay and, in some contracts, a forced change of terms."
+    ],
+    [
+     242.262,
+     246.294,
+     "A falling bond price does not count, and nor does a lower rating."
+    ],
+    [
+     246.574,
+     252.377,
+     "You can still sell your insurance at a profit when people get worried, but that is a trade, not a payout."
+    ]
+   ],
+   "end": 252.377
+  },
+  {
+   "start": 253.127,
+   "sents": [
+    [
+     253.127,
+     254.215,
+     "How much?"
+    ],
+    [
+     254.495,
+     255.497,
+     "The loss."
+    ],
+    [
+     255.777,
+     262.924,
+     "After Lehman Brothers failed in 2008, an auction priced its debt at 8.625 cents on the dollar."
+    ],
+    [
+     263.204,
+     269.22,
+     "So sellers paid 91.375 cents, or over $9 million on $10 million."
+    ]
+   ],
+   "end": 269.22
+  },
+  {
+   "start": 269.97,
+   "sents": [
+    [
+     269.97,
+     274.727,
+     "Compare that with the usual assumption, which is that lenders get 40 cents back."
+    ],
+    [
+     275.007,
+     277.674,
+     "Recovery is a guess until it happens."
+    ]
+   ],
+   "end": 277.674
+  },
+  {
+   "start": 278.974,
+   "sents": [
+    [
+     278.974,
+     281.449,
+     "The wording of a credit event matters."
+    ],
+    [
+     281.729,
+     289.579,
+     "In early 2012 Greece asked private holders to swap their bonds for new ones, worth 53.5 percent less in face value."
+    ]
+   ],
+   "end": 289.579
+  },
+  {
+   "start": 290.329,
+   "sents": [
+    [
+     290.329,
+     292.676,
+     "Suppose you had insured those bonds."
+    ],
+    [
+     292.956,
+     299.505,
+     "On the 1st of March the committee that rules on these contracts said, unanimously, that no credit event had happened."
+    ],
+    [
+     299.785,
+     301.705,
+     "Were you wrong to expect one?"
+    ]
+   ],
+   "end": 301.705,
+   "ask": {
+    "q": "The loss is plain to see. What has to change before the insurance pays?",
+    "at": 301.705,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 309.455,
+   "sents": [
+    [
+     309.455,
+     311.418,
+     "The swap was still voluntary."
+    ],
+    [
+     311.698,
+     313.554,
+     "A holder could refuse."
+    ],
+    [
+     313.834,
+     317.973,
+     "Losing money is not enough: the contract pays on a defined event."
+    ]
+   ],
+   "end": 317.973
+  },
+  {
+   "start": 318.723,
+   "sents": [
+    [
+     318.723,
+     323.011,
+     "Then most holders accepted, and Greece used a new law to bind the rest."
+    ],
+    [
+     323.291,
+     327.344,
+     "On the 9th of March the same committee said yes, this is a restructuring."
+    ]
+   ],
+   "end": 327.344
+  },
+  {
+   "start": 328.094,
+   "sents": [
+    [
+     328.094,
+     331.891,
+     "The auction ten days later set a price of 21.5."
+    ],
+    [
+     332.171,
+     337.931,
+     "So on $10 million insured, sellers paid $7.85 million."
+    ]
+   ],
+   "end": 337.931
+  },
+  {
+   "start": 338.681,
+   "sents": [
+    [
+     338.681,
+     342.223,
+     "The size of the loss did not change between those two rulings."
+    ],
+    [
+     342.503,
+     345.617,
+     "What changed was that holders no longer had a choice."
+    ]
+   ],
+   "end": 345.617
+  },
+  {
+   "start": 346.917,
+   "sents": [
+    [
+     346.917,
+     349.413,
+     "Why do spreads widen when shares fall?"
+    ],
+    [
+     349.693,
+     353.789,
+     "In 1974 Robert Merton drew a very simple company."
+    ],
+    [
+     354.069,
+     357.269,
+     "It owns things worth 100, and it owes 80."
+    ]
+   ],
+   "end": 357.269
+  },
+  {
+   "start": 358.019,
+   "sents": [
+    [
+     358.019,
+     359.897,
+     "Lenders are paid first."
+    ],
+    [
+     360.177,
+     363.057,
+     "Shareholders get what is left, which is 20."
+    ],
+    [
+     363.337,
+     366.025,
+     "Those 20 are a cushion under the lenders."
+    ]
+   ],
+   "end": 366.025
+  },
+  {
+   "start": 366.775,
+   "sents": [
+    [
+     366.775,
+     369.185,
+     "Now the business loses 10 percent."
+    ],
+    [
+     369.465,
+     371.151,
+     "It is worth 90."
+    ],
+    [
+     371.431,
+     374.481,
+     "The debt is still 80, so the shares are worth 10."
+    ]
+   ],
+   "end": 374.481
+  },
+  {
+   "start": 375.231,
+   "sents": [
+    [
+     375.231,
+     380.778,
+     "A 10 percent fall in the business is a 50 percent fall in the shares, and the cushion has halved."
+    ],
+    [
+     381.058,
+     385.389,
+     "Nobody has defaulted, but it is closer, so lenders want a wider spread."
+    ]
+   ],
+   "end": 385.389
+  },
+  {
+   "start": 386.139,
+   "sents": [
+    [
+     386.139,
+     391.024,
+     "At 70, the shares are worth nothing and lenders get only 70 of their 80."
+    ],
+    [
+     391.304,
+     395.571,
+     "Shares and spreads are two views of one company, so they tend to move together."
+    ]
+   ],
+   "end": 395.571
+  },
+  {
+   "start": 396.321,
+   "sents": [
+    [
+     396.321,
+     398.881,
+     "People like to say that credit moves first."
+    ],
+    [
+     399.161,
+     401.145,
+     "Do not take that on trust."
+    ],
+    [
+     401.425,
+     404.177,
+     "It is easy to remember the one time it did."
+    ]
+   ],
+   "end": 404.177
+  },
+  {
+   "start": 405.477,
+   "sents": [
+    [
+     405.477,
+     407.247,
+     "Here is a real one."
+    ],
+    [
+     407.527,
+     413.458,
+     "In February 2020 American high-yield bonds paid about 4 percent more than government bonds."
+    ]
+   ],
+   "end": 413.458
+  },
+  {
+   "start": 414.208,
+   "sents": [
+    [
+     414.208,
+     417.6,
+     "Then the pandemic hit, and everyone wanted cash at once."
+    ],
+    [
+     417.88,
+     421.549,
+     "By 23 March the spread was about 11 percent."
+    ]
+   ],
+   "end": 421.549
+  },
+  {
+   "start": 422.299,
+   "sents": [
+    [
+     422.299,
+     427.334,
+     "That morning the Federal Reserve said it would lend to large companies and buy their bonds."
+    ]
+   ],
+   "end": 427.334
+  },
+  {
+   "start": 428.084,
+   "sents": [
+    [
+     428.084,
+     430.537,
+     "Spreads began to narrow within days."
+    ],
+    [
+     430.817,
+     433.868,
+     "By early June the figure was around 6 percent."
+    ],
+    [
+     434.148,
+     437.348,
+     "Yet the first purchase came only on the 12th of May."
+    ]
+   ],
+   "end": 437.348
+  },
+  {
+   "start": 438.098,
+   "sents": [
+    [
+     438.098,
+     445.031,
+     "A promise did most of the work, because much of that spread was the price of finding a buyer in a panic, not the price of default."
+    ]
+   ],
+   "end": 445.031
+  },
+  {
+   "start": 445.781,
+   "sents": [
+    [
+     445.781,
+     446.976,
+     "And shares?"
+    ],
+    [
+     447.256,
+     451.16,
+     "The S and P 500 made its low the very same day."
+    ],
+    [
+     451.44,
+     453.659,
+     "Credit and shares turned together."
+    ]
+   ],
+   "end": 453.659
+  },
+  {
+   "start": 454.959,
+   "sents": [
+    [
+     454.959,
+     456.516,
+     "Let's pull it together."
+    ],
+    [
+     456.796,
+     459.825,
+     "A company pays the government rate plus a spread."
+    ],
+    [
+     460.105,
+     464.308,
+     "The spread covers the losses you should expect, plus pay for taking the risk."
+    ]
+   ],
+   "end": 464.308
+  },
+  {
+   "start": 465.058,
+   "sents": [
+    [
+     465.058,
+     469.666,
+     "Divide the spread by the share you would lose, and you have the default rate in the price."
+    ],
+    [
+     469.946,
+     472.442,
+     "It is usually too high to be a forecast."
+    ]
+   ],
+   "end": 472.442
+  },
+  {
+   "start": 473.192,
+   "sents": [
+    [
+     473.192,
+     476.2,
+     "A credit default swap is insurance on debt."
+    ],
+    [
+     476.48,
+     479.723,
+     "It pays the loss, but only on a defined credit event."
+    ]
+   ],
+   "end": 479.723
+  },
+  {
+   "start": 480.473,
+   "sents": [
+    [
+     480.473,
+     484.633,
+     "And shares are the cushion under the lenders, so the two tend to move together."
+    ]
+   ],
+   "end": 484.633
+  },
+  {
+   "start": 485.383,
+   "sents": [
+    [
+     485.383,
+     488.22,
+     "A wide spread tells you lenders are worried now."
+    ],
+    [
+     488.5,
+     490.911,
+     "It does not tell you what happens next."
+    ]
+   ],
+   "end": 490.911
+  }
+ ]
+}

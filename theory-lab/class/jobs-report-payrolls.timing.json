@@ -1,0 +1,951 @@
+{
+ "slug": "jobs-report-payrolls",
+ "hash": "2d3110e9",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 534.0,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.467,
+     "Once a month, normally on the first Friday, one number lands at 8:30 in the morning in New York."
+    ],
+    [
+     8.747,
+     11.221,
+     "It is the change in US jobs."
+    ]
+   ],
+   "end": 11.221
+  },
+  {
+   "start": 11.971,
+   "sents": [
+    [
+     11.971,
+     16.899,
+     "Say people expected 80,000 new jobs, and the report says 60,000."
+    ],
+    [
+     17.179,
+     19.249,
+     "You will hear that jobs missed."
+    ]
+   ],
+   "end": 19.249
+  },
+  {
+   "start": 19.999,
+   "sents": [
+    [
+     19.999,
+     25.801,
+     "But the number comes from a sample, and its error band is about 122,000 either way."
+    ],
+    [
+     26.081,
+     28.193,
+     "The miss is a sliver of that."
+    ]
+   ],
+   "end": 28.193
+  },
+  {
+   "start": 28.943,
+   "sents": [
+    [
+     28.943,
+     34.383,
+     "This class covers where the numbers come from, how noisy they are, and what to read before you react."
+    ]
+   ],
+   "end": 34.383
+  },
+  {
+   "start": 35.683,
+   "sents": [
+    [
+     35.683,
+     41.678,
+     "The report is really two surveys, published together by the Bureau of Labor Statistics, or BLS."
+    ]
+   ],
+   "end": 41.678
+  },
+  {
+   "start": 42.428,
+   "sents": [
+    [
+     42.428,
+     44.497,
+     "The first asks employers."
+    ],
+    [
+     44.777,
+     51.135,
+     "About 119,000 businesses and government agencies say how many people are on the payroll."
+    ]
+   ],
+   "end": 51.135
+  },
+  {
+   "start": 51.885,
+   "sents": [
+    [
+     51.885,
+     56.813,
+     "It gives nonfarm payrolls, meaning jobs outside farming, and it gives hourly pay."
+    ],
+    [
+     57.093,
+     60.997,
+     "It counts jobs, so a person with two jobs is counted twice."
+    ]
+   ],
+   "end": 60.997
+  },
+  {
+   "start": 61.747,
+   "sents": [
+    [
+     61.747,
+     65.757,
+     "The second asks people at home, in about 60,000 households."
+    ],
+    [
+     66.037,
+     69.024,
+     "It gives the unemployment rate, and it counts people."
+    ]
+   ],
+   "end": 69.024
+  },
+  {
+   "start": 69.774,
+   "sents": [
+    [
+     69.774,
+     73.465,
+     "Two surveys with two samples can disagree in the same month."
+    ],
+    [
+     73.745,
+     76.774,
+     "Payrolls can fall while unemployment falls too."
+    ],
+    [
+     77.054,
+     78.91,
+     "That is not a mistake."
+    ]
+   ],
+   "end": 78.91
+  },
+  {
+   "start": 80.21,
+   "sents": [
+    [
+     80.21,
+     82.599,
+     "The unemployment rate is a fraction."
+    ],
+    [
+     82.879,
+     85.994,
+     "On top are people without a job who are looking for one."
+    ],
+    [
+     86.274,
+     90.797,
+     "Underneath is the labour force, which is everyone working plus everyone looking."
+    ]
+   ],
+   "end": 90.797
+  },
+  {
+   "start": 91.547,
+   "sents": [
+    [
+     91.547,
+     93.552,
+     "Notice what that leaves out."
+    ],
+    [
+     93.832,
+     96.84,
+     "If you stop looking, you are not unemployed any more."
+    ],
+    [
+     97.12,
+     98.827,
+     "You drop out of the sum."
+    ]
+   ],
+   "end": 98.827
+  },
+  {
+   "start": 99.577,
+   "sents": [
+    [
+     99.577,
+     102.542,
+     "November 2026 is a real case."
+    ],
+    [
+     102.822,
+     106.406,
+     "The number of people working rose by just 22,000."
+    ],
+    [
+     106.686,
+     109.779,
+     "The number unemployed fell by 200,000."
+    ]
+   ],
+   "end": 109.779
+  },
+  {
+   "start": 110.529,
+   "sents": [
+    [
+     110.529,
+     112.321,
+     "So where did the rest go?"
+    ],
+    [
+     112.601,
+     113.945,
+     "Pause and think."
+    ]
+   ],
+   "end": 113.945,
+   "ask": {
+    "q": "Unemployed people fell by 200,000 but only 22,000 more were working. By how much did the labour force change?",
+    "at": 113.945,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 122.695,
+   "sents": [
+    [
+     122.695,
+     123.719,
+     "They left."
+    ],
+    [
+     123.999,
+     132.511,
+     "The labour force shrank by 178,000, and the unemployment rate slipped from 4.1 percent to 4.0 percent."
+    ]
+   ],
+   "end": 132.511
+  },
+  {
+   "start": 133.261,
+   "sents": [
+    [
+     133.261,
+     139.213,
+     "The clue is the participation rate, the share of people aged 16 and over who are working or looking."
+    ],
+    [
+     139.493,
+     143.419,
+     "It fell from 61.9 to 61.8 percent."
+    ],
+    [
+     143.699,
+     146.493,
+     "Check it whenever the unemployment rate moves."
+    ]
+   ],
+   "end": 146.493
+  },
+  {
+   "start": 147.793,
+   "sents": [
+    [
+     147.793,
+     149.457,
+     "Now the error band."
+    ],
+    [
+     149.737,
+     153.556,
+     "Ask a different set of employers and you get a slightly different answer."
+    ],
+    [
+     153.836,
+     156.076,
+     "That wobble is called sampling error."
+    ]
+   ],
+   "end": 156.076
+  },
+  {
+   "start": 156.826,
+   "sents": [
+    [
+     156.826,
+     164.314,
+     "In December 2026 the BLS put its 90 percent band at about 122,000 either side."
+    ],
+    [
+     164.594,
+     168.711,
+     "Nine times in ten, the true change is inside a band built that way."
+    ]
+   ],
+   "end": 168.711
+  },
+  {
+   "start": 169.461,
+   "sents": [
+    [
+     169.461,
+     174.027,
+     "So imagine the economy is truly adding 100,000 jobs a month."
+    ],
+    [
+     174.307,
+     176.824,
+     "These are the numbers that might be printed."
+    ],
+    [
+     177.104,
+     179.6,
+     "They spread out on both sides of the truth."
+    ]
+   ],
+   "end": 179.6
+  },
+  {
+   "start": 180.35,
+   "sents": [
+    [
+     180.35,
+     184.041,
+     "How often would a healthy month like that print below 50,000?"
+    ],
+    [
+     184.321,
+     185.537,
+     "Make a guess."
+    ]
+   ],
+   "end": 185.537,
+   "ask": {
+    "q": "The true change is +100,000 and the 90% band is ±122,000. How often does the print come in below +50,000?",
+    "at": 185.537,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 194.287,
+   "sents": [
+    [
+     194.287,
+     196.228,
+     "About one time in four."
+    ],
+    [
+     196.508,
+     201.82,
+     "And about 9 percent of the time it would print below zero, a loss of jobs that never happened."
+    ]
+   ],
+   "end": 201.82
+  },
+  {
+   "start": 202.57,
+   "sents": [
+    [
+     202.57,
+     205.023,
+     "Average three months and the wobble shrinks."
+    ],
+    [
+     205.303,
+     210.509,
+     "The chance of falling below 50,000 drops from 25 percent to about 12."
+    ]
+   ],
+   "end": 210.509
+  },
+  {
+   "start": 211.809,
+   "sents": [
+    [
+     211.809,
+     214.07,
+     "The first number is not the last one."
+    ],
+    [
+     214.35,
+     219.342,
+     "Each report also restates the two months before it, as late replies come in."
+    ]
+   ],
+   "end": 219.342
+  },
+  {
+   "start": 220.092,
+   "sents": [
+    [
+     220.092,
+     222.46,
+     "Then once a year comes the benchmark."
+    ],
+    [
+     222.74,
+     229.289,
+     "The BLS resets the March level to a nearly complete count, taken from unemployment insurance records."
+    ]
+   ],
+   "end": 229.289
+  },
+  {
+   "start": 230.039,
+   "sents": [
+    [
+     230.039,
+     231.447,
+     "It can be large."
+    ],
+    [
+     231.727,
+     238.938,
+     "The one published in February 2026 took 898,000 jobs off March 2025."
+    ],
+    [
+     239.218,
+     243.89,
+     "The one for March 2022 added 568,000."
+    ]
+   ],
+   "end": 243.89
+  },
+  {
+   "start": 244.64,
+   "sents": [
+    [
+     244.64,
+     250.251,
+     "So a good habit is to read three things together: the headline, the revisions, and the three-month average."
+    ]
+   ],
+   "end": 250.251
+  },
+  {
+   "start": 251.551,
+   "sents": [
+    [
+     251.551,
+     254.537,
+     "The report also carries average hourly earnings."
+    ],
+    [
+     254.817,
+     260.684,
+     "Pay matters because wages are a big cost for companies, so central banks watch them for inflation."
+    ]
+   ],
+   "end": 260.684
+  },
+  {
+   "start": 261.434,
+   "sents": [
+    [
+     261.434,
+     264.314,
+     "But it is an average, and averages can trick you."
+    ],
+    [
+     264.594,
+     269.309,
+     "In April 2020 average pay jumped by $1.34 an hour."
+    ],
+    [
+     269.589,
+     273.045,
+     "That same month 20.5 million jobs vanished."
+    ]
+   ],
+   "end": 273.045
+  },
+  {
+   "start": 273.795,
+   "sents": [
+    [
+     273.795,
+     276.291,
+     "That was not a big pay rise for everyone."
+    ],
+    [
+     276.571,
+     281.157,
+     "Many lower-paid workers lost their jobs, so the average of those left went up."
+    ]
+   ],
+   "end": 281.157
+  },
+  {
+   "start": 281.907,
+   "sents": [
+    [
+     281.907,
+     283.55,
+     "Now the odd part."
+    ],
+    [
+     283.83,
+     286.155,
+     "Strong jobs can be bad for shares."
+    ],
+    [
+     286.435,
+     290.745,
+     "More hiring can mean more spending, but it can also mean higher interest rates."
+    ]
+   ],
+   "end": 290.745
+  },
+  {
+   "start": 291.495,
+   "sents": [
+    [
+     291.495,
+     300.796,
+     "On 3 February 2023 the report showed 517,000 new jobs, against about 185,000 expected."
+    ],
+    [
+     301.076,
+     305.769,
+     "The two-year bond yield rose, the dollar rose, and US shares fell 1 percent."
+    ]
+   ],
+   "end": 305.769
+  },
+  {
+   "start": 306.519,
+   "sents": [
+    [
+     306.519,
+     310.807,
+     "Weak jobs can hurt shares too, when people fear for the economy itself."
+    ],
+    [
+     311.087,
+     314.437,
+     "Which of the two matters depends on the worry of the moment."
+    ]
+   ],
+   "end": 314.437
+  },
+  {
+   "start": 315.737,
+   "sents": [
+    [
+     315.737,
+     318.702,
+     "Friday 1 August 2025."
+    ],
+    [
+     318.982,
+     324.977,
+     "The July report shows 73,000 new jobs, against about 100,000 expected."
+    ],
+    [
+     325.257,
+     327.454,
+     "A miss, but well inside the band."
+    ]
+   ],
+   "end": 327.454
+  },
+  {
+   "start": 328.204,
+   "sents": [
+    [
+     328.204,
+     330.38,
+     "The real news was further down."
+    ],
+    [
+     330.66,
+     334.884,
+     "May was cut from 144,000 to 19,000."
+    ],
+    [
+     335.164,
+     339.623,
+     "June was cut from 147,000 to 14,000."
+    ]
+   ],
+   "end": 339.623
+  },
+  {
+   "start": 340.373,
+   "sents": [
+    [
+     340.373,
+     341.717,
+     "Add those up."
+    ],
+    [
+     341.997,
+     346.541,
+     "258,000 jobs that people thought existed were gone."
+    ],
+    [
+     346.821,
+     352.965,
+     "The three-month average fell from what had looked like about 150,000 to 35,000."
+    ]
+   ],
+   "end": 352.965
+  },
+  {
+   "start": 353.715,
+   "sents": [
+    [
+     353.715,
+     358.451,
+     "The two-year yield dropped from 3.94 to 3.69 percent."
+    ],
+    [
+     358.731,
+     364.491,
+     "Shares fell 1.6 percent, with new tariffs and company results also in the news that day."
+    ]
+   ],
+   "end": 364.491
+  },
+  {
+   "start": 365.241,
+   "sents": [
+    [
+     365.241,
+     369.123,
+     "The Federal Reserve cut interest rates on 17 September."
+    ],
+    [
+     369.403,
+     372.497,
+     "Anyone who read only the headline saw a small miss."
+    ]
+   ],
+   "end": 372.497
+  },
+  {
+   "start": 373.797,
+   "sents": [
+    [
+     373.797,
+     375.674,
+     "Payrolls come once a month."
+    ],
+    [
+     375.954,
+     378.151,
+     "Other job numbers fill the gaps."
+    ]
+   ],
+   "end": 378.151
+  },
+  {
+   "start": 378.901,
+   "sents": [
+    [
+     378.901,
+     382.699,
+     "Jobless claims count new applications for unemployment benefit."
+    ],
+    [
+     382.979,
+     386.093,
+     "They normally come out every Thursday, so they are quick."
+    ],
+    [
+     386.373,
+     389.808,
+     "They are also jumpy, so people use a four-week average."
+    ]
+   ],
+   "end": 389.808
+  },
+  {
+   "start": 390.558,
+   "sents": [
+    [
+     390.558,
+     395.443,
+     "The job openings report, called JOLTS, counts vacancies, hiring and people who quit."
+    ],
+    [
+     395.723,
+     398.689,
+     "It is monthly, and it runs about a month behind."
+    ]
+   ],
+   "end": 398.689
+  },
+  {
+   "start": 399.439,
+   "sents": [
+    [
+     399.439,
+     401.401,
+     "Then there is the breakeven."
+    ],
+    [
+     401.681,
+     405.159,
+     "That is how many new jobs a month keep unemployment steady."
+    ],
+    [
+     405.439,
+     408.937,
+     "If few people are joining the workforce, it does not take many."
+    ]
+   ],
+   "end": 408.937
+  },
+  {
+   "start": 409.687,
+   "sents": [
+    [
+     409.687,
+     417.09,
+     "In March 2026 an economist at the Saint Louis Fed put it somewhere between 15,000 and 87,000."
+    ],
+    [
+     417.37,
+     420.549,
+     "So 60,000 new jobs could be weak or strong."
+    ],
+    [
+     420.829,
+     423.09,
+     "Old rules of thumb may not fit."
+    ]
+   ],
+   "end": 423.09
+  },
+  {
+   "start": 424.39,
+   "sents": [
+    [
+     424.39,
+     425.649,
+     "Let's use it."
+    ],
+    [
+     425.929,
+     428.83,
+     "It is 4 December 2026."
+    ],
+    [
+     429.11,
+     434.529,
+     "People expected 80,000 to 90,000 new jobs, and the report says minus 6,000."
+    ],
+    [
+     434.809,
+     436.558,
+     "Is that a disaster?"
+    ]
+   ],
+   "end": 436.558,
+   "ask": {
+    "q": "The print is −6,000 against 80,000 to 90,000 expected. The 90% band is ±122,000. What would you check before calling it a disaster?",
+    "at": 436.558,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 445.308,
+   "sents": [
+    [
+     445.308,
+     447.505,
+     "Step one, size the surprise."
+    ],
+    [
+     447.785,
+     450.175,
+     "The gap is about 90,000."
+    ],
+    [
+     450.455,
+     455.681,
+     "That is a big miss, but it still fits inside the band of 122,000."
+    ]
+   ],
+   "end": 455.681
+  },
+  {
+   "start": 456.431,
+   "sents": [
+    [
+     456.431,
+     460.357,
+     "Step two, look at the unemployment rate and participation together."
+    ],
+    [
+     460.637,
+     464.903,
+     "The rate fell to 4.0 percent, but people left the labour force."
+    ],
+    [
+     465.183,
+     466.975,
+     "So that is not strength."
+    ]
+   ],
+   "end": 466.975
+  },
+  {
+   "start": 467.725,
+   "sents": [
+    [
+     467.725,
+     469.56,
+     "Step three, look at pay."
+    ],
+    [
+     469.84,
+     474.683,
+     "It rose 0.2 percent in the month and 3.0 percent over the year."
+    ]
+   ],
+   "end": 474.683
+  },
+  {
+   "start": 475.433,
+   "sents": [
+    [
+     475.433,
+     480.318,
+     "Step four, read the revisions and the three-month average before you decide anything."
+    ]
+   ],
+   "end": 480.318
+  },
+  {
+   "start": 481.068,
+   "sents": [
+    [
+     481.068,
+     486.209,
+     "The two-year yield slipped from 4.86 to 4.79 percent that day."
+    ],
+    [
+     486.489,
+     489.028,
+     "A softer month, in a noisy series."
+    ],
+    [
+     489.308,
+     491.932,
+     "That is as far as one report can take you."
+    ]
+   ],
+   "end": 491.932
+  },
+  {
+   "start": 493.232,
+   "sents": [
+    [
+     493.232,
+     494.789,
+     "Let's pull it together."
+    ],
+    [
+     495.069,
+     496.371,
+     "Two surveys."
+    ],
+    [
+     496.651,
+     498.955,
+     "Employers give payrolls and pay."
+    ],
+    [
+     499.235,
+     501.688,
+     "Households give the unemployment rate."
+    ]
+   ],
+   "end": 501.688
+  },
+  {
+   "start": 502.438,
+   "sents": [
+    [
+     502.438,
+     507.857,
+     "The monthly payroll number carries a band of about 122,000 either way."
+    ],
+    [
+     508.137,
+     510.675,
+     "A miss of 20,000 is noise."
+    ]
+   ],
+   "end": 510.675
+  },
+  {
+   "start": 511.425,
+   "sents": [
+    [
+     511.425,
+     514.86,
+     "The unemployment rate can fall because people stop looking."
+    ],
+    [
+     515.14,
+     516.783,
+     "Check participation."
+    ]
+   ],
+   "end": 516.783
+  },
+  {
+   "start": 517.533,
+   "sents": [
+    [
+     517.533,
+     521.33,
+     "Read the revisions and the three-month average beside the headline."
+    ],
+    [
+     521.61,
+     524.831,
+     "And remember that strong jobs can push shares either way."
+    ]
+   ],
+   "end": 524.831
+  },
+  {
+   "start": 525.581,
+   "sents": [
+    [
+     525.581,
+     528.376,
+     "None of this tells you where the market goes next."
+    ],
+    [
+     528.656,
+     531.6,
+     "It stops you reacting to noise as if it were news."
+    ]
+   ],
+   "end": 531.6
+  }
+ ]
+}

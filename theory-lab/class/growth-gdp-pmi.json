@@ -1,0 +1,1482 @@
+{
+ "slug": "growth-gdp-pmi",
+ "title": "Measuring growth: GDP, PMIs and nowcasts, from scratch",
+ "lesson": "lessons/growth-gdp-pmi.html",
+ "minutes": 8,
+ "blurb": "What GDP adds up, why US and UK growth numbers cannot be compared as printed, what a PMI of 50 says, how a nowcast moves, and the two minus signs of 2022 that were not a recession.",
+ "sources": [
+  "lessons/growth-gdp-pmi.html"
+ ],
+ "scenes": [
+  {
+   "title": "Is America growing seven times faster?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the third quarter of 2026 the US said its economy grew 4.3 percent. The UK said 0.6 percent.",
+     "speak": "In the third quarter of twenty twenty-six the U S said its economy grew four point three percent. The U K said nought point six percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "July to September 2026, two ways of saying it",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 60,
+       "w": 330,
+       "h": 270,
+       "title": "As the headlines say it, %",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "US"
+        ],
+        [
+         2,
+         "UK"
+        ]
+       ],
+       "pl": 40,
+       "pr": 10
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         4.3,
+         "4.3",
+         "blue"
+        ],
+        [
+         2,
+         0.6,
+         "0.6",
+         "amber"
+        ]
+       ],
+       "bw": 70,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "That looks like seven times faster. It is not. The two countries report growth in different units.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 420,
+       "y": 60,
+       "w": 330,
+       "h": 270,
+       "title": "Same units: one quarter, %",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "US"
+        ],
+        [
+         2,
+         "UK"
+        ]
+       ],
+       "pl": 40,
+       "pr": 10
+      }
+     ]
+    },
+    {
+     "say": "Put them in the same units and it is 1.0 against 0.6. Faster, but not seven times.",
+     "speak": "Put them in the same units and it is one point zero against nought point six. Faster, but not seven times.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "d",
+       "data": [
+        [
+         1,
+         1.0,
+         "1.0",
+         "blue"
+        ],
+        [
+         2,
+         0.6,
+         "0.6",
+         "amber"
+        ]
+       ],
+       "bw": 70,
+       "ms": 1100
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 372,
+       "text": "check the units first",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This class covers what growth numbers add up, how to compare them, what the monthly surveys say, and what counts as a recession.",
+     "do": [
+      {
+       "note": "p",
+       "x": 400,
+       "y": 418,
+       "text": "GDP · PMIs · nowcasts · recessions",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What GDP adds up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "GDP is gross domestic product. It is the value of everything newly made inside a country in a period.",
+     "speak": "G D P is gross domestic product. It is the value of everything newly made inside a country in a period.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "everything newly made inside a country",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You can count it by who bought it. Households, companies, and the government. In our made-up example that is 700, 180 and 200 billion.",
+     "speak": "You can count it by who bought it. Households, companies, and the government. In our made-up example that is seven hundred, one hundred and eighty, and two hundred billion.",
+     "do": [
+      {
+       "box": "c",
+       "x": 30,
+       "y": 70,
+       "w": 170,
+       "h": 90,
+       "text": "households",
+       "size": 20,
+       "tone": "blue",
+       "sub": "700"
+      },
+      {
+       "box": "i",
+       "x": 220,
+       "y": 70,
+       "w": 170,
+       "h": 90,
+       "text": "companies",
+       "size": 20,
+       "tone": "green",
+       "sub": "180"
+      },
+      {
+       "box": "g",
+       "x": 410,
+       "y": 70,
+       "w": 170,
+       "h": 90,
+       "text": "government",
+       "size": 20,
+       "tone": "amber",
+       "sub": "200"
+      }
+     ]
+    },
+    {
+     "say": "Then foreigners. Add exports, which are made here and sold abroad, and take away imports. 110 minus 150 is minus 40.",
+     "speak": "Then foreigners. Add exports, which are made here and sold abroad, and take away imports. One hundred and ten minus one hundred and fifty is minus forty.",
+     "do": [
+      {
+       "box": "x",
+       "x": 600,
+       "y": 70,
+       "w": 170,
+       "h": 90,
+       "text": "trade",
+       "size": 20,
+       "tone": "purple",
+       "sub": "110 − 150"
+      }
+     ]
+    },
+    {
+     "say": "Add it all and you get 1,040 billion.",
+     "speak": "Add it all and you get one thousand and forty billion.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 205,
+       "text": "700 + 180 + 200 − 40 = 1,040",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Why take imports away? Think of a foreign car bought for 30,000. What does it do to GDP?",
+     "speak": "Why take imports away? Think of a foreign car bought for thirty thousand. What does it do to G D P?",
+     "ask": {
+      "q": "A household buys a foreign-made car for 30,000. What happens to this country's GDP?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "icon": "car",
+       "name": "ship",
+       "x": 90,
+       "y": 240,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "foreign car: 30,000"
+      }
+     ]
+    },
+    {
+     "say": "Nothing. Household spending goes up by 30,000 and imports go up by 30,000, so the two cancel. Imports are a correction, not a penalty.",
+     "speak": "Nothing. Household spending goes up by thirty thousand and imports go up by thirty thousand, so the two cancel. Imports are a correction, not a penalty.",
+     "do": [
+      {
+       "note": "z",
+       "x": 530,
+       "y": 285,
+       "text": "+30,000 − 30,000 = 0",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "green"
+      },
+      {
+       "note": "z2",
+       "x": 530,
+       "y": 335,
+       "text": "already counted once, so taken out",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The headline growth rate is the growth of real GDP. Real means with price rises taken out.",
+     "speak": "The headline growth rate is the growth of real G D P. Real means with price rises taken out.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 418,
+       "text": "real = price rises taken out",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Real or just dearer?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of a tiny country that is one bakery. Last year it sold 100 loaves at £2. That is £200 of output.",
+     "speak": "Think of a tiny country that is one bakery. Last year it sold one hundred loaves at two pounds. That is two hundred pounds of output.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "a country that is one bakery",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "l",
+       "x": 60,
+       "y": 75,
+       "w": 300,
+       "h": 95,
+       "text": "last year",
+       "size": 24,
+       "tone": "blue",
+       "sub": "100 loaves × £2.00 = £200"
+      }
+     ]
+    },
+    {
+     "say": "This year it sells 102 loaves at £2.10. That comes to £214.20.",
+     "speak": "This year it sells one hundred and two loaves at two pounds ten. That comes to two hundred and fourteen pounds twenty.",
+     "do": [
+      {
+       "box": "n",
+       "x": 440,
+       "y": 75,
+       "w": 300,
+       "h": 95,
+       "text": "this year",
+       "size": 24,
+       "tone": "amber",
+       "sub": "102 × £2.10 = £214.20"
+      },
+      {
+       "arrow": [
+        "l",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In money terms output rose 7.1 percent. That is nominal growth. But how much more bread is there?",
+     "speak": "In money terms output rose seven point one percent. That is nominal growth. But how much more bread is there?",
+     "ask": {
+      "q": "The bakery went from 100 loaves to 102. How much did real output grow?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 230,
+       "text": "nominal growth: +7.1%",
+       "size": 27,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Just 2 percent more. That is real growth. The rest is price.",
+     "speak": "Just two percent more. That is real growth. The rest is price.",
+     "do": [
+      {
+       "note": "rl",
+       "x": 400,
+       "y": 285,
+       "text": "real growth: +2.0%",
+       "size": 27,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The United States shows the same gap. In the third quarter of 2026 nominal growth was 6.3 percent and real growth was 4.3, both as annual rates.",
+     "speak": "The United States shows the same gap. In the third quarter of twenty twenty-six nominal growth was six point three percent and real growth was four point three, both as annual rates.",
+     "do": [
+      {
+       "note": "us",
+       "x": 400,
+       "y": 360,
+       "text": "US, third quarter 2026: nominal 6.3%, real 4.3%",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Annual rate, or plain quarter?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the units. In the third quarter of 2026 the US economy grew about 1 percent on the quarter before.",
+     "speak": "Back to the units. In the third quarter of twenty twenty-six the U S economy grew about one percent on the quarter before.",
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 50,
+       "w": 250,
+       "h": 95,
+       "text": "one quarter",
+       "size": 24,
+       "tone": "blue",
+       "sub": "+1.0%"
+      }
+     ]
+    },
+    {
+     "say": "The US then asks what a whole year at that pace would give. That is called an annual rate. Growth builds on growth, four times over, and you get 4.3 percent.",
+     "speak": "The U S then asks what a whole year at that pace would give. That is called an annual rate. Growth builds on growth, four times over, and you get four point three percent.",
+     "do": [
+      {
+       "box": "y",
+       "x": 490,
+       "y": 50,
+       "w": 250,
+       "h": 95,
+       "text": "annual rate",
+       "size": 24,
+       "tone": "purple",
+       "sub": "+4.3%"
+      },
+      {
+       "arrow": [
+        "q",
+        "y"
+       ],
+       "label": "four times"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 200,
+       "size": 26,
+       "parts": [
+        [
+         "annual rate",
+         "a",
+         "purple"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "(1 + quarter)⁴",
+         "c",
+         "blue"
+        ],
+        [
+         " − 1",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The UK and the euro area just quote the quarter. So try it. UK growth was 0.6 percent. What would the US headline style make of it?",
+     "speak": "The U K and the euro area just quote the quarter. So try it. U K growth was nought point six percent. What would the U S headline style make of it?",
+     "ask": {
+      "q": "UK GDP grew 0.6% in one quarter. Roughly what is that as an annual rate?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "uq",
+       "x": 60,
+       "y": 250,
+       "w": 250,
+       "h": 95,
+       "text": "UK, one quarter",
+       "size": 24,
+       "tone": "amber",
+       "sub": "+0.6%"
+      },
+      {
+       "box": "uy",
+       "x": 490,
+       "y": 250,
+       "w": 250,
+       "h": 95,
+       "text": "US style",
+       "size": 24,
+       "tone": "amber",
+       "sub": "?"
+      },
+      {
+       "arrow": [
+        "uq",
+        "uy"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 2.4 percent. A quick rule for small numbers is to multiply by four, or divide a US headline by four.",
+     "speak": "About two point four percent. A quick rule for small numbers is to multiply by four, or divide a U S headline by four.",
+     "do": [
+      {
+       "sub": "uy",
+       "text": "+2.4%"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 388,
+       "text": "quick rule: × 4 one way, ÷ 4 the other",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "There is a third style, year on year, which compares with the same quarter a year earlier. Ask which one you are looking at.",
+     "do": [
+      {
+       "note": "yy",
+       "x": 400,
+       "y": 430,
+       "text": "third style: year on year",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The number keeps moving",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The US publishes each quarter three times, about a month apart. The first is called the advance estimate.",
+     "speak": "The U S publishes each quarter three times, about a month apart. The first is called the advance estimate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "third quarter 2026: three estimates",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 190,
+       "h": 95,
+       "text": "advance",
+       "size": 24,
+       "tone": "amber",
+       "sub": "first"
+      },
+      {
+       "box": "b",
+       "x": 305,
+       "y": 80,
+       "w": 190,
+       "h": 95,
+       "text": "second",
+       "size": 24,
+       "tone": "blue",
+       "sub": "a month on"
+      },
+      {
+       "box": "c",
+       "x": 570,
+       "y": 80,
+       "w": 190,
+       "h": 95,
+       "text": "third",
+       "size": 24,
+       "tone": "blue",
+       "sub": "a month on"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For the third quarter of 2026 they went 3.4, then 4.3, then 4.3 percent.",
+     "speak": "For the third quarter of twenty twenty-six they went three point four, then four point three, then four point three percent.",
+     "do": [
+      {
+       "sub": "a",
+       "text": "3.4%"
+      },
+      {
+       "sub": "b",
+       "text": "4.3%"
+      },
+      {
+       "sub": "c",
+       "text": "4.3%"
+      }
+     ]
+    },
+    {
+     "say": "Then it goes on being revised for years. On average the latest figure sits 1.3 points away from the advance one, up or down.",
+     "speak": "Then it goes on being revised for years. On average the latest figure sits one point three points away from the advance one, up or down.",
+     "do": [
+      {
+       "icon": "s",
+       "name": "scroll",
+       "x": 80,
+       "y": 215,
+       "s": 1.0,
+       "tone": "purple",
+       "label": "years of revisions"
+      },
+      {
+       "note": "r",
+       "x": 500,
+       "y": 255,
+       "text": "advance to latest: 1.3 points on average",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "red"
+      },
+      {
+       "note": "r2",
+       "x": 500,
+       "y": 298,
+       "text": "(US annual rate, 1999 to 2025)",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So a first print of plus half a percent, or minus half a percent, is not firm ground. Keep that in mind for the story later.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 400,
+       "text": "a small plus or minus is not firm ground",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "PMIs: a show of hands",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "GDP is slow. So people watch a quicker survey, the purchasing managers' index, or PMI.",
+     "speak": "G D P is slow. So people watch a quicker survey, the purchasing managers' index, or P M I.",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 60,
+       "y": 40,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "companies"
+      },
+      {
+       "note": "t",
+       "x": 490,
+       "y": 60,
+       "text": "PMI: a monthly survey of companies",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It asks companies one simple kind of question. Compared with last month, is it higher, the same, or lower?",
+     "do": [
+      {
+       "box": "h",
+       "x": 250,
+       "y": 95,
+       "w": 150,
+       "h": 75,
+       "text": "higher",
+       "size": 22,
+       "tone": "green",
+       "sub": " "
+      },
+      {
+       "box": "s",
+       "x": 420,
+       "y": 95,
+       "w": 150,
+       "h": 75,
+       "text": "same",
+       "size": 22,
+       "tone": "amber",
+       "sub": " "
+      },
+      {
+       "box": "l",
+       "x": 590,
+       "y": 95,
+       "w": 150,
+       "h": 75,
+       "text": "lower",
+       "size": 22,
+       "tone": "red",
+       "sub": " "
+      }
+     ]
+    },
+    {
+     "say": "The index is the share saying higher, plus half the share saying the same.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 235,
+       "size": 30,
+       "parts": [
+        [
+         "PMI",
+         "a",
+         "purple"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "% higher",
+         "c",
+         "green"
+        ],
+        [
+         " + ½ × ",
+         "d"
+        ],
+        [
+         "% same",
+         "f",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Say 40 firms in 100 are up, 30 are the same and 30 are down. What is the index?",
+     "speak": "Say forty firms in a hundred are up, thirty are the same and thirty are down. What is the index?",
+     "ask": {
+      "q": "40% higher, 30% the same, 30% lower. What is the index?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "sub": "h",
+       "text": "40"
+      },
+      {
+       "sub": "s",
+       "text": "30"
+      },
+      {
+       "sub": "l",
+       "text": "30"
+      }
+     ]
+    },
+    {
+     "say": "40 plus half of 30 is 55. But 10 up and 90 the same also gives 55. Same number, very different months.",
+     "speak": "Forty plus half of thirty is fifty-five. But ten up and ninety the same also gives fifty-five. Same number, very different months.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 300,
+       "text": "40 + ½ × 30 = 55",
+       "size": 27,
+       "anchor": "middle",
+       "tone": "purple"
+      },
+      {
+       "note": "w2",
+       "x": 400,
+       "y": 345,
+       "text": "10 + ½ × 90 = 55",
+       "size": 27,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So above 50 means more firms improving than getting worse. It does not mean 5 percent growth. It counts hands, not how much each firm grew.",
+     "speak": "So above fifty means more firms improving than getting worse. It does not mean five percent growth. It counts hands, not how much each firm grew.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 412,
+       "text": "50 is the line · it counts firms, not size",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A real PMI, from the inside",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is a real one. In November 2026 the American survey of factories, run by the Institute for Supply Management, asked about new orders.",
+     "speak": "Here is a real one. In November twenty twenty-six the American survey of factories, run by the Institute for Supply Management, asked about new orders.",
+     "do": [
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 60,
+       "y": 40,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "US factories"
+      },
+      {
+       "note": "t",
+       "x": 490,
+       "y": 65,
+       "text": "new orders, November 2026",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "26.1 percent said higher, and 57.1 percent said the same. Half of 57.1, plus 26.1, is 54.65.",
+     "speak": "Twenty-six point one percent said higher, and fifty-seven point one percent said the same. Half of fifty-seven point one, plus twenty-six point one, is fifty-four point six five.",
+     "do": [
+      {
+       "note": "s",
+       "x": 490,
+       "y": 120,
+       "text": "26.1 + ½ × 57.1 = 54.65",
+       "size": 27,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The published figure was 56.9, because the survey also adjusts for the time of year.",
+     "speak": "The published figure was fifty-six point nine, because the survey also adjusts for the time of year.",
+     "do": [
+      {
+       "note": "p",
+       "x": 490,
+       "y": 170,
+       "text": "after seasonal adjustment: 56.9",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The headline PMI is the average of five such numbers: new orders, output, jobs, supplier deliveries and stocks. That month it was 55.4.",
+     "speak": "The headline P M I is the average of five such numbers: new orders, output, jobs, supplier deliveries and stocks. That month it was fifty-five point four.",
+     "do": [
+      {
+       "box": "a",
+       "x": 30,
+       "y": 225,
+       "w": 135,
+       "h": 70,
+       "text": "orders",
+       "size": 18,
+       "tone": "blue",
+       "sub": "56.9"
+      },
+      {
+       "box": "b",
+       "x": 181,
+       "y": 225,
+       "w": 135,
+       "h": 70,
+       "text": "output",
+       "size": 18,
+       "tone": "blue",
+       "sub": "54.8"
+      },
+      {
+       "box": "c",
+       "x": 332,
+       "y": 225,
+       "w": 135,
+       "h": 70,
+       "text": "jobs",
+       "size": 18,
+       "tone": "blue",
+       "sub": "54.2"
+      },
+      {
+       "box": "d",
+       "x": 483,
+       "y": 225,
+       "w": 135,
+       "h": 70,
+       "text": "deliveries",
+       "size": 18,
+       "tone": "blue",
+       "sub": "60.2"
+      },
+      {
+       "box": "e",
+       "x": 634,
+       "y": 225,
+       "w": 135,
+       "h": 70,
+       "text": "stocks",
+       "size": 18,
+       "tone": "blue",
+       "sub": "51.0"
+      },
+      {
+       "note": "h",
+       "x": 400,
+       "y": 335,
+       "text": "average = 55.4",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now a trap. If a PMI slides from 60 to 55, are factories shrinking? No. More firms are still improving than getting worse, only by a smaller margin.",
+     "speak": "Now a trap. If a P M I slides from sixty to fifty-five, are factories shrinking? No. More firms are still improving than getting worse, only by a smaller margin.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 400,
+       "text": "60 → 55 is still improving, just less widely",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nowcasts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first GDP estimate comes about a month after the quarter ends. A nowcast tries to fill the gap.",
+     "speak": "The first G D P estimate comes about a month after the quarter ends. A nowcast tries to fill the gap.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "a nowcast: a running estimate of now",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "GDPNow, from the Federal Reserve Bank of Atlanta, is a well known one. As new monthly reports come out, it updates its sum.",
+     "speak": "G D P Now, from the Federal Reserve Bank of Atlanta, is a well known one. As new monthly reports come out, it updates its sum.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 500,
+       "h": 280,
+       "title": "GDPNow for the fourth quarter of 2026, %",
+       "xd": [
+        -1,
+        26
+       ],
+       "yd": [
+        0,
+        4
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1 Dec"
+        ],
+        [
+         15.5,
+         "17 Dec"
+        ],
+        [
+         23,
+         "23 Dec"
+        ]
+       ],
+       "pl": 40,
+       "pr": 20
+      }
+     ]
+    },
+    {
+     "say": "For the fourth quarter of 2026 it said 3.1 percent on 1 December. By 23 December it said 0.8.",
+     "speak": "For the fourth quarter of twenty twenty-six it said three point one percent on the first of December. By the twenty-third of December it said nought point eight.",
+     "do": [
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         3.1
+        ],
+        [
+         17,
+         1.5
+        ],
+        [
+         23,
+         0.8
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        3.1
+       ],
+       "text": "3.1",
+       "tone": "blue",
+       "dx": 12,
+       "dy": -8,
+       "anchor": "start"
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        17,
+        1.5
+       ],
+       "text": "1.5",
+       "tone": "blue",
+       "dx": 8,
+       "dy": -12,
+       "anchor": "start"
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        23,
+        0.8
+       ],
+       "text": "0.8",
+       "tone": "red",
+       "dx": 8,
+       "dy": -12,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Nothing broke. That is how it works. New data goes in and the answer moves.",
+     "do": [
+      {
+       "box": "i",
+       "x": 570,
+       "y": 110,
+       "w": 200,
+       "h": 80,
+       "text": "new data in",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "o",
+       "x": 570,
+       "y": 240,
+       "w": 200,
+       "h": 80,
+       "text": "answer moves",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "i",
+        "o"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Even its last reading before the release has missed by 0.76 points on average. It is a running sum, not a promise.",
+     "speak": "Even its last reading before the release has missed by nought point seven six points on average. It is a running sum, not a promise.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 395,
+       "text": "average final miss: 0.76 points",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2022: two minus signs, no recession",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You may have heard that two falling quarters make a recession. It is a rule of thumb. In the US a committee of economists at the National Bureau of Economic Research decides.",
+     "speak": "You may have heard that two falling quarters make a recession. It is a rule of thumb. In the U S a committee of economists at the National Bureau of Economic Research decides.",
+     "do": [
+      {
+       "box": "r",
+       "x": 60,
+       "y": 20,
+       "w": 310,
+       "h": 80,
+       "text": "rule of thumb",
+       "size": 22,
+       "tone": "amber",
+       "sub": "two falling quarters"
+      },
+      {
+       "box": "n",
+       "x": 430,
+       "y": 20,
+       "w": 310,
+       "h": 80,
+       "text": "US committee: the NBER",
+       "size": 21,
+       "tone": "green",
+       "sub": "jobs, income, sales, output"
+      }
+     ]
+    },
+    {
+     "say": "In 2022 the two disagreed. The first quarter printed minus 1.4 percent. The second printed minus 0.9.",
+     "speak": "In twenty twenty-two the two disagreed. The first quarter printed minus one point four percent. The second printed minus nought point nine.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 115,
+       "w": 350,
+       "h": 235,
+       "title": "US growth 2022, first prints, %",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -2,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         -1,
+         "−1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Q1"
+        ],
+        [
+         2,
+         "Q2"
+        ]
+       ],
+       "zero": true,
+       "pl": 40,
+       "pr": 10
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         -1.4,
+         "−1.4",
+         "red"
+        ],
+        [
+         2,
+         -0.9,
+         "−0.9",
+         "red"
+        ]
+       ],
+       "bw": 70,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "Yet unemployment fell, from 4.0 percent in January to 3.6 percent in June. Employers added about 2.5 million jobs in six months.",
+     "speak": "Yet unemployment fell, from four point zero percent in January to three point six percent in June. Employers added about two and a half million jobs in six months.",
+     "do": [
+      {
+       "note": "u",
+       "x": 595,
+       "y": 145,
+       "text": "unemployment 4.0% → 3.6%",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "green"
+      },
+      {
+       "note": "j",
+       "x": 595,
+       "y": 185,
+       "text": "about +2.5 million jobs",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And in the first quarter households spent more. Trade alone took 3.2 points off growth.",
+     "speak": "And in the first quarter households spent more. Trade alone took three point two points off growth.",
+     "do": [
+      {
+       "note": "i",
+       "x": 595,
+       "y": 225,
+       "text": "Q1: spending up, trade −3.2 points",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The committee never called a recession. And the second quarter has since been revised. It now reads plus 0.6 percent.",
+     "speak": "The committee never called a recession. And the second quarter has since been revised. It now reads plus nought point six percent.",
+     "do": [
+      {
+       "box": "rv",
+       "x": 440,
+       "y": 262,
+       "w": 310,
+       "h": 85,
+       "text": "second quarter 2022",
+       "size": 21,
+       "tone": "purple",
+       "sub": "−0.9% → +0.6%"
+      }
+     ]
+    },
+    {
+     "say": "One of the two minus signs was not there in the end. A headline that rested on both of them was resting on a first draft.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 405,
+       "text": "a first draft is not the final answer",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. GDP adds up what is newly made. Imports come out only because they were already counted.",
+     "speak": "Let's pull it together. G D P adds up what is newly made. Imports come out only because they were already counted.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to carry forward",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 105,
+       "text": "1 · GDP: what is newly made here",
+       "size": 24,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The US quotes an annual rate. The UK and the euro area quote the plain quarter. Convert before you compare.",
+     "speak": "The U S quotes an annual rate. The U K and the euro area quote the plain quarter. Convert before you compare.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 160,
+       "text": "2 · same units before you compare",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "First prints get revised, so a small plus or minus is not firm ground.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 215,
+       "text": "3 · first prints get revised",
+       "size": 24,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A PMI is a show of hands. Above 50, more firms are improving than getting worse. It does not say by how much.",
+     "speak": "A P M I is a show of hands. Above fifty, more firms are improving than getting worse. It does not say by how much.",
+     "do": [
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 270,
+       "text": "4 · a PMI counts firms, not size",
+       "size": 24,
+       "anchor": "start",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And two negative quarters is a rule of thumb, not a ruling. None of this says what a market will do next. It helps you read the number for what it is.",
+     "do": [
+      {
+       "note": "r5",
+       "x": 60,
+       "y": 325,
+       "text": "5 · two minus signs: a rule of thumb",
+       "size": 24,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "next: reading what is priced in for interest rates",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -13,6 +13,26 @@
    "action-edge-after-costs",
    "action-vol-to-size"
   ],
+  "handson": [
+   "action-expected-value",
+   "action-edge-after-costs",
+   "action-calibration-scoring"
+  ],
+  "futures": [
+   "action-trade-plan",
+   "action-expected-value",
+   "action-vol-to-size"
+  ],
+  "releases": [
+   "action-trade-plan",
+   "action-base-rates",
+   "action-calibration-scoring"
+  ],
+  "markets": [
+   "action-base-rates",
+   "action-combining-signals",
+   "action-calibration-scoring"
+  ],
   "plumbing": [
    "action-base-rates",
    "action-combining-signals",

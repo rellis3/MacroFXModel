@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oil: Supply, Stocks &amp; the Shape of the Curve — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Futures &amp; Commodities / Oil</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Futures &amp; Commodities · Lesson 4 of 4</div>
+  <h1 class="tl-title">Oil: Supply, Stocks &amp; the Shape of the Curve</h1>
+  <p class="tl-dek">Why losing two barrels in a hundred can move the price by a tenth, what sits in the tanks, and how to read an oil headline without being fooled by it.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — how the oil market works, not a way to call the price</span>
+    <span>~18 min read</span>
+    <span>Prereqs: <a href="futures-curve-roll.html">The Futures Curve: Contango, Backwardation &amp; the Roll</a></span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="oil-energy-markets-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=oil-energy-markets">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 8 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li><strong>Brent</strong> is the seaborne world price. <strong>WTI</strong> is the US price, delivered at Cushing, Oklahoma.</li>
+      <li>In the short run neither drivers nor oil wells can adjust much, so <strong>a small shortage needs a big price move</strong>. On one recent set of estimates, losing 2% of supply lifts the price about 10%.</li>
+      <li><strong>Stocks</strong> are the cushion. Low stocks push the price for oil now above the price for later; full tanks do the reverse.</li>
+      <li>The US counts its stocks every week. The report normally comes out on <strong>Wednesday at 10:30 New York time</strong>.</li>
+      <li><strong>Real-world episode:</strong> on 14 September 2019 an attack in Saudi Arabia cut about 5% of world supply. Brent jumped 14.6% on the next trading day and gave it all back in just over two weeks.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: a steep demand line and a steep supply line cross. When supply shifts left by a small 2 percent, the crossing point climbs a long way, 10 percent. Right: two storage tanks. A nearly empty tank goes with a price for oil today above the price for later, and a full tank with a price for today below the price for later.">
+      <text class="tlp-text" x="20" y="24" font-size="14" font-weight="700">A small shortage moves the price a lot</text>
+      <line class="tlp-line" x1="40" y1="40" x2="40" y2="232"/>
+      <line class="tlp-line" x1="40" y1="232" x2="280" y2="232"/>
+      <line class="tlp-line blue thick" x1="120" y1="56" x2="190" y2="224"/>
+      <line class="tlp-line green thick" x1="196" y1="56" x2="140" y2="224"/>
+      <line class="tlp-line red thick" x1="160" y1="56" x2="104" y2="224" stroke-dasharray="7 5"/>
+      <circle class="tlp-green" cx="161" cy="156" r="6"/>
+      <circle class="tlp-red" cx="140" cy="106" r="6"/>
+      <line class="tlp-line" x1="40" y1="156" x2="161" y2="156" stroke-dasharray="3 4"/>
+      <line class="tlp-line" x1="40" y1="106" x2="140" y2="106" stroke-dasharray="3 4"/>
+      <text class="tlp-red" x="50" y="137" font-size="13" font-weight="700">+10%</text>
+      <text class="tlp-green" x="202" y="70" font-size="13" font-weight="700">supply</text>
+      <text class="tlp-blue" x="194" y="216" font-size="13" font-weight="700">demand</text>
+      <text class="tlp-red" x="202" y="96" font-size="12">2% goes missing</text>
+      <text class="tlp-text3" x="160" y="250" text-anchor="middle" font-size="12">barrels a day →</text>
+      <text class="tlp-text3" x="30" y="140" text-anchor="middle" font-size="12" transform="rotate(-90 30 140)">price →</text>
+      <text class="tlp-text" x="330" y="24" font-size="14" font-weight="700">Storage is the cushion</text>
+      <rect class="tlp-box" x="335" y="46" width="70" height="84" rx="6"/>
+      <rect class="tlp-red" x="339" y="116" width="62" height="10"/>
+      <text class="tlp-red" x="418" y="72" font-size="13" font-weight="700">tanks low</text>
+      <text class="tlp-text2" x="418" y="92" font-size="12">oil now costs more</text>
+      <text class="tlp-text2" x="418" y="109" font-size="12">than oil for later</text>
+      <rect class="tlp-box" x="335" y="148" width="70" height="84" rx="6"/>
+      <rect class="tlp-blue" x="339" y="158" width="62" height="70"/>
+      <text class="tlp-blue" x="418" y="174" font-size="13" font-weight="700">tanks full</text>
+      <text class="tlp-text2" x="418" y="194" font-size="12">oil now costs less</text>
+      <text class="tlp-text2" x="418" y="211" font-size="12">than oil for later</text>
+    </svg>
+    <figcaption>Drivers and wells cannot adjust in a week, so the price does the work. The lines are a sketch; the 2% and 10% are worked out in Section 03.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and an economist talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">Why does oil jump ten percent on news about one or two percent of supply?</p>
+      <p data-who="Economist">Because hardly anyone can react quickly. You still drive to work next week. And a new well takes months.</p>
+      <p data-who="Trader">So the price has to do all the work.</p>
+      <p data-who="Economist">Yes. It rises until enough people, somewhere, use a little less. One study puts it like this: lose two percent of the oil, and the price climbs roughly ten percent.</p>
+      <p data-who="Trader">Is there no cushion?</p>
+      <p data-who="Economist">There are two. Oil already in tanks, and wells kept idle on purpose, mostly in the Gulf. When both are thin, every headline hurts.</p>
+      <p data-who="Trader">How do I know how full the tanks are?</p>
+      <p data-who="Economist">For America, a government report every Wednesday morning. For the rest of the world, mostly estimates.</p>
+      <p data-who="Trader">Give me a real case.</p>
+      <p data-who="Economist">September 2019. Drones and missiles hit a huge plant at Abqaiq in Saudi Arabia and about five percent of world supply stopped overnight. Brent rose nearly fifteen percent on the Monday.</p>
+      <p data-who="Trader">And then?</p>
+      <p data-who="Economist">The Saudis said the oil would be back by the end of the month, and it all faded in just over two weeks. In 2026 ships could not leave the Gulf, that lasted for months, and the price nearly doubled.</p>
+      <p data-who="Trader">So the one-line version?</p>
+      <p data-who="Economist">Ask how much oil is missing, for how long, and what can replace it. The answer to the second question usually matters most.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Oil feeds into petrol prices, inflation, interest rates and several currencies. It also moves violently: Brent spot
+    traded at $71 at the end of February 2026, $138 in early April and $69 at the start of July. This lesson explains
+    why a market this large can move that much, and what to look at before you believe a headline.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>Musical chairs, with petrol</h3>
+    <p>
+      One hundred people need one hundred seats on the last train home. Two seats break. Nobody wants to walk, so
+      the ticket price climbs until two people give up. It may have to climb a long way, because everyone badly
+      wants to get home.
+    </p>
+    <p style="margin-bottom:0">
+      Now suppose the station keeps ten folding chairs in a cupboard. Two seats break, two chairs come out, and the
+      price hardly moves. In oil, the folding chairs are <strong>stocks</strong> (oil in tanks) and <strong>spare
+      capacity</strong> (wells that can be switched on). The trouble starts when the cupboard is empty, or locked.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>Two prices, a few big producers, everyone buying</h2>
+  <p>
+    Crude oil is not one product. Grades differ in thickness and sulphur, and barrels in different places
+    are worth different amounts. So the market uses reference prices, called <strong>benchmarks</strong>.
+  </p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Brent</td><td>Named after a North Sea field. It is loaded on ships, so it can go anywhere. ICE, the exchange that lists its futures, says it helps price, directly or indirectly, around three-quarters of the world's traded oil. As North Sea output shrank, a US grade shipped from the Gulf coast (WTI Midland) was added to the basket in 2023.</td></tr>
+      <tr><td>WTI</td><td>West Texas Intermediate. Its futures are delivered by pipeline and tank at Cushing, Oklahoma, far from the sea. If Cushing fills up or runs dry, WTI feels it first.</td></tr>
+    </table>
+  </div>
+  <p>
+    The gap between them, the <strong>Brent–WTI spread</strong>, tells you where the problem is. It averaged about $4 a
+    barrel in 2025. On 7 April 2026, with the Gulf blocked and American oil safe at home, Brent spot was $138.21 and WTI
+    $114.58, a gap of $23.63.
+  </p>
+  <p>
+    <strong>Who pumps it.</strong> The United States is the largest producer: a record 13.7 million barrels a day of
+    crude in 2025, nearly 50% more than either Russia or Saudi Arabia. US output comes from many private companies, each
+    deciding for itself. <strong>OPEC</strong>, founded in 1960, is a group of exporting countries led by Saudi Arabia.
+    <strong>OPEC+</strong> adds others, above all Russia, and tries to steer the price by agreeing how much to produce.
+    The countries now bound by its agreements pumped about 42% of the world's crude in 2025, on the EIA's December 2026 figures. That
+    leaves out Iran, Libya and Venezuela, which are in OPEC but outside the agreements. With those three it was about 49%.
+  </p>
+  <p>
+    That grip has loosened. The United Arab Emirates left OPEC and OPEC+ on 1 May 2026. On 1 November seven core
+    members agreed to hold December targets unchanged. The full group met on 29 November and set its next meeting for
+    6 June 2027. Targets matter less while the Gulf cannot ship freely: actual output has been far below them.
+  </p>
+  <p>
+    <strong>Who burns it.</strong> The world used about 105 million barrels a day of oil and other liquid fuels in 2025.
+    In the United States about two-thirds goes into transport: cars, lorries, ships and planes. That is why demand
+    barely moves from one week to the next.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Why a small shortage moves the price a lot</h2>
+  <p>
+    <strong>Elasticity</strong> means how much a quantity responds to its price. If the price rises 10% and people buy 1% less,
+    the elasticity of demand is 0.1. (Economists write it with a minus sign; we use the size.) A small number is
+    called <strong>inelastic</strong>: people and wells hardly respond.
+  </p>
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">From missing barrels to a price move, one piece at a time</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{s} = 2\% \]</div>
+      <p>Start with the shortage: 2% of world supply, about 2.1 million barrels a day, stops.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ s = \color{#fbbf24}{\varepsilon_d \times \Delta P} \;+\; \dots \]</div>
+      <p>A higher price closes part of the gap because buyers use less. With a demand elasticity of 0.12, each 10% on the price saves 1.2%.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ s = \varepsilon_d \times \Delta P + \color{#fbbf24}{\varepsilon_s \times \Delta P} \]</div>
+      <p>The rest comes from other producers, who pump more. With a supply elasticity of 0.08, each 10% brings 0.8%.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{\Delta P = \frac{s}{\varepsilon_d + \varepsilon_s}} \]</div>
+      <p>Solve for the price: \(2\% \div (0.12 + 0.08) = 10\%\). The smaller the two elasticities, the bigger the jump.</p>
+    </div>
+  </div>
+
+  <p>With the oil that comes out of storage taken off the shortage first, the rule becomes:</p>
+  <div class="tl-math">\[ \Delta P \approx \frac{s \, (1 - k)}{\varepsilon_d + \varepsilon_s} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c4"><code>ΔP</code><span>percentage change in the price</span></div>
+    <div class="tl-eq-chip c1"><code>s</code><span>the shortage, as a % of world supply</span></div>
+    <div class="tl-eq-chip c2"><code>k</code><span>share of the gap covered from storage, 0 to 1</span></div>
+    <div class="tl-eq-chip c3"><code>εd, εs</code><span>short-run elasticities of demand and supply (both as positive sizes)</span></div>
+  </div>
+  <p>
+    The 0.12 and 0.08 are the short-run world estimates of the economists Christiane Baumeister and James Hamilton (2024). Others
+    differ. An earlier study by Caldara, Cavallo and Iacoviello found 0.03 to 0.08 for demand and 0.05 to 0.08 for supply, which
+    makes the price even jumpier. The exact number is uncertain. That it is small is not much disputed.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>If sweets get dearer, you buy fewer sweets. If water gets dearer, you still drink. Oil is more like water. So when there is not quite enough, the price has to shout very loudly before anyone puts their cup down.</p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative start price)</div>
+    <h3>Oil is at $80 and 2% of supply disappears</h3>
+    <div class="tl-symbols">
+      <table>
+        <tr><td>Nothing from storage</td><td>\(2\% \div 0.20 = 10\%\). The price goes from $80 to <strong>$88</strong>.</td></tr>
+        <tr><td>Less flexible world</td><td>If the two elasticities add to only 0.10: \(2\% \div 0.10 = 20\%\), so <strong>$96</strong>.</td></tr>
+        <tr><td>Tanks cover half</td><td>\(2\% \times 0.5 \div 0.20 = 5\%\), so <strong>$84</strong>.</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">
+      <strong>Why producers like to cut together.</strong> Suppose a group pumps 42 of every 100 barrels in the world. To take 2 away, it must cut its own
+      output by nearly 5%. It then sells 95 barrels at $88 for $8,360, against 100 at $80 for $8,000. Pump less, earn more, as long as
+      nobody cheats. Producers outside the group gain more, because they cut nothing. That is the logic of OPEC+, and also its weakness.
+    </p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Take oil away, then open the tanks</h3>
+    <div class="tl-predict" data-answer="25" data-tol="1" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> The two elasticities add up to 0.20. Supply falls by 5% and nothing comes out of storage. By how much does the rule say the price rises? Lock in a guess, then set the first slider to 5%.</div>
+      <div class="tl-predict-reveal"><p><strong>25%.</strong> \(5\% \div 0.20 = 25\%\), which takes $80 to $100. Now let storage cover 60% of the gap: the rise drops to 10%.</p></div>
+    </div>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Price rise against the size of the shortage</div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of the price rise in percent against the share of world supply lost, from zero to twelve percent. A dashed line shows the rise with nothing from storage, and a solid line the rise after storage covers part of the gap. A marker shows the chosen shortage.">
+      <line x1="70" y1="20" x2="70" y2="256" style="stroke:var(--border)"/>
+      <line x1="70" y1="256" x2="620" y2="256" style="stroke:var(--text3)"/>
+      <g id="oi-grid" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)"></g>
+      <g font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)" text-anchor="middle">
+        <text x="70" y="272">0%</text><text x="207.5" y="272">3%</text><text x="345" y="272">6%</text><text x="482.5" y="272">9%</text><text x="620" y="272">12%</text>
+        <text x="345" y="292" font-size="11">share of world supply lost</text>
+      </g>
+      <text x="20" y="138" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace" transform="rotate(-90 20 138)">price rise</text>
+      <path id="oi-raw" d="" style="stroke:var(--red);stroke-width:2;fill:none;stroke-dasharray:6,5"/>
+      <path id="oi-net" d="" style="stroke:var(--blue);stroke-width:3;fill:none"/>
+      <line id="oi-cur" x1="70" y1="20" x2="70" y2="256" style="stroke:var(--text2);stroke-dasharray:3,3"/>
+      <circle id="oi-dot" cx="70" cy="256" r="6" fill="var(--amber)"/>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>World supply lost</span><span class="tl-live" id="oi-s-val">2.0%</span></div>
+        <input type="range" id="oi-s" min="0" max="12" step="0.5" value="2">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Demand and supply elasticity added together</span><span class="tl-live" id="oi-e-val">0.20</span></div>
+        <input type="range" id="oi-e" min="0.08" max="0.5" step="0.01" value="0.2">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Share of the gap covered from storage</span><span class="tl-live" id="oi-k-val">0%</span></div>
+        <input type="range" id="oi-k" min="0" max="100" step="10" value="0">
+      </div>
+    </div>
+    <div class="tl-readout">Price rise <b id="oi-dp">10.0%</b> · from $80 to <b id="oi-p">$88.00</b> · barrels missing <b id="oi-b">2.1 million a day</b></div>
+    <div class="tl-hint">Uses 105 million barrels a day, about what the world used in 2025. A straight-line rule of thumb: it is rough for big shortages, and it assumes everyone expects the shortage to last.</div>
+    <div class="tl-chart-caption">
+      Dashed red: nothing from storage. Blue: after storage. The slope is one divided by the elasticity, so at 0.20
+      each 1% lost adds 5% to the price, and at 0.10 it adds 10%.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var sE = document.getElementById('oi-s');
+    if (!sE) return;
+    var eE = document.getElementById('oi-e'), kE = document.getElementById('oi-k');
+    var $ = function(id){ return document.getElementById(id); };
+    var X0 = 70, X1 = 620, Y0 = 256, YT = 24;
+    function update(){
+      var s = +sE.value, e = +eE.value, k = +kE.value / 100;
+      var raw = s / e, net = raw * (1 - k);
+      var tops = [20, 40, 80, 160], top = 160;
+      for (var i = 0; i < tops.length; i++){ if (12 / e <= tops[i] + 1e-9){ top = tops[i]; break; } }
+      function x(v){ return X0 + (X1 - X0) * v / 12; }
+      function y(v){ return Y0 - (Y0 - YT) * v / top; }
+      var g = '';
+      for (var t = 0; t <= 4; t++){
+        var v = top * t / 4;
+        g += '<line x1="70" y1="' + y(v).toFixed(1) + '" x2="620" y2="' + y(v).toFixed(1) + '" style="stroke:var(--border);stroke-dasharray:2,4"/><text x="64" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + v + '%</text>';
+      }
+      $('oi-grid').innerHTML = g;
+      $('oi-raw').setAttribute('d', 'M' + x(0) + ',' + y(0) + ' L' + x(12) + ',' + y(12 / e).toFixed(1));
+      $('oi-net').setAttribute('d', 'M' + x(0) + ',' + y(0) + ' L' + x(12) + ',' + y(12 / e * (1 - k)).toFixed(1));
+      $('oi-cur').setAttribute('x1', x(s).toFixed(1)); $('oi-cur').setAttribute('x2', x(s).toFixed(1));
+      $('oi-dot').setAttribute('cx', x(s).toFixed(1)); $('oi-dot').setAttribute('cy', y(net).toFixed(1));
+      $('oi-s-val').textContent = s.toFixed(1) + '%'; $('oi-e-val').textContent = e.toFixed(2); $('oi-k-val').textContent = Math.round(k * 100) + '%';
+      $('oi-dp').textContent = net.toFixed(1) + '%';
+      $('oi-p').textContent = '$' + (80 * (1 + net / 100)).toFixed(2);
+      $('oi-b').textContent = (105 * s / 100).toFixed(1) + ' million a day';
+    }
+    [sE, eE, kE].forEach(function(el){ el.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
+  <h3>Does the rule survive 2026?</h3>
+  <p>
+    The EIA estimates that world output of oil and liquid fuels averaged 108.6 million barrels a day in the last quarter
+    of 2025 and 96.6 million in the second quarter of 2026, a fall of 11.1%. The rule at 0.20 says \(11.1 \div 0.20 = 56\%\).
+    Average Brent spot rose from $63.65 to $102.63, or 61%. Do not read too much into the match. Stocks were drawn down,
+    which should have softened the rise, and Chinese and Middle Eastern demand fell for its own reasons.
+  </p>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculations, less help each round</div>
+    <p>Price rise \(= s \times (1 - k) \div (\varepsilon_d + \varepsilon_s)\).</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>1.5% of supply is lost, the elasticities add to 0.15 and storage gives nothing. \(1.5 \div 0.15 =\) <span class="tl-blank" data-answer="10" data-tol="0.1" data-unit="%"></span>. From $70, that is $77.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>3% is lost and storage covers one third, so the net gap is <span class="tl-blank" data-answer="2" data-tol="0.05" data-unit="%"></span>. With elasticities adding to 0.25 the price rises <span class="tl-blank" data-answer="8" data-tol="0.1" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>Supply rises 1% and the elasticities add to 0.20. The price falls by <span class="tl-blank" data-answer="5" data-tol="0.1" data-unit="%"></span>. From $90 it goes to $<span class="tl-blank" data-answer="85.5" data-tol="0.1"></span>.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>Stocks: the cushion, the report and the curve</h2>
+  <p>
+    <strong>Spare capacity</strong> is the first cushion. The EIA counts wells that can be switched on within 30 days
+    and kept running for 90. OPEC had about 3.4 million barrels a day of it on average in 2025, nearly all in the Middle East.
+    From the second quarter of 2026 the EIA has put it at almost zero, and it expects that to last into early 2027. Most of those wells
+    sit behind the Strait of Hormuz.
+  </p>
+  <p>
+    <strong>Stocks</strong> are the second. If output beats use, tanks fill; if not, they empty. The
+    EIA's <strong>Weekly Petroleum Status Report</strong> is the best-known count. In December 2026 the standard release
+    is <strong>Wednesday at 10:30 New York time</strong> (15:30 in London for most of the year). After some Monday
+    holidays it moves to Thursday at noon. It covers the week that ended the previous Friday. Four lines get read first:
+  </p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Commercial crude</td><td>Crude in US tanks, leaving out the government's emergency reserve: 423.3 million barrels on 18 December 2026, up 0.8 million on the week.</td></tr>
+      <tr><td>Cushing</td><td>The tanks behind the WTI contract: 25.5 million barrels.</td></tr>
+      <tr><td>Petrol and distillate</td><td>Fuel already refined. Distillate is mostly diesel and heating oil.</td></tr>
+      <tr><td>Refinery use, imports, exports</td><td>Why the crude number moved. A fall caused by one busy export week says little about demand.</td></tr>
+    </table>
+  </div>
+  <p>
+    As with any release, the surprise matters more than the number. A fall of 3 million barrels is bad news for the
+    price if traders expected a fall of 6 million.
+  </p>
+
+  <h3>How stocks bend the curve</h3>
+  <p>
+    A futures curve shows today's price for oil delivered in each future month. When tanks are low, buyers pay extra
+    for oil <em>now</em>, so near months cost more than later ones. That is <strong>backwardation</strong>. When tanks are filling,
+    today's oil is sold cheaply enough for someone to store it and sell it later, so later months cost more. That is
+    <strong>contango</strong>. <a href="futures-curve-roll.html">The Futures Curve: Contango, Backwardation &amp; the
+    Roll</a> shows why the storage bill sets the limit on one side and not the other. For oil, read the front of the curve as
+    a gauge of how urgently barrels are wanted.
+  </p>
+
+  <h3>The crack spread, in one paragraph</h3>
+  <p>
+    Nobody burns crude. A refinery "cracks" it into fuels, and the <strong>crack spread</strong> is the value of the fuels minus the
+    cost of the crude. The common 3-2-1 version turns 3 barrels of crude into 2 of petrol and 1 of diesel. Take crude at $80 a
+    barrel, petrol at $2.40 a gallon and diesel at $2.70 (illustrative), with 42 gallons to a barrel. The two barrels of petrol
+    are worth $201.60 and the diesel $113.40, so $315 in all. The crude cost $240. That leaves $75 over 3 barrels, or $25 a barrel. A wide crack means fuel, not
+    crude, is what is short. In November 2026 high diesel margins had US refineries running at 96%, a record for that month.
+  </p>
+
+  <div class="tl-solid red">
+    <strong>The trap: treating US stocks as world stocks.</strong> From 27 February to 17 April 2026 US commercial crude
+    <em>rose</em> by about 26 million barrels while Gulf producers were shutting wells. The report counts American tanks, not
+    the shortage in Asia.
+  </div>
+
+  <!-- WB:oilshock:START -->
+  <div class="wb" id="wb-oilshock" data-title="Small shortage, big move: two oil shocks">
+    <script type="application/json">{"w":600,"h":730,"intro":"Lose two barrels in a hundred and the price can jump by a tenth. Watch why, and what decides whether the jump lasts. Press play, or step through.","steps":[{"cap":"The world burns about 105 million barrels a day. Next week people still have to travel, whatever oil costs. So buyers hardly react.","do":[{"icon":"ho","name":"house","x":20,"y":14,"s":0.75,"tone":"blue","label":"still drives"},{"box":"d","x":130,"y":24,"w":210,"h":62,"text":"price up, buyers use","tone":"blue","sub":"+10% → 1.2% less","size":20}]},{"cap":"Producers cannot hurry either. New wells take months. Between them, a 10% rise closes a gap of only 2%.","do":[{"icon":"fa","name":"factory","x":20,"y":116,"s":0.75,"tone":"green","label":"slow to add"},{"box":"s","x":130,"y":126,"w":210,"h":62,"text":"price up, wells add","tone":"green","sub":"+10% → 0.8% more","size":20}]},{"cap":"Turn that round. If 2% of supply goes missing, the price has to rise about 10%: from $80 to $88. Lose 5% and it is 25%.","do":[{"chart":"r","x":360,"y":14,"w":220,"h":190,"title":"Price rise","xd":[0,6],"yd":[0,32],"yt":[[10,"10%"],[25,"25%"]],"xt":[[2,"2% lost"],[5,"5%"]],"pl":44,"pr":14},{"series":"rs","chart":"r","pts":[[0,0],[6,30]],"tone":"amber","ms":1100},{"dot":"r1","chart":"r","at":[2,10],"text":"","tone":"red"},{"dot":"r2","chart":"r","at":[5,25],"text":"","tone":"red"}]},{"cap":"Two things can soften the blow: oil already in tanks, and spare wells that can be switched on. That is the cushion.","do":[{"icon":"ba","name":"barrel","x":60,"y":226,"s":0.75,"tone":"purple","label":"oil in tanks"},{"box":"c","x":200,"y":236,"w":370,"h":62,"text":"the cushion","tone":"purple","sub":"stocks + spare wells","size":20}]},{"cap":"September 2019. An attack at Abqaiq in Saudi Arabia stops 5.7 million barrels a day, about 5% of world supply. Brent jumps from $60.22 to $69.02 in one trading day.","do":[{"chart":"a","x":20,"y":340,"w":275,"h":220,"title":"2019: Brent futures, $","xd":[0,13],"yd":[54,72],"yt":[[60.22,"60"],[69.02,"69"]],"xt":[[1.4,"13 Sep"],[11.6,"1 Oct"]],"pl":38,"pr":12},{"series":"a1","chart":"a","pts":[[0,60.22],[1,69.02]],"tone":"red","ms":700}]},{"cap":"But Saudi stocks keep exports moving, and repairs take weeks. By 1 October Brent is $58.89, lower than before the attack.","do":[{"series":"a2","chart":"a","pts":[[1,69.02],[2,64.55],[3,63.6],[4,64.4],[5,64.28],[6,64.77],[7,63.1],[8,62.39],[9,62.74],[10,61.91],[11,60.78],[12,58.89]],"tone":"green","ms":1500}]},{"cap":"February 2026. War closes the Strait of Hormuz, the way out of the Gulf. This time the spare wells are stuck behind it. Brent goes from $71 to $138 in under six weeks.","do":[{"chart":"b","x":305,"y":340,"w":275,"h":220,"title":"2026: Brent spot, $","xd":[0,26],"yd":[54,150],"yt":[[71.32,"71"],[138.21,"138"]],"xt":[[3,"27 Feb"],[23,"7 Apr"]],"pl":42,"pr":12},{"series":"b1","chart":"b","pts":[[0,71.32],[1,77.24],[5,95.74],[9,102.38],[13,118.09],[16,103.79],[20,121.47],[22,126.69],[26,138.21]],"tone":"red","ms":1600}]},{"cap":"Same kind of news, opposite endings. The difference was not only how much oil was lost. It was for how long, and whether anything could replace it.","do":[{"note":"q","x":300,"y":600,"text":"how much?   for how long?   replaced by what?","size":22,"anchor":"middle","tone":"amber"}]},{"cap":"Nobody knew the dates in advance. That is why a sudden oil move is a reason to stay small, whichever way you lean.","do":[{"box":"en","x":40,"y":640,"w":520,"h":62,"text":"how long matters as much as how much","tone":"purple","size":21}]}]}</script>
+  </div>
+  <!-- WB:oilshock:END -->
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>It actually happened: Abqaiq, 14 September 2019</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>Five percent of the world's oil, gone overnight and back within weeks</h3>
+    <p>
+      Early on Saturday 14 September 2019 an attack damaged the Khurais oil field and the Abqaiq plant in eastern Saudi
+      Arabia. Abqaiq, which prepares crude for export, is the largest plant of its kind in the world. About 5.7
+      million barrels a day stopped: over half of Saudi output and about 5% of world supply.
+    </p>
+    <p>
+      Brent futures had closed at $60.22 on Friday. On Monday 16 September they closed at $69.02, up 14.6%. The EIA called it the
+      largest one-day price rise in the past decade.
+    </p>
+    <p>
+      The next day Saudi Aramco said Abqaiq was already processing 2 million barrels a day and that full output would be back by the end
+      of September. Saudi exports kept flowing from stocks. Brent closed at $64.55 that evening. On 1 October it closed at $58.89, lower
+      than before the attack.
+    </p>
+    <p style="margin-bottom:0">
+      Try the rule. A lasting 5% loss at 0.20 would mean a rise of 25%. The market moved only 14.6% because it expected much of the oil back
+      soon. When the oil did return, the rest of the rise went too.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>14 Sep 2019</b>Attack stops 5.7 million barrels a day</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson: nobody can adjust</b>Brent up 14.6% on the first trading day</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>The cushion</b>Saudi stocks keep exports moving; repairs are quick</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>By 1 October Brent is below its pre-attack price</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>The missing word is "until"</h3>
+    <p style="margin-bottom:0">
+      The rule asks how much oil is lost. The market also asks until when. Two weeks of lost supply can be covered from
+      tanks. Six months cannot. Nobody knows the date at the time, so the price jumps about with every rumour of a repair or a ceasefire.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>How practitioners use this: inflation and currencies</h2>
+  <p>
+    <strong>Inflation.</strong> Dearer oil lifts petrol prices within weeks, and so the headline inflation figure. The bond market's
+    average inflation guess, the <a href="real-yields-term-premium.html">breakeven</a>, often moves the same way on the same days. But
+    over ten years one oil shock is a small part of the total. From 27 February to 7 April 2026 the Brent spot price rose 94%, and Brent
+    futures, the price on most screens, about 51%. The 10-year breakeven only went from 2.25% to 2.37%. On 22 December Brent spot was still $93 and the breakeven was 2.16%, lower than
+    before the war.
+  </p>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict null" data-evidence="oil-to-breakevens" data-evidence-date="2026-09-17">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>oil-to-breakevens (NULL): does a quiet breakeven catch up with oil later?</strong> No lag: a 20-day oil move of ±10% is followed by no excess breakeven change at 5, 10 or 20 sessions (CIs ±2-3bp around zero). Only 43% of oil shocks see breakevens move 5bp the same way within 20 sessions. Cross-correlation of the two 20-day changes is 0.37 at lag 0 and 0.09 at lag 20. If breakevens did not move with oil, the bond market has already made its call.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <p>
+    <strong>Petrocurrencies.</strong> Canada and Norway export oil, so a higher price should support the Canadian dollar and
+    the Norwegian krone. It does not work like a switch. Over the same weeks of 2026 the Canadian dollar <em>fell</em> 2.0%
+    and the krone 1.3% against the US dollar, because investors rushed into dollars. The euro, whose members import oil, fell 2.1%. So the oil
+    effect, if it was there, showed only in the krone doing a little better than the euro. <a href="balance-of-payments-terms-of-trade.html">The Balance of
+    Payments &amp; Terms of Trade</a> shows the same thing in the oil collapse of 2014 and 2015.
+  </p>
+  <p>
+    <strong>Where things stand in late December 2026.</strong> Brent spot was $93.05 on 22 December. The EIA estimates that 3.2
+    million barrels a day of Gulf output was shut in during November. That is far below the 10.9 million of May, but up from 1.8 million in October. It also says
+    that world stocks are rising again by more than 1 million barrels a day. It forecasts an average Brent price of $85 in 2027. Forecasts of this kind
+    have been revised a lot this year: in July it expected $65.
+  </p>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario (illustrative)</div>
+    <h3>Stocks fall by 5 million barrels, and oil drops</h3>
+    <p style="margin-bottom:0">
+      It is Wednesday, 10:30 in New York. Crude stocks are down 5 million barrels, twice what was expected. Oil jumps, then ends the
+      day lower. Look below the headline: exports were unusually high, petrol stocks rose 6 million, and refineries slowed down. Drivers
+      used less, and some crude simply moved onto ships. The first number was not the story.
+    </p>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where oil stories go wrong</h3>
+    <p><strong>Comparing a loss with last week's price instead of with the cushion.</strong> The same 2% matters more when tanks and spare capacity are low.</p>
+    <p><strong>Trading the first number in the stock report.</strong> Read products, exports and refinery use before deciding.</p>
+    <p><strong>Mixing up spot and futures prices.</strong> In a squeeze a barrel for loading now can cost far more than the futures price on the screen. The 2026 prices in this lesson are spot; the 2019 ones are futures.</p>
+    <p style="margin-bottom:0"><strong>Trusting announced targets.</strong> OPEC+ publishes what members have agreed. What they pump is another matter.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2026-02-28">
+    <div class="tl-drill-label">Scenario drill · 28 February 2026</div>
+    <h3>The Strait of Hormuz is threatened. Is this Abqaiq again?</h3>
+    <p>It is Saturday 28 February 2026. The United States and Israel have struck Iran, and Iran is warning ships not to use the Strait of Hormuz. About 20 million barrels a day passed through it in 2024, equal to about 20% of world consumption. Brent was $71.32 on Friday. In September 2019 the price jumped after the Abqaiq attack and gave it all back in just over two weeks. A friend plans to sell oil into any jump on Monday. What do you tell them?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Agree. Supply shocks fade; Abqaiq proves it.<div class="tl-drill-why">One example proves nothing. Abqaiq faded because the oil came back in weeks. Nobody knows that here.</div></li>
+      <li data-verdict="good">Ask three things first: how many barrels, for how long, and what can replace them?<div class="tl-drill-why">Pipelines around the strait had spare room for only about 2.6 million more barrels a day, and nearly all the world's spare capacity sits behind it. The cushion that worked in 2019 is trapped.</div></li>
+      <li data-verdict="ok">Wait for Wednesday's US stock report before deciding.<div class="tl-drill-why">Patience is sensible, but that report counts barrels in American tanks a week late. It will say little about the Gulf.</div></li>
+      <li data-verdict="bad">Buy as much oil as the account allows. A fifth of the world's oil is at stake.<div class="tl-drill-why">You may be right about the direction and still be wiped out. The strait could reopen on any day, and the price would gap down.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> Tanker traffic collapsed. Brent spot was $77.24 on Monday 2 March and $138.21 on 7 April. Gulf producers had to shut wells because they had nowhere to send the oil. The US Energy Information Administration (EIA) put the crude shut in at 7.5 million barrels a day in March and 10.9 million at the peak in May. Selling the first jump would have lost heavily. Buying was not safe either: after a US and Iranian agreement on 18 June, Brent was back at $68.53 on 2 July, below where it began. That agreement did not hold, and Brent spot reached $135.51 on 2 October (futures closed near $102 that day).</p><p class="tl-drill-sources">Sources: EIA, <a href="https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf">Short-Term Energy Outlook, December 2026</a>; EIA press releases of <a href="https://www.eia.gov/pressroom/releases/press586.php">7 April</a> and <a href="https://www.eia.gov/pressroom/releases/press590.php">7 July 2026</a>; EIA, <a href="https://www.eia.gov/todayinenergy/detail.php?id=65504">Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint</a>, June 2025; Brent spot price, FRED series DCOILBRENTEU; Brent futures closes, Yahoo Finance.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Small shortage, big move.</strong> Price rise ≈ shortage ÷ (demand elasticity + supply elasticity). At 0.20, losing 2% adds about 10%.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Stocks and spare capacity are the cushion.</strong> When both are thin, or trapped, the same news moves the price more.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Stocks shape the curve.</strong> Low tanks go with backwardation, full tanks with contango.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>How long matters as much as how much.</strong> Abqaiq faded in just over two weeks in 2019. The Gulf in 2026 did not.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The weekly report is about America.</strong> US stocks rose in March and April 2026 during a world shortage.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Oil is not a switch for inflation bets or for the Canadian dollar.</strong> Brent spot rose 94% in under six weeks of 2026; the 10-year breakeven rose 0.12 points and the Canadian dollar fell.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 08</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. World supply falls 3%, nothing comes from storage, and the elasticities add to 0.20. What does the rule say?</summary>
+    <div class="tl-answer">\(3\% \div 0.20 = 15\%\). From $80 that is $92.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. Why are oil supply and demand so slow to respond in the short run?</summary>
+    <div class="tl-answer">People still have to travel and goods still have to move, and it takes time to buy a different car. On the other side, new wells take months. Only spare capacity and stocks respond quickly.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. Brent rises $15 and WTI rises $4 on the same day. Where is the problem likely to be?</summary>
+    <div class="tl-answer">Outside the United States, in oil that moves by sea. American crude cannot replace it at once, because export capacity is limited and the voyage takes weeks. So the gap between the two prices opens up.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. The front month costs $6 more than the contract for delivery a year later. What does that suggest about stocks?</summary>
+    <div class="tl-answer">Backwardation: buyers pay extra for oil now, which usually goes with low or falling stocks. It is not a forecast that the price will drop by $6.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. Oil jumps 12% on news of a pipeline explosion. Which question do you ask first?</summary>
+    <div class="tl-answer">How long until it is repaired, and can stocks cover the gap until then? If yes, the jump may fade, as in September 2019. If nobody knows, neither side of the trade is safe.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>US Energy Information Administration, <em><a href="https://www.eia.gov/outlooks/steo/">Short-Term Energy Outlook</a></em>, monthly: output, stocks, spare capacity and forecasts. The December 2026 issue is used here.</li>
+    <li>US Energy Information Administration, <em><a href="https://www.eia.gov/petroleum/supply/weekly/schedule.php">Weekly Petroleum Status Report: release schedule</a></em>: check it in holiday weeks.</li>
+    <li>US Energy Information Administration, <em><a href="https://www.eia.gov/todayinenergy/detail.php?id=41413">Saudi Arabia crude oil production outage affects global crude oil and gasoline prices</a></em>, September 2019, and Congressional Research Service, <em><a href="https://www.everycrsreport.com/reports/IN11173.html">Attacks on Saudi Oil Facilities: Effects and Responses</a></em>, 2019.</li>
+    <li>Christiane Baumeister and James D. Hamilton, <em>Uncovering Disaggregated Oil Market Dynamics: A Full-Information Approach to Granular Instrumental Variables</em>, working paper, revised June 2024: the 0.12 and 0.08.</li>
+    <li>Dario Caldara, Michele Cavallo and Matteo Iacoviello, "Oil price elasticities and oil price fluctuations," <em>Journal of Monetary Economics</em> 103, 2019: the smaller estimates.</li>
+    <li>Intercontinental Exchange, <em><a href="https://www.ice.com/insights/energy/what-are-the-differences-between-ice-brent-and-nymex-wti-futures">What are the differences between ICE Brent and NYMEX WTI futures?</a></em> (ICE sells the Brent contract, so read it with that in mind.)</li>
+    <li>Prices and yields: FRED series DCOILBRENTEU, DCOILWTICO, T10YIE, DEXCAUS, DEXNOUS and DEXUSEU.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="futures-curve-roll.html">The Futures Curve: Contango, Backwardation &amp; the Roll</a> <span>· why the curve slopes up or down</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="inflation-cpi-pce-data-releases.html">Inflation, CPI, PCE &amp; Reading Data Releases</a> <span>· where the petrol price shows up</span></li>
+        <li><a href="balance-of-payments-terms-of-trade.html">The Balance of Payments &amp; Terms of Trade</a> <span>· what an oil price does to a country's currency</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> oil is the quickest way for a distant event to reach inflation, interest rates and exchange rates. Knowing the size of the cushion tells you how worried to be.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="gold-what-drives-it.html">← Gold: What Drives the Price</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="balance-of-payments-terms-of-trade.html">The Balance of Payments &amp; Terms of Trade →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

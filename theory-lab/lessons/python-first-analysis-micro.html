@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your First Market Analysis in Python — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Your First Market Analysis in Python — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">15</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer every line of code, the errors measured one by one, and a 5-question self-test?<a href="python-first-analysis.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 1 · Hands-On Analyst</div>
+      <h1 class="sl-h1">Your First Market Analysis in Python: <em>Look, Measure, Shift</em></h1>
+      <p class="sl-lede">From a file of exchange rates to an honest number in about 35 lines, and the five mistakes that make a wrong answer look right.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five boxes in a row: a file of 5,478 rows, a look that finds 217 blanks, 5,260 daily returns, a volatility of 8.88 percent a year, and written notes. Below, the same trading rule tested twice: plus 40.6 percent a year with today's signal on today's return, and minus 1.8 percent a year with the signal shifted by one day.">
+      <rect class="tlp-box" x="10" y="30" width="104" height="58" rx="6"/><text class="tlp-text2" x="62" y="54" text-anchor="middle" font-size="13" font-weight="700">a file</text><text class="tlp-text3" x="62" y="74" text-anchor="middle" font-size="12">5,478 rows</text>
+      <rect class="tlp-box amber" x="129" y="30" width="104" height="58" rx="6"/><text class="tlp-amber" x="181" y="54" text-anchor="middle" font-size="13" font-weight="700">look first</text><text class="tlp-text3" x="181" y="74" text-anchor="middle" font-size="12">217 blanks</text>
+      <rect class="tlp-box blue" x="248" y="30" width="104" height="58" rx="6"/><text class="tlp-blue" x="300" y="54" text-anchor="middle" font-size="13" font-weight="700">returns</text><text class="tlp-text3" x="300" y="74" text-anchor="middle" font-size="12">5,260 days</text>
+      <rect class="tlp-box green" x="367" y="30" width="104" height="58" rx="6"/><text class="tlp-green" x="419" y="54" text-anchor="middle" font-size="13" font-weight="700">one number</text><text class="tlp-text3" x="419" y="74" text-anchor="middle" font-size="12">8.88% a year</text>
+      <rect class="tlp-box" x="486" y="30" width="104" height="58" rx="6"/><text class="tlp-text2" x="538" y="54" text-anchor="middle" font-size="13" font-weight="700">notes</text><text class="tlp-text3" x="538" y="74" text-anchor="middle" font-size="12">what you did</text>
+      <line class="tlp-line" x1="114" y1="59" x2="129" y2="59"/><line class="tlp-line" x1="233" y1="59" x2="248" y2="59"/><line class="tlp-line" x1="352" y1="59" x2="367" y2="59"/><line class="tlp-line" x1="471" y1="59" x2="486" y2="59"/>
+      <text class="tlp-text3" x="300" y="122" text-anchor="middle" font-size="13">The same trading rule, tested twice on the same file</text>
+      <rect class="tlp-box red" x="30" y="138" width="260" height="70" rx="6"/><text class="tlp-red" x="160" y="168" text-anchor="middle" font-size="20" font-weight="700">+40.6% a year</text><text class="tlp-text3" x="160" y="192" text-anchor="middle" font-size="12">today's signal on today's return</text>
+      <rect class="tlp-box green" x="310" y="138" width="260" height="70" rx="6"/><text class="tlp-green" x="440" y="168" text-anchor="middle" font-size="20" font-weight="700">−1.8% a year</text><text class="tlp-text3" x="440" y="192" text-anchor="middle" font-size="12">shifted by one day: the honest one</text>
+    </svg>
+    <figcaption>EUR/USD, January 2005 to December 2025. The analysis is five short steps. The red result comes from one missing word of code.</figcaption>
+  </figure>
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">A notebook: type, run, read</h2>
+      <p class="sl-sub">A page made of cells. You type an instruction, press Shift and Enter, and the answer appears underneath.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">☁️</div><div><h4>Hosted</h4><p>Runs in your browser on somebody else's computer. Google Colab is one example: free to use, with limits. Do not upload anything private.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📓</div><div><h4>Jupyter</h4><p>The free notebook program on your own computer. Your files stay with you.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🐍</div><div><h4>Plain Python</h4><p>Python from python.org plus any editor. Good once the work becomes a routine.</p></div></div>
+      </div>
+      <p class="sl-p">Any of them will do. Download <strong>eurusd.csv</strong> from <a href="../lab.html">the Analyst's Lab</a>: the dollar price of one euro at noon in New York, January 2005 to December 2025.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">Look before you compute</h2>
+      <p class="sl-sub">Four questions for any new file: how big, what kind, what is missing, what is there twice?</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Type this</div>
+        <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--text2);margin:10px 0">import pandas as pd
+import numpy as np
+
+raw = pd.read_csv("eurusd.csv")
+print(raw.head())
+print(raw.shape)                       # rows, columns
+print(raw["eurusd"].isna().sum())      # blank prices
+print(raw["date"].duplicated().sum())  # repeated dates</pre>
+        <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green);margin:10px 0">         date  eurusd
+0  2005-01-03  1.3476
+1  2005-01-04  1.3295
+2  2005-01-05  1.3292
+3  2005-01-06  1.3187
+4  2005-01-07  1.3062
+(5478, 2)
+217
+0</pre>
+      </div>
+      <p class="sl-p">5,478 rows, no repeated dates, and <strong>217 days with no price</strong>: nearly all US holidays. A blank is not a zero.</p>
+      <div class="sl-note">In a spreadsheet: =COUNTBLANK(B2:B5479) and =COUNT(B2:B5479)</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Whose noon is it?</h2>
+      <p class="sl-sub">A date is not a time. Noon in New York is not a fixed hour in London.</p>
+      <div class="sl-row">
+        <div class="sl-box blue">14 July 2025<br>noon in New York<br>17:00 in London</div>
+        <div class="sl-box amber">14 March 2025<br>noon in New York<br>16:00 in London</div>
+      </div>
+      <p class="sl-p">In spring, American clocks change before British ones. Join two files stamped in different places and you can hand one of them hours of news the other had not seen. Write down where and when each price was taken.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Prices to returns to volatility</h2>
+      <p class="sl-sub">Divide each price by the one before. The typical size of the result is the volatility.</p>
+      <div class="sl-quote">volatility a year = standard deviation of daily returns × √252</div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Type this</div>
+        <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--text2);margin:10px 0">fx = pd.read_csv("eurusd.csv", parse_dates=["date"], index_col="date")["eurusd"]
+px = fx.dropna()                       # only days with a price
+logr = np.log(px / px.shift(1))        # ln(today / yesterday)
+print(round(logr.std() * 252 ** 0.5 * 100, 2))</pre>
+        <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green);margin:10px 0">8.88</pre>
+      </div>
+      <div class="sl-row">
+        <div class="sl-box green">2024<br>5.8%</div>
+        <div class="sl-box blue">2005 to 2025<br>8.88%</div>
+        <div class="sl-box red">2008<br>14.25%</div>
+      </div>
+      <div class="sl-note">In a spreadsheet: =LN(B3/B2) copied down, then =STDEV.S(C3:C5262)*SQRT(252)</div>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">One word: shift</h2>
+      <p class="sl-sub">A rule, only to learn testing: hold euros above the 20-day average, bet against them below it. You know today's price only once it has printed, so today's signal can only earn tomorrow's return.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">The mistake</span>
+          <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--text2);margin:10px 0">signal * simple</pre>
+          <p>Today's signal, today's return: <strong>+40.6% a year</strong>. The rule is paid for the jump that caused the signal.</p>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">Honest</span>
+          <pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--text2);margin:10px 0">signal.shift(1) * simple</pre>
+          <p>Yesterday's signal, today's return: <strong>−1.8% a year</strong>, before costs.</p>
+        </div>
+      </div>
+      <p class="sl-p">Using information you would not have had is called <strong>lookahead</strong>. It gives no error message. It gives good news.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Try both choices on a real quarter</h2>
+      <p class="sl-sub">A five-day version of the rule, 1 November 2024 to 31 January 2025, with five blank days.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap"><svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels for EUR/USD from November 2024 to January 2025. The top panel is the price with five holiday gaps, marked according to the rule chosen for blank days. The bottom panel is the running total of a simple rule, which climbs steadily when today's signal is used on today's return and goes nowhere much when it is shifted by one day.">
+      <g font-size="10" font-family="'DM Mono',monospace" style="fill:var(--text3)">
+        <text x="60" y="14">EUR/USD, Nov 2024 to Jan 2025 (Federal Reserve noon rates)</text>
+        <text x="54" y="34" text-anchor="end">1.10</text><text x="54" y="84" text-anchor="end">1.05</text><text x="54" y="134" text-anchor="end">1.00</text>
+        <text x="60" y="174">Running total of the rule, % (no costs)</text>
+        <text x="54" y="194" text-anchor="end">+15</text><text x="54" y="274" text-anchor="end">0</text>
+        <text x="60" y="314">Nov</text><text x="241" y="314">Dec</text><text x="430" y="314">Jan</text>
+      </g>
+      <line x1="60" y1="30" x2="620" y2="30" style="stroke:var(--border);stroke-dasharray:2,4"/><line x1="60" y1="80" x2="620" y2="80" style="stroke:var(--border);stroke-dasharray:2,4"/><line x1="60" y1="130" x2="620" y2="130" style="stroke:var(--border)"/>
+      <line x1="60" y1="190" x2="620" y2="190" style="stroke:var(--border);stroke-dasharray:2,4"/><line x1="60" y1="270" x2="620" y2="270" style="stroke:var(--text3)"/>
+      <path id="pfm-px" d="" style="stroke:var(--blue);stroke-width:2;fill:none"/>
+      <path id="pfm-bad" d="" style="stroke:var(--red);stroke-width:1.6;fill:none"/>
+      <g id="pfm-dots"></g>
+      <path id="pfm-cum" d="" style="stroke:var(--red);stroke-width:2.4;fill:none"/>
+    </svg></div>
+        <div class="sl-sliderhead"><span>Blank days</span></div>
+        <div class="sl-tabs"><button type="button" class="sl-tab active" data-pfm-fill="0" aria-pressed="true">Leave them out</button><button type="button" class="sl-tab" data-pfm-fill="1" aria-pressed="false">Carry the last price</button><button type="button" class="sl-tab" data-pfm-fill="2" aria-pressed="false">Call the return 0</button><button type="button" class="sl-tab" data-pfm-fill="3" aria-pressed="false">Call the price 0</button></div>
+        <div class="sl-sliderhead"><span>Today's signal earns</span></div>
+        <div class="sl-tabs"><button type="button" class="sl-tab active" data-pfm-shift="0" aria-pressed="true">Today's return (the mistake)</button><button type="button" class="sl-tab" data-pfm-shift="1" aria-pressed="false">Tomorrow's return (shift 1)</button></div>
+        <div class="sl-calc-steps">
+          <div>Returns used <b id="pfm-n">60</b> · volatility a year <b id="pfm-vol">8.58%</b></div>
+          <div>Rule: average <b id="pfm-avg">+23.9 basis points a day</b> · right on <b id="pfm-won">68.4% (39 of 57)</b></div>
+        </div>
+        <div class="sl-verdict" id="pfm-msg">Lookahead: the signal already contains the move it is being paid for.</div>
+      </div>
+    </section>
+
+    <!-- WB:firstanalysis-deck:START -->
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">A blank is not a zero, and the word that changes everything</h2>
+      <!-- WB:firstanalysis:START -->
+      <div class="wb" data-title="A blank is not a zero, and the word that changes everything">
+        <script type="application/json">{"w":600,"h":730,"intro":"One file of exchange rates, two quiet mistakes, and what each of them does to the answer. Press play, or step through.","steps":[{"cap":"A file: the price of a euro in dollars at noon in New York, every weekday from 2005 to 2025. That is 5,478 rows.","do":[{"icon":"sc","name":"scroll","x":20,"y":14,"s":0.8,"tone":"blue","label":"eurusd.csv"},{"box":"r","x":130,"y":24,"w":200,"h":66,"text":"rows","tone":"blue","sub":"5,478","size":20}]},{"cap":"Look before you compute. 217 of the rows have no price: nearly all US holidays.","do":[{"box":"b","x":360,"y":24,"w":210,"h":66,"text":"blank","tone":"amber","sub":"217","size":20},{"arrow":["r","b"]}]},{"cap":"Take Christmas 2024. There is a price on the 24th and on the 26th, and nothing on the 25th.","do":[{"chart":"c","x":20,"y":120,"w":560,"h":190,"title":"EUR/USD, December 2024","xd":[0.5,5.5],"yd":[-0.15,1.35],"yt":[[1.04,"1.04"],[0,"0"]],"xt":[[1,"23"],[2,"24"],[3,"25"],[4,"26"],[5,"27"]],"zero":true,"pl":52,"pr":16},{"series":"s1","chart":"c","pts":[[1,1.0409],[2,1.0388]],"tone":"blue","ms":500},{"series":"s2","chart":"c","pts":[[4,1.0423],[5,1.0423]],"tone":"blue","ms":500}]},{"cap":"Fill the gap with a zero and the euro loses 100% on Christmas Day, then rises by infinity. The code still runs to the end. Leave the day out instead.","do":[{"series":"z","chart":"c","pts":[[2,1.0388],[3,0],[4,1.0423]],"tone":"red","ms":1200}]},{"cap":"Divide each price by the one before: that is a return. The typical size is 0.56% a day. Multiply by the square root of 252 trading days: 8.88% a year.","do":[{"box":"d","x":40,"y":336,"w":220,"h":62,"text":"a normal day","tone":"blue","sub":"0.56%","size":20},{"box":"y","x":350,"y":336,"w":220,"h":62,"text":"a year","tone":"green","sub":"8.88%","size":20},{"arrow":["d","y"],"label":"× √252"}]},{"cap":"Now a rule: hold euros above their 20-day average, bet against them below it. Multiply today's signal by today's return and it makes 40.6% a year.","do":[{"chart":"p","x":20,"y":424,"w":560,"h":190,"title":"The same rule, % a year, no costs","xd":[0.4,2.6],"yd":[-17,54],"yt":[[0,"0"]],"xt":[[1,"today's signal, today's return"],[2,"yesterday's signal, today's return"]],"zero":true,"pl":36,"pr":16},{"bars":"b1","chart":"p","data":[[1,40.6,"+40.6","red"]],"bw":80,"ms":1100}]},{"cap":"But the signal uses today's price, and that price already contains today's move. The rule was paid for something it had already seen. This is lookahead.","do":[{"icon":"w","name":"warn","x":30,"y":634,"s":0.6,"tone":"red"},{"note":"la","x":330,"y":668,"text":"lookahead: good news, no error message","size":21,"anchor":"middle","tone":"red"}]},{"cap":"Shift the signal by one day, so yesterday's knowledge earns today's return. The same rule now loses 1.8% a year. One word made the difference.","do":[{"bars":"b2","chart":"p","data":[[2,-1.8,"−1.8","green"]],"bw":80,"ms":900},{"note":"en","x":330,"y":704,"text":"signal.shift(1)","size":21,"anchor":"middle","tone":"green"}]}]}</script>
+      </div>
+      <!-- WB:firstanalysis:END -->
+    </section>
+    <!-- WB:firstanalysis-deck:END -->
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">Five beginner errors, with the damage</h2>
+      <p class="sl-sub">All made on purpose, on the lab's files. None of them stopped the code.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">0</div><div><h4>Blanks as zeros</h4><p>Zero prices break the volatility. Zero returns turn 8.88% into 8.44%: wrong and believable.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">%</div><div><h4>Returns on a rate</h4><p>The US 10-year yield fell from 0.74% to 0.54% on 9 March 2020. That is 20 basis points, not −27%.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">⛓</div><div><h4>The wrong join</h4><p>USD/JPY and US yields: a correlation of 0.39 joined by date, 0.01 pasted by row.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🔮</div><div><h4>Lookahead</h4><p>+40.6% a year instead of −1.8%.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">n</div><div><h4>n against n − 1</h4><p>0.479% instead of 0.553% on four returns. Use STDEV.S.</p></div></div>
+      </div>
+      <!-- DESK:START -->
+      <div class="sl-stamp null" data-evidence="dax-ifo-lookahead" data-evidence-date="2026-10-25"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Lookahead in a published system:</strong> German shares traded on the IFO survey, claimed at 9.4% a year. Trading the next month on a published survey, 2005 to 2026: −5.25% a year.</span></div>
+      <!-- DESK:END -->
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 8 · It actually happened</div>
+      <h2 class="sl-h2">April 2013: the formula that stopped at row 44</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened · Growth in a Time of Debt</div>
+        <p>A famous 2010 paper by Carmen Reinhart and Kenneth Rogoff reported average growth of −0.1% a year when public debt passed 90% of the economy. Graduate student Thomas Herndon could not reproduce it, and the authors sent him the spreadsheet. One average covered rows 30 to 44 instead of 30 to 49, leaving out five countries. With everything corrected, he and two colleagues put growth at <strong>2.2%</strong>.</p>
+      </div>
+      <div class="sl-chain">
+    <div class="sl-chain-link"><b>2010</b>The paper reports −0.1%</div>
+    <div class="sl-chain-arrow">→</div>
+    <div class="sl-chain-link concept"><b>★ This lesson</b>A student repeats the sum</div>
+    <div class="sl-chain-arrow">→</div>
+    <div class="sl-chain-link shock"><b>15 Apr 2013</b>Five rows missing, choices unexplained</div>
+    <div class="sl-chain-arrow">→</div>
+    <div class="sl-chain-link end"><b>Outcome</b>2.2% on the critics' figures</div>
+  </div>
+      <p class="sl-p">The row error was the smaller part: about 0.4 of a point, with a copying error. Most of the gap came from which years were left out and how countries were weighted. The authors accepted the spreadsheet error and disputed the rest.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">Where this needs qualifying</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p><strong>Correct code can still hide a choice.</strong> Which years, which weights, what to do with blanks: no program will flag those. Write them down so somebody else can disagree.</p>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">A note that lets others check you</div>
+        <p><strong>Source</strong> and download date. <strong>Range</strong> and row counts. <strong>Choices</strong> you made. <strong>Result</strong> with its unit. <strong>Doubt</strong>: what you did not check.</p>
+      </div>
+      <p class="sl-p">And before you believe a number, restart the notebook and run every cell from the top.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>A holiday has no price. What is the safest thing to do before working out returns?</h4>
+        <button class="sl-quiz-opt">Fill it with 0</button>
+        <button class="sl-quiz-opt" data-correct="true">Leave the day out</button>
+        <button class="sl-quiz-opt">Fill it with the average price</button>
+        <div class="sl-quiz-explain">A zero is a price. Leave the day out, or carry the last price and say so.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>Daily volatility is 0.70%. What is that a year?</h4>
+        <button class="sl-quiz-opt">176%</button>
+        <button class="sl-quiz-opt" data-correct="true">11.1%</button>
+        <button class="sl-quiz-opt">0.70%</button>
+        <div class="sl-quiz-explain">0.70 × √252 = 0.70 × 15.87 = 11.1%.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>A yield goes from 4.00% to 4.10%. What is the change?</h4>
+        <button class="sl-quiz-opt">2.5%</button>
+        <button class="sl-quiz-opt">0.10 basis points</button>
+        <button class="sl-quiz-opt" data-correct="true">10 basis points</button>
+        <div class="sl-quiz-explain">Yields get differences: 0.10 of a percentage point is 10 basis points.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>A first test of a simple rule shows +40% a year. What do you check first?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Whether today's signal is earning today's return</button>
+        <button class="sl-quiz-opt">Which broker to use</button>
+        <button class="sl-quiz-opt">Whether a longer average is even better</button>
+        <div class="sl-quiz-explain">Lookahead produces wonderful first results. Shift the signal by one day and look again.</div>
+      </div>
+
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="14">
+      <div class="sl-kicker">Your call</div>
+
+      <div class="tl-drill" data-date="2020-04-20">
+    <div class="tl-drill-label">Scenario drill · 20 April 2020</div>
+    <h3>The day the price went below zero</h3>
+    <p>You keep a file of US crude oil futures prices and work out log returns every evening. On Friday 17 April 2020 the May contract settled at $18.27 a barrel. On Monday 20 April it settles at −$37.63. The number is real. Your return column now says <code>NaN</code>, because a negative number has no logarithm, and tonight's volatility report is due. What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Delete the row. It is obviously a bad price.<div class="tl-drill-why">It is the most important row in the file. Deleting it makes the wildest day look like no day at all.</div></li>
+      <li data-verdict="bad">Replace the price with $0.01 so that the logarithm works.<div class="tl-drill-why">The code runs and the answer is invented: a log return of about −751% that depends entirely on the tiny number you picked.</div></li>
+      <li data-verdict="good">Keep the row, measure that contract in dollars a barrel, and write down why.<div class="tl-drill-why">A change of −$55.90 is true, has a unit and can be compared with other days. The note tells the next reader why the method changed.</div></li>
+      <li data-verdict="ok">Use simple returns instead of logs.<div class="tl-drill-why">It gives a number, −306%, and that one at least has the right sign. The next day does not: see below.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The settlement stood. The next day the contract finished at $10.01, a rise of $47.64. The simple return for that day is 10.01 ÷ (−37.63) − 1 = −127%: a large rise reported as a large loss, because the starting price was negative. Percentage returns only make sense when prices are above zero. Dollar changes told the right story on both days: −55.90, then +47.64.</p><p class="tl-drill-sources">Sources: Commodity Futures Trading Commission, <a href="https://www.cftc.gov/PressRoom/PressReleases/8315-20"><em>Interim Staff Report</em> on trading in the WTI crude oil contract around 20 April 2020</a>, 23 November 2020 (17 and 20 April prices); <a href="https://www.cftc.gov/PressRoom/SpeechesTestimony/berkovitzstatement112320">statement of Commissioner Berkovitz</a>, same date (21 April price).</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Look first: size, types, blanks, duplicates, lowest, highest. 217 of 5,478 rows had no price.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Prices get returns, yields get differences.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Volatility a year = standard deviation of daily returns × √252. EUR/USD, 2005 to 2025: 8.88%.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Today's signal earns tomorrow's return. One shift separates +40.6% a year from −1.8%.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Join by date, never by row, and write down your choices.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Open a price file, measure it honestly, and check a claim instead of arguing about it. Ten exercises are waiting in the Analyst's Lab.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Is It Luck? P-values, Confidence Intervals &amp; Sample Size</h3>
+        <p>You have a number. Could chance alone have produced it?</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="hypothesis-testing-p-values-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="python-first-analysis.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // 66 weekdays of EUR/USD (DEXUSEU), 1 Nov 2024 to 31 Jan 2025; null = no price (US holiday).
+  if (!document.getElementById('pfm-vol')) return;
+  var P = [1.0848,1.0884,1.092,1.0732,1.0792,1.071,null,1.0598,1.0567,1.0562,1.0552,1.0586,1.0578,1.0521,1.0475,1.0399,1.0478,1.0481,1.0575,null,1.0547,1.0484,1.0518,1.0527,1.0571,1.0563,1.057,1.0512,1.0508,1.0514,1.0498,1.0512,1.0506,1.0469,1.0357,1.043,1.0409,1.0388,null,1.0423,1.0423,1.0386,1.0351,null,1.0261,1.0292,1.0397,1.0369,1.0313,1.0298,1.0238,1.0209,1.0292,1.0282,1.0303,1.0287,null,1.0423,1.042,1.042,1.0515,1.0492,1.0427,1.0416,1.042,1.04];
+  var $ = function(id){ return document.getElementById('pfm-' + id); };
+  var fill = 0, shift = 0, NS = 'http://www.w3.org/2000/svg';
+  function mean(a){ return a.reduce(function(s, v){ return s + v; }, 0) / a.length; }
+  function sd(a){ var m = mean(a); return Math.sqrt(a.reduce(function(s, v){ return s + (v - m) * (v - m); }, 0) / (a.length - 1)); }
+  function X(i){ return 60 + 560 * i / (P.length - 1); }
+  function Yp(v){ return 130 - (v - 1) * 1000; }
+  function Yc(v){ return 270 - v * 80 / 15; }
+  var idx = [], px = [];
+  P.forEach(function(v, i){ if (v !== null) { idx.push(i); px.push(v); } });
+  var ret = px.map(function(v, k){ return k ? v / px[k - 1] - 1 : null; });
+  // The rule: +1 if today's price is above the average of the last five prices, otherwise -1.
+  var sig = px.map(function(v, k){ if (k < 4) return null; return v > mean(px.slice(k - 4, k + 1)) ? 1 : -1; });
+  function returnsFor(rule){
+    if (rule === 0) return ret.slice(1);
+    var out = [], last = P[0];
+    for (var i = 1; i < P.length; i++) {
+      if (rule === 1) { if (P[i] === null) out.push(0); else { out.push(P[i] / last - 1); last = P[i]; } }
+      else out.push(P[i] === null || P[i - 1] === null ? 0 : P[i] / P[i - 1] - 1);
+    }
+    return out;
+  }
+  function draw(){
+    var d = '', bad = '', dots = $('dots'); dots.textContent = '';
+    P.forEach(function(v, i){
+      if (v !== null) { d += (d === '' || P[i - 1] === null ? 'M' : 'L') + X(i).toFixed(1) + ',' + Yp(v).toFixed(1) + ' '; return; }
+      if (fill === 3) { bad += 'M' + X(i - 1).toFixed(1) + ',' + Yp(P[i - 1]).toFixed(1) + ' L' + X(i).toFixed(1) + ',154 L' + X(i + 1).toFixed(1) + ',' + Yp(P[i + 1]).toFixed(1) + ' '; return; }
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', X(i).toFixed(1)); c.setAttribute('cy', Yp(P[i - 1]).toFixed(1)); c.setAttribute('r', 4);
+      c.setAttribute('style', fill === 0 ? 'fill:none;stroke:var(--text3)' : fill === 1 ? 'fill:var(--amber)' : 'fill:var(--red)');
+      dots.appendChild(c);
+    });
+    $('px').setAttribute('d', d); $('bad').setAttribute('d', bad);
+    $('n').textContent = fill === 0 ? '60' : '65';
+    $('vol').textContent = fill === 3 ? 'no answer: five days of −100%, then five infinite ones' : (sd(returnsFor(fill)) * Math.sqrt(252) * 100).toFixed(2) + '%';
+    var day = [], cum = 0, cd = 'M' + X(idx[3 + shift]).toFixed(1) + ',270 ';
+    for (var k = 4 + shift; k < px.length; k++) { var g = sig[k - shift] * ret[k]; day.push(g); cum += g * 100; cd += 'L' + X(idx[k]).toFixed(1) + ',' + Yc(cum).toFixed(1) + ' '; }
+    var won = day.filter(function(g){ return g > 0; }).length, a = mean(day) * 1e4;
+    $('cum').setAttribute('d', cd);
+    $('cum').style.stroke = shift ? 'var(--green)' : 'var(--red)';
+    $('avg').textContent = (a < 0 ? '−' : '+') + Math.abs(a).toFixed(1) + ' basis points a day';
+    $('won').textContent = (100 * won / day.length).toFixed(1) + '% (' + won + ' of ' + day.length + ')';
+    $('msg').textContent = shift ? 'Honest: the signal was known the day before. What is left over 56 days is far too short a sample to mean anything.' : 'Lookahead: the signal already contains the move it is being paid for.';
+  }
+  function wire(attr, set){
+    var bs = document.querySelectorAll('[data-pfm-' + attr + ']');
+    Array.prototype.forEach.call(bs, function(b){ b.addEventListener('click', function(){
+      set(parseInt(b.getAttribute('data-pfm-' + attr), 10));
+      Array.prototype.forEach.call(bs, function(o){ o.classList.toggle('active', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+      draw();
+    }); });
+  }
+  wire('fill', function(v){ fill = v; }); wire('shift', function(v){ shift = v; });
+  draw();
+})();
+</script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,858 @@
+{
+ "slug": "fed-funds-futures-rate-expectations",
+ "hash": "e7d0bcef",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 468.467,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.648,
+     "A woman sells umbrellas."
+    ],
+    [
+     4.928,
+     10.219,
+     "The forecast says there is an 80 percent chance of rain, so this morning she put her prices up."
+    ]
+   ],
+   "end": 10.219
+  },
+  {
+   "start": 10.969,
+   "sents": [
+    [
+     10.969,
+     13.486,
+     "If it rains, her prices hardly move."
+    ],
+    [
+     13.766,
+     15.814,
+     "The rain was already in them."
+    ]
+   ],
+   "end": 15.814
+  },
+  {
+   "start": 16.564,
+   "sents": [
+    [
+     16.564,
+     19.487,
+     "If the sun comes out, prices fall a long way."
+    ],
+    [
+     19.767,
+     22.22,
+     "The surprise is what was not expected."
+    ]
+   ],
+   "end": 22.22
+  },
+  {
+   "start": 22.97,
+   "sents": [
+    [
+     22.97,
+     25.615,
+     "Interest rate decisions work the same way."
+    ],
+    [
+     25.895,
+     31.271,
+     "In this class you will learn to read what is already in the price, and turn it into a percentage chance."
+    ]
+   ],
+   "end": 31.271
+  },
+  {
+   "start": 32.571,
+   "sents": [
+    [
+     32.571,
+     35.771,
+     "In America, banks lend each other money overnight."
+    ],
+    [
+     36.051,
+     39.038,
+     "The rate they pay is called the federal funds rate."
+    ]
+   ],
+   "end": 39.038
+  },
+  {
+   "start": 39.788,
+   "sents": [
+    [
+     39.788,
+     49.26,
+     "The Federal Reserve, or Fed, sets a target range for it, a quarter of a percent wide, at scheduled meetings: eight in 2026, seven in 2027."
+    ]
+   ],
+   "end": 49.26
+  },
+  {
+   "start": 50.01,
+   "sents": [
+    [
+     50.01,
+     52.783,
+     "A basis point is a hundredth of a percent."
+    ],
+    [
+     53.063,
+     58.759,
+     "So a quarter of a percent is 25 basis points, and that is the usual size of one move."
+    ]
+   ],
+   "end": 58.759
+  },
+  {
+   "start": 59.509,
+   "sents": [
+    [
+     59.509,
+     62.795,
+     "The rate banks really pay is published each business day."
+    ],
+    [
+     63.075,
+     69.795,
+     "In late December 2026 it is 4.14 percent, inside a range of 4 to 4.25."
+    ]
+   ],
+   "end": 69.795
+  },
+  {
+   "start": 71.095,
+   "sents": [
+    [
+     71.095,
+     75.596,
+     "In Chicago you can trade a futures contract on that rate, one for each month."
+    ],
+    [
+     75.876,
+     79.716,
+     "Its price is 100 minus the average rate over the month."
+    ]
+   ],
+   "end": 79.716
+  },
+  {
+   "start": 80.466,
+   "sents": [
+    [
+     80.466,
+     86.439,
+     "So a price of 95.90 means the market expects the month to average 4.10 percent."
+    ]
+   ],
+   "end": 86.439
+  },
+  {
+   "start": 87.189,
+   "sents": [
+    [
+     87.189,
+     88.853,
+     "It is upside down."
+    ],
+    [
+     89.133,
+     92.291,
+     "If traders expect higher rates, the price goes down."
+    ]
+   ],
+   "end": 92.291
+  },
+  {
+   "start": 93.041,
+   "sents": [
+    [
+     93.041,
+     95.131,
+     "Remember that word, average."
+    ],
+    [
+     95.411,
+     99.571,
+     "It covers every day of the month, including days before the Fed has met."
+    ],
+    [
+     99.851,
+     102.07,
+     "That is the part most people miss."
+    ]
+   ],
+   "end": 102.07
+  },
+  {
+   "start": 103.37,
+   "sents": [
+    [
+     103.37,
+     105.631,
+     "Here is a month with 30 days."
+    ],
+    [
+     105.911,
+     109.517,
+     "The rate today is 4 percent, and the Fed meets on day 10."
+    ],
+    [
+     109.797,
+     112.015,
+     "The new rate starts the day after."
+    ]
+   ],
+   "end": 112.015
+  },
+  {
+   "start": 112.765,
+   "sents": [
+    [
+     112.765,
+     116.819,
+     "The futures price says the whole month will average 4.10 percent."
+    ]
+   ],
+   "end": 116.819
+  },
+  {
+   "start": 117.569,
+   "sents": [
+    [
+     117.569,
+     119.915,
+     "The first ten days are fixed at 4."
+    ],
+    [
+     120.195,
+     122.414,
+     "So what must the last twenty average?"
+    ],
+    [
+     122.694,
+     124.379,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 124.379,
+   "ask": {
+    "q": "Ten days at 4.00% and twenty at a new rate average 4.10%. What is the new rate?",
+    "at": 124.379,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 134.129,
+   "sents": [
+    [
+     134.129,
+     137.756,
+     "30 times 4.10 is 123."
+    ],
+    [
+     138.036,
+     142.964,
+     "Take away ten days at 4, which is 40, and 83 is left for twenty days."
+    ],
+    [
+     143.244,
+     145.612,
+     "That is 4.15 percent."
+    ]
+   ],
+   "end": 145.612
+  },
+  {
+   "start": 146.362,
+   "sents": [
+    [
+     146.362,
+     149.647,
+     "So the market expects a rise of 15 basis points."
+    ],
+    [
+     149.927,
+     152.146,
+     "A normal move is 25."
+    ],
+    [
+     152.426,
+     158.719,
+     "Fifteen out of 25 is 60 percent, and that is the headline: a 60 percent chance of a hike."
+    ],
+    [
+     158.999,
+     161.901,
+     "The other 40 percent is no change at all."
+    ]
+   ],
+   "end": 161.901
+  },
+  {
+   "start": 163.201,
+   "sents": [
+    [
+     163.201,
+     167.211,
+     "Now move the meeting to day 28 of a month with 31 days."
+    ],
+    [
+     167.491,
+     169.881,
+     "Only three days feel the new rate."
+    ]
+   ],
+   "end": 169.881
+  },
+  {
+   "start": 170.631,
+   "sents": [
+    [
+     170.631,
+     173.575,
+     "Those three days have to carry the whole change."
+    ],
+    [
+     173.855,
+     180.02,
+     "So the smallest step in the price, a quarter of a basis point, moves the answer by about 10 percentage points."
+    ]
+   ],
+   "end": 180.02
+  },
+  {
+   "start": 180.77,
+   "sents": [
+    [
+     180.77,
+     182.391,
+     "The cure is simple."
+    ],
+    [
+     182.671,
+     186.277,
+     "Look at the next month, as long as it has no meeting of its own."
+    ],
+    [
+     186.557,
+     189.949,
+     "Every day in it is at the new rate, so nothing needs weighting."
+    ]
+   ],
+   "end": 189.949
+  },
+  {
+   "start": 190.699,
+   "sents": [
+    [
+     190.699,
+     193.6,
+     "Say that contract trades at 95.80."
+    ],
+    [
+     193.88,
+     197.741,
+     "That is 4.20 percent, up 20 basis points from 4."
+    ],
+    [
+     198.021,
+     200.944,
+     "Twenty out of 25 is 80 percent."
+    ]
+   ],
+   "end": 200.944
+  },
+  {
+   "start": 202.244,
+   "sents": [
+    [
+     202.244,
+     204.612,
+     "So a hike is 80 percent priced."
+    ],
+    [
+     204.892,
+     206.94,
+     "What is left for the day itself?"
+    ]
+   ],
+   "end": 206.94
+  },
+  {
+   "start": 207.69,
+   "sents": [
+    [
+     207.69,
+     211.466,
+     "If the Fed hikes, 25 arrives and 20 was expected."
+    ],
+    [
+     211.746,
+     214.135,
+     "Only 5 basis points are news."
+    ]
+   ],
+   "end": 214.135
+  },
+  {
+   "start": 214.885,
+   "sents": [
+    [
+     214.885,
+     219.131,
+     "If the Fed does nothing, 20 basis points have to come back out of the price."
+    ],
+    [
+     219.411,
+     222.077,
+     "The unlikely result is the big move."
+    ],
+    [
+     222.357,
+     226.304,
+     "Weigh the two by their chances, and on average nothing is expected."
+    ]
+   ],
+   "end": 226.304
+  },
+  {
+   "start": 227.054,
+   "sents": [
+    [
+     227.054,
+     230.105,
+     "That is why a cut does not have to hurt a currency."
+    ],
+    [
+     230.385,
+     237.403,
+     "In June 2024 the European Central Bank made a cut that was fully priced, and the euro edged up on the day."
+    ]
+   ],
+   "end": 237.403
+  },
+  {
+   "start": 238.153,
+   "sents": [
+    [
+     238.153,
+     242.356,
+     "The other thing that moves markets is the message about later meetings."
+    ],
+    [
+     242.636,
+     246.412,
+     "A decision can match the price exactly and still be a surprise."
+    ]
+   ],
+   "end": 246.412
+  },
+  {
+   "start": 247.712,
+   "sents": [
+    [
+     247.712,
+     249.931,
+     "One warning about that percentage."
+    ],
+    [
+     250.211,
+     254.584,
+     "It comes from a price, and a price is what people will pay, not what they believe."
+    ]
+   ],
+   "end": 254.584
+  },
+  {
+   "start": 255.334,
+   "sents": [
+    [
+     255.334,
+     262.161,
+     "Some people buy these contracts as insurance against a recession, and accept a slightly worse price for the comfort."
+    ],
+    [
+     262.441,
+     265.854,
+     "Economists call the result a risk-neutral probability."
+    ]
+   ],
+   "end": 265.854
+  },
+  {
+   "start": 266.604,
+   "sents": [
+    [
+     266.604,
+     273.025,
+     "From 1988 to 2005 these contracts pointed, on average, to higher rates than arrived."
+    ],
+    [
+     273.305,
+     277.017,
+     "The gap was about 3 to 5 basis points for each month ahead."
+    ],
+    [
+     277.297,
+     280.881,
+     "That is small for next week, and it matters more for next year."
+    ]
+   ],
+   "end": 280.881
+  },
+  {
+   "start": 281.631,
+   "sents": [
+    [
+     281.631,
+     283.359,
+     "There is a second limit."
+    ],
+    [
+     283.639,
+     287.33,
+     "One price gives one average, and different mixes can share it."
+    ],
+    [
+     287.61,
+     294.117,
+     "An expected cut of 40.75 could be a coin toss between 25 and 50, leaning to 50."
+    ],
+    [
+     294.397,
+     297.149,
+     "It could also be a big cut or nothing at all."
+    ],
+    [
+     297.429,
+     300.714,
+     "The published odds assume neighbouring steps of 25."
+    ]
+   ],
+   "end": 300.714
+  },
+  {
+   "start": 301.464,
+   "sents": [
+    [
+     301.464,
+     304.685,
+     "So use the number as a good guide to what is in the price."
+    ],
+    [
+     304.965,
+     308.08,
+     "It is not a promise, and everyone else can see it too."
+    ]
+   ],
+   "end": 308.08
+  },
+  {
+   "start": 309.38,
+   "sents": [
+    [
+     309.38,
+     311.151,
+     "Here is a real one."
+    ],
+    [
+     311.431,
+     315.164,
+     "In September 2024 everyone knew the Fed would cut."
+    ],
+    [
+     315.444,
+     319.327,
+     "The question was whether it would be 25 or 50 basis points."
+    ]
+   ],
+   "end": 319.327
+  },
+  {
+   "start": 320.077,
+   "sents": [
+    [
+     320.077,
+     323.703,
+     "A week before, the price gave the big cut about 14 percent."
+    ],
+    [
+     323.983,
+     326.223,
+     "On the eve it gave 63."
+    ],
+    [
+     326.503,
+     330.237,
+     "Economists polled by Reuters still leaned towards the small one."
+    ]
+   ],
+   "end": 330.237
+  },
+  {
+   "start": 330.987,
+   "sents": [
+    [
+     330.987,
+     332.992,
+     "Work out what was in the price."
+    ],
+    [
+     333.272,
+     340.035,
+     "63 percent of 50, plus 37 percent of 25, is 40.75 basis points."
+    ]
+   ],
+   "end": 340.035
+  },
+  {
+   "start": 340.785,
+   "sents": [
+    [
+     340.785,
+     342.555,
+     "The Fed cut by 50."
+    ],
+    [
+     342.835,
+     347.059,
+     "So a headline of 50 carried only about 9 basis points of news."
+    ]
+   ],
+   "end": 347.059
+  },
+  {
+   "start": 347.809,
+   "sents": [
+    [
+     347.809,
+     354.103,
+     "The dollar index slid to 100.21, its lowest for over a year, and then recovered part of the fall."
+    ],
+    [
+     354.383,
+     357.348,
+     "It was at 100.71 the next day."
+    ]
+   ],
+   "end": 357.348
+  },
+  {
+   "start": 358.098,
+   "sents": [
+    [
+     358.098,
+     363.346,
+     "Three months later the Fed made another cut, and this one was 97 percent priced."
+    ],
+    [
+     363.626,
+     368.319,
+     "But it also projected fewer cuts for 2025, and that part was new."
+    ],
+    [
+     368.599,
+     371.586,
+     "Shares fell, and the dollar rose to a two-year high."
+    ]
+   ],
+   "end": 371.586
+  },
+  {
+   "start": 372.886,
+   "sents": [
+    [
+     372.886,
+     375.553,
+     "Here is how people who trade rates use this."
+    ],
+    [
+     375.833,
+     378.435,
+     "Before a meeting they write down three things."
+    ]
+   ],
+   "end": 378.435
+  },
+  {
+   "start": 379.185,
+   "sents": [
+    [
+     379.185,
+     382.215,
+     "First, how much of a move is priced for this meeting."
+    ]
+   ],
+   "end": 382.215
+  },
+  {
+   "start": 382.965,
+   "sents": [
+    [
+     382.965,
+     385.866,
+     "Second, how much is priced for the rest of the year."
+    ],
+    [
+     386.146,
+     389.986,
+     "That is the path, and it often matters more than the single decision."
+    ]
+   ],
+   "end": 389.986
+  },
+  {
+   "start": 390.736,
+   "sents": [
+    [
+     390.736,
+     395.429,
+     "Third, which result would be the surprise, and how large it would be in basis points."
+    ]
+   ],
+   "end": 395.429
+  },
+  {
+   "start": 396.179,
+   "sents": [
+    [
+     396.179,
+     397.95,
+     "Afterwards they compare."
+    ],
+    [
+     398.23,
+     401.835,
+     "Did the contracts move in the same direction as the currency?"
+    ],
+    [
+     402.115,
+     404.505,
+     "If they did, the move has a reason."
+    ],
+    [
+     404.785,
+     410.182,
+     "If they did not, something else is going on, and it is better to say so than to invent a story."
+    ]
+   ],
+   "end": 410.182
+  },
+  {
+   "start": 410.932,
+   "sents": [
+    [
+     410.932,
+     413.364,
+     "You can do the same outside America."
+    ],
+    [
+     413.644,
+     422.113,
+     "There are contracts on other overnight rates, and swaps where one side pays a fixed rate and the other pays whatever the overnight rate turns out to be."
+    ]
+   ],
+   "end": 422.113
+  },
+  {
+   "start": 422.863,
+   "sents": [
+    [
+     422.863,
+     428.197,
+     "The fixed side of that swap is the market's average for the period, so you read it in the same way."
+    ],
+    [
+     428.477,
+     430.951,
+     "Euros and sterling are read like this."
+    ]
+   ],
+   "end": 430.951
+  },
+  {
+   "start": 432.251,
+   "sents": [
+    [
+     432.251,
+     433.809,
+     "Let's pull it together."
+    ],
+    [
+     434.089,
+     437.737,
+     "The price is 100 minus the average rate for the month."
+    ]
+   ],
+   "end": 437.737
+  },
+  {
+   "start": 438.487,
+   "sents": [
+    [
+     438.487,
+     443.137,
+     "Take out the days before the meeting, and what is left is the rate expected after it."
+    ],
+    [
+     443.417,
+     447.492,
+     "Divide the change by 25 basis points and you have the chance."
+    ]
+   ],
+   "end": 447.492
+  },
+  {
+   "start": 448.242,
+   "sents": [
+    [
+     448.242,
+     452.274,
+     "If the meeting is late, use the next month, as long as it has no meeting."
+    ]
+   ],
+   "end": 452.274
+  },
+  {
+   "start": 453.024,
+   "sents": [
+    [
+     453.024,
+     456.331,
+     "Then, before any decision, write down what is priced."
+    ],
+    [
+     456.611,
+     458.68,
+     "Only the difference is news."
+    ]
+   ],
+   "end": 458.68
+  },
+  {
+   "start": 459.43,
+   "sents": [
+    [
+     459.43,
+     461.947,
+     "This will not tell you what the Fed will do."
+    ],
+    [
+     462.227,
+     466.067,
+     "It will stop you being puzzled when a cut arrives and the market shrugs."
+    ]
+   ],
+   "end": 466.067
+  }
+ ]
+}

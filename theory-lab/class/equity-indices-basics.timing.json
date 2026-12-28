@@ -1,0 +1,969 @@
+{
+ "slug": "equity-indices-basics",
+ "hash": "da7f64e8",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 537.151,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.435,
+     "You hear it every evening."
+    ],
+    [
+     4.715,
+     6.4,
+     "The market fell today."
+    ],
+    [
+     6.68,
+     8.643,
+     "But which market, and who fell?"
+    ]
+   ],
+   "end": 8.643
+  },
+  {
+   "start": 9.393,
+   "sents": [
+    [
+     9.393,
+     11.483,
+     "Usually it means an index."
+    ],
+    [
+     11.763,
+     16.115,
+     "An index is one number, worked out from a list of shares by a published rule."
+    ]
+   ],
+   "end": 16.115
+  },
+  {
+   "start": 16.865,
+   "sents": [
+    [
+     16.865,
+     20.129,
+     "Think of a class average where tall pupils count for more."
+    ],
+    [
+     20.409,
+     26.532,
+     "If you hear only the average, you cannot tell whether everybody slipped or one tall pupil had a dreadful day."
+    ]
+   ],
+   "end": 26.532
+  },
+  {
+   "start": 27.282,
+   "sents": [
+    [
+     27.282,
+     33.853,
+     "This class shows how that average is made, which few companies count for most, and what you really own when you trade one."
+    ]
+   ],
+   "end": 33.853
+  },
+  {
+   "start": 35.153,
+   "sents": [
+    [
+     35.153,
+     37.201,
+     "Start with what you can trade."
+    ],
+    [
+     37.481,
+     41.449,
+     "Nobody can sell you the index itself, because it is only a number."
+    ],
+    [
+     41.729,
+     43.926,
+     "You buy something built to follow it."
+    ]
+   ],
+   "end": 43.926
+  },
+  {
+   "start": 44.676,
+   "sents": [
+    [
+     44.676,
+     48.217,
+     "The first is an exchange-traded fund, an E T F."
+    ],
+    [
+     48.497,
+     52.06,
+     "It owns the shares, and you buy and sell the fund like a share."
+    ]
+   ],
+   "end": 52.06
+  },
+  {
+   "start": 52.81,
+   "sents": [
+    [
+     52.81,
+     57.695,
+     "The second is a future, a contract on an exchange that settles against the index."
+    ],
+    [
+     57.975,
+     62.903,
+     "The main S&P 500 future is worth $50 times the index."
+    ],
+    [
+     63.183,
+     66.874,
+     "At an index of 6,000, that is $300,000."
+    ]
+   ],
+   "end": 66.874
+  },
+  {
+   "start": 67.624,
+   "sents": [
+    [
+     67.624,
+     73.512,
+     "The third is a contract for difference, a private contract with your broker that pays the change in price."
+    ],
+    [
+     73.792,
+     77.312,
+     "It is small and leveraged, and it charges you each night."
+    ]
+   ],
+   "end": 77.312
+  },
+  {
+   "start": 78.062,
+   "sents": [
+    [
+     78.062,
+     80.174,
+     "All three follow the same number."
+    ],
+    [
+     80.454,
+     82.843,
+     "So the question is what is inside it."
+    ]
+   ],
+   "end": 82.843
+  },
+  {
+   "start": 84.143,
+   "sents": [
+    [
+     84.143,
+     85.637,
+     "Let us build one."
+    ],
+    [
+     85.917,
+     89.501,
+     "Alpha has 1,000 million shares at $100."
+    ],
+    [
+     89.781,
+     93.066,
+     "But a fifth of them belong to the founder, who never sells."
+    ],
+    [
+     93.346,
+     96.61,
+     "So we count only what others can buy, 80 percent."
+    ],
+    [
+     96.89,
+     99.045,
+     "That is $80 billion."
+    ]
+   ],
+   "end": 99.045
+  },
+  {
+   "start": 99.795,
+   "sents": [
+    [
+     99.795,
+     102.397,
+     "Beta is worth $50 billion."
+    ],
+    [
+     102.677,
+     106.923,
+     "Gamma has a dear share, $400, but only 50 million of them."
+    ],
+    [
+     107.203,
+     109.485,
+     "It is worth $20 billion."
+    ]
+   ],
+   "end": 109.485
+  },
+  {
+   "start": 110.235,
+   "sents": [
+    [
+     110.235,
+     113.35,
+     "Together that is $150 billion."
+    ],
+    [
+     113.63,
+     120.969,
+     "Nobody wants an index of 150 billion, so we divide by a fixed number, the divisor, and start at 1,000."
+    ]
+   ],
+   "end": 120.969
+  },
+  {
+   "start": 121.719,
+   "sents": [
+    [
+     121.719,
+     124.748,
+     "Each company has a weight, its share of the total."
+    ],
+    [
+     125.028,
+     129.316,
+     "Alpha is 53 percent, Beta is 33, and Gamma is 13."
+    ]
+   ],
+   "end": 129.316
+  },
+  {
+   "start": 130.616,
+   "sents": [
+    [
+     130.616,
+     132.536,
+     "Why bother with a divisor?"
+    ],
+    [
+     132.816,
+     134.8,
+     "Because the list keeps changing."
+    ],
+    [
+     135.08,
+     137.96,
+     "Companies join, leave, and issue new shares."
+    ],
+    [
+     138.24,
+     142.507,
+     "None of that makes anybody richer or poorer, so it should not move the index."
+    ]
+   ],
+   "end": 142.507
+  },
+  {
+   "start": 143.257,
+   "sents": [
+    [
+     143.257,
+     149.465,
+     "Say Beta leaves tonight, worth $50 billion, and Delta takes its place, worth $70 billion."
+    ],
+    [
+     149.745,
+     155.014,
+     "The total jumps from $150 billion to $170 billion."
+    ]
+   ],
+   "end": 155.014
+  },
+  {
+   "start": 155.764,
+   "sents": [
+    [
+     155.764,
+     162.441,
+     "So the divisor is raised by the same proportion, from 150 million to 170 million."
+    ],
+    [
+     162.721,
+     166.604,
+     "The index closed at 1,000, and it opens at 1,000."
+    ],
+    [
+     166.884,
+     169.103,
+     "Only real price moves count."
+    ]
+   ],
+   "end": 169.103
+  },
+  {
+   "start": 170.403,
+   "sents": [
+    [
+     170.403,
+     172.6,
+     "Here is the one sum to remember."
+    ],
+    [
+     172.88,
+     176.848,
+     "What a company does to the index is its weight times its own move."
+    ]
+   ],
+   "end": 176.848
+  },
+  {
+   "start": 177.598,
+   "sents": [
+    [
+     177.598,
+     179.625,
+     "Alpha rises 10 percent."
+    ],
+    [
+     179.905,
+     184.683,
+     "53.3 percent times 10 percent is 5.33 percent."
+    ],
+    [
+     184.963,
+     188.569,
+     "That is what the index gains, though Beta and Gamma did nothing."
+    ]
+   ],
+   "end": 188.569
+  },
+  {
+   "start": 189.319,
+   "sents": [
+    [
+     189.319,
+     191.303,
+     "Now a real-sized case."
+    ],
+    [
+     191.583,
+     196.425,
+     "A company is 7 percent of the index, and it falls 10 percent on bad results."
+    ],
+    [
+     196.705,
+     198.433,
+     "What does the index do?"
+    ]
+   ],
+   "end": 198.433,
+   "ask": {
+    "q": "A company with a 7% weight falls 10%, and nothing else moves. How much does the index lose?",
+    "at": 198.433,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 207.183,
+   "sents": [
+    [
+     207.183,
+     209.551,
+     "It loses 0.7 percent."
+    ],
+    [
+     209.831,
+     214.098,
+     "One company, on one evening, and everybody holding the index is down."
+    ]
+   ],
+   "end": 214.098
+  },
+  {
+   "start": 214.848,
+   "sents": [
+    [
+     214.848,
+     218.347,
+     "This is why index traders keep an eye on results season."
+    ],
+    [
+     218.627,
+     223.917,
+     "Many of the largest companies report after the New York close, and the futures jump with them."
+    ]
+   ],
+   "end": 223.917
+  },
+  {
+   "start": 225.217,
+   "sents": [
+    [
+     225.217,
+     226.54,
+     "Now the Dow."
+    ],
+    [
+     226.82,
+     229.636,
+     "It is much older, and it has a strange rule."
+    ],
+    [
+     229.916,
+     233.031,
+     "It adds up the prices of 30 shares and divides."
+    ],
+    [
+     233.311,
+     235.807,
+     "It never asks how big the company is."
+    ]
+   ],
+   "end": 235.807
+  },
+  {
+   "start": 236.557,
+   "sents": [
+    [
+     236.557,
+     238.221,
+     "Do that with our three."
+    ],
+    [
+     238.501,
+     241.615,
+     "The prices are 100, 50 and 400."
+    ],
+    [
+     241.895,
+     246.226,
+     "Gamma, the smallest company, is now 73 percent of the index."
+    ]
+   ],
+   "end": 246.226
+  },
+  {
+   "start": 246.976,
+   "sents": [
+    [
+     246.976,
+     249.024,
+     "Then Gamma splits its shares."
+    ],
+    [
+     249.304,
+     253.507,
+     "Each $400 share becomes four $100 shares."
+    ],
+    [
+     253.787,
+     256.496,
+     "The company is worth exactly what it was."
+    ]
+   ],
+   "end": 256.496
+  },
+  {
+   "start": 257.246,
+   "sents": [
+    [
+     257.246,
+     260.873,
+     "The divisor is cut, so the level of the index does not move."
+    ],
+    [
+     261.153,
+     264.801,
+     "But the weight of Gamma drops from 73 percent to 40."
+    ]
+   ],
+   "end": 264.801
+  },
+  {
+   "start": 265.551,
+   "sents": [
+    [
+     265.551,
+     268.303,
+     "It happened to Apple in August 2020."
+    ],
+    [
+     268.583,
+     272.849,
+     "A 4 for 1 split took it from about 12 percent of the Dow to about 3."
+    ],
+    [
+     273.129,
+     276.564,
+     "In the S&P 500 the split changed nothing."
+    ]
+   ],
+   "end": 276.564
+  },
+  {
+   "start": 277.864,
+   "sents": [
+    [
+     277.864,
+     279.635,
+     "Who chooses the members?"
+    ],
+    [
+     279.915,
+     282.987,
+     "For the S&P 500, a committee does."
+    ],
+    [
+     283.267,
+     288.067,
+     "The company must be American, large, profitable, and listed for at least 12 months."
+    ]
+   ],
+   "end": 288.067
+  },
+  {
+   "start": 288.817,
+   "sents": [
+    [
+     288.817,
+     295.515,
+     "The Nasdaq-100 is the hundred largest companies on the Nasdaq exchange that are not financial firms."
+    ],
+    [
+     295.795,
+     297.609,
+     "It has no profit test."
+    ]
+   ],
+   "end": 297.609
+  },
+  {
+   "start": 298.359,
+   "sents": [
+    [
+     298.359,
+     301.388,
+     "In 2026 the two went separate ways."
+    ],
+    [
+     301.668,
+     307.172,
+     "Since May, a giant newcomer can join the Nasdaq-100 after 15 trading days."
+    ],
+    [
+     307.452,
+     311.889,
+     "In June the S&P 500 decided to keep its 12 months."
+    ]
+   ],
+   "end": 311.889
+  },
+  {
+   "start": 312.639,
+   "sents": [
+    [
+     312.639,
+     314.815,
+     "Once inside, size rules."
+    ],
+    [
+     315.095,
+     322.839,
+     "At the end of November 2026 the ten largest lines were 36.9 percent of the S&P 500."
+    ],
+    [
+     323.119,
+     326.853,
+     "If all 500 counted equally, ten would be 2 percent."
+    ]
+   ],
+   "end": 326.853
+  },
+  {
+   "start": 327.603,
+   "sents": [
+    [
+     327.603,
+     330.291,
+     "There is a version that does count them equally."
+    ],
+    [
+     330.571,
+     334.688,
+     "Comparing the two is the quick way to see whether the giants did the lifting."
+    ],
+    [
+     334.968,
+     339.832,
+     "If the usual index is up 10 percent and the equal one 3, you know who carried it."
+    ],
+    [
+     340.112,
+     342.181,
+     "You do not know what comes next."
+    ]
+   ],
+   "end": 342.181
+  },
+  {
+   "start": 343.481,
+   "sents": [
+    [
+     343.481,
+     345.743,
+     "Now watch all of this on one day."
+    ],
+    [
+     346.023,
+     355.388,
+     "In late January 2025 investors heard that a Chinese company, DeepSeek, had built a strong artificial intelligence model at far lower cost."
+    ]
+   ],
+   "end": 355.388
+  },
+  {
+   "start": 356.138,
+   "sents": [
+    [
+     356.138,
+     359.018,
+     "Would the world still need so many expensive chips?"
+    ],
+    [
+     359.298,
+     362.413,
+     "Nvidia fell about 17 percent in a day."
+    ],
+    [
+     362.693,
+     368.645,
+     "It lost about $589 billion, the most any company had ever lost in one day."
+    ]
+   ],
+   "end": 368.645
+  },
+  {
+   "start": 369.395,
+   "sents": [
+    [
+     369.395,
+     372.915,
+     "It was about 7 percent of the S&P 500."
+    ],
+    [
+     373.195,
+     377.205,
+     "7 percent times 17 percent is 1.2 percent."
+    ],
+    [
+     377.485,
+     382.669,
+     "The index fell 1.5 percent in all, so one share did about four fifths of the damage."
+    ]
+   ],
+   "end": 382.669
+  },
+  {
+   "start": 383.419,
+   "sents": [
+    [
+     383.419,
+     385.595,
+     "And here is the strange part."
+    ],
+    [
+     385.875,
+     389.566,
+     "About 70 percent of the shares in the index went up that day."
+    ],
+    [
+     389.846,
+     393.899,
+     "Counted equally, the same companies gained about 0.1 percent."
+    ]
+   ],
+   "end": 393.899
+  },
+  {
+   "start": 394.649,
+   "sents": [
+    [
+     394.649,
+     397.529,
+     "The Dow even rose 0.7 percent."
+    ],
+    [
+     397.809,
+     402.46,
+     "Nvidia was a member, but its share price was not high, so its weight there was small."
+    ]
+   ],
+   "end": 402.46
+  },
+  {
+   "start": 403.76,
+   "sents": [
+    [
+     403.76,
+     405.211,
+     "Two quick warnings."
+    ],
+    [
+     405.491,
+     406.984,
+     "First, dividends."
+    ],
+    [
+     407.264,
+     410.741,
+     "The S&P 500 on the news leaves them out."
+    ],
+    [
+     411.021,
+     418.147,
+     "In 2025 it gained 16.39 percent without them, and 17.88 percent with them."
+    ]
+   ],
+   "end": 418.147
+  },
+  {
+   "start": 418.897,
+   "sents": [
+    [
+     418.897,
+     423.825,
+     "So if a fund boasts that it made 17 percent and beat the index, ask which one."
+    ]
+   ],
+   "end": 423.825
+  },
+  {
+   "start": 424.575,
+   "sents": [
+    [
+     424.575,
+     427.007,
+     "Second, the price to earnings ratio."
+    ],
+    [
+     427.287,
+     430.956,
+     "That is how many dollars you pay for each dollar of yearly profit."
+    ],
+    [
+     431.236,
+     438.852,
+     "In December 2026 it was about 17, using expected profits, below its ten-year average of about 19."
+    ]
+   ],
+   "end": 438.852
+  },
+  {
+   "start": 439.602,
+   "sents": [
+    [
+     439.602,
+     441.97,
+     "Interest rates pull on that ratio."
+    ],
+    [
+     442.25,
+     444.981,
+     "A share is a claim on profits years away."
+    ],
+    [
+     445.261,
+     452.045,
+     "When safe bonds pay more after inflation, those distant profits are worth less today, and the ratio tends to fall."
+    ]
+   ],
+   "end": 452.045
+  },
+  {
+   "start": 452.795,
+   "sents": [
+    [
+     452.795,
+     455.312,
+     "It tells you how much hope is in the price."
+    ],
+    [
+     455.592,
+     457.256,
+     "It is a poor clock."
+    ],
+    [
+     457.536,
+     460.032,
+     "A dear market can stay dear for years."
+    ]
+   ],
+   "end": 460.032
+  },
+  {
+   "start": 461.332,
+   "sents": [
+    [
+     461.332,
+     462.612,
+     "Put it to work."
+    ],
+    [
+     462.892,
+     466.967,
+     "You hold $30,000 of an S&P 500 fund."
+    ],
+    [
+     467.247,
+     470.596,
+     "A company with a 7 percent weight reports tonight."
+    ]
+   ],
+   "end": 470.596
+  },
+  {
+   "start": 471.346,
+   "sents": [
+    [
+     471.346,
+     475.911,
+     "You never bought that company, but $2,100 of your money is in it."
+    ],
+    [
+     476.191,
+     481.269,
+     "If it falls 10 percent, you lose $210 before anything else has moved."
+    ]
+   ],
+   "end": 481.269
+  },
+  {
+   "start": 482.019,
+   "sents": [
+    [
+     482.019,
+     483.875,
+     "So look up three things."
+    ],
+    [
+     484.155,
+     485.989,
+     "The largest weights today."
+    ],
+    [
+     486.269,
+     488.488,
+     "Whether any of them report soon."
+    ],
+    [
+     488.768,
+     491.669,
+     "And what the equally weighted version has been doing."
+    ]
+   ],
+   "end": 491.669
+  },
+  {
+   "start": 492.419,
+   "sents": [
+    [
+     492.419,
+     497.774,
+     "And do not count the S&P 500 and the Nasdaq-100 as two separate bets."
+    ],
+    [
+     498.054,
+     500.209,
+     "The same giants sit in both."
+    ]
+   ],
+   "end": 500.209
+  },
+  {
+   "start": 501.509,
+   "sents": [
+    [
+     501.509,
+     503.066,
+     "Let's pull it together."
+    ],
+    [
+     503.346,
+     506.055,
+     "An index is a rule for averaging shares."
+    ],
+    [
+     506.335,
+     509.77,
+     "You trade a fund, a future or a contract that follows it."
+    ]
+   ],
+   "end": 509.77
+  },
+  {
+   "start": 510.52,
+   "sents": [
+    [
+     510.52,
+     514.296,
+     "What a company does to the index is its weight times its move."
+    ]
+   ],
+   "end": 514.296
+  },
+  {
+   "start": 515.046,
+   "sents": [
+    [
+     515.046,
+     517.883,
+     "Most big indices weight by market value."
+    ],
+    [
+     518.163,
+     521.918,
+     "The Dow weights by share price, so a split changes who counts."
+    ]
+   ],
+   "end": 521.918
+  },
+  {
+   "start": 522.668,
+   "sents": [
+    [
+     522.668,
+     526.593,
+     "A few giants carry more than a third of the S&P 500."
+    ],
+    [
+     526.873,
+     529.497,
+     "So check who is in it, and when they report."
+    ]
+   ],
+   "end": 529.497
+  },
+  {
+   "start": 530.247,
+   "sents": [
+    [
+     530.247,
+     533.575,
+     "And next time you hear that the market fell, ask one question."
+    ],
+    [
+     533.855,
+     534.751,
+     "Who?"
+    ]
+   ],
+   "end": 534.751
+  }
+ ]
+}

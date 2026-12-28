@@ -1,0 +1,1711 @@
+{
+ "slug": "hypothesis-testing-p-values",
+ "title": "Is it luck? P-values, intervals and sample size, from scratch",
+ "lesson": "lessons/hypothesis-testing-p-values.html",
+ "minutes": 8,
+ "blurb": "How easily could chance have done this? The coin-flip picture, three things a p-value does not say, a worked t-statistic, how many trades you need, and the day the statisticians published a warning about their own tool.",
+ "sources": [
+  "lessons/hypothesis-testing-p-values.html"
+ ],
+ "scenes": [
+  {
+   "title": "Skill or luck?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A friend says he can call coin flips. He gets 6 right out of 10. Are you impressed?",
+     "speak": "A friend says he can call coin flips. He gets six right out of ten. Are you impressed?",
+     "do": [
+      {
+       "icon": "c",
+       "name": "coin",
+       "x": 80,
+       "y": 60,
+       "s": 1.4,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 280,
+       "y": 80,
+       "w": 440,
+       "h": 90,
+       "text": "6 right out of 10",
+       "size": 28,
+       "tone": "amber",
+       "sub": "60%"
+      }
+     ]
+    },
+    {
+     "say": "You should not be. Somebody guessing does that well, or better, more than a third of the time.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 500,
+       "y": 205,
+       "text": "guessing does this more than 1 time in 3",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now he gets 600 right out of 1,000. It is still 60 percent. But guessing almost never keeps that up for so long.",
+     "speak": "Now he gets six hundred right out of a thousand. It is still sixty percent. But guessing almost never keeps that up for so long.",
+     "do": [
+      {
+       "box": "b",
+       "x": 280,
+       "y": 240,
+       "w": 440,
+       "h": 90,
+       "text": "600 right out of 1,000",
+       "size": 28,
+       "tone": "green",
+       "sub": "60%"
+      },
+      {
+       "note": "n2",
+       "x": 500,
+       "y": 365,
+       "text": "guessing almost never does this",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That is this whole class. How far is your result from just guessing, compared with how far guessing usually wanders? Trading results work the same way.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 420,
+       "text": "distance from luck ÷ how far luck wanders",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The p-value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Flip a fair coin 100 times. Mostly you get close to 50 heads. This chart shows how often you get each number.",
+     "speak": "Flip a fair coin one hundred times. Mostly you get close to fifty heads. This chart shows how often you get each number.",
+     "do": [
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 290,
+       "title": "Heads in 100 flips of a fair coin (% of the time)",
+       "xd": [
+        33,
+        67
+       ],
+       "yd": [
+        0,
+        9.2
+       ],
+       "yt": [
+        [
+         4,
+         "4%"
+        ],
+        [
+         8,
+         "8%"
+        ]
+       ],
+       "xt": [
+        [
+         40,
+         "40"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "pl": 60,
+       "pr": 20
+      },
+      {
+       "bars": "m",
+       "chart": "h",
+       "data": [
+        [
+         41,
+         1.587,
+         "",
+         "blue"
+        ],
+        [
+         42,
+         2.229,
+         "",
+         "blue"
+        ],
+        [
+         43,
+         3.007,
+         "",
+         "blue"
+        ],
+        [
+         44,
+         3.895,
+         "",
+         "blue"
+        ],
+        [
+         45,
+         4.847,
+         "",
+         "blue"
+        ],
+        [
+         46,
+         5.796,
+         "",
+         "blue"
+        ],
+        [
+         47,
+         6.659,
+         "",
+         "blue"
+        ],
+        [
+         48,
+         7.353,
+         "",
+         "blue"
+        ],
+        [
+         49,
+         7.803,
+         "",
+         "blue"
+        ],
+        [
+         50,
+         7.959,
+         "",
+         "blue"
+        ],
+        [
+         51,
+         7.803,
+         "",
+         "blue"
+        ],
+        [
+         52,
+         7.353,
+         "",
+         "blue"
+        ],
+        [
+         53,
+         6.659,
+         "",
+         "blue"
+        ],
+        [
+         54,
+         5.796,
+         "",
+         "blue"
+        ],
+        [
+         55,
+         4.847,
+         "",
+         "blue"
+        ],
+        [
+         56,
+         3.895,
+         "",
+         "blue"
+        ],
+        [
+         57,
+         3.007,
+         "",
+         "blue"
+        ],
+        [
+         58,
+         2.229,
+         "",
+         "blue"
+        ],
+        [
+         59,
+         1.587,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 13,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "You flip yours and get 60 heads. Is the coin bent? Ask how often a fair coin would land at least that far from 50.",
+     "speak": "You flip yours and get sixty heads. Is the coin bent? Ask how often a fair coin would land at least that far from fifty.",
+     "do": [
+      {
+       "bars": "r",
+       "chart": "h",
+       "data": [
+        [
+         34,
+         0.046,
+         "",
+         "red"
+        ],
+        [
+         35,
+         0.086,
+         "",
+         "red"
+        ],
+        [
+         36,
+         0.156,
+         "",
+         "red"
+        ],
+        [
+         37,
+         0.27,
+         "",
+         "red"
+        ],
+        [
+         38,
+         0.447,
+         "",
+         "red"
+        ],
+        [
+         39,
+         0.711,
+         "",
+         "red"
+        ],
+        [
+         40,
+         1.084,
+         "",
+         "red"
+        ],
+        [
+         60,
+         1.084,
+         "",
+         "red"
+        ],
+        [
+         61,
+         0.711,
+         "",
+         "red"
+        ],
+        [
+         62,
+         0.447,
+         "",
+         "red"
+        ],
+        [
+         63,
+         0.27,
+         "",
+         "red"
+        ],
+        [
+         64,
+         0.156,
+         "",
+         "red"
+        ],
+        [
+         65,
+         0.086,
+         "",
+         "red"
+        ],
+        [
+         66,
+         0.046,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 13,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "Add up the red bars. 60 or more, and 40 or fewer. The answer is 5.7 percent. That is the p-value.",
+     "speak": "Add up the red bars. Sixty or more, and forty or fewer. The answer is five point seven percent. That is the p-value.",
+     "do": [
+      {
+       "note": "p",
+       "x": 400,
+       "y": 360,
+       "text": "p-value = 5.7%",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In words: if nothing were going on, how often would you see something at least this extreme? By habit, under 5 percent is called significant. It is only a habit. 60 heads just misses, and 61 just makes it.",
+     "speak": "In words: if nothing were going on, how often would you see something at least this extreme? By habit, under five percent is called significant. It is only a habit. Sixty heads just misses, and sixty-one just makes it.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 415,
+       "text": "“if nothing were going on, how odd is this?”",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three wrong readings",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The p-value is easy to misread. First, it is not the chance that your idea is wrong. It starts by assuming your idea is worthless. So it cannot tell you how likely that is.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what a p-value does not say",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 70,
+       "text": "✗  the chance the idea is wrong",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here is why that matters. Say you test 1,000 ideas, and 100 of them have a small real edge. Your test finds 17 of those. But among the 900 worthless ones, 5 percent pass by luck. That is 45.",
+     "speak": "Here is why that matters. Say you test a thousand ideas, and one hundred of them have a small real edge. Your test finds seventeen of those. But among the nine hundred worthless ones, five percent pass by luck. That is forty-five.",
+     "do": [
+      {
+       "box": "x",
+       "x": 120,
+       "y": 175,
+       "w": 250,
+       "h": 80,
+       "text": "real",
+       "size": 24,
+       "tone": "green",
+       "sub": "17"
+      },
+      {
+       "box": "y",
+       "x": 430,
+       "y": 175,
+       "w": 250,
+       "h": 80,
+       "text": "luck",
+       "size": 24,
+       "tone": "red",
+       "sub": "45"
+      }
+     ]
+    },
+    {
+     "say": "So nearly three quarters of your discoveries are luck, even though every one of them was significant.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 290,
+       "text": "45 of 62 “discoveries” are luck",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, it is not the size of the effect. A tiny edge, with enough trades, gets a tiny p-value. Third, it is not the chance that it will repeat. A result that just scrapes through may fail next time about as often as it passes.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 320,
+       "w": 330,
+       "h": 70,
+       "text": "✗  the size",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 410,
+       "y": 320,
+       "w": 330,
+       "h": 70,
+       "text": "✗  the chance it repeats",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From trades to a t-statistic",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now some trades. We measure results in R, the amount you risk each time. Over 100 trades you average plus 0.12 R. The spread of single trades is 1.2 R.",
+     "speak": "Now some trades. We measure results in R, the amount you risk each time. Over one hundred trades you average plus nought point one two R. The spread of single trades is one point two R.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 30,
+       "w": 340,
+       "h": 85,
+       "text": "average, 100 trades",
+       "size": 24,
+       "tone": "blue",
+       "sub": "+0.12 R"
+      },
+      {
+       "box": "s",
+       "x": 420,
+       "y": 30,
+       "w": 340,
+       "h": 85,
+       "text": "spread of one trade",
+       "size": 24,
+       "tone": "amber",
+       "sub": "1.2 R"
+      }
+     ]
+    },
+    {
+     "say": "How far would that average wander by luck alone? Divide the spread by the square root of the number of trades. The square root of 100 is 10. So the answer is 0.12 R. This is the standard error.",
+     "speak": "How far would that average wander by luck alone? Divide the spread by the square root of the number of trades. The square root of one hundred is ten. So the answer is nought point one two R. This is the standard error.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 170,
+       "size": 30,
+       "parts": [
+        [
+         "standard error",
+         "a",
+         "purple"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "spread",
+         "c",
+         "amber"
+        ],
+        [
+         " ÷ √",
+         "d"
+        ],
+        [
+         "trades",
+         "f",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The t-statistic is the average divided by the standard error. What is it here?",
+     "ask": {
+      "q": "Average 0.12, standard error 0.12. What is t?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "It is 1. Your result is one unit of luck away from zero. A strategy with no skill does that about one time in three. So this proves nothing.",
+     "speak": "It is one. Your result is one unit of luck away from zero. A strategy with no skill does that about one time in three. So this proves nothing.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 215,
+       "w": 340,
+       "h": 100,
+       "text": "100 trades",
+       "size": 24,
+       "tone": "red",
+       "sub": "t = 1.0 · p = 0.32"
+      }
+     ]
+    },
+    {
+     "say": "Suppose the same average had come from 400 trades. The square root doubles, so the uncertainty halves, and t is 2. Luck does that about one time in 22.",
+     "speak": "Suppose the same average had come from four hundred trades. The square root doubles, so the uncertainty halves, and t is two. Luck does that about one time in twenty-two.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 215,
+       "w": 340,
+       "h": 100,
+       "text": "400 trades",
+       "size": 24,
+       "tone": "green",
+       "sub": "t = 2.0 · p = 0.046"
+      }
+     ]
+    },
+    {
+     "say": "The strategy did not get better. Our view of it got sharper.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "4 × the trades  =  half the uncertainty",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The range that fits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There is a better way to report this. Take the average, and go about two standard errors either way. That gives a 95 percent confidence interval.",
+     "speak": "There is a better way to report this. Take the average, and go about two standard errors either way. That gives a ninety-five percent confidence interval.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "average ± 1.96 standard errors",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "purple"
+      },
+      {
+       "line": "z",
+       "points": [
+        [
+         300,
+         75
+        ],
+        [
+         300,
+         325
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "note": "z0",
+       "x": 300,
+       "y": 350,
+       "text": "zero",
+       "size": 20,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "With 100 trades it runs from minus 0.12 to plus 0.36. Zero is inside, so no edge at all still fits the data.",
+     "speak": "With one hundred trades it runs from minus nought point one two to plus nought point three six. Zero is inside, so no edge at all still fits the data.",
+     "do": [
+      {
+       "line": "a",
+       "points": [
+        [
+         180,
+         120
+        ],
+        [
+         660,
+         120
+        ]
+       ],
+       "tone": "red",
+       "width": 6
+      },
+      {
+       "note": "a1",
+       "x": 500,
+       "y": 105,
+       "text": "100 trades: −0.12 to +0.36 R",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With 400 trades it runs from just above zero to plus 0.24. Only just clear.",
+     "speak": "With four hundred trades it runs from just above zero to plus nought point two four. Only just clear.",
+     "do": [
+      {
+       "line": "b",
+       "points": [
+        [
+         302,
+         200
+        ],
+        [
+         540,
+         200
+        ]
+       ],
+       "tone": "green",
+       "width": 6
+      },
+      {
+       "note": "b1",
+       "x": 480,
+       "y": 185,
+       "text": "400 trades: 0.00 to +0.24 R",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now take off costs of 0.05 R a trade. The whole range slides down, and zero is inside again. Significant is not the same as profitable.",
+     "speak": "Now take off costs of nought point nought five R a trade. The whole range slides down, and zero is inside again. Significant is not the same as profitable.",
+     "do": [
+      {
+       "line": "c",
+       "points": [
+        [
+         250,
+         280
+        ],
+        [
+         490,
+         280
+        ]
+       ],
+       "tone": "amber",
+       "width": 6
+      },
+      {
+       "note": "c1",
+       "x": 505,
+       "y": 265,
+       "text": "400 after costs: −0.05 to +0.19 R",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One caution. The 95 percent belongs to the method, not to your one range. Use the recipe many times, and about 95 in every 100 ranges will contain the truth.",
+     "speak": "One caution. The ninety-five percent belongs to the method, not to your one range. Use the recipe many times, and about ninety-five in every hundred ranges will contain the truth.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 410,
+       "text": "95 of 100 such ranges contain the truth",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How many trades do you need?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are two ways to be wrong. A false alarm says there is an edge when there is none. A miss says there is none when there is.",
+     "do": [
+      {
+       "box": "f",
+       "x": 40,
+       "y": 30,
+       "w": 340,
+       "h": 80,
+       "text": "false alarm",
+       "size": 26,
+       "tone": "red",
+       "sub": "no edge, test says yes"
+      },
+      {
+       "box": "m",
+       "x": 420,
+       "y": 30,
+       "w": 340,
+       "h": 80,
+       "text": "miss",
+       "size": 26,
+       "tone": "amber",
+       "sub": "real edge, test says no"
+      }
+     ]
+    },
+    {
+     "say": "Take a real edge of 0.05 R a trade, a spread of 1 R, and 400 trades. The grey curve is a world with no edge. The blue one is yours. How often will the test find it?",
+     "speak": "Take a real edge of nought point nought five R a trade, a spread of one R, and four hundred trades. The grey curve is a world with no edge. The blue one is yours. How often will the test find it?",
+     "ask": {
+      "q": "A real edge of 0.05 R, 400 trades. How often does the test find it?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 130,
+       "w": 720,
+       "h": 220,
+       "title": "The t-statistic you might see",
+       "xd": [
+        -3.5,
+        5
+       ],
+       "yd": [
+        0,
+        0.46
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1.96,
+         "pass mark 1.96"
+        ]
+       ],
+       "pl": 20,
+       "pr": 20
+      },
+      {
+       "series": "n",
+       "chart": "c",
+       "pts": [
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.217,
+         0.0023
+        ],
+        [
+         -2.933,
+         0.0054
+        ],
+        [
+         -2.65,
+         0.0119
+        ],
+        [
+         -2.367,
+         0.0242
+        ],
+        [
+         -2.083,
+         0.0455
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.517,
+         0.1263
+        ],
+        [
+         -1.233,
+         0.1865
+        ],
+        [
+         -0.95,
+         0.2541
+        ],
+        [
+         -0.667,
+         0.3194
+        ],
+        [
+         -0.383,
+         0.3707
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.183,
+         0.3923
+        ],
+        [
+         0.467,
+         0.3578
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         1.033,
+         0.2339
+        ],
+        [
+         1.317,
+         0.1677
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.883,
+         0.0677
+        ],
+        [
+         2.167,
+         0.0382
+        ],
+        [
+         2.45,
+         0.0198
+        ],
+        [
+         2.733,
+         0.0095
+        ],
+        [
+         3.017,
+         0.0042
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.583,
+         0.0006
+        ],
+        [
+         3.867,
+         0.0002
+        ],
+        [
+         4.15,
+         0.0001
+        ],
+        [
+         4.433,
+         0.0
+        ],
+        [
+         4.717,
+         0.0
+        ],
+        [
+         5.0,
+         0.0
+        ]
+       ],
+       "tone": null,
+       "ms": 800
+      },
+      {
+       "series": "e",
+       "chart": "c",
+       "pts": [
+        [
+         -3.5,
+         0.0
+        ],
+        [
+         -3.217,
+         0.0001
+        ],
+        [
+         -2.933,
+         0.0002
+        ],
+        [
+         -2.65,
+         0.0005
+        ],
+        [
+         -2.367,
+         0.0014
+        ],
+        [
+         -2.083,
+         0.0034
+        ],
+        [
+         -1.8,
+         0.0079
+        ],
+        [
+         -1.517,
+         0.0168
+        ],
+        [
+         -1.233,
+         0.0329
+        ],
+        [
+         -0.95,
+         0.0596
+        ],
+        [
+         -0.667,
+         0.0995
+        ],
+        [
+         -0.383,
+         0.1532
+        ],
+        [
+         -0.1,
+         0.2179
+        ],
+        [
+         0.183,
+         0.2858
+        ],
+        [
+         0.467,
+         0.3461
+        ],
+        [
+         0.75,
+         0.3867
+        ],
+        [
+         1.033,
+         0.3987
+        ],
+        [
+         1.317,
+         0.3794
+        ],
+        [
+         1.6,
+         0.3332
+        ],
+        [
+         1.883,
+         0.2701
+        ],
+        [
+         2.167,
+         0.202
+        ],
+        [
+         2.45,
+         0.1394
+        ],
+        [
+         2.733,
+         0.0888
+        ],
+        [
+         3.017,
+         0.0522
+        ],
+        [
+         3.3,
+         0.0283
+        ],
+        [
+         3.583,
+         0.0142
+        ],
+        [
+         3.867,
+         0.0066
+        ],
+        [
+         4.15,
+         0.0028
+        ],
+        [
+         4.433,
+         0.0011
+        ],
+        [
+         4.717,
+         0.0004
+        ],
+        [
+         5.0,
+         0.0001
+        ]
+       ],
+       "tone": "blue",
+       "ms": 800
+      }
+     ]
+    },
+    {
+     "say": "17 percent of the time. The other 83 people in a hundred decide that a real edge does not exist.",
+     "speak": "Seventeen percent of the time. The other eighty-three people in a hundred decide that a real edge does not exist.",
+     "do": [
+      {
+       "gap": "g",
+       "chart": "c",
+       "top": [
+        [
+         1.96,
+         0.2516
+        ],
+        [
+         2.15,
+         0.2059
+        ],
+        [
+         2.34,
+         0.1626
+        ],
+        [
+         2.53,
+         0.1238
+        ],
+        [
+         2.72,
+         0.0909
+        ],
+        [
+         2.91,
+         0.0644
+        ],
+        [
+         3.1,
+         0.044
+        ],
+        [
+         3.29,
+         0.029
+        ],
+        [
+         3.48,
+         0.0184
+        ],
+        [
+         3.67,
+         0.0113
+        ],
+        [
+         3.86,
+         0.0067
+        ],
+        [
+         4.05,
+         0.0038
+        ],
+        [
+         4.24,
+         0.0021
+        ],
+        [
+         4.43,
+         0.0011
+        ],
+        [
+         4.62,
+         0.0006
+        ],
+        [
+         4.81,
+         0.0003
+        ],
+        [
+         5.0,
+         0.0001
+        ]
+       ],
+       "bot": [
+        [
+         1.96,
+         0
+        ],
+        [
+         2.15,
+         0
+        ],
+        [
+         2.34,
+         0
+        ],
+        [
+         2.53,
+         0
+        ],
+        [
+         2.72,
+         0
+        ],
+        [
+         2.91,
+         0
+        ],
+        [
+         3.1,
+         0
+        ],
+        [
+         3.29,
+         0
+        ],
+        [
+         3.48,
+         0
+        ],
+        [
+         3.67,
+         0
+        ],
+        [
+         3.86,
+         0
+        ],
+        [
+         4.05,
+         0
+        ],
+        [
+         4.24,
+         0
+        ],
+        [
+         4.43,
+         0
+        ],
+        [
+         4.62,
+         0
+        ],
+        [
+         4.81,
+         0
+        ],
+        [
+         5.0,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.4
+      },
+      {
+       "note": "s",
+       "x": 400,
+       "y": 385,
+       "text": "found: 17%   ·   missed: 83%",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "To find it 80 percent of the time you need about 3,140 trades. At two a week, that is 30 years. Double the edge and you need a quarter as many, 785.",
+     "speak": "To find it eighty percent of the time you need about three thousand one hundred and forty trades. At two a week, that is thirty years. Double the edge and you need a quarter as many, seven hundred and eighty-five.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 430,
+       "text": "0.05 R: 3,140 trades  ·  0.10 R: 785 trades",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When a test says no",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what does it mean when a test fails? That depends on the range, not on the word fail.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "“not significant” is not “no effect”",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "line": "z",
+       "points": [
+        [
+         400,
+         80
+        ],
+        [
+         400,
+         290
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "note": "z0",
+       "x": 400,
+       "y": 315,
+       "text": "zero",
+       "size": 20,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "If the range is narrow and sits around zero, a useful edge is unlikely. The test could have seen one, and it did not.",
+     "do": [
+      {
+       "line": "a",
+       "points": [
+        [
+         360,
+         130
+        ],
+        [
+         445,
+         130
+        ]
+       ],
+       "tone": "green",
+       "width": 7
+      },
+      {
+       "note": "a1",
+       "x": 600,
+       "y": 112,
+       "text": "narrow: a useful edge is unlikely",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If the range is wide, you have learned almost nothing. The strategy could be very good or very bad, and this sample cannot tell you which.",
+     "do": [
+      {
+       "line": "b",
+       "points": [
+        [
+         130,
+         230
+        ],
+        [
+         690,
+         230
+        ]
+       ],
+       "tone": "red",
+       "width": 7
+      },
+      {
+       "note": "b1",
+       "x": 580,
+       "y": 212,
+       "text": "wide: too small to tell",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One more trap. Do not check after every trade and stop when it looks good. Keep looking, and luck will hand you a good moment sooner or later. Decide the number of trades first.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 385,
+       "text": "fix the number of trades before you start",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Count the real evidence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "All of that assumes each trade is a fresh flip of the coin. Often it is not.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "are these separate bets?",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Say you open a five-day trade every day. Today's trade and yesterday's share four of their five days. A year looks like 250 trades. It is closer to 50.",
+     "speak": "Say you open a five-day trade every day. Today's trade and yesterday's share four of their five days. A year looks like two hundred and fifty trades. It is closer to fifty.",
+     "do": [
+      {
+       "line": "a",
+       "points": [
+        [
+         120,
+         100
+        ],
+        [
+         420,
+         100
+        ]
+       ],
+       "tone": "blue",
+       "width": 8
+      },
+      {
+       "line": "b",
+       "points": [
+        [
+         180,
+         130
+        ],
+        [
+         480,
+         130
+        ]
+       ],
+       "tone": "blue",
+       "width": 8
+      },
+      {
+       "line": "c",
+       "points": [
+        [
+         240,
+         160
+        ],
+        [
+         540,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 8
+      },
+      {
+       "line": "d",
+       "points": [
+        [
+         300,
+         190
+        ],
+        [
+         600,
+         190
+        ]
+       ],
+       "tone": "blue",
+       "width": 8
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 235,
+       "text": "250 rows, about 50 separate bets",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "We ran 20,000 invented histories with no edge at all, using trades that overlap like this. The usual formula called 38.5 percent of them significant. It should have been 5.",
+     "speak": "We ran twenty thousand invented histories with no edge at all, using trades that overlap like this. The usual formula called thirty-eight and a half percent of them significant. It should have been five.",
+     "do": [
+      {
+       "box": "x",
+       "x": 100,
+       "y": 265,
+       "w": 270,
+       "h": 85,
+       "text": "should pass",
+       "size": 24,
+       "tone": "green",
+       "sub": "5%"
+      },
+      {
+       "box": "y",
+       "x": 430,
+       "y": 265,
+       "w": 270,
+       "h": 85,
+       "text": "did pass",
+       "size": 24,
+       "tone": "red",
+       "sub": "38.5%"
+      }
+     ]
+    },
+    {
+     "say": "And if you tried twenty ideas and are showing me the best one, the pass mark has to rise. That is the next lesson, on multiple testing.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 400,
+       "text": "20 worthless ideas → about 1 passes at 5%",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: March 2016",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On the 7th of March 2016 the American Statistical Association did something unusual. It published a warning about its own best-known tool.",
+     "speak": "On the seventh of March twenty sixteen the American Statistical Association did something unusual. It published a warning about its own best-known tool.",
+     "do": [
+      {
+       "icon": "s",
+       "name": "scroll",
+       "x": 60,
+       "y": 40,
+       "s": 1.4,
+       "tone": "blue",
+       "label": "7 March 2016"
+      },
+      {
+       "note": "t",
+       "x": 480,
+       "y": 60,
+       "text": "six principles on p-values",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There were six principles. One said that p-values do not measure the probability that the studied hypothesis is true.",
+     "do": [
+      {
+       "box": "a",
+       "x": 250,
+       "y": 95,
+       "w": 500,
+       "h": 75,
+       "text": "not the probability the idea is true",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Another said that a p-value does not measure the size of an effect, or the importance of a result. A third said that decisions should not rest only on whether a p-value passes a threshold.",
+     "do": [
+      {
+       "box": "b",
+       "x": 250,
+       "y": 185,
+       "w": 500,
+       "h": 75,
+       "text": "not the size or the importance",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 250,
+       "y": 275,
+       "w": 500,
+       "h": 75,
+       "text": "not a pass or fail gate on its own",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The same year, three finance professors, Harvey, Liu and Zhu, argued that a new stock market pattern should need a t-statistic above 3, not 2, because so many people had searched the same data.",
+     "speak": "The same year, three finance professors, Harvey, Liu and Zhu, argued that a new stock market pattern should need a t-statistic above three, not two, because so many people had searched the same data.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 405,
+       "text": "in finance: ask for t above 3, not 2",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. A p-value asks how odd your result would be if nothing were going on. It is not the chance that you are wrong.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to carry forward",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 105,
+       "text": "1 · p = how odd, if nothing is going on",
+       "size": 24,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The t-statistic is your average divided by its standard error. Look at the range as well, in the same units as your costs.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 160,
+       "text": "2 · t = average ÷ standard error; show the range",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Work out how many trades you need before you start. A small edge needs thousands.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 215,
+       "text": "3 · sample size first",
+       "size": 24,
+       "anchor": "start",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then take off costs, count the separate bets, and count how many ideas you tried. None of this finds you an edge. It stops you believing in one that is not there.",
+     "do": [
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 270,
+       "text": "4 · costs, separate bets, how many tries",
+       "size": 24,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "note": "r5",
+       "x": 400,
+       "y": 385,
+       "text": "next: multiple testing",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Jobs Report: Payrolls, Unemployment &amp; Wages — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">The Jobs Report: Payrolls, Unemployment &amp; Wages — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">15</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the worked examples line by line, a fill-in practice set and a 5-question self-test?<a href="jobs-report-payrolls.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 1 · Data &amp; Releases</div>
+      <h1 class="sl-h1">The Jobs Report: <em>Read the Range, Not the Point</em></h1>
+      <p class="sl-lede">How US payrolls, unemployment and wages are measured, how much of the headline is noise, and what to read before you react.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A horizontal scale of monthly job changes from minus 100,000 to plus 300,000. The true change is plus 100,000. A wide bar shows the 90 percent range for the printed number, from minus 22,000 to plus 222,000. A tiny bar shows a miss of 20,000 for comparison.">
+      <line class="tlp-line" x1="40" y1="180" x2="560" y2="180"/>
+      <line class="tlp-line" x1="170" y1="174" x2="170" y2="186"/><line class="tlp-line" x1="300" y1="174" x2="300" y2="186"/><line class="tlp-line" x1="430" y1="174" x2="430" y2="186"/>
+      <text class="tlp-text3" x="40" y="202" font-size="12">−100,000</text>
+      <text class="tlp-text3" x="170" y="202" text-anchor="middle" font-size="12">0</text>
+      <text class="tlp-text3" x="300" y="202" text-anchor="middle" font-size="12">+100,000</text>
+      <text class="tlp-text3" x="430" y="202" text-anchor="middle" font-size="12">+200,000</text>
+      <text class="tlp-text3" x="560" y="202" text-anchor="end" font-size="12">+300,000</text>
+      <rect class="tlp-box blue" x="141" y="74" width="318" height="34" rx="5"/>
+      <text class="tlp-blue" x="300" y="68" text-anchor="middle" font-size="13" font-weight="700">where the print lands, 9 times in 10</text>
+      <line class="tlp-line green thick" x1="300" y1="74" x2="300" y2="180"/>
+      <text class="tlp-green" x="300" y="36" text-anchor="middle" font-size="14" font-weight="700">true change: +100,000</text>
+      <rect class="tlp-box red" x="274" y="132" width="26" height="20" rx="3"/>
+      <text class="tlp-red" x="264" y="147" text-anchor="end" font-size="13" font-weight="700">a 20,000 "miss"</text>
+      <text class="tlp-text3" x="300" y="230" text-anchor="middle" font-size="12">monthly change in US payrolls, as published</text>
+    </svg>
+    <figcaption>The payroll number comes from a sample. By the BLS's own estimate (December 2026) it is good to about plus or minus 122,000, nine times in ten. A 20,000 gap from the forecast is a sliver of that.</figcaption>
+  </figure>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="3">
+      <div class="sl-kicker">Hear it</div>
+      <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a statistician talk it through. No symbols.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">Payrolls came in twenty thousand below the forecast. Is the economy slowing?</p>
+      <p data-who="Statistician">You can't tell from that. Twenty thousand is far smaller than the error in the number itself.</p>
+      <p data-who="Trader">There's an error in it? It's an official figure.</p>
+      <p data-who="Statistician">It's an official estimate. The government asks about a hundred and nineteen thousand employers how many people they paid, and scales up. By its own reckoning, nine times in ten the answer is within about a hundred and twenty-two thousand of the truth.</p>
+      <p data-who="Trader">That's huge. So why does anyone look?</p>
+      <p data-who="Statistician">Because it arrives early, it covers most of the economy, and big moves still show through. You just have to read it as a range, and look at several months together.</p>
+      <p data-who="Trader">And the unemployment rate? That comes in the same report.</p>
+      <p data-who="Statistician">From a different survey. That one asks about sixty thousand households. So the two can disagree. In November twenty twenty-six payrolls slipped, and the unemployment rate fell as well.</p>
+      <p data-who="Trader">How can the rate fall if jobs fall?</p>
+      <p data-who="Statistician">The rate is people looking for work, divided by people working or looking. If someone gives up looking, they leave the sum altogether. The rate drops and nobody got a job.</p>
+      <p data-who="Trader">So what do I read first?</p>
+      <p data-who="Statistician">Payrolls against the forecast, then the revisions to the last two months, then the rate together with the participation rate, then wages. On the first of August twenty twenty-five the big news was in the revisions.</p>
+      <p data-who="Trader">And then good number, shares up?</p>
+      <p data-who="Statistician">Not reliably. A strong report can mean higher interest rates, and shares may dislike that more than they like the jobs.</p>
+      <p data-who="Trader">One line?</p>
+      <p data-who="Statistician">Two surveys, one wide error band, and a revision next month. Read the range, not the point.</p>
+    </div>
+  </section>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">Two surveys, one report</h2>
+      <p class="sl-sub">One asks employers. The other asks people at home. They can disagree.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">Employers · establishment survey</span>
+          <p>About 119,000 businesses and government agencies. Gives <strong>nonfarm payrolls</strong>, hours and wages. Counts <strong>jobs</strong>: two jobs, counted twice.</p>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">People · household survey</span>
+          <p>About 60,000 households. Gives the <strong>unemployment rate</strong> and participation. Counts <strong>people</strong>, including the self-employed.</p>
+        </div>
+      </div>
+      <p class="sl-p">Published by the Bureau of Labor Statistics (BLS), normally at 08:30 Eastern Time on the first Friday of the month.</p>
+      <div class="sl-note">A change is statistically significant at about 122,000 jobs in the employer survey, and about 650,000 employed people in the household one.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">The rate can fall for a bad reason</h2>
+      <p class="sl-sub">To count as unemployed you must be looking for work. Stop looking and you leave the sum.</p>
+      <div class="sl-quote">unemployment rate = unemployed ÷ (employed + unemployed)</div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Real numbers · October to November 2026, in thousands</div>
+        <div class="sl-calc-steps">
+          <div>Employed: 163,615 → 163,637, up <b>22</b></div>
+          <div>Unemployed: 7,068 → 6,868, down <b>200</b></div>
+          <div>Labour force (both together): 170,683 → 170,505, down <b>178</b></div>
+          <div>Rate: 4.14% → 4.03%, published as <b>4.1% → 4.0%</b></div>
+        </div>
+      </div>
+      <p class="sl-p">The rate fell mostly because the labour force shrank, not because people were hired. Had those 178,000 kept looking, it would have been 4.13%. The <strong>participation rate</strong> (61.9% to 61.8%) is the clue.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">How often does a good month look bad?</h2>
+      <p class="sl-sub">Payrolls come from a sample. The BLS puts its 90% band at about ±122,000 a month (December 2026).</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A bell curve of possible payroll prints around the true monthly change, with the part below the chosen line shaded red.">
+            <path id="jobm-tail" d="" style="fill:var(--red);opacity:.3"/>
+            <path id="jobm-curve" d="" style="fill:none;stroke:var(--blue);stroke-width:2.8"/>
+            <line x1="40" y1="180" x2="610" y2="180" style="stroke:var(--border2)"/>
+            <line id="jobm-true" x1="0" y1="24" x2="0" y2="180" style="stroke:var(--green);stroke-width:2"/>
+            <line id="jobm-cut" x1="0" y1="44" x2="0" y2="180" style="stroke:var(--red);stroke-width:2;stroke-dasharray:5,4"/>
+            <text id="jobm-true-t" x="0" y="18" text-anchor="middle" font-size="11" style="fill:var(--green);font-family:'DM Mono',monospace">true change</text>
+            <g id="jobm-ticks"></g>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>True monthly change</span><span class="sl-live" id="jobm-mu-val">+100,000</span></div>
+        <input type="range" class="sl-slider" id="jobm-mu" min="-100" max="300" step="10" value="100">
+        <div class="sl-sliderhead"><span>Prints below</span><span class="sl-live" id="jobm-line-val">+50,000</span></div>
+        <input type="range" class="sl-slider" id="jobm-line" min="-100" max="300" step="10" value="50">
+        <div class="sl-verdict">It prints below your line <strong id="jobm-p">25%</strong> of the time, from sampling error alone.</div>
+      </div>
+      <div class="sl-note">One standard error is 122,000 ÷ 1.645, about 74,000. A 20,000 miss is about a quarter of that.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">The number changes after you read it</h2>
+      <p class="sl-sub">Two kinds of correction, on two clocks.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">1</div><div><h4>Next month, and the month after</h4><p>Late replies arrive and seasonal factors are recalculated. Each month is printed three times in quick succession.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">2</div><div><h4>Once a year: the benchmark</h4><p>The March level is reset to a near-complete count from unemployment insurance records. Final figure in February.</p></div></div>
+      </div>
+      <div class="sl-row">
+        <div class="sl-box red">March 2025<br>−898,000<br>(published Feb 2026)</div>
+        <div class="sl-box green">March 2022<br>+568,000<br>(published Feb 2023)</div>
+        <div class="sl-box amber">March 2026<br>−79,000<br>(early estimate)</div>
+      </div>
+      <p class="sl-p">New firms are not in the sample yet, so the BLS estimates them with a <strong>birth-death model</strong> that leans on recent years.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Wages, claims and job openings</h2>
+      <p class="sl-sub">Three more numbers that travel with payrolls.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">💵</div><div><h4>Average hourly earnings</h4><p>Feeds the inflation outlook. It is an average, so it jumps when low-paid jobs vanish: up $1.34 in April 2020 while 20.5 million jobs were lost.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📬</div><div><h4>Weekly jobless claims</h4><p>New applications for benefit, normally Thursdays at 08:30 Eastern. Quick but jumpy. Use the four-week average.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🚪</div><div><h4>JOLTS</h4><p>Job openings, hires and quits. Monthly at 10:00 Eastern, about a month behind.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">⚖️</div><div><h4>Breakeven</h4><p>The monthly gain that keeps unemployment steady. A St. Louis Fed estimate for 2026: about 15,000 to 87,000.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Good news can be bad news</h2>
+      <p class="sl-sub">Strong jobs mean more spending. They can also mean higher interest rates. Shares feel both.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">3 February 2023 · strong</span>
+          <p>+517,000 against about 185,000. 2-year yield 4.09% to 4.30%. Broad dollar +1.0%. S&amp;P 500 <strong>−1.0%</strong>.</p>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">1 August 2025 · weak</span>
+          <p>+73,000 against about 100,000, plus cuts to two earlier months. 2-year yield 3.94% to 3.69%. Broad dollar −0.4%. S&amp;P 500 <strong>−1.6%</strong>.</p>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">4 December 2026 · weak</span>
+          <p>−6,000 against +80,000 to +90,000. 2-year yield 4.86% to 4.79%. Broad dollar flat. S&amp;P 500 <strong>−1.5%</strong>, led by AI shares.</p>
+        </div>
+      </div>
+      <p class="sl-p">The 2-year yield followed the jobs each time. Shares fell on all three. Other news landed on those days too, so three days are illustrations, not a rule.</p>
+      <!-- DESK:START --><div class="sl-stamp underpowered" data-evidence="rate-surprise-eurusd" data-evidence-date="2026-10-21"><span class="sl-stamp-tag">Desk test: too small to tell</span><span><strong>After the first 15 minutes.</strong> 526 Fed, CPI and payroll events, 2010 to August 2026: 0 of 8 tests passed on whether the surprise says where EUR/USD goes next.</span></div><!-- DESK:END -->
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 7 · It actually happened</div>
+      <h2 class="sl-h2">1 August 2025: the revisions were the news</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened</div>
+        <p>July payrolls: +73,000 against about 100,000. A 27,000 miss, with a band then of ±136,000. But May was cut from +144,000 to +19,000 and June from +147,000 to +14,000: <strong>258,000 jobs</strong> gone. The head of the BLS was dismissed that afternoon. The Fed cut rates on 17 September.</p>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link"><b>Before</b>May and June average about 146,000</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link shock"><b>08:30</b>−258,000 in revisions</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ The read</b>Three-month average about 35,000</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>2-year yield −0.25 points, S&amp;P 500 −1.6%</div>
+      </div>
+      <p class="sl-p">As the figures stand in December 2026, May is +13,000, June is −20,000 and July is +64,000.</p>
+    </section>
+
+    <!-- WB:noisyjobs-deck:START -->
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">The day the revisions were the news</h2>
+      <!-- WB:noisyjobs:START -->
+      <div class="wb" data-title="The day the revisions were the news">
+        <script type="application/json">{"w":600,"h":720,"intro":"How to read a jobs report: how wide the error band is, and the day the revisions mattered more than the headline. Press play, or step through.","steps":[{"cap":"Once a month the US publishes the change in jobs. It comes from asking about 119,000 businesses and government agencies, not everyone. So it is an estimate.","do":[{"icon":"f","name":"factory","x":30,"y":14,"s":0.8,"tone":"blue","label":"a sample"},{"box":"p","x":330,"y":30,"w":240,"h":66,"text":"the payroll number","tone":"blue","size":20},{"arrow":["f","p"]}]},{"cap":"In December 2026 the statistics bureau, the BLS, put the 90% band at about 122,000 either side of the printed number.","do":[{"note":"bd","x":300,"y":160,"text":"90% band: print ± 122,000","size":24,"anchor":"middle","tone":"amber"}]},{"cap":"So a miss of 20,000 against the forecast is a sliver of the band. It could be nothing more than who was asked.","do":[{"box":"wide","x":60,"y":184,"w":480,"h":40,"text":"band: 244,000 wide","tone":"amber","size":18},{"box":"sl","x":280,"y":236,"w":40,"h":30,"text":"","tone":"red"},{"note":"sn","x":340,"y":258,"text":"a 20,000 miss","size":19,"anchor":"start","tone":"red"}]},{"cap":"Now a real morning. On 1 August 2025 the July number was 73,000, against about 100,000 expected. A miss, but inside the band.","do":[{"note":"t","x":300,"y":312,"text":"1 August 2025: +73,000 vs about 100,000","size":21,"anchor":"middle","tone":"blue"}]},{"cap":"The bigger news was in the revisions. May went from 144,000 to 19,000, and June from 147,000 to 14,000.","do":[{"chart":"c","x":20,"y":330,"w":340,"h":210,"title":"Monthly jobs, thousands","xd":[0.4,4.6],"yd":[0,190],"yt":[[50,"50"],[100,"100"],[150,"150"]],"xt":[[1,"May"],[2,"cut to"],[3,"June"],[4,"cut to"]],"pl":44,"pr":8},{"bars":"b","chart":"c","data":[[1,144,"144","blue"],[2,19,"19","red"],[3,147,"147","blue"],[4,14,"14","red"]],"bw":46,"ms":1200}]},{"cap":"Together that is 258,000 jobs that people had been counting on. The three-month average was not about 150,000 but 35,000.","do":[{"box":"g","x":380,"y":340,"w":200,"h":80,"text":"revised away","tone":"red","sub":"258,000 jobs","size":19},{"box":"a","x":380,"y":446,"w":200,"h":80,"text":"monthly average","tone":"amber","sub":"150,000 → 35,000","size":19}]},{"cap":"The two-year bond yield fell from 3.94% to 3.69%, and the S&P 500 lost 1.6%. New tariffs and company results were in the news that day as well.","do":[{"note":"y","x":300,"y":580,"text":"2-year yield 3.94% → 3.69%  ·  S&P 500 −1.6%","size":20,"anchor":"middle","tone":"purple"}]},{"cap":"So read three things together: the headline, the revisions and the three-month average. It will not tell you where prices go. It stops you treating noise as news.","do":[{"box":"en","x":40,"y":620,"w":520,"h":70,"text":"headline + revisions + three-month average","tone":"green","size":21}]}]}</script>
+      </div>
+      <!-- WB:noisyjobs:END -->
+    </section>
+    <!-- WB:noisyjobs-deck:END -->
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">Where this needs qualifying</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p><strong>The band covers sampling only.</strong> Late replies, missing new firms and shifting seasonal patterns come on top. June 2025 was cut by 133,000 in one month. Treat ±122,000 as the least you should allow for.</p>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">The calendar can break</div>
+        <p>In the autumn 2025 shutdown the September report slipped from 3 October to 20 November and the October report was cancelled, so there is no unemployment rate for October 2025. January 2026 slipped from 6 to 11 February. The next report is due on Friday 8 January 2027.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>Payrolls miss the forecast by 20,000. What have you learned?</h4>
+        <button class="sl-quiz-opt">The economy is slowing</button>
+        <button class="sl-quiz-opt" data-correct="true">Almost nothing: it is well inside the error</button>
+        <button class="sl-quiz-opt">The forecast was wrong</button>
+        <div class="sl-quiz-explain">One standard error is about 74,000. A 20,000 gap is a quarter of that.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>100 people are unemployed, 1,900 employed. 30 of the unemployed stop looking. The rate goes from 5.0% to…</h4>
+        <button class="sl-quiz-opt">6.5%</button>
+        <button class="sl-quiz-opt">5.0%, no change</button>
+        <button class="sl-quiz-opt" data-correct="true">3.55%</button>
+        <div class="sl-quiz-explain">70 ÷ 1,970 = 3.55%. Nobody was hired. They left the labour force.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>A true +100,000 month. How often does it print below +50,000?</h4>
+        <button class="sl-quiz-opt" data-correct="true">About one month in four</button>
+        <button class="sl-quiz-opt">About one month in twenty</button>
+        <button class="sl-quiz-opt">Never</button>
+        <div class="sl-quiz-explain">50,000 is two thirds of a standard error. A bell curve puts about 25% below that.</div>
+      </div>
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>Payrolls fall and the unemployment rate falls in the same report. That is…</h4>
+        <button class="sl-quiz-opt">A mistake</button>
+        <button class="sl-quiz-opt" data-correct="true">Possible: they are two different surveys</button>
+        <button class="sl-quiz-opt">Proof of strong hiring</button>
+        <div class="sl-quiz-explain">Employers supply one, households the other. It happened in November 2026.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="14">
+      <div class="sl-kicker">Your call</div>
+      <div class="tl-drill" data-date="2023-02-03">
+    <div class="tl-drill-label">Scenario drill · 3 February 2023</div>
+    <h3>Half a million jobs, and you own shares</h3>
+    <p>It is 08:30 in New York on Friday 3 February 2023. Two days ago the Federal Reserve raised its rate to 4.50% to 4.75%, and shares have climbed on hopes that it is nearly finished. January payrolls are released: +517,000, against about 185,000 expected. Unemployment is 3.4%. Hourly earnings rose 0.3% in the month and 4.4% over the year. You hold US share index futures (an illustrative position). How do you read it?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Great news for the economy, so great news for shares. Add to the position.<div class="tl-drill-why">It skips a step. The number also changes what the Fed is expected to do, and shares had been rising on hopes that it was nearly done.</div></li>
+      <li data-verdict="bad">Payrolls are noisy. Ignore it.<div class="tl-drill-why">Sampling noise is a little over 100,000 either way. This beat the forecast by 332,000. Noise does not stretch that far.</div></li>
+      <li data-verdict="good">Treat it as real news about interest rates first. Expect bond yields and the dollar to react, and accept that shares could go either way. Cut the size if you cannot live with that.<div class="tl-drill-why">This separates the part the report can tell you (rates may stay higher) from the part it cannot (whether shares prefer growth or cheap money today).</div></li>
+      <li data-verdict="ok">Wait for next month's revision before believing it.<div class="tl-drill-why">Sensible for judging the economy, and the January report carries the yearly benchmark. But the market will not wait a month to reprice.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The 2-year Treasury yield rose from 4.09% to 4.30% that day, the Fed's broad dollar index rose 1.0%, and the S&amp;P 500 fell 1.0%, on a day when Amazon and other large technology companies had also reported weak results. A month later January was revised only slightly, to +504,000. The Fed raised rates three more times by July, to 5.25% to 5.50%.</p><p class="tl-drill-sources">Sources: <a href="https://www.bls.gov/news.release/archives/empsit_02032023.htm">US Bureau of Labor Statistics, The Employment Situation, January 2023</a>, and <a href="https://www.bls.gov/news.release/archives/empsit_03102023.htm">February 2023</a> (the revision); <a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm">Federal Reserve, open market operations</a>; daily yields, dollar index and S&amp;P 500 from FRED; forecast of 185,000 as reported by the Associated Press on the day.</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Two surveys. Employers give payrolls and wages. Households give the unemployment rate.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>The 90% band on monthly payrolls is about ±122,000. A 20,000 miss is noise.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>The unemployment rate falls when people stop looking. Check participation.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Read the revisions and the three-month average with the headline.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Good news can be bad news when it means higher interest rates.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Open a jobs report, size the surprise against its error band, add the revisions, and tell a real change from a noisy month.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Measuring Growth: GDP, PMIs &amp; Nowcasts</h3>
+        <p>What GDP adds up, why US and UK growth figures are in different units, and what a PMI of 50 says.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="growth-gdp-pmi-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="jobs-report-payrolls.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Sampling noise in the monthly payroll change: normal, 90% band of +/-122 thousand (BLS, December 2026). Same model as the full lesson.
+  var sM = document.getElementById('jobm-mu');
+  if (!sM) return;
+  var $ = function(id){ return document.getElementById(id); }, sL = $('jobm-line');
+  var SE = 122 / 1.645, X0 = 40, X1 = 610, LO = -300, HI = 500, BASE = 180, TOP = 40, NS = 'http://www.w3.org/2000/svg';
+  function px(v){ return X0 + (v - LO) / (HI - LO) * (X1 - X0); }
+  function fmt(v){ return v === 0 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v) + ',000'; }
+  function cdf(z){
+    var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+    var q = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return z >= 0 ? 1 - q : q;
+  }
+  [-200, 0, 200, 400].forEach(function(v){
+    var t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', px(v)); t.setAttribute('y', 200); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '11');
+    t.setAttribute('style', "fill:var(--text3);font-family:'DM Mono',monospace");
+    t.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + (v ? 'k' : ''); $('jobm-ticks').appendChild(t);
+  });
+  function update(){
+    var mu = +sM.value, cut = +sL.value, a = [], b = [], v;
+    for (v = LO; v <= HI; v += 2){
+      var p = px(v).toFixed(1) + ',' + (BASE - (BASE - TOP) * Math.exp(-Math.pow((v - mu) / SE, 2) / 2)).toFixed(1);
+      a.push(p); if (v <= cut) b.push(p);
+    }
+    $('jobm-curve').setAttribute('d', 'M' + a.join(' L'));
+    $('jobm-tail').setAttribute('d', 'M' + px(LO) + ',' + BASE + ' L' + b.join(' L') + ' L' + px(cut) + ',' + BASE + ' Z');
+    ['jobm-true', 'jobm-cut'].forEach(function(id, i){ var x = px(i ? cut : mu); $(id).setAttribute('x1', x); $(id).setAttribute('x2', x); });
+    $('jobm-true-t').setAttribute('x', px(mu));
+    var pr = cdf((cut - mu) / SE) * 100;
+    $('jobm-p').textContent = pr < 0.5 ? 'under 1%' : pr > 99.5 ? 'over 99%' : Math.round(pr) + '%';
+    $('jobm-mu-val').textContent = fmt(mu); $('jobm-line-val').textContent = fmt(cut);
+  }
+  sM.addEventListener('input', update); sL.addEventListener('input', update);
+  update();
+})();
+</script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

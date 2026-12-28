@@ -25,7 +25,9 @@ Every card on the hub carries a **Beginner/Intermediate/Advanced** difficulty
 pill (`.tl-pill.tl-diff-pill`), and a filter bar at the top of the page
 (`.tl-diff-filter`) toggles by level — client-side, vanilla JS, no
 dependencies, driven by a `data-level` attribute on each `.tl-cat` block.
-The level is assigned **per category, not per lesson** (Foundation Math/Math
+The level is assigned **per category, not per lesson**, except in the four
+categories added on 2026-12-27 (Hands-On, Futures, Data, Markets), which mix
+beginner and intermediate lessons (Foundation Math/Math
 Primer/Deeper Foundations → Beginner; categories named "Advanced ..." plus
 State Space Models Extensions → Advanced; everything else → Intermediate) —
 keep new categories consistent with that rule rather than hand-tuning
@@ -98,8 +100,14 @@ Details in the style guide (§5.18).
   loss aversion & prospect theory, the disposition effect, overconfidence &
   overtrading, herding & bubbles, drawdowns & risk of ruin, and judging
   decisions not results (with a decision journal). Each has a self-audit.
-- **Learning paths** (`paths.html`) — ten goal-based routes sharing one
-  core, each ending in a capstone: six applied ones (Volatility & Options,
+- **The hands-on lab** (`lab.html`) — ten exercises on four frozen public-domain
+  data files (`lab/*.csv`, built by `education/tools/build_lab.py`), checked in the
+  browser. It is the capstone of the Hands-On Analyst route. Checked by
+  `js/lab.test.mjs`.
+- **Learning paths** (`paths.html`) — fourteen goal-based routes sharing one
+  core, each ending in a capstone: eleven applied ones (Trader Foundations,
+  Hands-On Analyst, Futures & Commodities, Data & Releases, Shares, Credit &
+  the Trading Day, Volatility & Options,
   Options in Practice, Macro & FX, Macro Plumbing & Reading Research, System
   Building, Risk & Portfolio) and three for the maths
   underneath (Maths from Scratch, Stochastic Calculus & Pricing, Quant Methods
@@ -302,7 +310,7 @@ theory-lab/
   audio/              — recorded two-voice dialogues (education/tools/build_audio.py)
   assets/theory.css   — shared stylesheet (dark theme, MathJax, interactive-
                          chart, real-world-scenario, and skim-path classes)
-  lessons/*.html      — 203 full lessons, each with a <slug>-micro.html visual
+  lessons/*.html      — 216 full lessons, each with a <slug>-micro.html visual
                         guide (360 files as of 2026-10-17; the breakdown below
                         is the original 122-file layout): 5 Foundation Mathematics + 9
                         primers/foundations + 34 numbered theory lessons +

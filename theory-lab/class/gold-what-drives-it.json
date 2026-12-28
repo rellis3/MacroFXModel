@@ -1,0 +1,1315 @@
+{
+ "slug": "gold-what-drives-it",
+ "title": "Gold, from scratch",
+ "lesson": "lessons/gold-what-drives-it.html",
+ "minutes": 8,
+ "blurb": "Why gold has a price at all, how real yields and the dollar pull on it, a rough rule tested on real years, and two panics when the safe haven fell.",
+ "sources": [
+  "lessons/gold-what-drives-it.html"
+ ],
+ "scenes": [
+  {
+   "title": "A thing that earns nothing",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Gold pays no interest, no rent and no dividend. Most of it just sits there.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "gold: it earns nothing",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "gold",
+       "x": 70,
+       "y": 100,
+       "s": 1.6,
+       "tone": "amber",
+       "label": "an ounce of gold"
+      }
+     ]
+    },
+    {
+     "say": "Nearly all the gold ever mined still exists. The World Gold Council puts it at about 224,200 tonnes at the end of September 2026.",
+     "speak": "Nearly all the gold ever mined still exists. The World Gold Council puts it at about two hundred and twenty-four thousand, two hundred tonnes at the end of September twenty twenty-six.",
+     "do": [
+      {
+       "box": "s",
+       "x": 330,
+       "y": 100,
+       "w": 420,
+       "h": 90,
+       "text": "above ground",
+       "size": 24,
+       "tone": "amber",
+       "sub": "224,200 tonnes"
+      }
+     ]
+    },
+    {
+     "say": "In 2025 the mines added 3,672 tonnes. That is about 1.6 percent.",
+     "speak": "In twenty twenty-five the mines added three thousand, six hundred and seventy-two tonnes. That is about one point six percent.",
+     "do": [
+      {
+       "box": "m",
+       "x": 330,
+       "y": 215,
+       "w": 420,
+       "h": 90,
+       "text": "one year of mining",
+       "size": 24,
+       "tone": "blue",
+       "sub": "3,672 tonnes = 1.6%"
+      }
+     ]
+    },
+    {
+     "say": "So miners do not set the price. The people who already hold gold do, by deciding to keep it or sell it. This class is about what changes their minds.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "holders set the price, not miners",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who buys, and where it trades",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is who bought in 2025. Jewellery took 1,542 tonnes, and bars and coins 1,374.",
+     "speak": "Here is who bought in twenty twenty-five. Jewellery took one thousand, five hundred and forty-two tonnes, and bars and coins one thousand, three hundred and seventy-four.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 20,
+       "w": 470,
+       "h": 330,
+       "title": "Bought in 2025, tonnes (World Gold Council)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        1900
+       ],
+       "yt": [
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1,000"
+        ],
+        [
+         1500,
+         "1,500"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "jewellery"
+        ],
+        [
+         2,
+         "bars, coins"
+        ],
+        [
+         3,
+         "c. banks"
+        ],
+        [
+         4,
+         "funds"
+        ]
+       ],
+       "pl": 64
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         1542,
+         "1,542",
+         "amber"
+        ],
+        [
+         2,
+         1374,
+         "1,374",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Central banks added 863 tonnes. Gold funds, which you buy like a share, added 801, but the year before they added almost nothing. Funds are the swing buyer.",
+     "speak": "Central banks added eight hundred and sixty-three tonnes. Gold funds, which you buy like a share, added eight hundred and one, but the year before they added almost nothing. Funds are the swing buyer.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         3,
+         863,
+         "863",
+         "purple"
+        ],
+        [
+         4,
+         801,
+         "801",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Trading is another matter. About $361 billion of gold changed hands every day. Banks deal with each other in London, and futures trade in New York and Shanghai.",
+     "speak": "Trading is another matter. About three hundred and sixty-one billion dollars of gold changed hands every day. Banks deal with each other in London, and futures trade in New York and Shanghai.",
+     "do": [
+      {
+       "box": "lo",
+       "x": 540,
+       "y": 30,
+       "w": 230,
+       "h": 80,
+       "text": "London",
+       "size": 22,
+       "tone": "blue",
+       "sub": "over $180bn a day"
+      },
+      {
+       "box": "ny",
+       "x": 540,
+       "y": 130,
+       "w": 230,
+       "h": 80,
+       "text": "New York",
+       "size": 22,
+       "tone": "green",
+       "sub": "$114bn a day"
+      },
+      {
+       "box": "sh",
+       "x": 540,
+       "y": 230,
+       "w": 230,
+       "h": 80,
+       "text": "Shanghai",
+       "size": 22,
+       "tone": "amber",
+       "sub": "$51bn a day"
+      }
+     ]
+    },
+    {
+     "say": "Twice a day an auction in London sets the reference price, at half past ten and at three in the afternoon.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 400,
+       "text": "London auction: 10:30 and 15:00",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What it costs to hold gold",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the main idea. If you own gold, you do not own something that pays you. What you give up is called the opportunity cost.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "opportunity cost: what you give up",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "g",
+       "name": "gold",
+       "x": 80,
+       "y": 80,
+       "s": 1.1,
+       "tone": "amber",
+       "label": "pays nothing"
+      },
+      {
+       "icon": "b",
+       "name": "scroll",
+       "x": 580,
+       "y": 80,
+       "s": 1.1,
+       "tone": "green",
+       "label": "a safe bond pays"
+      }
+     ]
+    },
+    {
+     "say": "The fair comparison is a safe government bond, after inflation. That return is called the real yield.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 240,
+       "text": "real yield = bond yield − expected inflation",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In late December 2026 the ten-year real yield was 2.86 percent. Leave money there for ten years and it grows by 32.6 percent above inflation.",
+     "speak": "In late December twenty twenty-six the ten-year real yield was two point eight six percent. Leave money there for ten years and it grows by thirty-two point six percent above inflation.",
+     "do": [
+      {
+       "box": "n",
+       "x": 420,
+       "y": 280,
+       "w": 340,
+       "h": 100,
+       "text": "real yield 2.86%",
+       "size": 24,
+       "tone": "red",
+       "sub": "gold must gain 32.6%"
+      }
+     ]
+    },
+    {
+     "say": "So gold must gain the same just to tie. At the end of 2021 the real yield was below zero, minus 1.04 percent, and gold could lose nearly 10 percent and still tie.",
+     "speak": "So gold must gain the same just to tie. At the end of twenty twenty-one the real yield was below zero, minus one point oh four percent, and gold could lose nearly ten percent and still tie.",
+     "do": [
+      {
+       "box": "o",
+       "x": 40,
+       "y": 280,
+       "w": 340,
+       "h": 100,
+       "text": "real yield −1.04%",
+       "size": 24,
+       "tone": "green",
+       "sub": "gold could lose 9.9%"
+      }
+     ]
+    },
+    {
+     "say": "That is why rising real yields should weigh on gold. Should is the important word.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 425,
+       "text": "higher real yields should weigh on gold",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The dollar pulls too",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second driver is the dollar. Gold is priced in dollars all over the world.",
+     "do": [
+      {
+       "icon": "u",
+       "name": "cash",
+       "x": 60,
+       "y": 60,
+       "s": 1.2,
+       "tone": "green",
+       "label": "dollar up 5%"
+      }
+     ]
+    },
+    {
+     "say": "Say the dollar gains 5 percent. A buyer in India or Europe now pays about 5 percent more for the same ounce, so some of them buy less.",
+     "speak": "Say the dollar gains five percent. A buyer in India or Europe now pays about five percent more for the same ounce, so some of them buy less.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 345,
+       "y": 60,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "pays more"
+      },
+      {
+       "arrow": [
+        "u",
+        "p"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The dollar price of gold then tends to slip. Tends to. It does not happen every day, or even every year.",
+     "do": [
+      {
+       "icon": "g",
+       "name": "gold",
+       "x": 620,
+       "y": 60,
+       "s": 1.2,
+       "tone": "amber",
+       "label": "price slips"
+      },
+      {
+       "arrow": [
+        "p",
+        "g"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Let us make a rough rule, just to test the idea. Gold falls 10 percent for each point real yields rise, and 1 percent for each percent the dollar rises.",
+     "speak": "Let us make a rough rule, just to test the idea. Gold falls ten percent for each point real yields rise, and one percent for each percent the dollar rises.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 290,
+       "size": 28,
+       "parts": [
+        [
+         "rule",
+         "a",
+         "purple"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "−10 × real yield change",
+         "c",
+         "blue"
+        ],
+        [
+         "  −  1 × dollar change",
+         "d",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "i",
+       "x": 400,
+       "y": 350,
+       "text": "made-up strengths, for illustration",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Testing the rule on real years",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 2013 real yields rose 1.47 points and the dollar 2.7 percent. The rule says gold down 17 percent. It fell 28.",
+     "speak": "In twenty thirteen real yields rose one point four seven points and the dollar two point seven percent. The rule says gold down seventeen percent. It fell twenty-eight.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 20,
+       "w": 720,
+       "h": 340,
+       "title": "The rule against what gold did, %",
+       "xd": [
+        0.3,
+        8.7
+       ],
+       "yd": [
+        -62,
+        82
+       ],
+       "yt": [
+        [
+         -40,
+         "−40"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         1.5,
+         "2013"
+        ],
+        [
+         3.5,
+         "2022 to 2024"
+        ],
+        [
+         5.5,
+         "2025"
+        ],
+        [
+         7.5,
+         "2026 to Nov"
+        ]
+       ],
+       "zero": true,
+       "pl": 56
+      },
+      {
+       "bars": "a",
+       "chart": "c",
+       "data": [
+        [
+         1.1,
+         -17.4,
+         "−17",
+         "blue"
+        ],
+        [
+         1.9,
+         -28.2,
+         "−28",
+         "amber"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 405,
+       "text": "blue: the rule · amber: what gold did",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the years 2022 to 2024. Real yields rose 3.28 points and the dollar 12.1 percent. What does the rule say? Pause and work it out.",
+     "speak": "Now the years twenty twenty-two to twenty twenty-four. Real yields rose three point two eight points and the dollar twelve point one percent. What does the rule say? Pause and work it out.",
+     "ask": {
+      "q": "Ten times 3.28, plus 12.1. How far should gold fall?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Down 45 percent. Gold actually rose 44. Not a little wrong: wrong by 89 points.",
+     "speak": "Down forty-five percent. Gold actually rose forty-four. Not a little wrong: wrong by eighty-nine points.",
+     "do": [
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         3.1,
+         -44.9,
+         "−45",
+         "blue"
+        ],
+        [
+         3.9,
+         44.4,
+         "+44",
+         "amber"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "In 2025 both drivers helped, and the rule says up 10.5 percent. Gold rose 64. The direction was right, but most of the move is left over.",
+     "speak": "In twenty twenty-five both drivers helped, and the rule says up ten and a half percent. Gold rose sixty-four. The direction was right, but most of the move is left over.",
+     "do": [
+      {
+       "bars": "d",
+       "chart": "c",
+       "data": [
+        [
+         5.1,
+         10.5,
+         "+10.5",
+         "blue"
+        ],
+        [
+         5.9,
+         64.4,
+         "+64",
+         "amber"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "And in 2026, to the end of November, the rule says down 12, and gold fell about 16. For a while the old pattern looked healthy again.",
+     "speak": "And in twenty twenty-six, to the end of November, the rule says down twelve, and gold fell about sixteen. For a while the old pattern looked healthy again.",
+     "do": [
+      {
+       "bars": "e",
+       "chart": "c",
+       "data": [
+        [
+         7.1,
+         -12.3,
+         "−12",
+         "blue"
+        ],
+        [
+         7.9,
+         -15.6,
+         "−16",
+         "amber"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The buyers who ignore yields",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So who was buying from 2022 to 2024? After the invasion of Ukraine, Western governments froze a large part of the reserves that Russia held abroad.",
+     "speak": "So who was buying from twenty twenty-two to twenty twenty-four? After the invasion of Ukraine, Western governments froze a large part of the reserves that Russia held abroad.",
+     "do": [
+      {
+       "icon": "i",
+       "name": "ice",
+       "x": 50,
+       "y": 60,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "reserves frozen, 2022"
+      }
+     ]
+    },
+    {
+     "say": "Gold in your own vault cannot be frozen that way. Central banks went from 450 tonnes in 2021 to more than 1,000 tonnes in each of the next three years.",
+     "speak": "Gold in your own vault cannot be frozen that way. Central banks went from four hundred and fifty tonnes in twenty twenty-one to more than one thousand tonnes in each of the next three years.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 260,
+       "y": 30,
+       "w": 500,
+       "h": 300,
+       "title": "Central banks, net tonnes a year, as first reported",
+       "xd": [
+        2020.4,
+        2025.6
+       ],
+       "yd": [
+        0,
+        1350
+       ],
+       "yt": [
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1,000"
+        ]
+       ],
+       "xt": [
+        [
+         2021,
+         "2021"
+        ],
+        [
+         2022,
+         "2022"
+        ],
+        [
+         2023,
+         "2023"
+        ],
+        [
+         2024,
+         "2024"
+        ],
+        [
+         2025,
+         "2025"
+        ]
+       ],
+       "pl": 64
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         2021,
+         450,
+         "450",
+         "blue"
+        ],
+        [
+         2022,
+         1136,
+         "1,136",
+         "purple"
+        ],
+        [
+         2023,
+         1037,
+         "1,037",
+         "purple"
+        ],
+        [
+         2024,
+         1045,
+         "1,045",
+         "purple"
+        ]
+       ],
+       "bw": 52
+      }
+     ]
+    },
+    {
+     "say": "In 2025 they slowed to 863. This is the usual explanation for the broken pattern, and it fits.",
+     "speak": "In twenty twenty-five they slowed to eight hundred and sixty-three. This is the usual explanation for the broken pattern, and it fits.",
+     "do": [
+      {
+       "bars": "b5",
+       "chart": "c",
+       "data": [
+        [
+         2025,
+         863,
+         "863",
+         "amber"
+        ]
+       ],
+       "bw": 52
+      }
+     ]
+    },
+    {
+     "say": "But part of that buying is an estimate, and nobody can prove how much of the price it explains. The honest label for the left-over part is unexplained.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "left over = unexplained, not proof",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: March 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Everyone calls gold a safe haven. So look at the worst weeks of the Covid panic. On the 9th of March 2020 gold futures closed at $1,674.50.",
+     "speak": "Everyone calls gold a safe haven. So look at the worst weeks of the Covid panic. On the ninth of March twenty twenty gold futures closed at one thousand, six hundred and seventy-four dollars fifty.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 30,
+       "w": 480,
+       "h": 320,
+       "title": "Gold futures, closing price, March 2020",
+       "xd": [
+        0,
+        12
+       ],
+       "yd": [
+        1430,
+        1720
+       ],
+       "yt": [
+        [
+         1674.5,
+         "1,674"
+        ],
+        [
+         1477.3,
+         "1,477"
+        ],
+        [
+         1600,
+         "1,600"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "9 Mar"
+        ],
+        [
+         7,
+         "18 Mar"
+        ],
+        [
+         11,
+         "24 Mar"
+        ]
+       ],
+       "pl": 66
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        0,
+        1674.5
+       ],
+       "text": "",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Seven trading days later they closed at $1,477.30, down 11.8 percent, in the middle of the panic.",
+     "speak": "Seven trading days later they closed at one thousand, four hundred and seventy-seven dollars thirty, down eleven point eight percent, in the middle of the panic.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         1674.5
+        ],
+        [
+         1,
+         1659.1
+        ],
+        [
+         2,
+         1641.4
+        ],
+        [
+         3,
+         1589.3
+        ],
+        [
+         4,
+         1515.7
+        ],
+        [
+         5,
+         1485.9
+        ],
+        [
+         6,
+         1524.9
+        ],
+        [
+         7,
+         1477.3
+        ]
+       ],
+       "tone": "red",
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "Why? Investors who had borrowed to buy shares were being asked for cash. They sold what still had buyers, and gold has buyers. Real yields and the dollar jumped as well.",
+     "do": [
+      {
+       "box": "m",
+       "x": 550,
+       "y": 50,
+       "w": 220,
+       "h": 90,
+       "text": "cash needed",
+       "size": 22,
+       "tone": "red",
+       "sub": "margin calls"
+      },
+      {
+       "box": "y",
+       "x": 550,
+       "y": 165,
+       "w": 220,
+       "h": 90,
+       "text": "real yield",
+       "size": 22,
+       "tone": "blue",
+       "sub": "+1.00 point"
+      },
+      {
+       "box": "u",
+       "x": 550,
+       "y": 280,
+       "w": 220,
+       "h": 90,
+       "text": "dollar",
+       "size": 22,
+       "tone": "green",
+       "sub": "+6.0%"
+      }
+     ]
+    },
+    {
+     "say": "On the 23rd of March the Federal Reserve promised to buy bonds in whatever amount was needed. Gold bounced within a day, and by August it was at a record.",
+     "speak": "On the twenty-third of March the Federal Reserve promised to buy bonds in whatever amount was needed. Gold bounced within a day, and by August it was at a record.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         7,
+         1477.3
+        ],
+        [
+         8,
+         1478.6
+        ],
+        [
+         9,
+         1484
+        ],
+        [
+         10,
+         1567
+        ],
+        [
+         11,
+         1660.2
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "23 March: the Fed steps in → record by August",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "War, and gold falls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It happened again, in a different way. War broke out in the Gulf on the 28th of February 2026. Gold had ended that week at $5,222.",
+     "speak": "It happened again, in a different way. War broke out in the Gulf on the twenty-eighth of February twenty twenty-six. Gold had ended that week at five thousand, two hundred and twenty-two dollars.",
+     "do": [
+      {
+       "icon": "f",
+       "name": "fire",
+       "x": 50,
+       "y": 50,
+       "s": 1.1,
+       "tone": "red",
+       "label": "28 February 2026"
+      },
+      {
+       "box": "a",
+       "x": 250,
+       "y": 60,
+       "w": 220,
+       "h": 90,
+       "text": "27 February",
+       "size": 24,
+       "tone": "amber",
+       "sub": "$5,222"
+      }
+     ]
+    },
+    {
+     "say": "It rose on the first Monday. By the end of March it was $4,608, down 11.8 percent.",
+     "speak": "It rose on the first Monday. By the end of March it was four thousand, six hundred and eight dollars, down eleven point eight percent.",
+     "do": [
+      {
+       "box": "b",
+       "x": 540,
+       "y": 60,
+       "w": 220,
+       "h": 90,
+       "text": "31 March",
+       "size": 24,
+       "tone": "red",
+       "sub": "$4,608"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "pc",
+       "x": 505,
+       "y": 185,
+       "text": "−11.8%",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The World Gold Council blamed a price trend that turned, and investors cutting positions held with borrowed money. The dollar and yields rose too, with a smaller part.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 245,
+       "text": "trend reversed, borrowed money pulled out",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 295,
+       "text": "dollar and yields up: a smaller part",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So war does not guarantee higher gold. Nor does it guarantee lower gold. It is one more case where a sure story failed.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 370,
+       "text": "one episode is not a rule, either way",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does gold protect against inflation?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more story to test. People say gold protects you when prices rise.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "gold protects against inflation?",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 2022 American inflation reached 9.1 percent, the sort of year gold is meant for. It ended that year about where it began.",
+     "speak": "In twenty twenty-two American inflation reached nine point one percent, the sort of year gold is meant for. It ended that year about where it began.",
+     "do": [
+      {
+       "box": "i",
+       "x": 40,
+       "y": 90,
+       "w": 340,
+       "h": 90,
+       "text": "US inflation, June 2022",
+       "size": 24,
+       "tone": "red",
+       "sub": "9.1%"
+      },
+      {
+       "box": "g",
+       "x": 420,
+       "y": 90,
+       "w": 340,
+       "h": 90,
+       "text": "gold over 2022",
+       "size": 24,
+       "tone": "amber",
+       "sub": "about flat"
+      }
+     ]
+    },
+    {
+     "say": "Think back to the real yield. When inflation jumped, the central bank raised interest rates, and holding gold became more costly. The inflation story and the interest rate story pulled in opposite directions.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 225,
+       "text": "inflation up → interest rates up → gold costs more to hold",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Gold is not calm either. At the end of 2026 its price swings were running at about 29 percent a year. Cash does not do that.",
+     "speak": "Gold is not calm either. At the end of twenty twenty-six its price swings were running at about twenty-nine percent a year. Cash does not do that.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 280,
+       "text": "price swings: about 29% a year",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading a gold headline",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let us use all this on one headline. It says: gold jumps as central banks buy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "\"Gold jumps as central banks buy\"",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "icon": "m",
+       "name": "megaphone",
+       "x": 50,
+       "y": 90,
+       "s": 1.2,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First question. What did real yields do that day, and what did the dollar do? If both fell, you may not need the central banks at all.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 230,
+       "y": 85,
+       "w": 530,
+       "h": 70,
+       "text": "1 · what did real yields and the dollar do?",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second question. How would anyone know? Central bank figures come out weeks or months later, and some of the buying is only ever estimated.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 230,
+       "y": 175,
+       "w": 530,
+       "h": 70,
+       "text": "2 · how could they know today?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Third question. Would the same reason have worked last month? If the banks bought then too, and gold fell, the headline has not explained much.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 230,
+       "y": 265,
+       "w": 530,
+       "h": 70,
+       "text": "3 · did it work last month as well?",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "None of this tells you where gold goes next. It stops you from paying for a story that was written after the move.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "a check on the story, not a forecast",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. Holders set the price, because a year of mining adds so little.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to carry forward",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 105,
+       "text": "1 · holders set the price, not miners",
+       "size": 24,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The real yield is the cost of holding gold, and a stronger dollar usually weighs on it.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 165,
+       "text": "2 · higher real yields and dollar usually weigh on it",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Other buyers can overrule both for years. And in a panic gold can be sold for cash.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 225,
+       "text": "3 · other buyers can overrule both",
+       "size": 24,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 285,
+       "text": "4 · in a rush for cash, gold is sold too",
+       "size": 24,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So before you explain a move, write down which driver you think is in charge. Then check. If the answer is that you do not know, say so.",
+     "do": [
+      {
+       "note": "r5",
+       "x": 400,
+       "y": 370,
+       "text": "name the driver before the move, then check",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

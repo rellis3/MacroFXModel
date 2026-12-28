@@ -1,0 +1,1594 @@
+{
+ "slug": "jobs-report-payrolls",
+ "title": "The jobs report, from scratch",
+ "lesson": "lessons/jobs-report-payrolls.html",
+ "minutes": 8,
+ "blurb": "Where the US payroll and unemployment numbers come from, how wide the error band is, why the rate can fall for a bad reason, and the day in August 2025 when the revisions were the news.",
+ "sources": [
+  "lessons/jobs-report-payrolls.html"
+ ],
+ "scenes": [
+  {
+   "title": "One number, one Friday",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once a month, normally on the first Friday, one number lands at 8:30 in the morning in New York. It is the change in US jobs.",
+     "speak": "Once a month, normally on the first Friday, one number lands at half past eight in the morning in New York. It is the change in U S jobs.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the jobs report",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 90,
+       "y": 90,
+       "s": 1.3,
+       "tone": "amber",
+       "label": "08:30 New York"
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 345,
+       "y": 90,
+       "s": 1.3,
+       "tone": "blue",
+       "label": "US jobs"
+      },
+      {
+       "icon": "mg",
+       "name": "megaphone",
+       "x": 590,
+       "y": 90,
+       "s": 1.3,
+       "tone": "green",
+       "label": "one headline"
+      }
+     ]
+    },
+    {
+     "say": "Say people expected 80,000 new jobs, and the report says 60,000. You will hear that jobs missed.",
+     "speak": "Say people expected eighty thousand new jobs, and the report says sixty thousand. You will hear that jobs missed.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 290,
+       "text": "expected 80,000 · printed 60,000 · “a miss”",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But the number comes from a sample, and its error band is about 122,000 either way. The miss is a sliver of that.",
+     "speak": "But the number comes from a sample, and its error band is about one hundred and twenty-two thousand either way. The miss is a sliver of that.",
+     "do": [
+      {
+       "note": "b",
+       "x": 400,
+       "y": 340,
+       "text": "the band: about ±122,000",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class covers where the numbers come from, how noisy they are, and what to read before you react.",
+     "do": [
+      {
+       "note": "p",
+       "x": 400,
+       "y": 400,
+       "text": "read the range, not the point",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two surveys, one report",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The report is really two surveys, published together by the Bureau of Labor Statistics, or BLS.",
+     "speak": "The report is really two surveys, published together by the Bureau of Labor Statistics, or B L S.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "published by the BLS",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The first asks employers. About 119,000 businesses and government agencies say how many people are on the payroll.",
+     "speak": "The first asks employers. About one hundred and nineteen thousand businesses and government agencies say how many people are on the payroll.",
+     "do": [
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 60,
+       "y": 70,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "employers"
+      },
+      {
+       "box": "e",
+       "x": 230,
+       "y": 80,
+       "w": 500,
+       "h": 100,
+       "text": "employer survey",
+       "size": 26,
+       "tone": "blue",
+       "sub": "119,000 businesses and agencies"
+      }
+     ]
+    },
+    {
+     "say": "It gives nonfarm payrolls, meaning jobs outside farming, and it gives hourly pay. It counts jobs, so a person with two jobs is counted twice.",
+     "do": [
+      {
+       "note": "en",
+       "x": 480,
+       "y": 215,
+       "text": "gives: payrolls and wages · counts jobs",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second asks people at home, in about 60,000 households. It gives the unemployment rate, and it counts people.",
+     "speak": "The second asks people at home, in about sixty thousand households. It gives the unemployment rate, and it counts people.",
+     "do": [
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 60,
+       "y": 250,
+       "s": 1.2,
+       "tone": "green",
+       "label": "households"
+      },
+      {
+       "box": "p",
+       "x": 230,
+       "y": 260,
+       "w": 500,
+       "h": 100,
+       "text": "household survey",
+       "size": 26,
+       "tone": "green",
+       "sub": "60,000 households"
+      },
+      {
+       "note": "pn",
+       "x": 480,
+       "y": 392,
+       "text": "gives: the unemployment rate · counts people",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two surveys with two samples can disagree in the same month. Payrolls can fall while unemployment falls too. That is not a mistake.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 432,
+       "text": "they can disagree in the same month",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The rate can fall for a bad reason",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The unemployment rate is a fraction. On top are people without a job who are looking for one. Underneath is the labour force, which is everyone working plus everyone looking.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 60,
+       "size": 27,
+       "parts": [
+        [
+         "unemployment rate",
+         "a",
+         "purple"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "looking",
+         "c",
+         "red"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "working + looking",
+         "f",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice what that leaves out. If you stop looking, you are not unemployed any more. You drop out of the sum.",
+     "do": [
+      {
+       "icon": "dn",
+       "name": "person",
+       "x": 90,
+       "y": 95,
+       "s": 1.1,
+       "tone": "red",
+       "label": "stops looking"
+      },
+      {
+       "note": "o",
+       "x": 480,
+       "y": 150,
+       "text": "stop looking → out of the sum",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "November 2026 is a real case. The number of people working rose by just 22,000. The number unemployed fell by 200,000.",
+     "speak": "November twenty twenty-six is a real case. The number of people working rose by just twenty-two thousand. The number unemployed fell by two hundred thousand.",
+     "do": [
+      {
+       "box": "w",
+       "x": 40,
+       "y": 245,
+       "w": 220,
+       "h": 85,
+       "text": "working",
+       "size": 22,
+       "tone": "green",
+       "sub": "+22,000"
+      },
+      {
+       "box": "u",
+       "x": 290,
+       "y": 245,
+       "w": 220,
+       "h": 85,
+       "text": "unemployed",
+       "size": 22,
+       "tone": "red",
+       "sub": "−200,000"
+      }
+     ]
+    },
+    {
+     "say": "So where did the rest go? Pause and think.",
+     "ask": {
+      "q": "Unemployed people fell by 200,000 but only 22,000 more were working. By how much did the labour force change?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "l",
+       "x": 540,
+       "y": 245,
+       "w": 220,
+       "h": 85,
+       "text": "labour force",
+       "size": 22,
+       "tone": "amber",
+       "sub": "?"
+      }
+     ]
+    },
+    {
+     "say": "They left. The labour force shrank by 178,000, and the unemployment rate slipped from 4.1 percent to 4.0 percent.",
+     "speak": "They left. The labour force shrank by one hundred and seventy-eight thousand, and the unemployment rate slipped from four point one percent to four point zero percent.",
+     "do": [
+      {
+       "sub": "l",
+       "text": "−178,000"
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 372,
+       "text": "4.1% → 4.0%, with almost no extra hiring",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The clue is the participation rate, the share of people aged 16 and over who are working or looking. It fell from 61.9 to 61.8 percent. Check it whenever the unemployment rate moves.",
+     "speak": "The clue is the participation rate, the share of people aged sixteen and over who are working or looking. It fell from sixty-one point nine to sixty-one point eight percent. Check it whenever the unemployment rate moves.",
+     "do": [
+      {
+       "note": "pr",
+       "x": 400,
+       "y": 420,
+       "text": "participation: 61.9% → 61.8%",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How much is noise?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the error band. Ask a different set of employers and you get a slightly different answer. That wobble is called sampling error.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "sampling error: a different sample, a different answer",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In December 2026 the BLS put its 90 percent band at about 122,000 either side. Nine times in ten, the true change is inside a band built that way.",
+     "speak": "In December twenty twenty-six the B L S put its ninety percent band at about one hundred and twenty-two thousand either side. Nine times in ten, the true change is inside a band built that way.",
+     "do": [
+      {
+       "note": "bd",
+       "x": 400,
+       "y": 72,
+       "text": "90% band: print ± 122,000",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So imagine the economy is truly adding 100,000 jobs a month. These are the numbers that might be printed. They spread out on both sides of the truth.",
+     "speak": "So imagine the economy is truly adding one hundred thousand jobs a month. These are the numbers that might be printed. They spread out on both sides of the truth.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 95,
+       "w": 720,
+       "h": 255,
+       "title": "Possible prints when the truth is +100,000",
+       "xd": [
+        -160,
+        360
+       ],
+       "yd": [
+        0,
+        1.2
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -100,
+         "−100k"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "+100k"
+        ],
+        [
+         200,
+         "+200k"
+        ],
+        [
+         300,
+         "+300k"
+        ]
+       ],
+       "zero": true,
+       "pl": 30,
+       "pr": 20
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         -160,
+         0.002
+        ],
+        [
+         -150,
+         0.003
+        ],
+        [
+         -140,
+         0.005
+        ],
+        [
+         -130,
+         0.008
+        ],
+        [
+         -120,
+         0.012
+        ],
+        [
+         -110,
+         0.018
+        ],
+        [
+         -100,
+         0.026
+        ],
+        [
+         -90,
+         0.038
+        ],
+        [
+         -80,
+         0.053
+        ],
+        [
+         -70,
+         0.072
+        ],
+        [
+         -60,
+         0.098
+        ],
+        [
+         -50,
+         0.13
+        ],
+        [
+         -40,
+         0.169
+        ],
+        [
+         -30,
+         0.216
+        ],
+        [
+         -20,
+         0.27
+        ],
+        [
+         -10,
+         0.333
+        ],
+        [
+         0,
+         0.403
+        ],
+        [
+         10,
+         0.479
+        ],
+        [
+         20,
+         0.559
+        ],
+        [
+         30,
+         0.641
+        ],
+        [
+         40,
+         0.721
+        ],
+        [
+         50,
+         0.797
+        ],
+        [
+         60,
+         0.865
+        ],
+        [
+         70,
+         0.922
+        ],
+        [
+         80,
+         0.964
+        ],
+        [
+         90,
+         0.991
+        ],
+        [
+         100,
+         1.0
+        ],
+        [
+         110,
+         0.991
+        ],
+        [
+         120,
+         0.964
+        ],
+        [
+         130,
+         0.922
+        ],
+        [
+         140,
+         0.865
+        ],
+        [
+         150,
+         0.797
+        ],
+        [
+         160,
+         0.721
+        ],
+        [
+         170,
+         0.641
+        ],
+        [
+         180,
+         0.559
+        ],
+        [
+         190,
+         0.479
+        ],
+        [
+         200,
+         0.403
+        ],
+        [
+         210,
+         0.333
+        ],
+        [
+         220,
+         0.27
+        ],
+        [
+         230,
+         0.216
+        ],
+        [
+         240,
+         0.169
+        ],
+        [
+         250,
+         0.13
+        ],
+        [
+         260,
+         0.098
+        ],
+        [
+         270,
+         0.072
+        ],
+        [
+         280,
+         0.053
+        ],
+        [
+         290,
+         0.038
+        ],
+        [
+         300,
+         0.026
+        ],
+        [
+         310,
+         0.018
+        ],
+        [
+         320,
+         0.012
+        ],
+        [
+         330,
+         0.008
+        ],
+        [
+         340,
+         0.005
+        ],
+        [
+         350,
+         0.003
+        ],
+        [
+         360,
+         0.002
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1300
+      }
+     ]
+    },
+    {
+     "say": "How often would a healthy month like that print below 50,000? Make a guess.",
+     "speak": "How often would a healthy month like that print below fifty thousand? Make a guess.",
+     "ask": {
+      "q": "The true change is +100,000 and the 90% band is ±122,000. How often does the print come in below +50,000?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "series": "v",
+       "chart": "c",
+       "pts": [
+        [
+         50,
+         0
+        ],
+        [
+         50,
+         1.05
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500
+      }
+     ]
+    },
+    {
+     "say": "About one time in four. And about 9 percent of the time it would print below zero, a loss of jobs that never happened.",
+     "speak": "About one time in four. And about nine percent of the time it would print below zero, a loss of jobs that never happened.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         -160,
+         0.002
+        ],
+        [
+         -150,
+         0.003
+        ],
+        [
+         -140,
+         0.005
+        ],
+        [
+         -130,
+         0.008
+        ],
+        [
+         -120,
+         0.012
+        ],
+        [
+         -110,
+         0.018
+        ],
+        [
+         -100,
+         0.026
+        ],
+        [
+         -90,
+         0.038
+        ],
+        [
+         -80,
+         0.053
+        ],
+        [
+         -70,
+         0.072
+        ],
+        [
+         -60,
+         0.098
+        ],
+        [
+         -50,
+         0.13
+        ],
+        [
+         -40,
+         0.169
+        ],
+        [
+         -30,
+         0.216
+        ],
+        [
+         -20,
+         0.27
+        ],
+        [
+         -10,
+         0.333
+        ],
+        [
+         0,
+         0.403
+        ],
+        [
+         10,
+         0.479
+        ],
+        [
+         20,
+         0.559
+        ],
+        [
+         30,
+         0.641
+        ],
+        [
+         40,
+         0.721
+        ],
+        [
+         50,
+         0.797
+        ]
+       ],
+       "tone": "red",
+       "ms": 700
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 384,
+       "text": "below +50,000: about 25%  ·  below zero: about 9%",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Average three months and the wobble shrinks. The chance of falling below 50,000 drops from 25 percent to about 12.",
+     "speak": "Average three months and the wobble shrinks. The chance of falling below fifty thousand drops from twenty-five percent to about twelve.",
+     "do": [
+      {
+       "note": "av",
+       "x": 400,
+       "y": 426,
+       "text": "three-month average: 25% → 12%",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The number changes after you read it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first number is not the last one. Each report also restates the two months before it, as late replies come in.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "two kinds of correction",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 190,
+       "h": 85,
+       "text": "first print",
+       "size": 22,
+       "tone": "amber",
+       "sub": "this month"
+      },
+      {
+       "box": "b",
+       "x": 305,
+       "y": 75,
+       "w": 190,
+       "h": 85,
+       "text": "second",
+       "size": 22,
+       "tone": "blue",
+       "sub": "next month"
+      },
+      {
+       "box": "c",
+       "x": 570,
+       "y": 75,
+       "w": 190,
+       "h": 85,
+       "text": "third",
+       "size": 22,
+       "tone": "blue",
+       "sub": "month after"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then once a year comes the benchmark. The BLS resets the March level to a nearly complete count, taken from unemployment insurance records.",
+     "speak": "Then once a year comes the benchmark. The B L S resets the March level to a nearly complete count, taken from unemployment insurance records.",
+     "do": [
+      {
+       "icon": "s",
+       "name": "scroll",
+       "x": 80,
+       "y": 180,
+       "s": 0.9,
+       "tone": "purple",
+       "label": "insurance records"
+      },
+      {
+       "note": "bm",
+       "x": 480,
+       "y": 235,
+       "text": "the benchmark: once a year, near-complete",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It can be large. The one published in February 2026 took 898,000 jobs off March 2025. The one for March 2022 added 568,000.",
+     "speak": "It can be large. The one published in February twenty twenty-six took eight hundred and ninety-eight thousand jobs off March twenty twenty-five. The one for March twenty twenty-two added five hundred and sixty-eight thousand.",
+     "do": [
+      {
+       "box": "m5",
+       "x": 120,
+       "y": 310,
+       "w": 250,
+       "h": 85,
+       "text": "March 2025",
+       "size": 22,
+       "tone": "red",
+       "sub": "−898,000"
+      },
+      {
+       "box": "m2",
+       "x": 430,
+       "y": 310,
+       "w": 250,
+       "h": 85,
+       "text": "March 2022",
+       "size": 22,
+       "tone": "green",
+       "sub": "+568,000"
+      }
+     ]
+    },
+    {
+     "say": "So a good habit is to read three things together: the headline, the revisions, and the three-month average.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 430,
+       "text": "headline + revisions + three-month average",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pay, and when good news is bad",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The report also carries average hourly earnings. Pay matters because wages are a big cost for companies, so central banks watch them for inflation.",
+     "do": [
+      {
+       "icon": "m",
+       "name": "cash",
+       "x": 60,
+       "y": 50,
+       "s": 1.1,
+       "tone": "green",
+       "label": "hourly pay"
+      },
+      {
+       "note": "pt",
+       "x": 480,
+       "y": 80,
+       "text": "average hourly earnings",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But it is an average, and averages can trick you. In April 2020 average pay jumped by $1.34 an hour. That same month 20.5 million jobs vanished.",
+     "speak": "But it is an average, and averages can trick you. In April twenty twenty average pay jumped by one dollar thirty-four an hour. That same month twenty and a half million jobs vanished.",
+     "do": [
+      {
+       "note": "ap",
+       "x": 480,
+       "y": 125,
+       "text": "April 2020: +$1.34 an hour, 20.5m jobs lost",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That was not a big pay rise for everyone. Many lower-paid workers lost their jobs, so the average of those left went up.",
+     "do": [
+      {
+       "note": "mx",
+       "x": 480,
+       "y": 170,
+       "text": "the mix changed, not the pay",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the odd part. Strong jobs can be bad for shares. More hiring can mean more spending, but it can also mean higher interest rates.",
+     "do": [
+      {
+       "box": "j",
+       "x": 40,
+       "y": 245,
+       "w": 180,
+       "h": 70,
+       "text": "strong jobs",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "sp",
+       "x": 300,
+       "y": 215,
+       "w": 200,
+       "h": 60,
+       "text": "more spending",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "ir",
+       "x": 300,
+       "y": 295,
+       "w": 200,
+       "h": 60,
+       "text": "higher rates",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "sh",
+       "x": 580,
+       "y": 245,
+       "w": 180,
+       "h": 70,
+       "text": "shares?",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "j",
+        "sp"
+       ]
+      },
+      {
+       "arrow": [
+        "j",
+        "ir"
+       ]
+      },
+      {
+       "arrow": [
+        "sp",
+        "sh"
+       ]
+      },
+      {
+       "arrow": [
+        "ir",
+        "sh"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On 3 February 2023 the report showed 517,000 new jobs, against about 185,000 expected. The two-year bond yield rose, the dollar rose, and US shares fell 1 percent.",
+     "speak": "On the third of February twenty twenty-three the report showed five hundred and seventeen thousand new jobs, against about one hundred and eighty-five thousand expected. The two-year bond yield rose, the dollar rose, and U S shares fell one percent.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 398,
+       "text": "3 Feb 2023: +517,000 vs 185,000 · S&P 500 −1.0%",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Weak jobs can hurt shares too, when people fear for the economy itself. Which of the two matters depends on the worry of the moment.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 432,
+       "text": "which one wins depends on the worry of the moment",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "1 August 2025: the revisions were the news",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Friday 1 August 2025. The July report shows 73,000 new jobs, against about 100,000 expected. A miss, but well inside the band.",
+     "speak": "Friday the first of August, twenty twenty-five. The July report shows seventy-three thousand new jobs, against about one hundred thousand expected. A miss, but well inside the band.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "July 2025: +73,000 against about 100,000",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The real news was further down. May was cut from 144,000 to 19,000. June was cut from 147,000 to 14,000.",
+     "speak": "The real news was further down. May was cut from one hundred and forty-four thousand to nineteen thousand. June was cut from one hundred and forty-seven thousand to fourteen thousand.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 440,
+       "h": 280,
+       "title": "Monthly jobs, thousands",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        185
+       ],
+       "yt": [
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "May"
+        ],
+        [
+         2,
+         "revised"
+        ],
+        [
+         3,
+         "June"
+        ],
+        [
+         4,
+         "revised"
+        ]
+       ],
+       "pl": 46,
+       "pr": 10
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         144,
+         "144",
+         "blue"
+        ],
+        [
+         2,
+         19,
+         "19",
+         "red"
+        ],
+        [
+         3,
+         147,
+         "147",
+         "blue"
+        ],
+        [
+         4,
+         14,
+         "14",
+         "red"
+        ]
+       ],
+       "bw": 56,
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "Add those up. 258,000 jobs that people thought existed were gone. The three-month average fell from what had looked like about 150,000 to 35,000.",
+     "speak": "Add those up. Two hundred and fifty-eight thousand jobs that people thought existed were gone. The three-month average fell from what had looked like about one hundred and fifty thousand to thirty-five thousand.",
+     "do": [
+      {
+       "box": "g",
+       "x": 510,
+       "y": 85,
+       "w": 260,
+       "h": 90,
+       "text": "revised away",
+       "size": 23,
+       "tone": "red",
+       "sub": "258,000 jobs"
+      },
+      {
+       "box": "a",
+       "x": 510,
+       "y": 215,
+       "w": 260,
+       "h": 90,
+       "text": "monthly average",
+       "size": 23,
+       "tone": "amber",
+       "sub": "150,000 → 35,000"
+      }
+     ]
+    },
+    {
+     "say": "The two-year yield dropped from 3.94 to 3.69 percent. Shares fell 1.6 percent, with new tariffs and company results also in the news that day.",
+     "speak": "The two-year yield dropped from three point nine four to three point six nine percent. Shares fell one point six percent, with new tariffs and company results also in the news that day.",
+     "do": [
+      {
+       "note": "y",
+       "x": 400,
+       "y": 375,
+       "text": "2-year yield 3.94% → 3.69%   ·   S&P 500 −1.6%",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The Federal Reserve cut interest rates on 17 September. Anyone who read only the headline saw a small miss.",
+     "speak": "The Federal Reserve cut interest rates on the seventeenth of September. Anyone who read only the headline saw a small miss.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 420,
+       "text": "the headline hid the story",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Claims, openings and the breakeven",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Payrolls come once a month. Other job numbers fill the gaps.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the numbers around payrolls",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Jobless claims count new applications for unemployment benefit. They normally come out every Thursday, so they are quick. They are also jumpy, so people use a four-week average.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 75,
+       "w": 220,
+       "h": 95,
+       "text": "jobless claims",
+       "size": 22,
+       "tone": "blue",
+       "sub": "weekly"
+      },
+      {
+       "note": "c2",
+       "x": 520,
+       "y": 125,
+       "text": "quick but jumpy: use a four-week average",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The job openings report, called JOLTS, counts vacancies, hiring and people who quit. It is monthly, and it runs about a month behind.",
+     "speak": "The job openings report, called jolts, counts vacancies, hiring and people who quit. It is monthly, and it runs about a month behind.",
+     "do": [
+      {
+       "box": "j",
+       "x": 40,
+       "y": 195,
+       "w": 220,
+       "h": 95,
+       "text": "JOLTS",
+       "size": 22,
+       "tone": "purple",
+       "sub": "monthly"
+      },
+      {
+       "note": "j2",
+       "x": 520,
+       "y": 245,
+       "text": "vacancies, hires and quits; a month behind",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then there is the breakeven. That is how many new jobs a month keep unemployment steady. If few people are joining the workforce, it does not take many.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 315,
+       "w": 220,
+       "h": 95,
+       "text": "breakeven",
+       "size": 22,
+       "tone": "amber",
+       "sub": "jobs to stand still"
+      }
+     ]
+    },
+    {
+     "say": "In March 2026 an economist at the Saint Louis Fed put it somewhere between 15,000 and 87,000. So 60,000 new jobs could be weak or strong. Old rules of thumb may not fit.",
+     "speak": "In March twenty twenty-six an economist at the Saint Louis Fed put it somewhere between fifteen thousand and eighty-seven thousand. So sixty thousand new jobs could be weak or strong. Old rules of thumb may not fit.",
+     "do": [
+      {
+       "note": "b2",
+       "x": 520,
+       "y": 365,
+       "text": "2026 estimate: 15,000 to 87,000",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Try it on a real report",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use it. It is 4 December 2026. People expected 80,000 to 90,000 new jobs, and the report says minus 6,000. Is that a disaster?",
+     "speak": "Let's use it. It is the fourth of December, twenty twenty-six. People expected eighty to ninety thousand new jobs, and the report says minus six thousand. Is that a disaster?",
+     "ask": {
+      "q": "The print is −6,000 against 80,000 to 90,000 expected. The 90% band is ±122,000. What would you check before calling it a disaster?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "4 December 2026: −6,000 against 80,000 to 90,000",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step one, size the surprise. The gap is about 90,000. That is a big miss, but it still fits inside the band of 122,000.",
+     "speak": "Step one, size the surprise. The gap is about ninety thousand. That is a big miss, but it still fits inside the band of one hundred and twenty-two thousand.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "1 · the surprise",
+       "size": 22,
+       "tone": "red",
+       "sub": "about 90,000, inside ±122,000"
+      }
+     ]
+    },
+    {
+     "say": "Step two, look at the unemployment rate and participation together. The rate fell to 4.0 percent, but people left the labour force. So that is not strength.",
+     "speak": "Step two, look at the unemployment rate and participation together. The rate fell to four point zero percent, but people left the labour force. So that is not strength.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "2 · rate and participation",
+       "size": 22,
+       "tone": "amber",
+       "sub": "4.0%, but people left"
+      }
+     ]
+    },
+    {
+     "say": "Step three, look at pay. It rose 0.2 percent in the month and 3.0 percent over the year.",
+     "speak": "Step three, look at pay. It rose nought point two percent in the month and three point zero percent over the year.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 195,
+       "w": 340,
+       "h": 90,
+       "text": "3 · pay",
+       "size": 22,
+       "tone": "green",
+       "sub": "+0.2% month, +3.0% year"
+      }
+     ]
+    },
+    {
+     "say": "Step four, read the revisions and the three-month average before you decide anything.",
+     "do": [
+      {
+       "box": "d",
+       "x": 420,
+       "y": 195,
+       "w": 340,
+       "h": 90,
+       "text": "4 · revisions, average",
+       "size": 22,
+       "tone": "purple",
+       "sub": "the steadier picture"
+      }
+     ]
+    },
+    {
+     "say": "The two-year yield slipped from 4.86 to 4.79 percent that day. A softer month, in a noisy series. That is as far as one report can take you.",
+     "speak": "The two-year yield slipped from four point eight six to four point seven nine percent that day. A softer month, in a noisy series. That is as far as one report can take you.",
+     "do": [
+      {
+       "note": "y",
+       "x": 400,
+       "y": 345,
+       "text": "2-year yield 4.86% → 4.79%",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 400,
+       "text": "a softer month, in a noisy series",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. Two surveys. Employers give payrolls and pay. Households give the unemployment rate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to carry forward",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 105,
+       "text": "1 · two surveys: jobs, and people",
+       "size": 24,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The monthly payroll number carries a band of about 122,000 either way. A miss of 20,000 is noise.",
+     "speak": "The monthly payroll number carries a band of about one hundred and twenty-two thousand either way. A miss of twenty thousand is noise.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 160,
+       "text": "2 · the band is about ±122,000",
+       "size": 24,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The unemployment rate can fall because people stop looking. Check participation.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 215,
+       "text": "3 · rate down? check participation",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Read the revisions and the three-month average beside the headline. And remember that strong jobs can push shares either way.",
+     "do": [
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 270,
+       "text": "4 · revisions and the three-month average",
+       "size": 24,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "note": "r5",
+       "x": 60,
+       "y": 325,
+       "text": "5 · good news can be bad news for shares",
+       "size": 24,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "None of this tells you where the market goes next. It stops you reacting to noise as if it were news.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "next: measuring growth, GDP and PMIs",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

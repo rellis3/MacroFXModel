@@ -1,0 +1,1392 @@
+{
+ "slug": "oil-energy-markets",
+ "title": "Oil, from scratch",
+ "lesson": "lessons/oil-energy-markets.html",
+ "minutes": 8,
+ "blurb": "Why losing a little oil moves the price a lot, what the weekly stock report counts, how full tanks bend the futures curve, and two supply shocks that ended very differently.",
+ "sources": [
+  "lessons/oil-energy-markets.html"
+ ],
+ "scenes": [
+  {
+   "title": "Two seats break on the last train",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture the last train home. One hundred people want one hundred seats.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the last train home",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "c",
+       "name": "crowd",
+       "x": 60,
+       "y": 90,
+       "s": 1.5,
+       "tone": "blue",
+       "label": "100 people"
+      },
+      {
+       "box": "s",
+       "x": 330,
+       "y": 110,
+       "w": 400,
+       "h": 90,
+       "text": "seats",
+       "size": 24,
+       "tone": "green",
+       "sub": "100"
+      }
+     ]
+    },
+    {
+     "say": "Two seats break. Nobody wants to walk, so the ticket price climbs until two people give up. It may have to climb a long way.",
+     "do": [
+      {
+       "sub": "s",
+       "text": "98"
+      },
+      {
+       "note": "p",
+       "x": 400,
+       "y": 290,
+       "text": "two seats break → the price climbs a long way",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Oil works like that. When a little goes missing, the price has to move a lot.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "barrel",
+       "x": 60,
+       "y": 320,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "oil"
+      },
+      {
+       "note": "q",
+       "x": 460,
+       "y": 375,
+       "text": "small shortage, big move",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class covers who pumps the oil, why the price is so jumpy, what sits in the tanks, and two real shocks that ended very differently.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Two prices, a few big producers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are two main prices. Brent is oil loaded on ships, so it can go anywhere. It is the world price.",
+     "do": [
+      {
+       "icon": "sh",
+       "name": "ship",
+       "x": 60,
+       "y": 30,
+       "s": 1.1,
+       "tone": "blue"
+      },
+      {
+       "box": "br",
+       "x": 220,
+       "y": 40,
+       "w": 520,
+       "h": 80,
+       "text": "Brent: oil that moves by sea",
+       "size": 24,
+       "tone": "blue",
+       "sub": "the world price"
+      }
+     ]
+    },
+    {
+     "say": "W T I is American oil, delivered at Cushing in Oklahoma, a long way from the sea.",
+     "do": [
+      {
+       "icon": "ba",
+       "name": "barrel",
+       "x": 60,
+       "y": 160,
+       "s": 1.1,
+       "tone": "green"
+      },
+      {
+       "box": "wt",
+       "x": 220,
+       "y": 170,
+       "w": 520,
+       "h": 80,
+       "text": "WTI: delivered at Cushing, Oklahoma",
+       "size": 24,
+       "tone": "green",
+       "sub": "the American price"
+      }
+     ]
+    },
+    {
+     "say": "The biggest producer is the United States, with 13.7 million barrels a day of crude in 2025. Many private companies pump it, and each decides for itself.",
+     "speak": "The biggest producer is the United States, with thirteen point seven million barrels a day of crude in twenty twenty-five. Many private companies pump it, and each decides for itself.",
+     "do": [
+      {
+       "box": "us",
+       "x": 40,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "United States, 2025",
+       "size": 24,
+       "tone": "green",
+       "sub": "13.7 million a day"
+      }
+     ]
+    },
+    {
+     "say": "OPEC plus is a group of exporting countries, led by Saudi Arabia and Russia, that agrees targets together. The countries in its agreements today pumped about 42 percent of the world's crude in 2025.",
+     "speak": "O peck plus is a group of exporting countries, led by Saudi Arabia and Russia, that agrees targets together. The countries in its agreements today pumped about forty-two percent of the world's crude in twenty twenty-five.",
+     "do": [
+      {
+       "box": "op",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "OPEC+, 2025",
+       "size": 24,
+       "tone": "amber",
+       "sub": "about 42% of world crude"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why nobody can adjust quickly",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, why is the price so jumpy? Economists use a word for how much people react to a price. The word is elasticity.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "elasticity: how much a quantity reacts to its price",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If oil gets 10 percent dearer, you still drive to work next week. One careful estimate says the world uses only about 1.2 percent less.",
+     "speak": "If oil gets ten percent dearer, you still drive to work next week. One careful estimate says the world uses only about one point two percent less.",
+     "do": [
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 70,
+       "y": 90,
+       "s": 1.0,
+       "tone": "blue"
+      },
+      {
+       "box": "d",
+       "x": 220,
+       "y": 95,
+       "w": 520,
+       "h": 80,
+       "text": "price +10% → buyers use 1.2% less",
+       "size": 24,
+       "tone": "blue",
+       "sub": "demand elasticity 0.12"
+      }
+     ]
+    },
+    {
+     "say": "Producers cannot hurry either, because a new well takes months. The same estimate says they add only about 0.8 percent.",
+     "speak": "Producers cannot hurry either, because a new well takes months. The same estimate says they add only about nought point eight percent.",
+     "do": [
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 70,
+       "y": 215,
+       "s": 1.0,
+       "tone": "green"
+      },
+      {
+       "box": "s",
+       "x": 220,
+       "y": 220,
+       "w": 520,
+       "h": 80,
+       "text": "price +10% → producers add 0.8%",
+       "size": 24,
+       "tone": "green",
+       "sub": "supply elasticity 0.08"
+      }
+     ]
+    },
+    {
+     "say": "Put the two together. A 10 percent rise closes a gap of just 2 percent. Turn that round, and a 2 percent gap needs a 10 percent rise.",
+     "speak": "Put the two together. A ten percent rise closes a gap of just two percent. Turn that round, and a two percent gap needs a ten percent rise.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 370,
+       "text": "a 2% gap needs a 10% price rise",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The rule, with numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the rule. The price rise is the shortage divided by the two elasticities added together.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 55,
+       "size": 32,
+       "parts": [
+        [
+         "price rise",
+         "a",
+         "amber"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "shortage",
+         "c",
+         "red"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(0.12 + 0.08)",
+         "f",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Oil is at $80 and 2 percent of supply disappears. Two divided by 0.20 is 10 percent, so oil goes to $88.",
+     "speak": "Oil is at eighty dollars and two percent of supply disappears. Two percent divided by nought point two is ten percent, so oil goes to eighty-eight dollars.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 110,
+       "w": 340,
+       "h": 95,
+       "text": "2% lost",
+       "size": 24,
+       "tone": "amber",
+       "sub": "+10% → $88"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Supply falls 5 percent. How far does the price rise?",
+     "speak": "Your turn. Supply falls five percent. How far does the price rise?",
+     "ask": {
+      "q": "5 percent divided by 0.20. What is the price rise?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "25 percent, which takes $80 to $100. The oil that is missing looks small, and the bill does not.",
+     "speak": "Twenty-five percent, which takes eighty dollars to one hundred. The oil that is missing looks small, and the bill does not.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 420,
+       "y": 110,
+       "w": 340,
+       "h": 95,
+       "text": "5% lost",
+       "size": 24,
+       "tone": "red",
+       "sub": "+25% → $100"
+      }
+     ]
+    },
+    {
+     "say": "Now let tanks cover 60 percent of that gap. Only 2 percent is left, so the rise is back to 10. Storage is the cushion.",
+     "speak": "Now let tanks cover sixty percent of that gap. Only two percent is left, so the rise is back to ten. Storage is the cushion.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "barrel",
+       "x": 60,
+       "y": 250,
+       "s": 1.1,
+       "tone": "blue"
+      },
+      {
+       "box": "x3",
+       "x": 220,
+       "y": 255,
+       "w": 540,
+       "h": 95,
+       "text": "5% lost, tanks cover 60% of it",
+       "size": 24,
+       "tone": "blue",
+       "sub": "+10% → $88"
+      }
+     ]
+    },
+    {
+     "say": "One warning. Other studies give smaller elasticities, and then the price jumps even further. Treat the rule as a rough guide.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "a rough guide, not a forecast",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What is in the tanks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So everyone wants to know how full the tanks are. The American government counts its own every week, and normally publishes on Wednesday at half past ten, New York time.",
+     "do": [
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 50,
+       "y": 30,
+       "s": 1.1,
+       "tone": "amber",
+       "label": "Wednesday 10:30"
+      },
+      {
+       "box": "w",
+       "x": 250,
+       "y": 40,
+       "w": 500,
+       "h": 90,
+       "text": "EIA weekly report",
+       "size": 24,
+       "tone": "amber",
+       "sub": "New York time"
+      }
+     ]
+    },
+    {
+     "say": "Do not stop at the first number. Look at petrol, diesel, exports and how hard refineries are working. They tell you why crude stocks moved.",
+     "do": [
+      {
+       "note": "l",
+       "x": 400,
+       "y": 185,
+       "text": "petrol · diesel · exports · refinery use",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And remember whose tanks they are. Between the end of February and the middle of April 2026 American stocks rose by about 26 million barrels, while the world was short of oil.",
+     "speak": "And remember whose tanks they are. Between the end of February and the middle of April twenty twenty-six American stocks rose by about twenty-six million barrels, while the world was short of oil.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 240,
+       "text": "US stocks are not world stocks",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Stocks also bend the futures curve. When tanks are low, oil today costs more than oil for later. That is backwardation.",
+     "do": [
+      {
+       "chart": "a",
+       "x": 40,
+       "y": 265,
+       "w": 340,
+       "h": 170,
+       "title": "tanks low: backwardation",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        60,
+        100
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1,
+         "now"
+        ],
+        [
+         9,
+         "later"
+        ]
+       ]
+      },
+      {
+       "series": "as",
+       "chart": "a",
+       "pts": [
+        [
+         0,
+         94
+        ],
+        [
+         3,
+         84
+        ],
+        [
+         6,
+         77
+        ],
+        [
+         10,
+         72
+        ]
+       ],
+       "tone": "red",
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "When tanks are full, oil today costs less than oil for later. That is contango.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 420,
+       "y": 265,
+       "w": 340,
+       "h": 170,
+       "title": "tanks full: contango",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        60,
+        100
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1,
+         "now"
+        ],
+        [
+         9,
+         "later"
+        ]
+       ]
+      },
+      {
+       "series": "bs",
+       "chart": "b",
+       "pts": [
+        [
+         0,
+         68
+        ],
+        [
+         3,
+         76
+        ],
+        [
+         6,
+         82
+        ],
+        [
+         10,
+         86
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: Abqaiq, 2019",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On Saturday the 14th of September 2019, an attack hit two oil sites in Saudi Arabia. The bigger one is called Abqaiq.",
+     "speak": "On Saturday the fourteenth of September twenty nineteen, an attack hit two oil sites in Saudi Arabia. The bigger one is called Ab-kayk.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 30,
+       "w": 470,
+       "h": 330,
+       "title": "Brent futures, closing price",
+       "xd": [
+        0,
+        13
+       ],
+       "yd": [
+        55,
+        72
+       ],
+       "yt": [
+        [
+         60.22,
+         "$60.22"
+        ],
+        [
+         69.02,
+         "$69.02"
+        ]
+       ],
+       "xt": [
+        [
+         0.6,
+         "13 Sep"
+        ],
+        [
+         6,
+         "23 Sep"
+        ],
+        [
+         12,
+         "1 Oct"
+        ]
+       ],
+       "pl": 76
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        0,
+        60.22
+       ],
+       "text": "",
+       "tone": "blue"
+      },
+      {
+       "icon": "f",
+       "name": "fire",
+       "x": 570,
+       "y": 40,
+       "s": 1.0,
+       "tone": "red",
+       "label": "14 September 2019"
+      }
+     ]
+    },
+    {
+     "say": "5.7 million barrels a day stopped. That is about 5 percent of all the oil in the world.",
+     "speak": "Five point seven million barrels a day stopped. That is about five percent of all the oil in the world.",
+     "do": [
+      {
+       "box": "m",
+       "x": 540,
+       "y": 190,
+       "w": 230,
+       "h": 80,
+       "text": "stopped",
+       "size": 22,
+       "tone": "red",
+       "sub": "5.7m barrels a day"
+      }
+     ]
+    },
+    {
+     "say": "On Monday Brent closed at $69.02, up 14.6 percent in one day.",
+     "speak": "On Monday Brent closed at sixty-nine dollars and two cents, up fourteen point six percent in one day.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         60.22
+        ],
+        [
+         1,
+         69.02
+        ]
+       ],
+       "tone": "red",
+       "ms": 700
+      }
+     ]
+    },
+    {
+     "say": "Then the Saudis said the oil would be back by the end of the month, and stocks kept exports moving. By the 1st of October Brent was below where it started.",
+     "speak": "Then the Saudis said the oil would be back by the end of the month, and stocks kept exports moving. By the first of October Brent was below where it started.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         69.02
+        ],
+        [
+         2,
+         64.55
+        ],
+        [
+         3,
+         63.6
+        ],
+        [
+         4,
+         64.4
+        ],
+        [
+         5,
+         64.28
+        ],
+        [
+         6,
+         64.77
+        ],
+        [
+         7,
+         63.1
+        ],
+        [
+         8,
+         62.39
+        ],
+        [
+         9,
+         62.74
+        ],
+        [
+         10,
+         61.91
+        ],
+        [
+         11,
+         60.78
+        ],
+        [
+         12,
+         58.89
+        ]
+       ],
+       "tone": "green",
+       "ms": 1700
+      },
+      {
+       "box": "k",
+       "x": 540,
+       "y": 295,
+       "w": 230,
+       "h": 80,
+       "text": "1 October",
+       "size": 22,
+       "tone": "green",
+       "sub": "$58.89"
+      }
+     ]
+    },
+    {
+     "say": "So the question is not only how much oil is lost. It is for how long.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "how much, and for how long?",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2026: the one that did not fade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the opposite case. On the 28th of February 2026 war broke out, and ships stopped using the Strait of Hormuz, the narrow way out of the Gulf.",
+     "speak": "Now the opposite case. On the twenty-eighth of February twenty twenty-six war broke out, and ships stopped using the Strait of Hormuz, the narrow way out of the Gulf.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 310,
+       "title": "Brent spot price, 2026 (selected days joined up)",
+       "xd": [
+        0,
+        43
+       ],
+       "yd": [
+        50,
+        150
+       ],
+       "yt": [
+        [
+         71.32,
+         "$71"
+        ],
+        [
+         138.21,
+         "$138"
+        ],
+        [
+         100,
+         "$100"
+        ]
+       ],
+       "xt": [
+        [
+         1.5,
+         "27 Feb"
+        ],
+        [
+         5.6,
+         "7 Apr"
+        ],
+        [
+         17.9,
+         "2 Jul"
+        ],
+        [
+         31,
+         "2 Oct"
+        ],
+        [
+         41.6,
+         "22 Dec"
+        ]
+       ],
+       "pl": 66
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        0,
+        71.32
+       ],
+       "text": "",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Oil equal to a fifth of world use normally passes there. Worse, nearly all the spare wells are behind it. The cushion was locked in.",
+     "do": [
+      {
+       "note": "l",
+       "x": 400,
+       "y": 375,
+       "text": "spare capacity trapped behind the strait",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Brent went from $71 to $138 in under six weeks. Anyone who sold the first jump, thinking of 2019, was badly hurt.",
+     "speak": "Brent went from seventy-one dollars to one hundred and thirty-eight in under six weeks. Anyone who sold the first jump, thinking of twenty nineteen, was badly hurt.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         71.32
+        ],
+        [
+         0.4,
+         77.24
+        ],
+        [
+         3,
+         118.42
+        ],
+        [
+         5.6,
+         138.21
+        ]
+       ],
+       "tone": "red",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "Buying was no safer. After an agreement in June, Brent was at $69 by early July. It did not hold, and in October the price was at $136.",
+     "speak": "Buying was no safer. After an agreement in June, Brent was at sixty-nine dollars by early July. It did not hold, and in October the price was at one hundred and thirty-six.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         5.6,
+         138.21
+        ],
+        [
+         9,
+         124.24
+        ],
+        [
+         13,
+         92.88
+        ],
+        [
+         15.9,
+         79.35
+        ],
+        [
+         17.9,
+         68.53
+        ],
+        [
+         21,
+         105.32
+        ],
+        [
+         25,
+         87.77
+        ],
+        [
+         28,
+         130.8
+        ],
+        [
+         30.7,
+         115.91
+        ],
+        [
+         31,
+         135.51
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "By the 22nd of December it was $93. No simple rule would have carried you safely through that year.",
+     "speak": "By the twenty-second of December it was ninety-three dollars. No simple rule would have carried you safely through that year.",
+     "do": [
+      {
+       "series": "s3",
+       "chart": "c",
+       "pts": [
+        [
+         31,
+         135.51
+        ],
+        [
+         35,
+         120.15
+        ],
+        [
+         37,
+         90.16
+        ],
+        [
+         40,
+         101.81
+        ],
+        [
+         41.6,
+         83.33
+        ],
+        [
+         42.6,
+         93.05
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "note": "m",
+       "x": 400,
+       "y": 415,
+       "text": "22 December 2026: $93",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does oil drive everything else?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "People often use oil to guess other markets. Look at those same six weeks, when the Brent spot price rose 94 percent.",
+     "speak": "People often use oil to guess other markets. Look at those same six weeks, when the Brent spot price rose ninety-four percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "27 February to 7 April 2026: Brent spot +94%",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The bond market's ten-year inflation guess went from 2.25 percent to 2.37. That is hardly anything, because one shock is small over ten years.",
+     "speak": "The bond market's ten-year inflation guess went from two point two five percent to two point three seven. That is hardly anything, because one shock is small over ten years.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 90,
+       "w": 720,
+       "h": 80,
+       "text": "10-year inflation guess",
+       "size": 24,
+       "tone": "blue",
+       "sub": "2.25% → 2.37%"
+      }
+     ]
+    },
+    {
+     "say": "Canada and Norway sell oil, so their currencies should have gained. Both fell against the US dollar, because frightened investors wanted dollars.",
+     "do": [
+      {
+       "box": "ca",
+       "x": 40,
+       "y": 205,
+       "w": 340,
+       "h": 90,
+       "text": "Canadian dollar",
+       "size": 24,
+       "tone": "red",
+       "sub": "−2.0%"
+      },
+      {
+       "box": "no",
+       "x": 420,
+       "y": 205,
+       "w": 340,
+       "h": 90,
+       "text": "Norwegian krone",
+       "size": 24,
+       "tone": "red",
+       "sub": "−1.3%"
+      }
+     ]
+    },
+    {
+     "say": "The links are real, but loose. Something else can easily be stronger.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "real links, loose links",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nobody burns crude",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There is one more price to know. Nobody burns crude oil. A refinery turns it into petrol, diesel and other fuels.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "barrel",
+       "x": 60,
+       "y": 60,
+       "s": 1.1,
+       "tone": "amber",
+       "label": "crude"
+      },
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 345,
+       "y": 60,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "refinery"
+      },
+      {
+       "icon": "r",
+       "name": "fire",
+       "x": 630,
+       "y": 60,
+       "s": 1.1,
+       "tone": "red",
+       "label": "petrol, diesel"
+      },
+      {
+       "arrow": [
+        "b",
+        "f"
+       ]
+      },
+      {
+       "arrow": [
+        "f",
+        "r"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The value of the fuels, minus the cost of the crude, is called the crack spread.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 240,
+       "text": "crack spread = fuels − crude",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Take three barrels of crude at $80 each. They cost $240, and suppose they make fuels worth $315. That leaves $75 over three barrels, or $25 a barrel.",
+     "speak": "Take three barrels of crude at eighty dollars each. They cost two hundred and forty dollars, and suppose they make fuels worth three hundred and fifteen. That leaves seventy-five dollars over three barrels, or twenty-five dollars a barrel.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 285,
+       "w": 220,
+       "h": 85,
+       "text": "crude",
+       "size": 24,
+       "tone": "amber",
+       "sub": "$240"
+      },
+      {
+       "box": "p",
+       "x": 290,
+       "y": 285,
+       "w": 220,
+       "h": 85,
+       "text": "fuels",
+       "size": 24,
+       "tone": "red",
+       "sub": "$315"
+      },
+      {
+       "box": "k",
+       "x": 540,
+       "y": 285,
+       "w": 220,
+       "h": 85,
+       "text": "crack spread",
+       "size": 24,
+       "tone": "green",
+       "sub": "$25 a barrel"
+      }
+     ]
+    },
+    {
+     "say": "When that gap is wide, the shortage is in the fuels, not in the crude. That happened with diesel in late 2026.",
+     "speak": "When that gap is wide, the shortage is in the fuels, not in the crude. That happened with diesel in late twenty twenty-six.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 415,
+       "text": "wide crack: fuel is what is short",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading a stock report",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let us practise on a made-up Wednesday. Traders expect crude stocks to fall by 2 and a half million barrels. The report says 5.",
+     "speak": "Let us practise on a made-up Wednesday. Traders expect crude stocks to fall by two and a half million barrels. The report says five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a made-up Wednesday, 10:30",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "box": "e",
+       "x": 40,
+       "y": 85,
+       "w": 340,
+       "h": 85,
+       "text": "expected",
+       "size": 24,
+       "tone": "blue",
+       "sub": "−2.5 million"
+      },
+      {
+       "box": "a",
+       "x": 420,
+       "y": 85,
+       "w": 340,
+       "h": 85,
+       "text": "reported",
+       "size": 24,
+       "tone": "red",
+       "sub": "−5 million"
+      }
+     ]
+    },
+    {
+     "say": "Oil jumps at once, because the fall is twice as big as people thought. It is the surprise that counts, not the number.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 210,
+       "text": "the surprise moves the price, not the number",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now look further down the page. Exports were unusually high, so some of that oil only moved from a tank to a ship.",
+     "do": [
+      {
+       "box": "x",
+       "x": 40,
+       "y": 250,
+       "w": 230,
+       "h": 85,
+       "text": "exports",
+       "size": 24,
+       "tone": "purple",
+       "sub": "very high"
+      }
+     ]
+    },
+    {
+     "say": "Petrol stocks rose by 6 million, so drivers used less. Refineries slowed down as well.",
+     "speak": "Petrol stocks rose by six million, so drivers used less. Refineries slowed down as well.",
+     "do": [
+      {
+       "box": "y",
+       "x": 285,
+       "y": 250,
+       "w": 230,
+       "h": 85,
+       "text": "petrol stocks",
+       "size": 24,
+       "tone": "red",
+       "sub": "+6 million"
+      },
+      {
+       "box": "z",
+       "x": 530,
+       "y": 250,
+       "w": 230,
+       "h": 85,
+       "text": "refineries",
+       "size": 24,
+       "tone": "red",
+       "sub": "slower"
+      }
+     ]
+    },
+    {
+     "say": "By the evening oil is lower than before the report. The first number was right, and the first reading of it was wrong.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "read the whole page before you react",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. A small shortage makes a big move, because drivers and wells cannot adjust quickly.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to carry forward",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 105,
+       "text": "1 · small shortage, big move",
+       "size": 24,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Stocks and spare wells are the cushion, and stocks also bend the futures curve.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 165,
+       "text": "2 · stocks and spare wells are the cushion",
+       "size": 24,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "How long matters as much as how much. The first shock faded in just over two weeks, and the second did not.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 225,
+       "text": "3 · ask how long, not only how much",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So when you see an oil headline, ask three things. How many barrels, for how long, and what can replace them?",
+     "do": [
+      {
+       "note": "r4",
+       "x": 400,
+       "y": 300,
+       "text": "how many barrels?  for how long?  replaced by what?",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "You will not always know the answers. Knowing that you do not know is a good reason to stay small.",
+     "do": [
+      {
+       "note": "r5",
+       "x": 400,
+       "y": 385,
+       "text": "if nobody knows how long, stay small",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

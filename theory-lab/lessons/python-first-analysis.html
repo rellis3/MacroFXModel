@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your First Market Analysis in Python — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Hands-On Analyst / Your First Market Analysis in Python</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Hands-On Analyst · Lesson 1 of 2</div>
+  <h1 class="tl-title">Your First Market Analysis in Python</h1>
+  <p class="tl-dek">Open a real file of exchange rates, measure how much it moves, and learn the five mistakes that make a wrong answer look right. No coding experience needed.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — how to do an analysis, not a trading method</span>
+    <span>~19 min read</span>
+    <span>Prereqs: <a href="primer-returns-compounding.html">Returns, Log-Returns &amp; Compounding</a>, <a href="primer-stats-normal.html">Descriptive Statistics &amp; the Normal Distribution</a> (helpful)</span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="python-first-analysis-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=python-first-analysis">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 8 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li>A <strong>notebook</strong> is a page where you type an instruction and see the answer underneath. About 35 lines of Python take you from a file of prices to a tested idea, and a spreadsheet can do the same steps.</li>
+      <li><strong>Look first.</strong> The EUR/USD file has 5,478 rows from 2005 to 2025, and 217 of them have no price. A blank is not a zero.</li>
+      <li><strong>Returns, then volatility.</strong> The standard deviation of daily returns, times √252, gives 8.88% a year.</li>
+      <li><strong>Shift the signal.</strong> The same trading rule shows +40.6% a year if today's signal earns today's return, and −1.8% if it waits a day. Only the second is honest.</li>
+      <li><strong>Real-world episode:</strong> in April 2013 a graduate student opened the spreadsheet behind a famous paper on public debt and found that one average stopped five rows early.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five boxes in a row: a file of 5,478 rows, a look that finds 217 blanks, 5,260 daily returns, a volatility of 8.88 percent a year, and written notes. Below, the same trading rule tested twice: plus 40.6 percent a year with today's signal on today's return, and minus 1.8 percent a year with the signal shifted by one day.">
+      <rect class="tlp-box" x="10" y="30" width="104" height="58" rx="6"/><text class="tlp-text2" x="62" y="54" text-anchor="middle" font-size="13" font-weight="700">a file</text><text class="tlp-text3" x="62" y="74" text-anchor="middle" font-size="12">5,478 rows</text>
+      <rect class="tlp-box amber" x="129" y="30" width="104" height="58" rx="6"/><text class="tlp-amber" x="181" y="54" text-anchor="middle" font-size="13" font-weight="700">look first</text><text class="tlp-text3" x="181" y="74" text-anchor="middle" font-size="12">217 blanks</text>
+      <rect class="tlp-box blue" x="248" y="30" width="104" height="58" rx="6"/><text class="tlp-blue" x="300" y="54" text-anchor="middle" font-size="13" font-weight="700">returns</text><text class="tlp-text3" x="300" y="74" text-anchor="middle" font-size="12">5,260 days</text>
+      <rect class="tlp-box green" x="367" y="30" width="104" height="58" rx="6"/><text class="tlp-green" x="419" y="54" text-anchor="middle" font-size="13" font-weight="700">one number</text><text class="tlp-text3" x="419" y="74" text-anchor="middle" font-size="12">8.88% a year</text>
+      <rect class="tlp-box" x="486" y="30" width="104" height="58" rx="6"/><text class="tlp-text2" x="538" y="54" text-anchor="middle" font-size="13" font-weight="700">notes</text><text class="tlp-text3" x="538" y="74" text-anchor="middle" font-size="12">what you did</text>
+      <line class="tlp-line" x1="114" y1="59" x2="129" y2="59"/><line class="tlp-line" x1="233" y1="59" x2="248" y2="59"/><line class="tlp-line" x1="352" y1="59" x2="367" y2="59"/><line class="tlp-line" x1="471" y1="59" x2="486" y2="59"/>
+      <text class="tlp-text3" x="300" y="122" text-anchor="middle" font-size="13">The same trading rule, tested twice on the same file</text>
+      <rect class="tlp-box red" x="30" y="138" width="260" height="70" rx="6"/><text class="tlp-red" x="160" y="168" text-anchor="middle" font-size="20" font-weight="700">+40.6% a year</text><text class="tlp-text3" x="160" y="192" text-anchor="middle" font-size="12">today's signal on today's return</text>
+      <rect class="tlp-box green" x="310" y="138" width="260" height="70" rx="6"/><text class="tlp-green" x="440" y="168" text-anchor="middle" font-size="20" font-weight="700">−1.8% a year</text><text class="tlp-text3" x="440" y="192" text-anchor="middle" font-size="12">shifted by one day: the honest one</text>
+    </svg>
+    <figcaption>EUR/USD, January 2005 to December 2025. The analysis is five short steps. The red result comes from one missing word of code.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">I have never written a line of code. Is this going to hurt?</p>
+      <p data-who="Quant">No. A notebook is a page where you type an instruction, press a key, and see the answer underneath. We will type about thirty-five short lines.</p>
+      <p data-who="Trader">What are we analysing?</p>
+      <p data-who="Quant">One file. The price of a euro in dollars, once a day, for twenty-one years. Five thousand four hundred and seventy-eight rows.</p>
+      <p data-who="Trader">So I work out the volatility.</p>
+      <p data-who="Quant">Not yet. First you look. Two hundred and seventeen of those rows have no price, nearly all of them US holidays. A blank is not a zero.</p>
+      <p data-who="Trader">What if I treat it as one?</p>
+      <p data-who="Quant">Then the euro becomes worthless on Christmas Day and priceless on the twenty-sixth. The computer will not stop you. It does what you typed.</p>
+      <p data-who="Trader">Fine. I drop the blanks. Then?</p>
+      <p data-who="Quant">Divide each price by the one before. That is a return. The usual size of a return is the daily volatility, about half a percent here. Multiply by the square root of two hundred and fifty-two and you have a yearly figure: eight point nine percent.</p>
+      <p data-who="Trader">Can I test a trading idea now?</p>
+      <p data-who="Quant">Yes, and here is the trap. Take a simple rule: be long when the price is above its twenty-day average, short when it is below. Test it one way and it earns about forty percent a year. Test it properly and it loses about two.</p>
+      <p data-who="Trader">What is the difference?</p>
+      <p data-who="Quant">One word. The first version uses today's signal to collect today's move, which has already happened. The second waits until tomorrow. In code, that is called a shift.</p>
+      <p data-who="Trader">And the first version gave no warning?</p>
+      <p data-who="Quant">None. Wrong analysis usually runs perfectly. So look at the data first, be suspicious of good news, and write down what you did.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+
+  <p>
+    Most market claims you read rest on a calculation somebody did with a file. If you can open the file and do it
+    yourself, you can check the claim. You do not need to be a programmer. You need about 35 lines, a habit of looking
+    before you compute, and a list of the ways a correct-looking answer goes wrong.
+  </p>
+  <p>
+    <strong>Python</strong> is a free programming language: a way of writing instructions a computer can follow. We use
+    a <strong>library</strong>, a ready-made box of tools, called <strong>pandas</strong>, which handles tables.
+    Everything here can also be done in a spreadsheet, and each step shows how.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A recipe, not a magic trick</h3>
+    <p>
+      A spreadsheet shows you the finished dish. A notebook shows the recipe: every step, in order, in writing. If the
+      result tastes odd, you can read back to the step where it went wrong, and somebody else can cook it again.
+    </p>
+    <p style="margin-bottom:0">
+      The computer is a very fast cook with no common sense. Write "zero eggs" where you meant "eggs: not recorded" and
+      it will bake that cake without a word.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>Get a notebook open</h2>
+
+  <p>
+    A <strong>notebook</strong> is a document made of <strong>cells</strong>. You type code in a cell, press Shift and
+    Enter, and the result appears underneath. Text can sit between the cells, so the work and the explanation stay
+    together. There are three common ways to get one:
+  </p>
+
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Hosted</td><td>A notebook that runs on somebody else's computer, in your browser, with nothing to install. Google Colab is one example: free to use, with limits. Your file is uploaded to their machine, so do not use it for anything private.</td></tr>
+      <tr><td>Jupyter</td><td>The free, open notebook program, on your own computer. With Python installed, type <code>pip install jupyterlab</code> in a terminal, then <code>jupyter lab</code>. It opens in your browser and your files stay with you.</td></tr>
+      <tr><td>Plain Python</td><td>Install Python from python.org, add the tools with <code>pip install pandas matplotlib</code>, and write code in any editor. Some editors open notebooks too. Good once the work becomes a routine.</td></tr>
+    </table>
+  </div>
+
+  <p>
+    Any of the three will do. Jupyter needs the same <code>pip install pandas matplotlib</code>. Then download
+    <code>eurusd.csv</code> from <a href="../lab.html">the Analyst's Lab</a> and put it in the same folder as the
+    notebook, or upload it if the notebook is hosted.
+  </p>
+  <p>
+    A <strong>CSV</strong> is a plain text table with commas between the columns. This one holds the dollar price of one
+    euro at noon in New York, every weekday from 3 January 2005 to 31 December 2025, as published by the US Federal
+    Reserve. The same series is on FRED, the St. Louis Fed's public database, under the name DEXUSEU. That copy starts in 1999, keeps growing
+    and names its columns differently, so use the lab's file if you want the numbers below.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Load it, then look before you compute</h2>
+
+  <p>
+    In every pair of panels below, the first is what you type and the green one is what the computer answered. The first
+    two lines open the toolboxes and give them short names. Anything after a <code>#</code> is a note to yourself.
+  </p>
+
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65">import pandas as pd
+import numpy as np
+
+raw = pd.read_csv("eurusd.csv")
+print(raw.head())</pre></div>
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green)">         date  eurusd
+0  2005-01-03  1.3476
+1  2005-01-04  1.3295
+2  2005-01-05  1.3292
+3  2005-01-06  1.3187
+4  2005-01-07  1.3062</pre></div>
+
+  <p>
+    <code>head()</code> shows the first five rows. The numbers on the left only count the rows, starting at 0. The euro
+    cost $1.3476 on the first day. In a spreadsheet: open the file.
+  </p>
+  <p>Now ask four questions of <em>any</em> new file: how big is it, what is in it, what is missing, and is anything there twice?</p>
+
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65">print(raw.shape)                       # rows, columns
+print(raw.dtypes)                      # what kind of thing is in each column
+print(raw["eurusd"].isna().sum())      # blank prices
+print(raw["date"].duplicated().sum())  # repeated dates</pre></div>
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green)">(5478, 2)
+date          str
+eurusd    float64
+dtype: object
+217
+0</pre></div>
+
+  <p>
+    There are 5,478 rows and two columns. The price is a <code>float64</code>, a number with decimals. The date is
+    <code>str</code>, a piece of text: the computer does not yet know it is a date. (Older versions of pandas say
+    <code>object</code>.) <strong>217 prices are blank</strong>, and no date appears twice. In a spreadsheet:
+    <code>=COUNTBLANK(B2:B5479)</code> for the blanks, <code>=COUNT(B2:B5479)</code> for the prices, and conditional
+    formatting to highlight duplicate dates.
+  </p>
+  <p>Read the file again, telling pandas which column is the date, and look where you expect trouble:</p>
+
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65">fx = pd.read_csv("eurusd.csv", parse_dates=["date"], index_col="date")["eurusd"]
+print(fx.loc["2024-12-23":"2025-01-02"])
+px = fx.dropna()                       # keep only the days with a price
+print(len(fx), len(px))
+print(px.min(), px.max())</pre></div>
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green)">date
+2024-12-23    1.0409
+2024-12-24    1.0388
+2024-12-25       NaN
+2024-12-26    1.0423
+2024-12-27    1.0423
+2024-12-30    1.0386
+2024-12-31    1.0351
+2025-01-01       NaN
+2025-01-02    1.0261
+Name: eurusd, dtype: float64
+5478 5261
+0.9616 1.601</pre></div>
+
+  <p>
+    <code>NaN</code> means "not a number", pandas' word for a blank. Christmas Day and New Year's Day have no price
+    because New York was shut. <code>dropna()</code> removes such rows and leaves <strong>5,261 real prices</strong>.
+    The lowest and highest, 0.9616 and 1.601, are believable for the euro. A lowest value of 0, or a highest of 13.4,
+    would have told you something was wrong. In a spreadsheet: filter column B for blanks and delete those rows, then
+    use <code>=MIN()</code> and <code>=MAX()</code>.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Before you count the sweets in a jar, look inside. If some of the wrappers are empty, count the sweets, not the wrappers.</p>
+  </div>
+
+  <h3>Whose noon is it?</h3>
+  <p>
+    A date is not a time. These prices were taken at noon in New York, so anything that happened that afternoon shows up
+    in the next day's row. And "noon in New York" is not a fixed time in London:
+  </p>
+
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65">for day in ["2025-03-14 12:00", "2025-07-14 12:00"]:
+    noon = pd.Timestamp(day, tz="America/New_York")
+    print(noon.tz_convert("Europe/London"))</pre></div>
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green)">2025-03-14 16:00:00+00:00
+2025-07-14 17:00:00+01:00</pre></div>
+
+  <p>
+    In July it is 17:00 in London. In mid-March it is 16:00, because American clocks change before British ones. Join
+    two files that were stamped in different places and you can give one of them hours of news the other had not seen.
+    A spreadsheet will add five hours for you with <code>=A2+TIME(5,0,0)</code>, but it knows nothing about those weeks.
+    Always write down where and when each price was taken.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>From prices to returns to volatility</h2>
+
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">Volatility for a year, one piece at a time</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{r_t = \ln\frac{P_t}{P_{t-1}}} \]</div>
+      <p>Start with today's price divided by yesterday's. The natural logarithm, ln, turns that ratio into a <strong>log return</strong>. For small moves it is almost the same as the percentage change.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{r_t - \bar r} \]</div>
+      <p>Take away the average return. What is left is how unusual the day was.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \sigma_{\text{day}} = \color{#fbbf24}{\sqrt{\frac{\sum (r_t-\bar r)^2}{n-1}}} \]</div>
+      <p>Square those, add them up, divide by one less than the number of returns, and take the square root. This is the <strong>standard deviation</strong>: the typical size of a day's move.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{\sigma_{\text{year}} = \sigma_{\text{day}} \times \sqrt{252}} \]</div>
+      <p>Scale up to a year of about 252 trading days. Spread grows with the square root of time, if the days are independent of one another. Here: 0.560% × 15.87 = 8.88%.</p>
+    </div>
+  </div>
+
+  <p>
+    There are two kinds of return. A <strong>simple return</strong> is the percentage change you would tell a friend. A
+    <strong>log return</strong> adds up neatly over time. <a href="primer-returns-compounding.html">Returns, Log-Returns
+    &amp; Compounding</a> has the full story. In code each is one line:
+  </p>
+
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65">simple = px.pct_change()               # today / yesterday - 1
+logr = np.log(px / px.shift(1))        # ln(today / yesterday)
+print((simple * 100).head(4).round(3))
+print((logr * 100).head(4).round(3))
+print(round(logr.sum(), 4), round(np.log(px.iloc[-1] / px.iloc[0]), 4))</pre></div>
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green)">date
+2005-01-03      NaN
+2005-01-04   -1.343
+2005-01-05   -0.023
+2005-01-06   -0.790
+Name: eurusd, dtype: float64
+date
+2005-01-03      NaN
+2005-01-04   -1.352
+2005-01-05   -0.023
+2005-01-06   -0.793
+Name: eurusd, dtype: float64
+-0.1382 -0.1382</pre></div>
+
+  <p>
+    <code>shift(1)</code> means "the row above". The first day has no yesterday, so its return is blank, as it should
+    be. The two kinds barely differ: −1.343% against −1.352% on the largest here. The last line checks the neat
+    property: all 5,260 log returns add up to −0.1382, exactly the log of the last price over the first. Simple returns
+    do not add up like that. In a spreadsheet: <code>=B3/B2-1</code> and <code>=LN(B3/B2)</code>, copied down.
+  </p>
+
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65">daily = logr.std()                     # pandas divides by n - 1
+annual = daily * 252 ** 0.5
+print(round(daily * 100, 3), round(annual * 100, 2))
+print(round(logr.loc["2024"].std() * 252 ** 0.5 * 100, 2))
+print(round(logr.loc["2008"].std() * 252 ** 0.5 * 100, 2))</pre></div>
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green)">0.56 8.88
+5.8
+14.25</pre></div>
+
+  <p>
+    <code>** 0.5</code> is "to the power of a half", a square root. Over the 21 years a typical day was 0.56%,
+    which is <strong>8.88% a year</strong>. But the average hides a lot: 5.8% in 2024 and 14.25% in 2008. In a
+    spreadsheet, with the log returns in column C: <code>=STDEV.S(C3:C5262)*SQRT(252)</code>.
+  </p>
+
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>std()</code><span>standard deviation, dividing by n − 1</span></div>
+    <div class="tl-eq-chip c2"><code>n − 1</code><span>one less than the number of returns: the average was worked out from the same data, which uses up one of them</span></div>
+    <div class="tl-eq-chip c3"><code>252</code><span>roughly the number of trading days in a year; not 365, because prices do not move while the market is shut</span></div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example, by hand</div>
+    <h3>Five prices, four returns</h3>
+    <p>The first five prices in the file are 1.3476, 1.3295, 1.3292, 1.3187 and 1.3062. The four simple returns are −1.343%, −0.023%, −0.790% and −0.948%.</p>
+    <p>Their average is −0.776%. The gaps from the average are −0.567, +0.753, −0.014 and −0.172. Squared and added: 0.919.</p>
+    <div class="tl-math">\[ \sqrt{\frac{0.919}{4-1}} = 0.553\% \qquad\qquad \sqrt{\frac{0.919}{4}} = 0.479\% \]</div>
+    <p style="margin-bottom:0">With four returns, dividing by \(n\) instead of \(n-1\) makes the answer 13% smaller. With 5,260 it changes 8.8827% to 8.8819%. The choice matters in small samples. pandas uses \(n-1\); NumPy's own <code>np.std</code> uses \(n\) unless you add <code>ddof=1</code>.</p>
+  </div>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>Return \(= P_t / P_{t-1} - 1\). Yearly volatility = daily × \(\sqrt{252}\), and \(\sqrt{252} = 15.87\).</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>The price goes from 1.0800 to 1.0908. Divide: \(1.0908 / 1.0800 = 1.0100\). Take away one. The simple return is <span class="tl-blank" data-answer="1" data-tol="0.01" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>The price falls from 1.1000 to 1.0890, a simple return of <span class="tl-blank" data-answer="-1" data-tol="0.01" data-unit="%"></span>. If a typical day is 0.5%, a year is <span class="tl-blank" data-answer="7.94" data-tol="0.05" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>Four daily returns: +1%, −1%, +2%, −2%. The average is zero. The daily standard deviation, dividing by \(n-1\), is <span class="tl-blank" data-answer="1.826" data-tol="0.01" data-unit="%"></span>, and a year of it is <span class="tl-blank" data-answer="28.98" data-tol="0.2" data-unit="%"></span>.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>A rolling window, a plot, and the word that matters most</h2>
+
+  <p>
+    One number for 21 years hides the storms inside it. A <strong>rolling window</strong> takes the last 20 returns,
+    measures them, moves on one day and measures again:
+  </p>
+
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65">vol20 = logr.rolling(20).std() * 252 ** 0.5 * 100
+print(vol20.count(), round(vol20.median(), 2))
+print(vol20.tail(3).round(2))
+vol20.plot(title="EUR/USD, 20-day volatility, % a year")</pre></div>
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green)">5241 7.64
+date
+2025-12-29    4.46
+2025-12-30    4.43
+2025-12-31    4.45
+Name: eurusd, dtype: float64</pre></div>
+
+  <p>
+    In a notebook the last line draws the picture. In a plain script, add <code>import matplotlib.pyplot as plt</code> at the top and
+    <code>plt.show()</code> at the end. The middle value is 7.64%, and 2025 ended quietly at 4.45%. In a spreadsheet:
+    <code>=STDEV.S(C3:C22)*SQRT(252)*100</code> beside the twentieth return, copied down, then insert a line chart.
+  </p>
+
+  <div class="tl-chart">
+    <div class="tl-chart-label">What the plot shows: EUR/USD, 20-day volatility, % a year</div>
+    <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of 20-day annualised volatility of EUR/USD from 2005 to 2025. It mostly sits between 4 and 12 percent, with one tall peak in late 2008 and early 2009 and a quiet stretch in 2014.">
+      <g font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)"><text x="54" y="254" text-anchor="end">0%</text><text x="54" y="174" text-anchor="end">10%</text><text x="54" y="94" text-anchor="end">20%</text><text x="60" y="268" text-anchor="middle">2005</text><text x="193" y="268" text-anchor="middle">2010</text><text x="327" y="268" text-anchor="middle">2015</text><text x="460" y="268" text-anchor="middle">2020</text><text x="593" y="268" text-anchor="middle">2025</text></g>
+      <line x1="60" y1="250" x2="620" y2="250" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="170" x2="620" y2="170" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="60" y1="90" x2="620" y2="90" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <path d="M62.3,170.4 L64.5,179.7 L66.6,168.9 L68.8,191.9 L71.0,179.9 L73.1,179.8 L75.5,182.5 L77.6,185.5 L79.8,188.6 L82.1,162.7 L84.4,187.1 L86.8,168.0 L89.0,180.6 L91.3,209.7 L93.5,182.7 L95.6,191.0 L97.8,187.5 L100.0,166.5 L102.2,193.5 L104.3,188.2 L106.7,207.9 L108.9,201.9 L111.1,193.9 L113.5,197.8 L115.7,207.4 L118.0,205.6 L120.1,220.6 L122.2,215.9 L124.6,209.0 L126.7,207.9 L128.9,209.9 L131.0,197.0 L133.3,208.8 L135.4,195.8 L137.6,202.3 L139.9,182.0 L142.2,178.5 L144.5,169.2 L146.6,156.2 L148.8,168.0 L151.0,180.5 L153.2,161.4 L155.4,187.0 L157.5,171.5 L159.9,132.1 L162.0,83.7 L164.5,87.3 L166.6,53.2 L169.0,83.2 L171.2,144.6 L173.3,81.0 L175.4,129.5 L177.8,174.4 L179.9,140.2 L182.0,175.5 L184.1,171.0 L186.5,185.3 L188.6,184.0 L191.1,157.8 L193.2,172.6 L195.7,180.0 L197.9,148.0 L200.0,173.8 L202.2,172.9 L204.4,133.2 L206.5,155.4 L208.9,179.9 L211.0,170.2 L213.2,164.2 L215.5,166.3 L217.8,150.8 L220.2,183.0 L222.4,152.6 L224.7,196.0 L226.9,194.2 L229.0,172.6 L231.2,156.2 L233.5,150.0 L235.6,151.4 L237.7,181.9 L240.1,132.2 L242.3,118.1 L244.7,175.9 L247.0,172.6 L249.3,167.8 L251.5,178.7 L253.6,175.8 L255.7,202.3 L258.1,193.4 L260.2,151.7 L262.4,156.2 L264.7,190.7 L266.8,169.4 L269.0,183.1 L271.4,201.6 L273.8,206.3 L276.0,182.8 L278.2,185.8 L280.4,178.5 L282.5,199.1 L284.7,172.1 L287.1,181.6 L289.2,193.9 L291.4,200.4 L293.5,197.7 L295.8,182.6 L298.1,194.2 L300.5,204.7 L302.7,198.8 L305.0,201.5 L307.2,214.3 L309.3,222.0 L311.6,228.6 L313.8,219.0 L315.9,224.7 L318.3,202.5 L320.4,195.4 L322.6,187.6 L325.0,173.5 L327.5,191.4 L329.7,159.4 L331.9,170.8 L334.1,144.8 L336.2,155.2 L338.4,125.7 L340.8,153.1 L342.9,168.9 L345.1,135.5 L347.2,175.3 L349.5,167.9 L351.8,139.4 L354.2,171.8 L356.4,149.6 L358.7,180.5 L360.9,167.1 L363.0,193.6 L365.3,189.0 L367.5,154.2 L369.6,197.3 L372.0,203.0 L374.1,203.0 L376.3,194.6 L378.7,186.1 L380.9,131.8 L383.3,190.3 L385.5,196.1 L387.7,206.5 L389.9,182.4 L392.0,195.6 L394.4,201.9 L396.5,186.2 L398.7,191.4 L401.0,198.5 L403.2,187.7 L405.4,196.2 L407.9,199.0 L410.0,185.9 L412.4,198.6 L414.5,203.0 L416.6,203.7 L418.9,180.6 L421.1,200.2 L423.2,191.1 L425.6,201.9 L427.8,209.0 L430.0,200.1 L432.4,198.9 L435.0,199.3 L437.4,216.6 L439.5,204.9 L441.7,216.1 L443.8,221.7 L446.1,208.7 L448.3,217.7 L450.4,208.4 L452.8,206.9 L454.9,219.1 L457.3,219.1 L459.5,219.6 L462.0,219.4 L464.2,208.9 L466.3,125.1 L468.5,193.1 L470.7,189.3 L472.8,191.5 L475.2,210.1 L477.3,194.2 L479.5,195.8 L481.8,201.2 L484.0,196.0 L486.6,209.8 L489.0,212.4 L491.2,196.6 L493.3,209.1 L495.6,218.0 L497.8,203.0 L499.9,191.0 L502.2,217.3 L504.3,216.3 L506.5,224.9 L508.9,202.6 L511.1,196.0 L513.6,211.8 L515.7,184.8 L518.1,173.1 L520.2,166.4 L522.3,198.8 L524.5,163.4 L526.9,159.5 L529.0,179.7 L531.1,174.2 L533.5,150.3 L535.7,166.2 L538.1,155.5 L540.4,182.4 L542.7,198.8 L544.9,187.0 L547.0,166.1 L549.3,190.0 L551.5,204.6 L553.9,197.6 L556.0,187.9 L558.2,202.6 L560.3,192.7 L562.6,184.8 L564.9,186.5 L567.3,173.8 L569.5,199.8 L571.9,219.8 L574.0,204.0 L576.1,213.7 L578.4,210.3 L580.7,199.7 L582.8,206.2 L585.1,206.4 L587.3,212.7 L589.4,185.0 L591.9,194.8 L594.2,188.1 L596.4,176.8 L598.6,164.0 L600.9,163.5 L603.0,172.1 L605.2,187.2 L607.6,209.7 L609.7,185.8 L611.9,197.3 L614.2,202.6 L616.4,208.8 L618.7,211.4" style="stroke:var(--blue);stroke-width:1.8;fill:none"/>
+      <line x1="60" y1="188.9" x2="620" y2="188.9" style="stroke:var(--amber);stroke-dasharray:6,4"/>
+      <text x="616" y="101.2" text-anchor="end" font-size="10.5" font-family="'DM Mono',monospace" fill="var(--amber)">dashed: the middle value, 7.64%</text>
+    </svg>
+    <div class="tl-chart-caption">Drawn from the same column the code makes, one point in every 21. The tall peak is the financial crisis. Finding its exact height and date is one of the exercises in the lab.</div>
+  </div>
+
+  <h3>Never pay yourself with a price you had not seen</h3>
+  <p>
+    Now a rule, only to learn how testing goes wrong. Hold euros when the price is above its 20-day average; bet
+    against them when it is below. You know today's price only once it has printed, so today's signal can only earn
+    <em>tomorrow's</em> return. Here is the mistake and the cure side by side:
+  </p>
+
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65">above = px &gt; px.rolling(20).mean()     # is the price above its 20-day average?
+signal = above.map({True: 1, False: -1}).where(px.rolling(20).mean().notna())
+
+wrong = (signal * simple).dropna()            # today's signal, today's return
+right = (signal.shift(1) * simple).dropna()   # yesterday's signal, today's return
+print(round(wrong.mean() * 252 * 100, 1), round(right.mean() * 252 * 100, 1))
+print(len(wrong), len(right))</pre></div>
+  <div class="tl-math"><pre style="margin:0;text-align:left;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2);white-space:pre-wrap;line-height:1.65;color:var(--green)">40.6 -1.8
+5242 5241</pre></div>
+
+  <p>
+    <strong>+40.6% a year against −1.8%.</strong> Same rule, same prices, no costs in either. In the wrong version, a day
+    when the euro jumps tends to push the price above its average, and the rule is then paid for the jump that caused
+    the signal. That is <strong>lookahead</strong>: using information you would not have had. <code>shift(1)</code>
+    moves the signal down a row, so each day is traded on yesterday's knowledge. In a spreadsheet: multiply the signal
+    in row 21 by the return in row 22.
+  </p>
+  <div class="tl-solid red">
+    <strong>The trap:</strong> a lookahead error produces no message and no crash. It produces good news. When a first
+    test looks wonderful, check the shift before anything else.
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Two choices, one real quarter of data</h3>
+    <div class="tl-predict" data-answer="45" data-tol="5" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> The chart below tests a five-day version of the rule from 1 November 2024 to 31 January 2025. With the mistake left in, it is right on 68% of days. On what percentage of days will it be right once the signal is shifted by one day?</div>
+      <div class="tl-predict-reveal"><p><strong>About 45%.</strong> 25 days out of 56. The skill was borrowed from the future. Press the shift button to see it go.</p></div>
+    </div>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">What do you do with blank days, and which return does the signal earn?</div>
+    <svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels for EUR/USD from November 2024 to January 2025. The top panel is the price with five holiday gaps, marked according to the rule chosen for blank days. The bottom panel is the running total of a simple rule, which climbs steadily when today's signal is used on today's return and goes nowhere much when it is shifted by one day.">
+      <g font-size="10" font-family="'DM Mono',monospace" style="fill:var(--text3)">
+        <text x="60" y="14">EUR/USD, Nov 2024 to Jan 2025 (Federal Reserve noon rates)</text>
+        <text x="54" y="34" text-anchor="end">1.10</text><text x="54" y="84" text-anchor="end">1.05</text><text x="54" y="134" text-anchor="end">1.00</text>
+        <text x="60" y="174">Running total of the rule, % (no costs)</text>
+        <text x="54" y="194" text-anchor="end">+15</text><text x="54" y="274" text-anchor="end">0</text>
+        <text x="60" y="314">Nov</text><text x="241" y="314">Dec</text><text x="430" y="314">Jan</text>
+      </g>
+      <line x1="60" y1="30" x2="620" y2="30" style="stroke:var(--border);stroke-dasharray:2,4"/><line x1="60" y1="80" x2="620" y2="80" style="stroke:var(--border);stroke-dasharray:2,4"/><line x1="60" y1="130" x2="620" y2="130" style="stroke:var(--border)"/>
+      <line x1="60" y1="190" x2="620" y2="190" style="stroke:var(--border);stroke-dasharray:2,4"/><line x1="60" y1="270" x2="620" y2="270" style="stroke:var(--text3)"/>
+      <path id="pf-px" d="" style="stroke:var(--blue);stroke-width:2;fill:none"/>
+      <path id="pf-bad" d="" style="stroke:var(--red);stroke-width:1.6;fill:none"/>
+      <g id="pf-dots"></g>
+      <path id="pf-cum" d="" style="stroke:var(--red);stroke-width:2.4;fill:none"/>
+    </svg>
+    <p><strong>Blank days:</strong></p>
+    <div class="tl-btnrow" role="group" aria-label="What to do with blank days"><button type="button" class="tl-btn active" data-pf-fill="0" aria-pressed="true">Leave them out</button><button type="button" class="tl-btn" data-pf-fill="1" aria-pressed="false">Carry the last price</button><button type="button" class="tl-btn" data-pf-fill="2" aria-pressed="false">Call the return 0</button><button type="button" class="tl-btn" data-pf-fill="3" aria-pressed="false">Call the price 0</button></div>
+    <p><strong>Today's signal earns:</strong></p>
+    <div class="tl-btnrow" role="group" aria-label="Which return the signal earns"><button type="button" class="tl-btn active" data-pf-shift="0" aria-pressed="true">Today's return (the mistake)</button><button type="button" class="tl-btn" data-pf-shift="1" aria-pressed="false">Tomorrow's return (shift 1)</button></div>
+    <div class="tl-readout">Returns used <b id="pf-n">60</b> · volatility a year <b id="pf-vol">8.58%</b></div>
+    <div class="tl-readout">Rule: average <b id="pf-avg">+23.9 basis points a day</b> · right on <b id="pf-won">68.4% (39 of 57)</b></div>
+    <div class="tl-readout"><span id="pf-msg">Lookahead: the signal already contains the move it is being paid for.</span></div>
+    <div class="tl-hint">The five blank days are 11 and 28 November, 25 December, 1 January and 20 January. A basis point is a hundredth of a percent. The blank-day buttons change only the volatility: the rule always runs on the clean prices.</div>
+    <div class="tl-chart-caption">Carrying the last price gives 8.25%, because it adds five days of no change. Calling blank returns zero gives 7.30%, because it also throws away the move across each holiday.</div>
+  </div>
+  <script>
+(function(){
+  // 66 weekdays of EUR/USD (DEXUSEU), 1 Nov 2024 to 31 Jan 2025; null = no price (US holiday).
+  if (!document.getElementById('pf-vol')) return;
+  var P = [1.0848,1.0884,1.092,1.0732,1.0792,1.071,null,1.0598,1.0567,1.0562,1.0552,1.0586,1.0578,1.0521,1.0475,1.0399,1.0478,1.0481,1.0575,null,1.0547,1.0484,1.0518,1.0527,1.0571,1.0563,1.057,1.0512,1.0508,1.0514,1.0498,1.0512,1.0506,1.0469,1.0357,1.043,1.0409,1.0388,null,1.0423,1.0423,1.0386,1.0351,null,1.0261,1.0292,1.0397,1.0369,1.0313,1.0298,1.0238,1.0209,1.0292,1.0282,1.0303,1.0287,null,1.0423,1.042,1.042,1.0515,1.0492,1.0427,1.0416,1.042,1.04];
+  var $ = function(id){ return document.getElementById('pf-' + id); };
+  var fill = 0, shift = 0, NS = 'http://www.w3.org/2000/svg';
+  function mean(a){ return a.reduce(function(s, v){ return s + v; }, 0) / a.length; }
+  function sd(a){ var m = mean(a); return Math.sqrt(a.reduce(function(s, v){ return s + (v - m) * (v - m); }, 0) / (a.length - 1)); }
+  function X(i){ return 60 + 560 * i / (P.length - 1); }
+  function Yp(v){ return 130 - (v - 1) * 1000; }
+  function Yc(v){ return 270 - v * 80 / 15; }
+  var idx = [], px = [];
+  P.forEach(function(v, i){ if (v !== null) { idx.push(i); px.push(v); } });
+  var ret = px.map(function(v, k){ return k ? v / px[k - 1] - 1 : null; });
+  // The rule: +1 if today's price is above the average of the last five prices, otherwise -1.
+  var sig = px.map(function(v, k){ if (k < 4) return null; return v > mean(px.slice(k - 4, k + 1)) ? 1 : -1; });
+  function returnsFor(rule){
+    if (rule === 0) return ret.slice(1);
+    var out = [], last = P[0];
+    for (var i = 1; i < P.length; i++) {
+      if (rule === 1) { if (P[i] === null) out.push(0); else { out.push(P[i] / last - 1); last = P[i]; } }
+      else out.push(P[i] === null || P[i - 1] === null ? 0 : P[i] / P[i - 1] - 1);
+    }
+    return out;
+  }
+  function draw(){
+    var d = '', bad = '', dots = $('dots'); dots.textContent = '';
+    P.forEach(function(v, i){
+      if (v !== null) { d += (d === '' || P[i - 1] === null ? 'M' : 'L') + X(i).toFixed(1) + ',' + Yp(v).toFixed(1) + ' '; return; }
+      if (fill === 3) { bad += 'M' + X(i - 1).toFixed(1) + ',' + Yp(P[i - 1]).toFixed(1) + ' L' + X(i).toFixed(1) + ',154 L' + X(i + 1).toFixed(1) + ',' + Yp(P[i + 1]).toFixed(1) + ' '; return; }
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', X(i).toFixed(1)); c.setAttribute('cy', Yp(P[i - 1]).toFixed(1)); c.setAttribute('r', 4);
+      c.setAttribute('style', fill === 0 ? 'fill:none;stroke:var(--text3)' : fill === 1 ? 'fill:var(--amber)' : 'fill:var(--red)');
+      dots.appendChild(c);
+    });
+    $('px').setAttribute('d', d); $('bad').setAttribute('d', bad);
+    $('n').textContent = fill === 0 ? '60' : '65';
+    $('vol').textContent = fill === 3 ? 'no answer: five days of −100%, then five infinite ones' : (sd(returnsFor(fill)) * Math.sqrt(252) * 100).toFixed(2) + '%';
+    var day = [], cum = 0, cd = 'M' + X(idx[3 + shift]).toFixed(1) + ',270 ';
+    for (var k = 4 + shift; k < px.length; k++) { var g = sig[k - shift] * ret[k]; day.push(g); cum += g * 100; cd += 'L' + X(idx[k]).toFixed(1) + ',' + Yc(cum).toFixed(1) + ' '; }
+    var won = day.filter(function(g){ return g > 0; }).length, a = mean(day) * 1e4;
+    $('cum').setAttribute('d', cd);
+    $('cum').style.stroke = shift ? 'var(--green)' : 'var(--red)';
+    $('avg').textContent = (a < 0 ? '−' : '+') + Math.abs(a).toFixed(1) + ' basis points a day';
+    $('won').textContent = (100 * won / day.length).toFixed(1) + '% (' + won + ' of ' + day.length + ')';
+    $('msg').textContent = shift ? 'Honest: the signal was known the day before. What is left over 56 days is far too short a sample to mean anything.' : 'Lookahead: the signal already contains the move it is being paid for.';
+  }
+  function wire(attr, set){
+    var bs = document.querySelectorAll('[data-pf-' + attr + ']');
+    Array.prototype.forEach.call(bs, function(b){ b.addEventListener('click', function(){
+      set(parseInt(b.getAttribute('data-pf-' + attr), 10));
+      Array.prototype.forEach.call(bs, function(o){ o.classList.toggle('active', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+      draw();
+    }); });
+  }
+  wire('fill', function(v){ fill = v; }); wire('shift', function(v){ shift = v; });
+  draw();
+})();
+</script>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>Five beginner errors, with the damage measured</h2>
+
+  <p>All five were made on purpose, on the lab's files. None of them stopped the code.</p>
+
+  <div class="tl-symbols">
+    <table>
+      <tr><td>1 · Blanks as zeros</td><td>Fill the 217 blanks with a price of 0 and the euro falls 100% on Christmas Day 2024 and rises by infinity on the 26th. The volatility comes back as <code>NaN</code>, with at most a technical warning. The quieter version is worse: set the <em>return</em> to zero on blank days and the day after, and 8.88% becomes 8.44%, wrong and believable.</td></tr>
+      <tr><td>2 · Returns on a rate</td><td>A yield is already a percentage. The US 10-year yield went from 0.74% on Friday 6 March 2020 to 0.54% on Monday 9 March. <code>pct_change()</code> reports −27%. The market says it fell 20 basis points. For yields and spreads use <code>diff()</code>, plain subtraction.</td></tr>
+      <tr><td>3 · The wrong join</td><td>Put USD/JPY and the US 10-year yield side by side by <em>date</em> and their daily changes have a correlation of 0.39. Drop the blanks from each file and paste them side by side by <em>row</em>, and it is 0.01. The two have different holidays, so the rows slip apart and a real link vanishes. Use <code>pd.concat([a, b], axis=1)</code> on columns indexed by date, or a lookup by date in a spreadsheet.</td></tr>
+      <tr><td>4 · Lookahead</td><td>The missing <code>shift(1)</code>: +40.6% a year instead of −1.8%. Its cousin is using a figure before it was published, or a revised figure in place of the first one.</td></tr>
+      <tr><td>5 · n against n − 1</td><td>0.479% instead of 0.553% on four returns. In a spreadsheet, <code>STDEV.S</code> divides by n − 1 and <code>STDEV.P</code> by n.</td></tr>
+    </table>
+  </div>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict null" data-evidence="dax-ifo-lookahead" data-evidence-date="2026-10-25">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>Error 4 in a published trading system.</strong> The claim: hold German shares when the IFO business survey rises, bet against them when it falls, and make 9.4% a year. The survey for a month is published around the 24th or 25th, but the original test credited it with that whole month. That version reproduces exactly (+9.42% a year). Trading the next month on a published survey, 2005 to 2026, gives −5.25% a year.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <!-- WB:firstanalysis:START -->
+  <div class="wb" id="wb-firstanalysis" data-title="A blank is not a zero, and the word that changes everything">
+    <script type="application/json">{"w":600,"h":730,"intro":"One file of exchange rates, two quiet mistakes, and what each of them does to the answer. Press play, or step through.","steps":[{"cap":"A file: the price of a euro in dollars at noon in New York, every weekday from 2005 to 2025. That is 5,478 rows.","do":[{"icon":"sc","name":"scroll","x":20,"y":14,"s":0.8,"tone":"blue","label":"eurusd.csv"},{"box":"r","x":130,"y":24,"w":200,"h":66,"text":"rows","tone":"blue","sub":"5,478","size":20}]},{"cap":"Look before you compute. 217 of the rows have no price: nearly all US holidays.","do":[{"box":"b","x":360,"y":24,"w":210,"h":66,"text":"blank","tone":"amber","sub":"217","size":20},{"arrow":["r","b"]}]},{"cap":"Take Christmas 2024. There is a price on the 24th and on the 26th, and nothing on the 25th.","do":[{"chart":"c","x":20,"y":120,"w":560,"h":190,"title":"EUR/USD, December 2024","xd":[0.5,5.5],"yd":[-0.15,1.35],"yt":[[1.04,"1.04"],[0,"0"]],"xt":[[1,"23"],[2,"24"],[3,"25"],[4,"26"],[5,"27"]],"zero":true,"pl":52,"pr":16},{"series":"s1","chart":"c","pts":[[1,1.0409],[2,1.0388]],"tone":"blue","ms":500},{"series":"s2","chart":"c","pts":[[4,1.0423],[5,1.0423]],"tone":"blue","ms":500}]},{"cap":"Fill the gap with a zero and the euro loses 100% on Christmas Day, then rises by infinity. The code still runs to the end. Leave the day out instead.","do":[{"series":"z","chart":"c","pts":[[2,1.0388],[3,0],[4,1.0423]],"tone":"red","ms":1200}]},{"cap":"Divide each price by the one before: that is a return. The typical size is 0.56% a day. Multiply by the square root of 252 trading days: 8.88% a year.","do":[{"box":"d","x":40,"y":336,"w":220,"h":62,"text":"a normal day","tone":"blue","sub":"0.56%","size":20},{"box":"y","x":350,"y":336,"w":220,"h":62,"text":"a year","tone":"green","sub":"8.88%","size":20},{"arrow":["d","y"],"label":"× √252"}]},{"cap":"Now a rule: hold euros above their 20-day average, bet against them below it. Multiply today's signal by today's return and it makes 40.6% a year.","do":[{"chart":"p","x":20,"y":424,"w":560,"h":190,"title":"The same rule, % a year, no costs","xd":[0.4,2.6],"yd":[-17,54],"yt":[[0,"0"]],"xt":[[1,"today's signal, today's return"],[2,"yesterday's signal, today's return"]],"zero":true,"pl":36,"pr":16},{"bars":"b1","chart":"p","data":[[1,40.6,"+40.6","red"]],"bw":80,"ms":1100}]},{"cap":"But the signal uses today's price, and that price already contains today's move. The rule was paid for something it had already seen. This is lookahead.","do":[{"icon":"w","name":"warn","x":30,"y":634,"s":0.6,"tone":"red"},{"note":"la","x":330,"y":668,"text":"lookahead: good news, no error message","size":21,"anchor":"middle","tone":"red"}]},{"cap":"Shift the signal by one day, so yesterday's knowledge earns today's return. The same rule now loses 1.8% a year. One word made the difference.","do":[{"bars":"b2","chart":"p","data":[[2,-1.8,"−1.8","green"]],"bw":80,"ms":900},{"note":"en","x":330,"y":704,"text":"signal.shift(1)","size":21,"anchor":"middle","tone":"green"}]}]}</script>
+  </div>
+  <!-- WB:firstanalysis:END -->
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>It actually happened: the formula that stopped at row 44</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>Five missing countries, April 2013</h3>
+    <p>
+      In 2010 the economists Carmen Reinhart and Kenneth Rogoff published <em>Growth in a Time of Debt</em>. Its
+      headline: in 20 advanced economies since 1946, when public debt passed 90% of the economy, average growth was −0.1%
+      a year. It was widely quoted in the press, formed the basis of testimony to the US Senate Budget Committee, and
+      was cited in a US congressional budget plan.
+    </p>
+    <p>
+      Thomas Herndon, a graduate student at the University of Massachusetts Amherst, tried to reproduce it for a class
+      and could not. The authors sent him their working spreadsheet. On 15 April 2013 he, Michael Ash and Robert Pollin
+      published what they found. One average covered rows 30 to 44 when it should have covered rows 30 to 49. Australia,
+      Austria, Belgium, Canada and Denmark had been left out.
+    </p>
+    <p style="margin-bottom:0">
+      The honest size of that slip is small: together with a copying error it accounts for about 0.4 of a percentage
+      point. Most of the gap came from choices: which years were left out, and giving one bad year in New Zealand the
+      same weight as 19 years in Britain. With everything corrected, they put average growth at 2.2%, not −0.1%.
+      Reinhart and Rogoff accepted the spreadsheet error and disputed the rest.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link"><b>2010</b>A paper reports −0.1% growth above 90% debt</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>It spreads</b>Quoted in testimony, a budget plan and the press</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson</b>A student repeats the calculation and it does not match</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link shock"><b>15 Apr 2013</b>The file is opened: rows 45 to 49 are missing, and choices are unexplained</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>2.2%, not −0.1%, on the critics' figures</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>Correct code can still hide a choice</h3>
+    <p style="margin-bottom:0">
+      Which years to include and how to weight them are decisions, not typing mistakes, and no program will flag them.
+      That is why the last step of an analysis is writing down the choices, so that someone else can disagree with them.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 08</span></div>
+  <h2>How practitioners actually use this</h2>
+
+  <p>
+    Careful analysts are slow at the start. They print the first rows, count the gaps, plot the raw prices and check one
+    number against a second source before computing anything. Then they write notes as they go. A useful note answers
+    five questions:
+  </p>
+
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Source</td><td>Where the file came from, which series, and the day you downloaded it.</td></tr>
+      <tr><td>Range</td><td>First date, last date, how many rows, how many after cleaning.</td></tr>
+      <tr><td>Choices</td><td>What you did with blanks, which kind of return, how many days in a year.</td></tr>
+      <tr><td>Result</td><td>The number, with its unit.</td></tr>
+      <tr><td>Doubt</td><td>What would make it wrong, and what you did not check.</td></tr>
+    </table>
+  </div>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>Somebody posts a wonderful backtest (invented)</h3>
+    <p>
+      A chart online shows a moving-average rule on the euro making 40% a year since 2005. You have the file and a few
+      lines of code. You rebuild it and get −1.8%. Take out the <code>shift(1)</code> and you get 40.6%.
+    </p>
+    <p style="margin-bottom:0">
+      You have not shown that trend rules never work. You have shown where that chart's 40% probably came from, and that
+      is worth more than an opinion about it.
+    </p>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Habits that cost an afternoon</h3>
+    <p><strong>Running cells out of order.</strong> A notebook remembers old results. Before you believe a number, restart it and run every cell from the top.</p>
+    <p><strong>Editing the original file.</strong> Keep the download untouched and make changes in code, where they leave a trace.</p>
+    <p><strong>Copying code you cannot explain.</strong> Print something after every line until you can say what it did. That includes code written by a chatbot.</p>
+    <p style="margin-bottom:0"><strong>Checking only the bad news.</strong> A disappointing number gets checked and a lovely one gets shared. Check the lovely one harder.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2020-04-20">
+    <div class="tl-drill-label">Scenario drill · 20 April 2020</div>
+    <h3>The day the price went below zero</h3>
+    <p>You keep a file of US crude oil futures prices and work out log returns every evening. On Friday 17 April 2020 the May contract settled at $18.27 a barrel. On Monday 20 April it settles at −$37.63. The number is real. Your return column now says <code>NaN</code>, because a negative number has no logarithm, and tonight's volatility report is due. What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Delete the row. It is obviously a bad price.<div class="tl-drill-why">It is the most important row in the file. Deleting it makes the wildest day look like no day at all.</div></li>
+      <li data-verdict="bad">Replace the price with $0.01 so that the logarithm works.<div class="tl-drill-why">The code runs and the answer is invented: a log return of about −751% that depends entirely on the tiny number you picked.</div></li>
+      <li data-verdict="good">Keep the row, measure that contract in dollars a barrel, and write down why.<div class="tl-drill-why">A change of −$55.90 is true, has a unit and can be compared with other days. The note tells the next reader why the method changed.</div></li>
+      <li data-verdict="ok">Use simple returns instead of logs.<div class="tl-drill-why">It gives a number, −306%, and that one at least has the right sign. The next day does not: see below.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The settlement stood. The next day the contract finished at $10.01, a rise of $47.64. The simple return for that day is 10.01 ÷ (−37.63) − 1 = −127%: a large rise reported as a large loss, because the starting price was negative. Percentage returns only make sense when prices are above zero. Dollar changes told the right story on both days: −55.90, then +47.64.</p><p class="tl-drill-sources">Sources: Commodity Futures Trading Commission, <a href="https://www.cftc.gov/PressRoom/PressReleases/8315-20"><em>Interim Staff Report</em> on trading in the WTI crude oil contract around 20 April 2020</a>, 23 November 2020 (17 and 20 April prices); <a href="https://www.cftc.gov/PressRoom/SpeechesTestimony/berkovitzstatement112320">statement of Commissioner Berkovitz</a>, same date (21 April price).</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 09</span></div>
+  <h2>Key Takeaways</h2>
+
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Look before you compute.</strong> Size, types, blanks, duplicates, lowest and highest. This file had 217 blanks in 5,478 rows.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Prices get returns, yields get differences.</strong> Volatility is the standard deviation of returns, × √252 for a year: 8.88% for EUR/USD, 2005 to 2025.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Today's signal earns tomorrow's return.</strong> One <code>shift(1)</code> separates +40.6% a year from −1.8%.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Join by date, never by row,</strong> and know where and when each price was taken.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Write down the choices.</strong> A result nobody can repeat cannot be checked.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Wrong analysis rarely crashes.</strong> All five errors here ran to the end without an error message.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 10</span></div>
+  <h2>Self-test</h2>
+
+  <details class="tl-quiz">
+    <summary>Q1. A price file has blank cells on public holidays. Why not fill them with zeros?</summary>
+    <div class="tl-answer">A zero is a price: it says the euro was worthless that day. You get a −100% return, then an infinite one, and every average after that is ruined. Leave the days out, or carry the last price and say so.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. Daily volatility is 0.70%. What is that a year, and why not multiply by 252?</summary>
+    <div class="tl-answer">\(0.70 \times \sqrt{252} = 0.70 \times 15.87 = 11.1\%\). Ups and downs partly cancel, so spread grows with the square root of time, not with time itself.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. A yield goes from 4.00% to 4.10%. What is the change, and which pandas call gives it?</summary>
+    <div class="tl-answer">10 basis points, using <code>diff()</code>, which gives 0.10 of a percentage point. <code>pct_change()</code> would report 2.5%, which is not how anybody describes a yield.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. Your rule buys when today's price is above its average, and you multiply today's signal by today's return. What is wrong, and what is the fix?</summary>
+    <div class="tl-answer">Lookahead. The price that made the signal also contains the return you are claiming. Use <code>signal.shift(1)</code>, so yesterday's signal earns today's return.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. The spreadsheet error in the 2010 debt paper was real. Was it the main reason for the −0.1% figure?</summary>
+    <div class="tl-answer">No. With a copying error it accounted for about 0.4 of a percentage point. Most of the gap to 2.2% came from which years were left out and how countries were weighted.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>Board of Governors of the Federal Reserve System, <em>H.10 Foreign Exchange Rates</em>, series DEXUSEU, on <a href="https://fred.stlouisfed.org/series/DEXUSEU">FRED, Federal Reserve Bank of St. Louis</a> — the data used here: noon buying rates in New York City.</li>
+    <li>Wes McKinney, <em>Python for Data Analysis</em>, 3rd edition, O'Reilly, 2022 — by the author of pandas.</li>
+    <li>The pandas development team, <a href="https://pandas.pydata.org/docs/getting_started/index.html"><em>Getting started</em></a> — short official tutorials.</li>
+    <li>Thomas Herndon, Michael Ash and Robert Pollin, <em>Does High Public Debt Consistently Stifle Economic Growth? A Critique of Reinhart and Rogoff</em>, Political Economy Research Institute Working Paper 322, 15 April 2013 — the row-44 error and everything else.</li>
+    <li>Carmen Reinhart and Kenneth Rogoff, <em>Growth in a Time of Debt</em>, American Economic Review, 2010 — the original paper.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="primer-returns-compounding.html">Returns, Log-Returns &amp; Compounding</a> <span>· why there are two kinds of return</span></li>
+        <li><a href="primer-stats-normal.html">Descriptive Statistics &amp; the Normal Distribution</a> <span>· averages and standard deviation</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="../lab.html">The Analyst's Lab</a> <span>· ten exercises on these files; you do the work and the page checks your answer</span></li>
+        <li><a href="hypothesis-testing-p-values.html">Is It Luck? P-values, Confidence Intervals &amp; Sample Size</a> <span>· is the number you found more than chance?</span></li>
+        <li><a href="data-cleaning-outliers-missing-data.html">Data Cleaning: Outliers, Bad Ticks &amp; Missing Data</a> <span>· the harder cases</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> every other lesson quotes numbers. After this one you can check some of them yourself.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="primer-returns-compounding.html">← Returns, Log-Returns &amp; Compounding</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="hypothesis-testing-p-values.html">Is It Luck? P-values, Confidence Intervals &amp; Sample Size →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Is Priced In: Reading Rate Expectations — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Data &amp; Releases / What Is Priced In: Reading Rate Expectations</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Data &amp; Releases · Lesson 3 of 3</div>
+  <h1 class="tl-title">What Is Priced In: Reading Rate Expectations</h1>
+  <p class="tl-dek">How one futures price turns into "an 80% chance of a cut", what that number leaves out, and why a decision everyone expected can still move a market the wrong way.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — how to read a price, not a way to predict the Fed</span>
+    <span>~18 min read</span>
+    <span>Prereqs: <a href="central-bank-policy.html">Central Bank Policy</a>, <a href="futures-contracts-ticks-margin.html">Futures: Contracts, Ticks &amp; Daily Margin</a> (helpful)</span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="fed-funds-futures-rate-expectations-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=fed-funds-futures-rate-expectations">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 8 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li>A <strong>30-day fed funds future</strong> is priced at 100 minus the average overnight US rate over its month. A price of 95.90 means an average of 4.10%.</li>
+      <li>The days before a Fed meeting are known, so the price tells you the rate expected after it. Divide the change by 0.25% and you have the <strong>probability of a quarter-point move</strong>.</li>
+      <li>If the meeting falls late in the month, read the next month's contract instead, as long as that month has no meeting.</li>
+      <li>That probability is a <strong>risk-neutral average</strong>: it blends what people expect with what they pay for protection. It is not a poll and not a promise.</li>
+      <li>At 80% priced, a hike brings 5 basis points of news and a hold brings 20. What moves markets is the part that was not in the price.</li>
+      <li><strong>Real-world episode:</strong> on the eve of 18 September 2024 futures put a half-point cut at 63%. The Fed cut by half a point, and economists polled by Reuters had leaned towards a quarter.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A 30-day month. The overnight rate is 4.00 percent for the first ten days and an unknown rate for the last twenty. A futures price of 95.90 says the month will average 4.10 percent, so the last twenty days must average 4.15 percent. That is 15 of a possible 25 basis points: 60 percent of a hike.">
+      <text class="tlp-text3" x="40" y="22" font-size="13">futures price 95.90 → the month averages 100 − 95.90 = 4.10%</text>
+      <line class="tlp-line" x1="40" y1="196" x2="560" y2="196"/>
+      <line class="tlp-line amber" x1="40" y1="110" x2="560" y2="110" stroke-dasharray="6 5"/>
+      <text class="tlp-amber" x="52" y="102" font-size="13" font-weight="700">average 4.10%</text>
+      <line class="tlp-line blue thick" x1="40" y1="170" x2="213" y2="170"/>
+      <line class="tlp-line green thick" x1="213" y1="80" x2="560" y2="80"/>
+      <line class="tlp-line" x1="213" y1="48" x2="213" y2="196" stroke-dasharray="3 4"/>
+      <text class="tlp-text2" x="221" y="58" font-size="12">Fed decision</text>
+      <text class="tlp-blue" x="126" y="188" text-anchor="middle" font-size="13" font-weight="700">10 days at 4.00%</text>
+      <text class="tlp-green" x="400" y="72" text-anchor="middle" font-size="14" font-weight="700">20 days must average 4.15%</text>
+      <text class="tlp-text2" x="400" y="150" text-anchor="middle" font-size="14" font-weight="700">+15 of a 25-point move = 60% priced</text>
+      <text class="tlp-text3" x="40" y="216" font-size="12">day 1</text>
+      <text class="tlp-text3" x="213" y="216" text-anchor="middle" font-size="12">day 10</text>
+      <text class="tlp-text3" x="560" y="216" text-anchor="end" font-size="12">day 30</text>
+    </svg>
+    <figcaption>The price fixes the average for the month. The days before the meeting are known, so the days after it must make up the difference.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">People keep saying a rate cut is priced in. Priced into what?</p>
+      <p data-who="Quant">Into a futures contract. There is one for each month, and it pays out on the average overnight rate in America over that month.</p>
+      <p data-who="Trader">And how do I read it?</p>
+      <p data-who="Quant">Take the price away from a hundred. A price of ninety-five point nine means the market expects an average of four point one percent.</p>
+      <p data-who="Trader">But the Fed meets in the middle of the month.</p>
+      <p data-who="Quant">Right. Say the rate is four percent for the first ten days, and the decision covers the last twenty. For the whole month to average four point one, those twenty days must average four point one five.</p>
+      <p data-who="Trader">So fifteen hundredths of a percent higher.</p>
+      <p data-who="Quant">The Fed usually moves in steps of twenty-five hundredths. Fifteen out of twenty-five is sixty percent. That is where the headline probability comes from.</p>
+      <p data-who="Trader">So there is a sixty percent chance.</p>
+      <p data-who="Quant">Careful. It is a price, and prices include a charge for risk. Treat it as a good guide, not as the truth.</p>
+      <p data-who="Trader">And if it is eighty percent, and they do it?</p>
+      <p data-who="Quant">Then only a fifth of the move is news. If they do not do it, four fifths of a move has to come back out. The surprise is the difference between what happened and what was priced.</p>
+      <p data-who="Trader">So a cut does not have to hurt the currency.</p>
+      <p data-who="Quant">In December 2024 the Fed cut, as everyone expected, and hinted at fewer cuts to come. The dollar went to a two-year high.</p>
+      <p data-who="Trader">So the one-line version?</p>
+      <p data-who="Quant">Before any decision, write down what is already in the price. Only the rest is news.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    A central bank raises rates and its currency falls. It cuts, and shares drop. Beginners find this baffling, and it
+    has one main cause: the market had moved before the announcement. To judge a decision you need to know what was
+    expected, and for US interest rates there is a public price that tells you, to a fraction of a percent.
+  </p>
+  <p>
+    Two terms first. The <strong>federal funds rate</strong> is what US banks charge each other for money overnight. The
+    Federal Reserve ("the Fed") sets a target range for it, a quarter of a percent wide, at scheduled meetings
+    of its rate-setting committee, the <strong>FOMC</strong>: eight in 2026, and seven that vote on rates in 2027. A <strong>basis point</strong> (bp) is a hundredth of
+    a percent, so a quarter-point move is 25bp.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>The rain and the umbrella seller</h3>
+    <p>
+      An umbrella seller has heard the forecast: 80% chance of rain. She has put her prices up already. When it rains,
+      they hardly move, because the rain was in them. If the sun comes out, they fall a long way.
+    </p>
+    <p style="margin-bottom:0">
+      You cannot say "rain makes umbrellas dearer" without asking what the price had assumed. A rate decision is the
+      rain, and the futures price is the umbrella.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>From a price to a probability, step by step</h2>
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">Four small steps from the screen price to "60% priced"</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{\bar r = 100 - P} \]</div>
+      <p>The price gives the average rate for the month. 95.90 means 4.10%.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \bar r = \frac{\color{#fbbf24}{d_b\, r_0 + d_a\, r_1}}{D} \]</div>
+      <p>That average is made of the days before the new rate starts and the days after it. Here, 10 days at 4.00% and 20 days at a rate we want to find.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{r_1 = \frac{D\,\bar r - d_b\, r_0}{d_a}} \]</div>
+      <p>Turn it round to get the rate after the meeting: (30 × 4.10 − 10 × 4.00) ÷ 20 = 4.15%.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{p = \frac{r_1 - r_0}{0.25}} \]</div>
+      <p>Compare the expected change with a full quarter-point move. 0.15 ÷ 0.25 = 60%.</p>
+    </div>
+  </div>
+
+  <h3>The contract</h3>
+  <p>
+    The <strong>30-day federal funds future</strong> trades at CME Group in Chicago, one contract for each calendar month.
+    The exchange's rulebook settles it at 100 minus the average of the daily <strong>effective federal funds rate</strong>
+    (EFFR) over the contract month. The EFFR is the rate banks really paid, published each business day by the New York
+    Fed; a weekend or holiday carries the last rate forward. It sits inside the target range. Since
+    10 December 2026 the range is 4.00% to 4.25% and the EFFR is 4.14%.
+  </p>
+  <p>
+    Each contract is worth $4,167 times the price, so one basis point is $41.67. Because the price is 100 <em>minus</em>
+    the rate, it goes down when expected rates go up.
+  </p>
+  <div class="tl-math">\[ r_1 = \frac{D\,(100 - P) - d_b\, r_0}{d_a} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>P</code><span>the futures price for the meeting month</span></div>
+    <div class="tl-eq-chip c2"><code>r₀</code><span>today's effective rate, in percent</span></div>
+    <div class="tl-eq-chip c3"><code>r₁</code><span>the rate implied after the meeting</span></div>
+    <div class="tl-eq-chip c4"><code>D, d_b, d_a</code><span>days in the month; days at the old rate; days at the new one</span></div>
+  </div>
+  <p>
+    One detail trips people up. The Fed announces at 14:00 New York time and the new rate applies <em>from the next
+    day</em>. So the decision day itself counts as "before".
+  </p>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative prices)</div>
+    <h3>A meeting on day 10 of a 30-day month</h3>
+    <p>The effective rate is 4.00%. The future for this month trades at 95.90.</p>
+    <div class="tl-symbols">
+      <table>
+        <tr><td>Average</td><td>100 − 95.90 = 4.10%. The month is expected to average 10bp above today's rate.</td></tr>
+        <tr><td>Days</td><td>10 days at the old rate, 20 at the new one.</td></tr>
+        <tr><td>New rate</td><td>(30 × 4.10 − 10 × 4.00) ÷ 20 = (123 − 40) ÷ 20 = <strong>4.15%</strong>.</td></tr>
+        <tr><td>Change</td><td>4.15 − 4.00 = 0.15%, or 15bp. More than the 10bp in the average, because only two thirds of the month feels it.</td></tr>
+        <tr><td>Probability</td><td>15 ÷ 25 = <strong>60%</strong> chance of a quarter-point hike, 40% chance of no change.</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">Check it backwards: 60% of 25bp plus 40% of nothing is 15bp.</p>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You get 4 sweets a day for ten days. Then Mum may change it. Someone who knows her well bets that your average for the whole month will be a bit over 4. The first ten days are fixed at 4, so the extra must all come later. That tells you what they think Mum will do.</p>
+  </div>
+
+  <h3>When the meeting is late in the month</h3>
+  <p>
+    Suppose the meeting is on day 28 of a 31-day month. Only three days feel the new rate, so a tiny wobble in the price
+    turns into a huge change in the answer. In its final month the contract can move in steps as small as a quarter of a basis point. Here
+    one such step shifts the implied new rate by 0.25 × 31 ÷ 3 = 2.6bp, or about <strong>10 points of probability</strong>.
+  </p>
+  <p>
+    The cure is the next month's contract. If that month has no meeting, every day in it is at the new rate and no
+    weighting is needed. Say the current rate is 4.00% and next month's contract trades at 95.80. The implied rate is
+    4.20%, a rise of 20bp, so 20 ÷ 25 = <strong>80%</strong>. CME's own FedWatch tool leans on months without a meeting
+    in the same way, as an anchor for the months around them.
+  </p>
+  <div class="tl-solid red">
+    <strong>The trap:</strong> applying the simple 100-minus-price sum to a meeting month and calling it "the expected
+    rate after the meeting". It is the average of the whole month, old rate included.
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Move the price, the meeting and the rate</h3>
+    <div class="tl-predict" data-answer="90" data-tol="1" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> The chart starts on the worked example: 95.90, day 10, 4.00%, so 60% of a hike. If the price falls to 95.85 and nothing else changes, what probability of a hike does it show? Lock in a guess, then drag the first slider.</div>
+      <div class="tl-predict-reveal"><p><strong>90%.</strong> The average rises 5bp to 4.15%. Only 20 of the 30 days can deliver it, so the new rate must rise 7.5bp more, to 4.225%. That is 22.5 ÷ 25 = 90%.</p></div>
+    </div>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">What one futures price says about the meeting</div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Step chart of the overnight rate over a 30-day month. A blue line shows today's rate up to the meeting day, a green line shows the rate the futures price implies after it, and a dashed amber line shows the month's average, which is 100 minus the futures price.">
+      <line x1="70" y1="70" x2="610" y2="70" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="110" x2="610" y2="110" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="150" x2="610" y2="150" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="190" x2="610" y2="190" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="230" x2="610" y2="230" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="24" x2="70" y2="276" style="stroke:var(--border)"/>
+      <line id="ffl-meet" x1="250" y1="24" x2="250" y2="276" style="stroke:var(--text3);stroke-dasharray:3,3"/>
+      <line id="ffl-avg" x1="70" y1="134" x2="610" y2="134" style="stroke:var(--amber);stroke-width:2;stroke-dasharray:7,5"/>
+      <path id="ffl-before" d="M70,150 L250,150" style="stroke:var(--blue);stroke-width:3.5;fill:none"/>
+      <path id="ffl-after" d="M250,126 L610,126" style="stroke:var(--green);stroke-width:3.5;fill:none"/>
+      <g font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)"><text id="ffl-t0" x="64" y="74" text-anchor="end">4.50%</text><text id="ffl-t1" x="64" y="114" text-anchor="end">4.25%</text><text id="ffl-t2" x="64" y="154" text-anchor="end">4.00%</text><text id="ffl-t3" x="64" y="194" text-anchor="end">3.75%</text><text id="ffl-t4" x="64" y="234" text-anchor="end">3.50%</text>
+        <text x="70" y="292" text-anchor="middle">day 0</text><text x="250" y="292" text-anchor="middle">10</text><text x="430" y="292" text-anchor="middle">20</text><text x="610" y="292" text-anchor="end">day 30</text></g>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Futures price for this month</span><span class="tl-live" id="ffl-price-val">95.900</span></div>
+        <input type="range" id="ffl-price" min="95.5" max="96.5" step="0.005" value="95.9">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Meeting day (new rate from the next day)</span><span class="tl-live" id="ffl-day-val">day 10 of 30</span></div>
+        <input type="range" id="ffl-day" min="1" max="29" step="1" value="10">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Current effective rate</span><span class="tl-live" id="ffl-rate-val">4.00%</span></div>
+        <input type="range" id="ffl-rate" min="3.5" max="4.5" step="0.01" value="4">
+      </div>
+    </div>
+    <div class="tl-readout">
+      Month's average <b id="ffl-avg-o">4.100%</b> · rate after the meeting <b id="ffl-post-o">4.150%</b> · implied change <b id="ffl-chg-o">+15.0 bp</b> · each 0.01 in the price is worth <b id="ffl-sens-o">6.0 points</b> of probability
+    </div>
+    <div class="tl-readout"><b id="ffl-status">60% chance of a 25-point hike, 40% chance of no change.</b></div>
+    <div class="tl-hint">Blue: today's rate. Green: the rate the price implies after the meeting. Dashed amber: the month's average. The model assumes moves in steps of 25bp.</div>
+    <div class="tl-chart-caption">
+      Leave the price at 95.90 and slide the meeting to day 27. The same price now needs a full 100bp of hikes, because
+      only three days are left to lift the average. That is a sign to use the next contract, not a forecast.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var pr = document.getElementById('ffl-price');
+    if (!pr) return;
+    var dy = document.getElementById('ffl-day'), rt = document.getElementById('ffl-rate');
+    var $ = function(id){ return document.getElementById('ffl-' + id); };
+    var N = 30, MOVE = 25, X0 = 70, X1 = 610, YM = 150, PX = 1.6;   // PX pixels per basis point, current rate at YM
+    function x(d){ return X0 + (X1 - X0) * d / N; }
+    function y(bp){ return YM - PX * Math.max(-75, Math.min(75, bp)); }
+    function sign(v){ return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1); }
+    function update(){
+      var P = parseFloat(pr.value), d = parseInt(dy.value, 10), r = parseFloat(rt.value);
+      var avg = 100 - P;                               // average rate for the month, percent
+      var post = (N * avg - d * r) / (N - d);          // rate needed on the days after the meeting
+      var c = Math.round((post - r) * 1e6) / 1e4;      // implied change, basis points
+      var sens = N / (N - d) / MOVE * 100;             // points of probability per 0.01 in the price
+      var m = Math.abs(c) / MOVE, lo = Math.floor(m + 1e-6), f = Math.max(0, m - lo), up = c >= 0, word = up ? 'hike' : 'cut';
+      var s, pc = Math.round(100 * f);
+      if (Math.abs(c) < 0.05) s = 'No change is priced: the month averages today\u2019s rate.';
+      else if (lo === 0) s = pc + '% chance of a 25-point ' + word + ', ' + (100 - pc) + '% chance of no change.';
+      else if (pc === 0) s = 'A full ' + (lo * MOVE) + '-point ' + word + ' is priced.';
+      else s = pc + '% chance of a ' + ((lo + 1) * MOVE) + '-point ' + word + ', ' + (100 - pc) + '% chance of ' + (lo * MOVE) + ' points.';
+      if (Math.abs(c) > 75) s += ' (Off the chart: check how late the meeting is.)';
+      $('before').setAttribute('d', 'M' + x(0) + ',' + y(0) + ' L' + x(d).toFixed(1) + ',' + y(0));
+      $('after').setAttribute('d', 'M' + x(d).toFixed(1) + ',' + y(c).toFixed(1) + ' L' + x(N) + ',' + y(c).toFixed(1));
+      var ya = y((avg - r) * 100).toFixed(1);
+      $('avg').setAttribute('y1', ya); $('avg').setAttribute('y2', ya);
+      $('meet').setAttribute('x1', x(d).toFixed(1)); $('meet').setAttribute('x2', x(d).toFixed(1));
+      [50, 25, 0, -25, -50].forEach(function(b, i){ $('t' + i).textContent = (r + b / 100).toFixed(2) + '%'; });
+      $('price-val').textContent = P.toFixed(3);
+      $('day-val').textContent = 'day ' + d + ' of 30';
+      $('rate-val').textContent = r.toFixed(2) + '%';
+      $('avg-o').textContent = avg.toFixed(3) + '%';
+      $('post-o').textContent = post.toFixed(3) + '%';
+      $('chg-o').textContent = sign(c) + ' bp';
+      $('sens-o').textContent = sens.toFixed(1) + ' points';
+      $('status').textContent = s;
+    }
+    [pr, dy, rt].forEach(function(e){ e.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>Average \(= 100 - P\). New rate \(= (D \times \text{average} - d_b \times r_0) / d_a\). Probability \(= \text{change} / 25\text{bp}\).</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>Price 94.90, current rate 5.00%, a 30-day month with 15 days before and 15 after. The average is 5.10%. The new rate is \((30 \times 5.10 - 15 \times 5.00) / 15 = 5.20\%\), a change of 20bp. The probability of a quarter-point hike is <span class="tl-blank" data-answer="80" data-tol="0.5" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · a cut this time</h4>
+      <p>Price 95.60, current rate 4.50%, a 31-day month with 11 days before and 20 after. The average is <span class="tl-blank" data-answer="4.4" data-tol="0.001" data-unit="%"></span>. The new rate is <span class="tl-blank" data-answer="4.345" data-tol="0.003" data-unit="%"></span>, so the chance of a quarter-point cut is <span class="tl-blank" data-answer="62" data-tol="1" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own, with a late meeting</h4>
+      <p>The meeting is on the 29th, next month has no meeting, and next month's contract trades at 96.30. The current rate is 3.75%. The chance of a cut is <span class="tl-blank" data-answer="20" data-tol="0.5" data-unit="%"></span>. If the Fed does cut by 25bp, the news on the day is worth <span class="tl-blank" data-answer="20" data-tol="0.5" data-unit="bp"></span>; if it holds, <span class="tl-blank" data-answer="5" data-tol="0.5" data-unit="bp"></span>.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>What the number means, and what it does not</h2>
+  <h3>"80% priced": what is left for the day</h3>
+  <p>If 80% of a quarter-point hike is priced, the expected change of 20bp is already in the market. On the day, one of two things happens:</p>
+  <div class="tl-math">\[ \text{surprise} = \text{actual change} - \text{priced change} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>hike</code><span>25 − 20 = +5bp of news</span></div>
+    <div class="tl-eq-chip c2"><code>no change</code><span>0 − 20 = −20bp of news</span></div>
+    <div class="tl-eq-chip c3"><code>average</code><span>0.8 × 5 − 0.2 × 20 = 0: nothing expected on average</span></div>
+  </div>
+  <p>
+    So the likely result is a small move and the unlikely one is a big move, four times as large. The economist Kenneth
+    Kuttner used fed funds futures to split past decisions this way in 2001. Bond yields responded far more strongly to
+    the unexpected part than to the expected part.
+  </p>
+
+  <h3>Why it is not a true probability</h3>
+  <p>
+    A price is what someone will pay, not what someone believes. Some buyers of these contracts are insuring themselves
+    against rates falling in a recession, and they accept a slightly worse price for that comfort. The probability you
+    extract is <strong>risk-neutral</strong>: the odds that would explain the price if nobody cared about risk. The same
+    idea is built from the ground up in <a href="girsanov-risk-neutral.html">Girsanov's Theorem &amp; the Risk-Neutral
+    Measure</a>.
+  </p>
+  <p>
+    The gap has been measured. Monika Piazzesi and Eric Swanson found that from October 1988 to December 2005 buyers of
+    fed funds futures earned about 3 to 5bp per month of horizon on average. Futures had pointed to higher rates than
+    arrived. For next week's meeting that is small change. For a year ahead it can matter.
+  </p>
+  <p>
+    There is a second limit. One price gives one average, and many mixtures share it. An expected cut of 40.75bp could be
+    63% on a 50bp cut and 37% on 25bp. It could equally be 81.5% on a 50bp cut and 18.5% on no change. FedWatch
+    picks between them by assuming that moves come in neighbouring steps of 25bp.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>If a friend pays 60p for a ticket that wins £1 when it rains, that does not prove they think rain is 60% likely. Maybe they think it is 55% likely and really hate getting wet.</p>
+  </div>
+
+  <h3>The same idea elsewhere</h3>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>SOFR futures</td><td>SOFR is the US overnight rate for loans backed by government bonds. The one-month contract also settles on a simple average. The three-month contract settles on 100 minus the <em>compounded</em> daily rate over its quarter, so it usually spans more than one meeting.</td></tr>
+      <tr><td>OIS</td><td>An overnight index swap: two parties exchange a fixed rate for whatever the overnight rate turns out to be. The fixed rate is the market's average for the period, so it is read just like the future. The euro, sterling and most major markets are read this way. See <a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a>.</td></tr>
+      <tr><td>2-year government yield</td><td>A rougher guide. It mixes about two years of expected policy with the bond's own supply and demand.</td></tr>
+    </table>
+  </div>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>A cut is coming, so the currency must fall?</h3>
+    <p>
+      You read that a central bank will cut next week and plan to sell its currency. First check the price. If 24 of the
+      25bp are in it, the cut itself is worth 1bp of news. What could still move the currency is the message
+      about the meetings after that.
+    </p>
+    <p style="margin-bottom:0">
+      It has happened. On 6 June 2024 the European Central Bank cut by a quarter point, its first cut since 2019. The cut was
+      fully priced. The bank also raised its inflation forecasts, traders trimmed their bets on later cuts, and the
+      euro edged up on the day.
+    </p>
+  </div>
+
+  <!-- WB:pricedin:START -->
+  <div class="wb" id="wb-pricedin" data-title="From a futures price to the odds of a hike">
+    <script type="application/json">{"w":600,"h":740,"intro":"From a futures price to \"a 60% chance of a hike\", and then what was left to move the market on the day. Press play, or step through.","steps":[{"cap":"You can trade a contract on America's overnight interest rate, one for each month. Its price is 100 minus the average rate over that month.","do":[{"box":"p","x":20,"y":16,"w":250,"h":66,"text":"futures price","tone":"blue","sub":"95.90","size":20}]},{"cap":"So 95.90 means the month is expected to average 4.10%.","do":[{"box":"a","x":330,"y":16,"w":250,"h":66,"text":"average for the month","tone":"amber","sub":"100 − 95.90 = 4.10%","size":20},{"arrow":["p","a"]}]},{"cap":"The rate today is 4.00%, and the Fed meets on day 10. Those first ten days are already known.","do":[{"chart":"c","x":20,"y":102,"w":560,"h":230,"title":"The overnight rate, day by day","xd":[0,30],"yd":[3.93,4.22],"yt":[[4.0,"4.00%"],[4.1,"4.10%"],[4.15,"4.15%"]],"xt":[[0,"day 0"],[10,"meeting"],[29,"day 30"]],"pl":66,"pr":20},{"series":"s1","chart":"c","pts":[[0,4.0],[10,4.0]],"tone":"blue","ms":800}]},{"cap":"To lift the whole month to 4.10%, the last twenty days must average more than that: 4.15%.","do":[{"series":"av","chart":"c","pts":[[0,4.1],[30,4.1]],"tone":"amber","dash":true,"ms":800},{"series":"s2","chart":"c","pts":[[10,4.15],[30,4.15]],"tone":"green","ms":900}]},{"cap":"That is a rise of 15 basis points. A normal move is 25. Fifteen out of 25 is 60%: the market prices a 60% chance of a hike.","do":[{"note":"pr","x":300,"y":362,"text":"(4.15 − 4.00) ÷ 0.25 = 60%","size":23,"anchor":"middle","tone":"green"}]},{"cap":"If the meeting is in the last days of the month, use the next month's contract instead, as long as it has no meeting. Every day in it is at the new rate.","do":[{"note":"lt","x":300,"y":396,"text":"late meeting → read next month","size":20,"anchor":"middle","tone":"purple"}]},{"cap":"Now a real one. On the eve of 18 September 2024 the price gave a half-point cut 63% and a quarter-point cut 37%. Together that is 40.75 basis points already in the market.","do":[{"chart":"b","x":20,"y":418,"w":560,"h":200,"title":"September 2024, basis points of cuts","xd":[0.4,3.6],"yd":[0,66],"yt":[[25,"25"],[50,"50"]],"xt":[[1,"priced"],[2,"delivered"],[3,"news"]],"pl":44,"pr":16},{"bars":"b1","chart":"b","data":[[1,40.75,"40.75","amber"]],"bw":80,"ms":900}]},{"cap":"The Fed cut by 50. The headline was 50, but the news was only 9.25.","do":[{"bars":"b2","chart":"b","data":[[2,50,"50","blue"],[3,9.25,"9.25","red"]],"bw":80,"ms":1000}]},{"cap":"This is why an expected cut does not have to hurt a currency. In December 2024 a cut was 97% priced, the Fed projected fewer cuts for 2025, and the dollar went up.","do":[{"note":"dc","x":300,"y":652,"text":"only the unpriced part is news","size":22,"anchor":"middle","tone":"red"}]},{"cap":"One caution. The percentage comes from a price, so it includes a charge for risk. It tells you what would be a surprise, not what will happen.","do":[{"box":"en","x":40,"y":674,"w":520,"h":54,"text":"a guide to the price, not a forecast","tone":"purple","size":20}]}]}</script>
+  </div>
+  <!-- WB:pricedin:END -->
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>It actually happened: a coin-toss Fed, 18 September 2024</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>The meeting where the size was the question</h3>
+    <p>
+      By September 2024 the Fed had held its target range at 5.25% to 5.50% for over a year. Nobody doubted that a cut was
+      coming. The question was whether it would be 25bp or 50bp. A week before the decision, CME's FedWatch gave the
+      half-point cut about 14%. On the eve of the decision it gave 63%. Economists polled by Reuters still leaned
+      towards a quarter point.
+    </p>
+    <p>
+      On Wednesday 18 September the committee cut by half a point, to 4.75% to 5.00%, by 11 votes to 1. Governor Michelle
+      Bowman wanted a quarter. The effective rate, 5.33% up to and including decision day, was 4.83% from the 19th.
+    </p>
+    <p style="margin-bottom:0">
+      The dollar index, which tracks the dollar against six currencies, slid to 100.21, its lowest for over a year. Then
+      much of the fall came back: Reuters had it at 100.71 the next day. The largest cut since 2020 moved the
+      dollar only modestly, because most of it was already in the price.
+    </p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (prices worked back from the 63%, not quotes)</div>
+    <h3>How much of that cut was news?</h3>
+    <div class="tl-symbols">
+      <table>
+        <tr><td>Priced</td><td>0.63 × 50 + 0.37 × 25 = <strong>40.75bp</strong> of cuts.</td></tr>
+        <tr><td>October contract</td><td>October 2024 had no meeting, so it needs no weighting: 5.33 − 0.4075 = 4.9225%, a price of 95.0775.</td></tr>
+        <tr><td>September contract</td><td>18 days at 5.33% and 12 at 4.9225% average 5.167%, a price of 94.833.</td></tr>
+        <tr><td>Surprise</td><td>50 − 40.75 = <strong>9.25bp</strong>. A quarter-point cut would have been a surprise of 15.75bp the other way.</td></tr>
+        <tr><td>What came</td><td>The effective rate averaged (18 × 5.33 + 12 × 4.83) ÷ 30 = 5.13% in September and 4.83% in October.</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">A 50bp headline carried about 9bp of news. Here a <em>smaller</em> cut would have been the bigger shock, and it would have been a shock towards higher rates.</p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link"><b>A certain cut</b>The only open question is 25 or 50bp</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson: the price</b>63% on 50bp: 40.75bp already in</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link shock"><b>18 Sep 2024</b>The Fed cuts by 50bp</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>The news</b>9.25bp, not 50</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>The dollar index dips to 100.21, then recovers part of it</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>One number cannot hold the whole announcement</h3>
+    <p style="margin-bottom:0">
+      The surprise in the rate is only part of what the Fed releases. There is the statement, four times a year a set of
+      projections, and a press conference half an hour later. A decision can match the price exactly and still move
+      markets, because the path for the <em>next</em> meetings changed. Read several contracts, not one.
+    </p>
+  </div>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict underpowered" data-evidence="priced-in" data-evidence-date="2026-12-27">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>priced-in: does a decision that is already priced move markets less on the day?</strong> 84 FOMC decision
+    days, 2016-01-27 to 2026-07-29, re-run on 2026-12-27. Decision-day range, measured against a normal day's range
+    (ATR), for the most repriced third of meetings minus the least: EUR/USD <strong>−0.11 [−0.33, +0.13]</strong>, USD/JPY
+    +0.07 [−0.20, +0.37], gold +0.04 [−0.19, +0.27], SPX500 −0.13 [−0.63, +0.28]. Every interval crosses zero, and none
+    rules out the claimed effect of 0.10: the design can find about 0.33. So this test does not say prior repricing
+    makes the day calmer, and does not say it doesn't. It measured repricing with the 2-year yield, not fed funds futures.
+    One of its own registered checks also failed: the decision day was the widest of the three days around it on only 1 of 4 markets.</span>
+  </div>
+  <div class="tl-desktool">🛠 On the desk: <a href="../../fed-path.html">Fed path odds</a> does this lesson's calculation for the coming FOMC meetings.</div>
+  <!-- DESK:END -->
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>How practitioners actually use this</h2>
+  <p>
+    <strong>Before the event</strong> they write down three things: what is priced for this meeting, what is priced for the
+    rest of the year, and which outcome would surprise. <strong>Afterwards</strong> they compare the change in the contracts
+    with the move in the currency. If the two agree, the move has a reason. If they do not, something else is at work.
+  </p>
+  <p>
+    They watch <strong>changes</strong> more than levels. "The market now prices two cuts this year, down from three" is
+    a move in expected rates, and it can happen on a jobs report weeks before anyone at the Fed votes. The
+    <a href="event-trading-playbook.html">Event-Trading Playbook</a> applies the same "actual minus expected" idea to data,
+    and <a href="central-bank-policy.html">Central Bank Policy</a> covers how the decisions are made.
+  </p>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Five ways to misread the odds</h3>
+    <p><strong>"A cut weakens the currency."</strong> Only the unpriced part is news. A fully priced cut with a firmer message can lift it.</p>
+    <p><strong>Treating 60% as a forecast.</strong> Four times in ten the other thing should happen, even if the odds are exactly right.</p>
+    <p><strong>Ignoring the calendar.</strong> A late meeting makes that month's contract almost useless. Use the next month's, and check it has no meeting.</p>
+    <p><strong>Using the target range as the current rate.</strong> The contract settles on the effective rate, which sits inside the range. In late December 2026 that is 4.14%, not 4.00% or 4.25%.</p>
+    <p style="margin-bottom:0"><strong>Quoting old odds.</strong> In September 2024 the chance of a half point went from about 14% to 63% in a week. Always note the date.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2024-12-18">
+    <div class="tl-drill-label">Scenario drill · 18 December 2024</div>
+    <h3>A rate cut everyone expects</h3>
+    <p>It is the morning of Wednesday 18 December 2024. The Federal Reserve decides at 14:00 New York time. On the Friday before, CME FedWatch put a quarter-point cut at 97%. The Fed will also publish its officials' own rate projections, which in September showed four quarter-point cuts in 2025. A friend says: "Rates are coming down today, so sell the dollar." What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Sell the dollar. Lower interest makes a currency less attractive.<div class="tl-drill-why">The cut was 97% in the price. If it comes, about one basis point of news is left in it. You would be betting on something the market had already paid for.</div></li>
+      <li data-verdict="bad">Buy the dollar. Priced-in cuts make a currency rise.<div class="tl-drill-why">That is the same mistake turned round. The direction depends on what is new, and before 14:00 nobody outside the Fed knew what that would be.</div></li>
+      <li data-verdict="good">Treat the cut as known, and list what is not: the projections for 2025, and the press conference.<div class="tl-drill-why">This is where the surprise could be. You still do not know which way it will go, so any position stays small or waits.</div></li>
+      <li data-verdict="ok">Do nothing today.<div class="tl-drill-why">Sensible, and it costs nothing. You learn more if you also write down what was priced, so you can see afterwards what moved the market.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The Fed cut by a quarter point to 4.25% to 4.50%, as priced. Its projections now showed two cuts in 2025, not four. That was the news. Reuters had the dollar index up 1.08% at 108.06 that evening, after touching its highest since November 2022, and the euro down 1.15% at $1.0371. The S&amp;P 500 fell 2.95%. A rate cut, and the dollar rose.</p><p class="tl-drill-sources">Sources: <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm">Federal Reserve, FOMC statement, 18 December 2024</a>; Reuters, "Dollar index hits two-year high after Fed delivers rate cut", 18 December 2024; Morningstar, "Will the Fed Signal a January Pause in Rate Cuts?", December 2024 (CME FedWatch, 97%); Associated Press market report, 18 December 2024.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Price = 100 − average rate.</strong> The average covers the whole month, so weight the days before and after the meeting.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Implied change ÷ 25bp = probability.</strong> With a late meeting, read the next month's contract, if it has no meeting of its own.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Surprise = actual − priced.</strong> At 80% priced a hike is 5bp of news and a hold is 20bp.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The odds are risk-neutral.</strong> They include a premium, and they assume moves in neat 25bp steps.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The path matters too.</strong> In December 2024 a fully expected cut came with fewer cuts projected for 2025, and the dollar rose.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Knowing what is priced is not an edge.</strong> Everyone can see the same number. It tells you what would be news, not what the news will be.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. A fed funds future trades at 96.25 for a month with no meeting. What rate does it imply?</summary>
+    <div class="tl-answer">100 − 96.25 = 3.75%. With no meeting in the month, no weighting is needed: it is the expected effective rate for every day of it.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. The current rate is 4.00%. The meeting is on day 15 of a 30-day month and the contract trades at 96.05. What is priced?</summary>
+    <div class="tl-answer">The average is 3.95%. The new rate is (30 × 3.95 − 15 × 4.00) ÷ 15 = 3.90%. That is a fall of 10bp, and 10 ÷ 25 is a 40% chance of a quarter-point cut.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. A quarter-point hike is 80% priced and the central bank does nothing. How big is the surprise, and which way?</summary>
+    <div class="tl-answer">20bp was priced and nothing came, so the surprise is −20bp: rates lower than expected. A hike would have been only +5bp.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. Why is the futures-implied probability called risk-neutral?</summary>
+    <div class="tl-answer">Because it is worked out from a price as if nobody charged for risk. Real buyers and sellers do, so the number mixes beliefs with a premium. In 1988 to 2005 futures pointed on average to higher rates than arrived.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. A central bank cuts by 25bp and its currency rises. Give the most likely explanation.</summary>
+    <div class="tl-answer">The cut was already priced, and something else in the announcement pointed to higher rates than expected later, such as fewer projected cuts. December 2024 is an example.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>CME Group, <em>CBOT Rulebook, Chapter 22: 30-Day Federal Funds Futures</em> — the settlement rule and contract size.</li>
+    <li>CME Group, <em>Understanding the CME Group FedWatch Tool Methodology</em>, 2023 — the day-weighting and the 25bp assumption.</li>
+    <li>Kenneth N. Kuttner, "Monetary policy surprises and interest rates: Evidence from the Fed funds futures market", <em>Journal of Monetary Economics</em> 47(3), 2001, 523–544 — splitting decisions into expected and unexpected.</li>
+    <li>Monika Piazzesi and Eric T. Swanson, "Futures prices as risk-adjusted forecasts of monetary policy", <em>Journal of Monetary Economics</em> 55, 2008, 677–691 — how large the premium has been.</li>
+    <li>Federal Reserve, <em>FOMC statement</em> and implementation note, 18 September 2024; Federal Reserve Bank of New York, <em>Effective Federal Funds Rate</em>, daily data.</li>
+    <li>Reuters, "Dollar slips after Fed, Sterling, Aussie, Norwegian crown outperform", 19 September 2024 — the poll and the dollar's move.</li>
+    <li>Axios, "Charted: half-point expectations", 17 September 2024 — the FedWatch odds, day by day.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="central-bank-policy.html">Central Bank Policy</a> <span>· who sets the rate and why</span></li>
+        <li><a href="futures-contracts-ticks-margin.html">Futures: Contracts, Ticks &amp; Daily Margin</a> <span>· what a futures contract is</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="swap-curves-ois.html">Swap Curves &amp; OIS Discounting</a> <span>· the same reading for years ahead</span></li>
+        <li><a href="event-trading-playbook.html">The Event-Trading Playbook</a> <span>· actual minus expected, for every release</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> "it was priced in" explains more puzzling market days than any other sentence, and now you can check whether it is true.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="growth-gdp-pmi.html">← Measuring Growth: GDP, PMIs &amp; Nowcasts</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="event-trading-playbook.html">The Event-Trading Playbook →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

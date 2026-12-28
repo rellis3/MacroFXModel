@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Is It Luck? P-values, Confidence Intervals &amp; Sample Size — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Is It Luck? P-values, Confidence Intervals &amp; Sample Size — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">16</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the worked examples line by line, a fill-in practice set and a 5-question self-test?<a href="hypothesis-testing-p-values.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 2 · Hands-On Analyst</div>
+      <h1 class="sl-h1">Is It Luck? <em>P-values, Intervals and Sample Size</em></h1>
+      <p class="sl-lede">How easily could chance have done this? What the answer does not tell you, and how many trades you need before you start.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 242" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three results with the same average of plus 0.12 R per trade or less, each drawn as a dot with a 95 percent interval. With 100 trades the interval runs from minus 0.12 to plus 0.36 and includes zero. With 400 trades it runs from just above zero to plus 0.24. With 400 trades after costs of 0.05 R it runs from minus 0.05 to plus 0.19 and includes zero again.">
+      <line class="tlp-line" x1="300" y1="30" x2="300" y2="196"/>
+      <text class="tlp-text2" x="300" y="22" text-anchor="middle" font-size="13" font-weight="700">zero: nothing there</text>
+      <line class="tlp-line red thick" x1="235" y1="66" x2="499" y2="66"/><circle class="tlp-red" cx="367" cy="66" r="6"/><text class="tlp-text2" x="14" y="64" font-size="13" font-weight="700">100 trades</text><text class="tlp-red" x="14" y="81" font-size="12">t = 1.0 · p = 0.32</text>
+      <line class="tlp-line green thick" x1="301" y1="116" x2="433" y2="116"/><circle class="tlp-green" cx="367" cy="116" r="6"/><text class="tlp-text2" x="14" y="114" font-size="13" font-weight="700">400 trades</text><text class="tlp-green" x="14" y="131" font-size="12">t = 2.0 · p = 0.046</text>
+      <line class="tlp-line amber thick" x1="273" y1="166" x2="405" y2="166"/><circle class="tlp-amber" cx="339" cy="166" r="6"/><text class="tlp-text2" x="14" y="164" font-size="13" font-weight="700">400, after costs</text><text class="tlp-amber" x="14" y="181" font-size="12">t = 1.2 · p = 0.24</text>
+      <text class="tlp-text3" x="244" y="214" text-anchor="middle" font-size="12">−0.10</text><text class="tlp-text3" x="300" y="214" text-anchor="middle" font-size="12">0</text><text class="tlp-text3" x="356" y="214" text-anchor="middle" font-size="12">+0.10</text><text class="tlp-text3" x="412" y="214" text-anchor="middle" font-size="12">+0.20</text><text class="tlp-text3" x="468" y="214" text-anchor="middle" font-size="12">+0.30</text><text class="tlp-text3" x="300" y="232" text-anchor="middle" font-size="12">true average per trade, in R</text>
+    </svg>
+    <figcaption>The dot is what you measured. The bar is the range of true values it fits with. More trades shrink the bar; costs move it towards zero.</figcaption>
+  </figure>
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">Start with the boring explanation</h2>
+      <p class="sl-sub">Every result is part skill and part luck. The null hypothesis is the claim that it is all luck: the coin is fair, the strategy has no edge.</p>
+      <div class="sl-row">
+        <div class="sl-box green">6 right out of 10<br>guessing does this or better more than a third of the time</div>
+        <div class="sl-box blue">600 right out of 1,000<br>guessing almost never does this</div>
+      </div>
+      <p class="sl-p">Both are 60%. Luck wanders a long way in a small sample and hardly at all in a large one. So the question is always: how far from "just guessing", compared with how far guessing usually wanders?</p>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">60 heads in 100 flips. Odd?</h2>
+      <p class="sl-sub">The red bars are the results at least as far from 50 as yours. They add up to 5.7%. That is the p-value.</p>
+      <div class="sl-svgwrap"><svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of how often a fair coin gives each number of heads in 100 flips. The tallest bar is at 50. The bars at 40 or fewer and at 60 or more are shaded red and add up to 5.7 percent.">
+      <rect x="49" y="209.9" width="10" height="0.6" style="fill:var(--red);opacity:.75"/><rect x="63" y="209.8" width="10" height="0.6" style="fill:var(--red);opacity:.75"/><rect x="77" y="209.5" width="10" height="0.6" style="fill:var(--red);opacity:.75"/><rect x="91" y="209.0" width="10" height="1.0" style="fill:var(--red);opacity:.75"/><rect x="105" y="208.1" width="10" height="1.9" style="fill:var(--red);opacity:.75"/><rect x="119" y="206.6" width="10" height="3.4" style="fill:var(--red);opacity:.75"/><rect x="133" y="204.1" width="10" height="5.9" style="fill:var(--red);opacity:.75"/><rect x="147" y="200.2" width="10" height="9.8" style="fill:var(--red);opacity:.75"/><rect x="161" y="194.4" width="10" height="15.6" style="fill:var(--red);opacity:.75"/><rect x="175" y="186.1" width="10" height="23.9" style="fill:var(--red);opacity:.75"/><rect x="189" y="175.1" width="10" height="34.9" style="fill:var(--blue);opacity:.75"/><rect x="203" y="161.0" width="10" height="49.0" style="fill:var(--blue);opacity:.75"/><rect x="217" y="143.8" width="10" height="66.2" style="fill:var(--blue);opacity:.75"/><rect x="231" y="124.3" width="10" height="85.7" style="fill:var(--blue);opacity:.75"/><rect x="245" y="103.4" width="10" height="106.6" style="fill:var(--blue);opacity:.75"/><rect x="259" y="82.5" width="10" height="127.5" style="fill:var(--blue);opacity:.75"/><rect x="273" y="63.5" width="10" height="146.5" style="fill:var(--blue);opacity:.75"/><rect x="287" y="48.2" width="10" height="161.8" style="fill:var(--blue);opacity:.75"/><rect x="301" y="38.3" width="10" height="171.7" style="fill:var(--blue);opacity:.75"/><rect x="315" y="34.9" width="10" height="175.1" style="fill:var(--blue);opacity:.75"/><rect x="329" y="38.3" width="10" height="171.7" style="fill:var(--blue);opacity:.75"/><rect x="343" y="48.2" width="10" height="161.8" style="fill:var(--blue);opacity:.75"/><rect x="357" y="63.5" width="10" height="146.5" style="fill:var(--blue);opacity:.75"/><rect x="371" y="82.5" width="10" height="127.5" style="fill:var(--blue);opacity:.75"/><rect x="385" y="103.4" width="10" height="106.6" style="fill:var(--blue);opacity:.75"/><rect x="399" y="124.3" width="10" height="85.7" style="fill:var(--blue);opacity:.75"/><rect x="413" y="143.8" width="10" height="66.2" style="fill:var(--blue);opacity:.75"/><rect x="427" y="161.0" width="10" height="49.0" style="fill:var(--blue);opacity:.75"/><rect x="441" y="175.1" width="10" height="34.9" style="fill:var(--blue);opacity:.75"/><rect x="455" y="186.1" width="10" height="23.9" style="fill:var(--red);opacity:.75"/><rect x="469" y="194.4" width="10" height="15.6" style="fill:var(--red);opacity:.75"/><rect x="483" y="200.2" width="10" height="9.8" style="fill:var(--red);opacity:.75"/><rect x="497" y="204.1" width="10" height="5.9" style="fill:var(--red);opacity:.75"/><rect x="511" y="206.6" width="10" height="3.4" style="fill:var(--red);opacity:.75"/><rect x="525" y="208.1" width="10" height="1.9" style="fill:var(--red);opacity:.75"/><rect x="539" y="209.0" width="10" height="1.0" style="fill:var(--red);opacity:.75"/><rect x="553" y="209.5" width="10" height="0.6" style="fill:var(--red);opacity:.75"/><rect x="567" y="209.8" width="10" height="0.6" style="fill:var(--red);opacity:.75"/><rect x="581" y="209.9" width="10" height="0.6" style="fill:var(--red);opacity:.75"/>
+      <line x1="40" y1="210" x2="600" y2="210" style="stroke:var(--border)"/>
+      <g font-size="11" font-family="'DM Mono',monospace" style="fill:var(--text3)"><text x="110" y="226" text-anchor="middle">35</text><text x="180" y="226" text-anchor="middle">40</text><text x="250" y="226" text-anchor="middle">45</text><text x="320" y="226" text-anchor="middle">50</text><text x="390" y="226" text-anchor="middle">55</text><text x="460" y="226" text-anchor="middle">60</text><text x="530" y="226" text-anchor="middle">65</text><text x="320" y="244" text-anchor="middle">heads in 100 flips of a fair coin</text></g>
+      <g font-size="11.5" font-family="'DM Mono',monospace" style="fill:var(--red)"><text x="530" y="150" text-anchor="middle">60 or more: 2.8%</text><text x="110" y="150" text-anchor="middle">40 or fewer: 2.8%</text></g>
+    </svg></div>
+      <div class="sl-quote">p-value = the chance of a result at least this extreme, <strong>if nothing is going on</strong></div>
+      <div class="sl-note">Under 5% is called "statistically significant" by habit. 60 heads just misses and 61 (3.5%) just makes it. Counting both ends is a two-sided test. Counting one end, 2.8%, is fair only if you chose the side before looking.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Three things it does not say</h2>
+      <p class="sl-sub">The p-value assumes the idea is worthless, then asks how odd the result would be.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">1</div><div><h4>Not the chance the idea is wrong</h4><p>Test 1,000 ideas of which 100 have a small real edge, with a test that finds 17% of real edges. You get 17 true hits and 45 false ones: 73% of your "discoveries" are luck.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">2</div><div><h4>Not the size of the effect</h4><p>A tiny edge over a million trades can have a minute p-value.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">3</div><div><h4>Not the chance it repeats</h4><p>If the truth is exactly what you measured and you just scraped under 0.05, a fresh test of the same length passes about half the time.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Measure the distance in units of luck</h2>
+      <p class="sl-sub">R is the amount you risk on a trade.</p>
+      <div class="sl-quote">standard error = spread of trades ÷ √(number of trades)<br>t = average ÷ standard error</div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Worked example (invented): average +0.12 R, spread 1.2 R</div>
+        <div class="sl-calc-steps">
+          <div>100 trades: 1.2 ÷ 10 = 0.12 · t = <b>1.0</b> · p = <b>0.32</b></div>
+          <div>400 trades: 1.2 ÷ 20 = 0.06 · t = <b>2.0</b> · p = <b>0.046</b></div>
+        </div>
+      </div>
+      <p class="sl-p">Four times the trades halves the uncertainty. The strategy did not get better. Our view of it got sharper. A t of about 2 is the usual pass mark.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">The interval says more</h2>
+      <p class="sl-sub">Average ± 1.96 standard errors: the true values your data fits with.</p>
+      <div class="sl-row">
+        <div class="sl-box red">100 trades<br>−0.12 to +0.36 R<br>includes zero</div>
+        <div class="sl-box green">400 trades<br>+0.002 to +0.238 R<br>just clears zero</div>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Read it carefully</div>
+        <p>It does not say "95% chance the truth is in here". The 95% belongs to the recipe: used many times, about 95 of every 100 such ranges contain the truth. You cannot tell whether yours is one of the five.</p>
+      </div>
+      <p class="sl-p">It is still the better report, because it is in units you can compare with your costs.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Two ways to be wrong</h2>
+      <div class="sl-compare">
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Type I · false alarm</span>
+          <p>No edge, but the test says yes. You choose how often: 5% is the habit.</p>
+        </div>
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">Type II · miss</span>
+          <p>A real edge, and the test does not see it. Few people check how often.</p>
+        </div>
+      </div>
+      <p class="sl-p"><strong>Power</strong> is the chance of finding an edge that is really there. 80% is the usual aim.</p>
+      <div class="sl-quote">trades needed ≈ ( 2.80 × spread ÷ edge )²</div>
+      <div class="sl-row">
+        <div class="sl-box green">edge 0.20 R<br>197 trades</div>
+        <div class="sl-box amber">edge 0.10 R<br>785 trades</div>
+        <div class="sl-box red">edge 0.05 R<br>3,140 trades</div>
+      </div>
+      <div class="sl-note">Two-sided 5% test, 80% power, spread 1 R. Halve the edge and you need four times the trades. 3,140 trades at two a week is 30 years.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">Would the test find a real edge?</h2>
+      <p class="sl-sub">Set a true edge, a number of trades and a spread. Green is how often the test notices.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap"><svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two bell curves of the t-statistic a test could produce. The grey curve is a world with no edge and the blue curve is a world with the edge you chose. A dashed line marks the pass mark of 1.96. The green area is the share of the blue curve beyond the pass mark: how often the test would find the edge.">
+      <line x1="40" y1="240" x2="620" y2="240" style="stroke:var(--border)"/>
+      <path id="pvm-hit" d="" style="fill:var(--green);opacity:.35"/>
+      <path id="pvm-fa" d="" style="fill:var(--red);opacity:.45"/>
+      <path id="pvm-null" d="" style="stroke:var(--text3);stroke-width:2;fill:none"/>
+      <path id="pvm-true" d="" style="stroke:var(--blue);stroke-width:2.6;fill:none"/>
+      <line id="pvm-bar" x1="0" y1="26" x2="0" y2="240" style="stroke:var(--amber);stroke-width:1.6;stroke-dasharray:5,4"/>
+      <g font-size="11" font-family="'DM Mono',monospace">
+        <text id="pvm-bart" x="0" y="20" text-anchor="middle" style="fill:var(--amber)">pass mark 1.96</text>
+        <text id="pvm-zt" x="0" y="256" text-anchor="middle" style="fill:var(--text3)">0</text>
+        <text id="pvm-dt" x="0" y="256" text-anchor="middle" style="fill:var(--blue)"></text>
+        <text x="330" y="280" text-anchor="middle" style="fill:var(--text3)">t-statistic the test could show (grey: no edge · blue: your edge)</text>
+      </g>
+    </svg></div>
+        <div class="sl-sliderhead"><span>True edge per trade</span><span class="sl-live" id="pvm-edge-val">0.05 R</span></div>
+        <input type="range" class="sl-slider" id="pvm-edge" min="0" max="0.3" step="0.01" value="0.05">
+        <div class="sl-sliderhead"><span>Number of trades</span><span class="sl-live" id="pvm-n-val">400</span></div>
+        <input type="range" class="sl-slider" id="pvm-n" min="0" max="13" step="1" value="5">
+        <div class="sl-sliderhead"><span>Spread of results (standard deviation)</span><span class="sl-live" id="pvm-sd-val">1.0 R</span></div>
+        <input type="range" class="sl-slider" id="pvm-sd" min="0.5" max="3" step="0.1" value="1">
+        <div class="sl-calc-steps">
+          <div>Standard error <b id="pvm-se">0.050 R</b> · found <b id="pvm-pw">17%</b> of the time · trades for 80%: <b id="pvm-need">3,140</b></div>
+        </div>
+        <div class="sl-verdict" id="pvm-msg">The edge is real, and the test misses it 83 times in 100. A fail here says very little.</div>
+      </div>
+    </section>
+
+    <!-- WB:isitluck-deck:START -->
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">Is it luck? A coin, a strategy and 3,140 trades</h2>
+      <!-- WB:isitluck:START -->
+      <div class="wb" data-title="Is it luck? A coin, a strategy and 3,140 trades">
+        <script type="application/json">{"w":600,"h":740,"intro":"A coin, a strategy, and one question: how easily could luck have done this? Press play, or step through.","steps":[{"cap":"Flip a fair coin 100 times. Mostly you land close to 50 heads. Each bar is how often you get that number.","do":[{"chart":"h","x":20,"y":14,"w":560,"h":190,"title":"Heads in 100 flips of a fair coin","xd":[33,67],"yd":[0,9.4],"yt":[],"xt":[[40,"40"],[50,"50"],[60,"60"]],"pl":20,"pr":20},{"bars":"m","chart":"h","data":[[41,1.587,"","blue"],[42,2.229,"","blue"],[43,3.007,"","blue"],[44,3.895,"","blue"],[45,4.847,"","blue"],[46,5.796,"","blue"],[47,6.659,"","blue"],[48,7.353,"","blue"],[49,7.803,"","blue"],[50,7.959,"","blue"],[51,7.803,"","blue"],[52,7.353,"","blue"],[53,6.659,"","blue"],[54,5.796,"","blue"],[55,4.847,"","blue"],[56,3.895,"","blue"],[57,3.007,"","blue"],[58,2.229,"","blue"],[59,1.587,"","blue"]],"bw":10,"ms":900}]},{"cap":"You get 60. How often would a fair coin land at least that far from 50, on either side? Add the red bars: 5.7%. That is the p-value.","do":[{"bars":"r","chart":"h","data":[[34,0.046,"","red"],[35,0.086,"","red"],[36,0.156,"","red"],[37,0.27,"","red"],[38,0.447,"","red"],[39,0.711,"","red"],[40,1.084,"","red"],[60,1.084,"","red"],[61,0.711,"","red"],[62,0.447,"","red"],[63,0.27,"","red"],[64,0.156,"","red"],[65,0.086,"","red"],[66,0.046,"","red"]],"bw":10,"ms":900},{"note":"p","x":480,"y":70,"text":"p = 5.7%","size":24,"anchor":"middle","tone":"red"}]},{"cap":"It asks how odd the result is if nothing is going on. It is not the chance that your idea is wrong, not the size of the effect, and not the chance it will repeat.","do":[{"box":"d","x":40,"y":222,"w":520,"h":56,"text":"“if nothing were going on, how odd is this?”","tone":"blue","size":20}]},{"cap":"Now a strategy. 100 trades average +0.12 R, where R is what you risk, and single trades vary by 1.2 R. Luck alone moves that average by 1.2 ÷ √100 = 0.12.","do":[{"box":"a","x":40,"y":300,"w":240,"h":64,"text":"100 trades","tone":"red","sub":"0.12 ÷ 0.12 = 1.0","size":20}]},{"cap":"So the result is one unit of luck from zero: t = 1.0. A strategy with no edge does that about one time in three. With 400 trades and the same average, luck shrinks by half and t = 2.0.","do":[{"box":"b","x":320,"y":300,"w":240,"h":64,"text":"400 trades","tone":"green","sub":"0.12 ÷ 0.06 = 2.0","size":20},{"arrow":["a","b"]}]},{"cap":"Draw the range of true values that fits. With 100 trades it includes zero. With 400 it only just clears it, before costs.","do":[{"line":"z","points":[[220,386],[220,470]],"width":2},{"note":"z0","x":220,"y":490,"text":"zero","size":17,"anchor":"middle"},{"line":"i1","points":[[148,408],[442,408]],"tone":"red","width":6},{"note":"t1","x":512,"y":414,"text":"100 trades","size":18,"anchor":"middle","tone":"red"},{"line":"i2","points":[[222,450],[368,450]],"tone":"green","width":6},{"note":"t2","x":440,"y":456,"text":"400 trades","size":18,"anchor":"middle","tone":"green"}]},{"cap":"How many trades do you need? Say the true edge is 0.05 R and trades vary by 1 R. With 400 trades the test finds it only 17% of the time.","do":[{"chart":"n","x":20,"y":508,"w":560,"h":150,"title":"Chance of finding a real 0.05 R edge, %","xd":[0.4,2.6],"yd":[0,112],"yt":[],"xt":[[1,"400 trades"],[2,"3,140 trades"]],"pl":20,"pr":20},{"bars":"q1","chart":"n","data":[[1,17,"17","amber"]],"bw":80,"ms":900}]},{"cap":"For an 80% chance you need about 3,140 trades. Work that out before you start. Then take off costs, count separate bets, and count how many ideas you tried.","do":[{"bars":"q2","chart":"n","data":[[2,80,"80","green"]],"bw":80,"ms":900},{"note":"en","x":300,"y":702,"text":"sample size first, then the test","size":22,"anchor":"middle","tone":"purple"}]}]}</script>
+      </div>
+      <!-- WB:isitluck:END -->
+    </section>
+    <!-- WB:isitluck-deck:END -->
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">Passing is not the end</h2>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">💸</div><div><h4>Take off the costs</h4><p>The 400 trades averaged +0.12 R. Charge 0.05 R each and t falls from 2.0 to 1.17, p rises to 0.24. Significant is not the same as profitable.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🔁</div><div><h4>Count independent bets</h4><p>Open a five-day trade every day and 250 trades are really about 50. In a simulation with no edge at all, the usual formula passed 38.5% of the time instead of 5%.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🎟️</div><div><h4>Count what you tried</h4><p>Twenty worthless ideas give one pass at 5%, on average. That is the next lesson.</p></div></div>
+      </div>
+      <!-- DESK:START -->
+      <div class="sl-stamp underpowered" data-evidence="bias-fast-layer" data-evidence-date="2026-11-24"><span class="sl-stamp-tag">Desk test: too small to tell</span><span><strong>81,499 calls, still no answer.</strong> Do the morning's dollar and US 2-year moves call the next three hours? +0.019 of a normal three-hour move, interval −0.004 to +0.039, against a bar of 0.03. The interval includes zero and the bar.</span></div>
+      <!-- DESK:END -->
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 9 · It actually happened</div>
+      <h2 class="sl-h2">7 March 2016: the statisticians object</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened · the ASA statement</div>
+        <p>The American Statistical Association published six principles on p-values. The second: "P-values do not measure the probability that the studied hypothesis is true". The fifth: a p-value "does not measure the size of an effect or the importance of a result". Its director, Ron Wasserstein, said: "The p-value was never intended to be a substitute for scientific reasoning."</p>
+      </div>
+      <div class="sl-chain">
+    <div class="sl-chain-link"><b>A handy tool</b>How odd is this, if nothing is going on?</div>
+    <div class="sl-chain-arrow">→</div>
+    <div class="sl-chain-link"><b>A gate</b>Under 0.05 becomes the ticket to publication</div>
+    <div class="sl-chain-arrow">→</div>
+    <div class="sl-chain-link concept"><b>★ This lesson</b>Read as proof, size and promise</div>
+    <div class="sl-chain-arrow">→</div>
+    <div class="sl-chain-link end"><b>Outcome</b>Report size, interval and every test</div>
+  </div>
+      <p class="sl-p">The same year, Harvey, Liu and Zhu argued that a newly found stock-return pattern should need a t-statistic above 3.0.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Where this needs qualifying</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p><strong>The sum allows for luck and nothing else.</strong> It cannot see a signal that peeked at tomorrow's price, a forgotten cost or missing failures. A tiny p-value on a simple rule is a reason to check the code first.</p>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Common pitfalls</div>
+        <p><strong>Stopping when it looks good.</strong> <strong>Reading "not significant" as "no effect"</strong>: with a small sample that is the usual result even when the edge is real. <strong>Choosing the side afterwards.</strong> <strong>Trusting the average</strong> when a few huge losses are possible.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>p = 0.03. What does it mean?</h4>
+        <button class="sl-quiz-opt">There is a 97% chance the idea works</button>
+        <button class="sl-quiz-opt" data-correct="true">If nothing were going on, a result this extreme would turn up about 3% of the time</button>
+        <button class="sl-quiz-opt">The effect is 3%</button>
+        <div class="sl-quiz-explain">It assumes nothing is going on, then asks how odd the result is.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>225 trades average +0.15 R with a spread of 1.5 R. What is t?</h4>
+        <button class="sl-quiz-opt">0.10</button>
+        <button class="sl-quiz-opt" data-correct="true">1.5</button>
+        <button class="sl-quiz-opt">15</button>
+        <div class="sl-quiz-explain">Standard error 1.5 ÷ 15 = 0.10. Then 0.15 ÷ 0.10 = 1.5.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>You need 785 trades to find an edge of 0.10 R. How many for 0.05 R?</h4>
+        <button class="sl-quiz-opt">1,570</button>
+        <button class="sl-quiz-opt" data-correct="true">About 3,140</button>
+        <button class="sl-quiz-opt">393</button>
+        <div class="sl-quiz-explain">Half the edge needs four times the trades.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>A test with 12% power finds nothing. What have you learned?</h4>
+        <button class="sl-quiz-opt">The idea is dead</button>
+        <button class="sl-quiz-opt" data-correct="true">Very little</button>
+        <button class="sl-quiz-opt">The idea works</button>
+        <div class="sl-quiz-explain">It would miss a real edge of that size 88 times in 100.</div>
+      </div>
+
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="15">
+      <div class="sl-kicker">Your call</div>
+
+      <div class="tl-drill" data-date="2019-03-08">
+    <div class="tl-drill-label">Scenario drill · 8 March 2019</div>
+    <h3>The month America created 20,000 jobs</h3>
+    <p>At 08:30 in New York the monthly jobs report says US employers added 20,000 jobs in February. Economists had expected about 180,000. The month before was 311,000. Headlines say hiring has stalled. The report's own technical note gives the 90% confidence interval for a monthly change: plus or minus 115,000. What do you tell a friend who asks if job growth has stopped?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Yes. The figure is close to zero, so hiring has stopped.<div class="tl-drill-why">The interval runs from −95,000 to +135,000. The report cannot tell a small loss from a decent gain.</div></li>
+      <li data-verdict="bad">No. The figure is not statistically different from zero, so nothing has changed.<div class="tl-drill-why">"We cannot rule out zero" is not "it is zero". The same interval also stops short of 180,000, so the shortfall was bigger than sampling noise usually gives.</div></li>
+      <li data-verdict="good">It was a weak month, but one month is a blurry photograph. Look at the three-month average and wait for the revisions.<div class="tl-drill-why">The average of the last three months was 186,000. More data is the honest way to shrink an interval.</div></li>
+      <li data-verdict="ok">Hiring probably slowed; I would not say more than that.<div class="tl-drill-why">Fair, and close to what the interval supports. The three-month average would make it stronger.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The February figure was revised to +33,000 in April and +56,000 in May. March first came out at +196,000. Hiring had not stopped. Later annual revisions cut February back to about +7,000. The first print of 20,000 and every later figure quoted here sit comfortably inside the interval that was published on the first morning.</p><p class="tl-drill-sources">Sources: US Bureau of Labor Statistics, <em>The Employment Situation</em>, releases of <a href="https://www.bls.gov/news.release/archives/empsit_03082019.htm">8 March</a>, <a href="https://www.bls.gov/news.release/archives/empsit_04052019.htm">5 April</a> and <a href="https://www.bls.gov/news.release/archives/empsit_05032019.htm">3 May 2019</a>; forecast as reported by <a href="https://fortune.com/2019/03/08/unemployment-job-growth/">Fortune</a>, 8 March 2019; <a href="https://fred.stlouisfed.org/series/PAYEMS">FRED, PAYEMS</a> (figure after annual revisions).</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="16">
+      <div class="sl-kicker">Section 12</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>A p-value is the chance of a result at least this extreme if nothing is going on.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>It is not the chance the idea is wrong, not its size, and not the chance it repeats.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>t = average ÷ (spread ÷ √n). Four times the trades halves the uncertainty.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Work out the sample first: 0.05 R with a 1 R spread needs about 3,140 trades.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Then take off costs, count independent bets, and count what you tried.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Look at any track record and ask three good questions: how wide is the interval, what is left after costs, and could this sample have shown an edge at all?</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Multiple Testing &amp; the Look-Elsewhere Effect</h3>
+        <p>One test has a 5% false-alarm rate. What happens when you run seventy?</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="multiple-testing-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="hypothesis-testing-p-values.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Two-sided 5% test of an average result: t ~ Normal(d, 1) with d = edge / (sd / sqrt(n)). Power = P(|t| > 1.96).
+  var e0 = document.getElementById('pvm-edge');
+  if (!e0) return;
+  var $ = function(id){ return document.getElementById('pvm-' + id); };
+  var NS = [25,50,100,200,300,400,600,785,1000,1500,2000,3140,4000,5000], Z = 1.959964, ZB = 0.841621;
+  function phi(x){ return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); }
+  function cdf(x){ // Abramowitz and Stegun 26.2.17
+    var t = 1 / (1 + 0.2316419 * Math.abs(x)), y = phi(x) * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return x >= 0 ? 1 - y : y;
+  }
+  function draw(){
+    var e = parseFloat($('edge').value), n = NS[parseInt($('n').value, 10)], s = parseFloat($('sd').value);
+    var se = s / Math.sqrt(n), d = e / se, lo = -4, hi = Math.max(6, d + 4);
+    function X(t){ return 40 + 580 * (t - lo) / (hi - lo); }
+    function Y(v){ return 240 - v * 480; }
+    function curve(m, a, b, area){
+      var out = '', k = 160;
+      for (var i = 0; i <= k; i++) { var t = a + (b - a) * i / k; out += (i ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(phi(t - m)).toFixed(1) + ' '; }
+      return area ? out + 'L' + X(b).toFixed(1) + ',240 L' + X(a).toFixed(1) + ',240 Z' : out;
+    }
+    $('null').setAttribute('d', curve(0, lo, hi)); $('true').setAttribute('d', curve(d, lo, hi));
+    $('hit').setAttribute('d', curve(d, Z, hi, true));
+    $('fa').setAttribute('d', curve(0, lo, -Z, true) + ' ' + curve(0, Z, Math.min(hi, 5), true));
+    $('bar').setAttribute('x1', X(Z)); $('bar').setAttribute('x2', X(Z)); $('bart').setAttribute('x', X(Z));
+    $('zt').setAttribute('x', X(0)); $('dt').setAttribute('x', X(d)); $('dt').textContent = d >= 0.6 ? d.toFixed(1) : '';
+    var pw = 1 - cdf(Z - d) + cdf(-Z - d), need = e > 0 ? Math.ceil(Math.pow((Z + ZB) * s / e, 2)) : 0;
+    $('edge-val').textContent = e.toFixed(2) + ' R'; $('n-val').textContent = n.toLocaleString('en-US'); $('sd-val').textContent = s.toFixed(1) + ' R';
+    $('se').textContent = se.toFixed(3) + ' R'; $('pw').textContent = (pw > 0.995 ? 'over 99' : Math.round(100 * pw)) + '%';
+    $('need').textContent = e > 0 ? need.toLocaleString('en-US') : 'no number is enough';
+    $('msg').textContent = e === 0 ? 'No edge at all, and the test still passes 5% of the time. Those are false alarms.'
+      : pw < 0.5 ? 'The edge is real, and the test misses it ' + Math.round(100 * (1 - pw)) + ' times in 100. A fail here says very little.'
+      : pw < 0.795 ? 'Better, but a real edge this size is still missed ' + Math.round(100 * (1 - pw)) + ' times in 100.'
+      : 'At least the usual 80%. A fail now counts against an edge of this size, though a real one can still be missed up to 20 times in 100.';
+  }
+  ['edge', 'n', 'sd'].forEach(function(k){ $(k).addEventListener('input', draw); });
+  draw();
+})();
+</script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,797 @@
+{
+ "slug": "futures-curve-roll",
+ "hash": "bd430214",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 440.963,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.736,
+     "Look up the oil price and you find a whole list of them."
+    ],
+    [
+     6.016,
+     8.427,
+     "There is one for each delivery month."
+    ],
+    [
+     8.707,
+     11.715,
+     "Line them up by date and you have the futures curve."
+    ]
+   ],
+   "end": 11.715
+  },
+  {
+   "start": 12.465,
+   "sents": [
+    [
+     12.465,
+     15.387,
+     "When later months cost more, the curve slopes up."
+    ],
+    [
+     15.667,
+     17.651,
+     "That is called contango."
+    ],
+    [
+     17.931,
+     20.79,
+     "When later months cost less, it slopes down."
+    ],
+    [
+     21.07,
+     22.819,
+     "That is backwardation."
+    ]
+   ],
+   "end": 22.819
+  },
+  {
+   "start": 23.569,
+   "sents": [
+    [
+     23.569,
+     24.892,
+     "Think of coal."
+    ],
+    [
+     25.172,
+     31.764,
+     "In July, a sack for January costs a bit more, because the merchant must tie up his money and rent a shed until then."
+    ],
+    [
+     32.044,
+     37.42,
+     "In a freezing January with empty sheds, a sack tonight is worth far more than a sack in June."
+    ]
+   ],
+   "end": 37.42
+  },
+  {
+   "start": 38.17,
+   "sents": [
+    [
+     38.17,
+     46.255,
+     "This class covers why the curve slopes, what the slope does to anyone who holds on, and the day in 2020 when oil settled below zero."
+    ]
+   ],
+   "end": 46.255
+  },
+  {
+   "start": 47.555,
+   "sents": [
+    [
+     47.555,
+     50.009,
+     "Say oil is $70 today."
+    ],
+    [
+     50.289,
+     53.574,
+     "Someone asks you to promise them a barrel in one year."
+    ],
+    [
+     53.854,
+     55.667,
+     "How do you price that promise?"
+    ]
+   ],
+   "end": 55.667
+  },
+  {
+   "start": 56.417,
+   "sents": [
+    [
+     56.417,
+     58.7,
+     "You could buy the barrel now and keep it."
+    ],
+    [
+     58.98,
+     61.412,
+     "But then your money is tied up for a year."
+    ],
+    [
+     61.692,
+     66.321,
+     "At 4 percent interest, that takes the price to $72.86."
+    ]
+   ],
+   "end": 66.321
+  },
+  {
+   "start": 67.071,
+   "sents": [
+    [
+     67.071,
+     68.607,
+     "And you need a tank."
+    ],
+    [
+     68.887,
+     73.133,
+     "Storage at 3 percent takes it to $75.08."
+    ],
+    [
+     73.413,
+     79.642,
+     "So a fair price for next year's oil is about $75, even if nobody thinks oil will rise."
+    ]
+   ],
+   "end": 79.642
+  },
+  {
+   "start": 80.392,
+   "sents": [
+    [
+     80.392,
+     81.885,
+     "What holds it there?"
+    ],
+    [
+     82.165,
+     87.669,
+     "If next year's contract traded at $80, you could buy a barrel, store it, and sell the contract."
+    ],
+    [
+     87.949,
+     92.28,
+     "It costs you about $75 and you have already sold it for $80."
+    ],
+    [
+     92.56,
+     94.992,
+     "People doing that push the gap closed."
+    ]
+   ],
+   "end": 94.992
+  },
+  {
+   "start": 95.742,
+   "sents": [
+    [
+     95.742,
+     97.022,
+     "That matters."
+    ],
+    [
+     97.302,
+     99.307,
+     "The curve is not a forecast."
+    ],
+    [
+     99.587,
+     103.022,
+     "In this example it is only the cost of money and tanks."
+    ]
+   ],
+   "end": 103.022
+  },
+  {
+   "start": 104.322,
+   "sents": [
+    [
+     104.322,
+     106.711,
+     "So why would later ever be cheaper?"
+    ],
+    [
+     106.991,
+     109.786,
+     "Because sometimes people badly want the goods now."
+    ],
+    [
+     110.066,
+     114.695,
+     "A refinery that would have to shut without oil will pay extra for a barrel in hand."
+    ]
+   ],
+   "end": 114.695
+  },
+  {
+   "start": 115.445,
+   "sents": [
+    [
+     115.445,
+     118.133,
+     "That benefit is called the convenience yield."
+    ],
+    [
+     118.413,
+     119.971,
+     "You cannot look it up."
+    ],
+    [
+     120.251,
+     123.579,
+     "It is the number that makes the sum fit the prices you see."
+    ]
+   ],
+   "end": 123.579
+  },
+  {
+   "start": 124.329,
+   "sents": [
+    [
+     124.329,
+     125.822,
+     "Put it all together."
+    ],
+    [
+     126.102,
+     133.142,
+     "The futures price is the spot price, grown by interest, plus storage, less the convenience yield, over the time to delivery."
+    ]
+   ],
+   "end": 133.142
+  },
+  {
+   "start": 133.892,
+   "sents": [
+    [
+     133.892,
+     136.153,
+     "Other markets use the same sum."
+    ],
+    [
+     136.433,
+     140.081,
+     "For a share index, dividends take the place of convenience."
+    ],
+    [
+     140.361,
+     143.689,
+     "For a currency, it is the interest paid on the foreign money."
+    ],
+    [
+     143.969,
+     147.127,
+     "For gold, storage is cheap, so interest rates lead."
+    ]
+   ],
+   "end": 147.127
+  },
+  {
+   "start": 147.877,
+   "sents": [
+    [
+     147.877,
+     150.629,
+     "Interest is 4 percent and storage 3."
+    ],
+    [
+     150.909,
+     154.749,
+     "How big must the convenience yield be, for the curve to go flat?"
+    ]
+   ],
+   "end": 154.749,
+   "ask": {
+    "q": "Interest 4%, storage 3%. What convenience yield makes the curve flat?",
+    "at": 154.749,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 161.499,
+   "sents": [
+    [
+     161.499,
+     162.864,
+     "7 percent."
+    ],
+    [
+     163.144,
+     169.8,
+     "At 12 percent it is bigger than the other two together, and next year's oil falls to $66.59."
+    ],
+    [
+     170.08,
+     171.637,
+     "The curve has flipped."
+    ]
+   ],
+   "end": 171.637
+  },
+  {
+   "start": 172.937,
+   "sents": [
+    [
+     172.937,
+     175.177,
+     "Now the rule that drives everything."
+    ],
+    [
+     175.457,
+     179.383,
+     "On its last day, a futures contract is a deal for oil right now."
+    ],
+    [
+     179.663,
+     182.18,
+     "So its price has to meet the spot price."
+    ]
+   ],
+   "end": 182.18
+  },
+  {
+   "start": 182.93,
+   "sents": [
+    [
+     182.93,
+     187.538,
+     "In contango you pay $75.08 for next year's oil."
+    ],
+    [
+     187.818,
+     194.922,
+     "If spot is still $70 when the date arrives, you lost $5.08 a barrel, and the oil price never moved."
+    ]
+   ],
+   "end": 194.922
+  },
+  {
+   "start": 195.672,
+   "sents": [
+    [
+     195.672,
+     200.451,
+     "In backwardation you pay $66.59, and it climbs to $70."
+    ],
+    [
+     200.731,
+     202.224,
+     "The slope paid you."
+    ],
+    [
+     202.504,
+     205.405,
+     "That piece of the result is called the roll yield."
+    ]
+   ],
+   "end": 205.405
+  },
+  {
+   "start": 206.705,
+   "sents": [
+    [
+     206.705,
+     210.588,
+     "To stay in oil, you swap your contract for a later one before it ends."
+    ],
+    [
+     210.868,
+     212.319,
+     "That is the roll."
+    ],
+    [
+     212.599,
+     217.847,
+     "Say oil sits at $70 all year, and the next month always costs $71."
+    ]
+   ],
+   "end": 217.847
+  },
+  {
+   "start": 218.597,
+   "sents": [
+    [
+     218.597,
+     221.925,
+     "On roll day you sell at $70 and buy at $71."
+    ],
+    [
+     222.205,
+     224.359,
+     "People say you just lost $1."
+    ],
+    [
+     224.639,
+     225.642,
+     "Did you?"
+    ]
+   ],
+   "end": 225.642,
+   "ask": {
+    "q": "You sell the old contract at $70 and buy the next at $71. How much did the swap lose you?",
+    "at": 225.642,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 232.392,
+   "sents": [
+    [
+     232.392,
+     233.245,
+     "No."
+    ],
+    [
+     233.525,
+     236.747,
+     "They are two different contracts, each at its fair price."
+    ],
+    [
+     237.027,
+     239.992,
+     "Nothing was lost on the day, beyond trading costs."
+    ]
+   ],
+   "end": 239.992
+  },
+  {
+   "start": 240.742,
+   "sents": [
+    [
+     240.742,
+     242.555,
+     "The loss comes afterwards."
+    ],
+    [
+     242.835,
+     247.465,
+     "Over the next month your $71 contract slides down to $70."
+    ],
+    [
+     247.745,
+     250.923,
+     "On 1,000 barrels that is $1,000."
+    ],
+    [
+     251.203,
+     255.491,
+     "Do it twelve times, and you have lost $12,000 while oil did nothing."
+    ]
+   ],
+   "end": 255.491
+  },
+  {
+   "start": 256.241,
+   "sents": [
+    [
+     256.241,
+     258.78,
+     "So a clever roll date does not save you."
+    ],
+    [
+     259.06,
+     262.281,
+     "The cost is in holding something priced above spot."
+    ],
+    [
+     262.561,
+     266.743,
+     "This is also why an oil fund and the oil price can part company."
+    ],
+    [
+     267.023,
+     274.873,
+     "In 2020 the front oil contract's price fell about 21 percent, and the best known oil fund lost about 68 percent."
+    ],
+    [
+     275.153,
+     277.969,
+     "Not all of that was the slope, but some of it was."
+    ]
+   ],
+   "end": 277.969
+  },
+  {
+   "start": 279.269,
+   "sents": [
+    [
+     279.269,
+     281.744,
+     "The slope can also fool your research."
+    ],
+    [
+     282.024,
+     285.352,
+     "A long price chart is many contracts glued together."
+    ],
+    [
+     285.632,
+     291.669,
+     "Say you roll on Wednesday, with the old one at $70.40 and the new one at $71.60."
+    ]
+   ],
+   "end": 291.669
+  },
+  {
+   "start": 292.419,
+   "sents": [
+    [
+     292.419,
+     295.662,
+     "On Thursday the new one closes at $71.50."
+    ],
+    [
+     295.942,
+     298.737,
+     "The glued chart shows a gain of $1.10."
+    ],
+    [
+     299.017,
+     303.582,
+     "But you held the new contract from $71.60, so you really lost 10 cents."
+    ]
+   ],
+   "end": 303.582
+  },
+  {
+   "start": 304.332,
+   "sents": [
+    [
+     304.332,
+     306.551,
+     "The fix is called back-adjusting."
+    ],
+    [
+     306.831,
+     311.332,
+     "Add the $1.20 gap to every older price, and the join disappears."
+    ]
+   ],
+   "end": 311.332
+  },
+  {
+   "start": 312.082,
+   "sents": [
+    [
+     312.082,
+     317.799,
+     "Skip that, and your test books $1,200 of profit on every roll that nobody ever earned."
+    ]
+   ],
+   "end": 317.799
+  },
+  {
+   "start": 318.549,
+   "sents": [
+    [
+     318.549,
+     320.533,
+     "How do you pick the day to switch?"
+    ],
+    [
+     320.813,
+     325.016,
+     "A common rule is volume: move when the next month trades more than the old one."
+    ],
+    [
+     325.296,
+     329.52,
+     "Whichever rule you use, write it down, and use the same one every time."
+    ]
+   ],
+   "end": 329.52
+  },
+  {
+   "start": 330.82,
+   "sents": [
+    [
+     330.82,
+     336.687,
+     "In April 2020 demand for oil had collapsed, and the tanks at Cushing, Oklahoma were filling."
+    ],
+    [
+     336.967,
+     341.98,
+     "Anyone still holding a May contract after the 21st would have to take real oil."
+    ]
+   ],
+   "end": 341.98
+  },
+  {
+   "start": 342.73,
+   "sents": [
+    [
+     342.73,
+     347.274,
+     "On Friday the 17th, May oil settled at $18.27."
+    ],
+    [
+     347.554,
+     351.949,
+     "June was $6.76 higher, at $25.03."
+    ],
+    [
+     352.229,
+     354.255,
+     "The curve was already shouting."
+    ]
+   ],
+   "end": 354.255
+  },
+  {
+   "start": 355.005,
+   "sents": [
+    [
+     355.005,
+     359.869,
+     "On Monday May went below zero at 2:08 in the afternoon, New York time."
+    ],
+    [
+     360.149,
+     365.568,
+     "It touched minus $40.32, and settled at minus $37.63."
+    ],
+    [
+     365.848,
+     368.344,
+     "You had to pay someone to take your oil."
+    ]
+   ],
+   "end": 368.344
+  },
+  {
+   "start": 369.094,
+   "sents": [
+    [
+     369.094,
+     373.041,
+     "That same afternoon June settled at plus $20.43."
+    ],
+    [
+     373.321,
+     376.905,
+     "The same oil, one month later, was $58 dearer."
+    ]
+   ],
+   "end": 376.905
+  },
+  {
+   "start": 377.655,
+   "sents": [
+    [
+     377.655,
+     382.369,
+     "Whoever stayed in May lost $55,900 on one contract."
+    ],
+    [
+     382.649,
+     387.705,
+     "Whoever rolled into the dearer June contract on Friday lost $4,600."
+    ],
+    [
+     387.985,
+     389.863,
+     "Rolling was not the cost."
+    ],
+    [
+     390.143,
+     391.657,
+     "It was the way out."
+    ]
+   ],
+   "end": 391.657
+  },
+  {
+   "start": 392.407,
+   "sents": [
+    [
+     392.407,
+     394.114,
+     "And notice what broke."
+    ],
+    [
+     394.394,
+     396.143,
+     "The sum needs a tank."
+    ],
+    [
+     396.423,
+     401.266,
+     "With storage running out, nobody could buy cheap May oil, keep it, and sell it in June."
+    ]
+   ],
+   "end": 401.266
+  },
+  {
+   "start": 402.566,
+   "sents": [
+    [
+     402.566,
+     404.123,
+     "Let's pull it together."
+    ],
+    [
+     404.403,
+     407.177,
+     "Interest and storage push later months up."
+    ],
+    [
+     407.457,
+     410.145,
+     "The value of having goods now pulls them down."
+    ]
+   ],
+   "end": 410.145
+  },
+  {
+   "start": 410.895,
+   "sents": [
+    [
+     410.895,
+     413.049,
+     "Every contract ends at spot."
+    ],
+    [
+     413.329,
+     418.769,
+     "So if nothing happens, a buyer loses the slope in contango, and earns it in backwardation."
+    ]
+   ],
+   "end": 418.769
+  },
+  {
+   "start": 419.519,
+   "sents": [
+    [
+     419.519,
+     421.482,
+     "The swap itself is free."
+    ],
+    [
+     421.762,
+     423.682,
+     "The cost is in the holding."
+    ],
+    [
+     423.962,
+     427.823,
+     "And when you join contracts for a backtest, take the gaps out first."
+    ]
+   ],
+   "end": 427.823
+  },
+  {
+   "start": 428.573,
+   "sents": [
+    [
+     428.573,
+     430.493,
+     "So never say you own oil."
+    ],
+    [
+     430.773,
+     434.827,
+     "You own one contract on a curve, and the slope is part of your result."
+    ],
+    [
+     435.107,
+     438.563,
+     "Next, gold, where storage is cheap and interest rates lead."
+    ]
+   ],
+   "end": 438.563
+  }
+ ]
+}

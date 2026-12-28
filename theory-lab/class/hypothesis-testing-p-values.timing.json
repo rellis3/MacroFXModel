@@ -1,0 +1,887 @@
+{
+ "slug": "hypothesis-testing-p-values",
+ "hash": "bad364bc",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 457.623,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.968,
+     "A friend says he can call coin flips."
+    ],
+    [
+     5.248,
+     7.403,
+     "He gets 6 right out of 10."
+    ],
+    [
+     7.683,
+     9.048,
+     "Are you impressed?"
+    ]
+   ],
+   "end": 9.048
+  },
+  {
+   "start": 9.798,
+   "sents": [
+    [
+     9.798,
+     11.249,
+     "You should not be."
+    ],
+    [
+     11.529,
+     15.518,
+     "Somebody guessing does that well, or better, more than a third of the time."
+    ]
+   ],
+   "end": 15.518
+  },
+  {
+   "start": 16.268,
+   "sents": [
+    [
+     16.268,
+     19.319,
+     "Now he gets 600 right out of 1,000."
+    ],
+    [
+     19.599,
+     21.497,
+     "It is still 60 percent."
+    ],
+    [
+     21.777,
+     24.721,
+     "But guessing almost never keeps that up for so long."
+    ]
+   ],
+   "end": 24.721
+  },
+  {
+   "start": 25.471,
+   "sents": [
+    [
+     25.471,
+     27.306,
+     "That is this whole class."
+    ],
+    [
+     27.586,
+     32.706,
+     "How far is your result from just guessing, compared with how far guessing usually wanders?"
+    ],
+    [
+     32.986,
+     35.226,
+     "Trading results work the same way."
+    ]
+   ],
+   "end": 35.226
+  },
+  {
+   "start": 36.526,
+   "sents": [
+    [
+     36.526,
+     38.979,
+     "Flip a fair coin 100 times."
+    ],
+    [
+     39.259,
+     41.755,
+     "Mostly you get close to 50 heads."
+    ],
+    [
+     42.035,
+     44.745,
+     "This chart shows how often you get each number."
+    ]
+   ],
+   "end": 44.745
+  },
+  {
+   "start": 45.495,
+   "sents": [
+    [
+     45.495,
+     47.841,
+     "You flip yours and get 60 heads."
+    ],
+    [
+     48.121,
+     49.657,
+     "Is the coin bent?"
+    ],
+    [
+     49.937,
+     53.692,
+     "Ask how often a fair coin would land at least that far from 50."
+    ]
+   ],
+   "end": 53.692
+  },
+  {
+   "start": 54.442,
+   "sents": [
+    [
+     54.442,
+     56.085,
+     "Add up the red bars."
+    ],
+    [
+     56.365,
+     58.903,
+     "60 or more, and 40 or fewer."
+    ],
+    [
+     59.183,
+     61.786,
+     "The answer is 5.7 percent."
+    ],
+    [
+     62.066,
+     63.815,
+     "That is the p-value."
+    ]
+   ],
+   "end": 63.815
+  },
+  {
+   "start": 64.565,
+   "sents": [
+    [
+     64.565,
+     69.429,
+     "In words: if nothing were going on, how often would you see something at least this extreme?"
+    ],
+    [
+     69.709,
+     72.824,
+     "By habit, under 5 percent is called significant."
+    ],
+    [
+     73.104,
+     74.704,
+     "It is only a habit."
+    ],
+    [
+     74.984,
+     78.419,
+     "60 heads just misses, and 61 just makes it."
+    ]
+   ],
+   "end": 78.419
+  },
+  {
+   "start": 79.719,
+   "sents": [
+    [
+     79.719,
+     82.108,
+     "The p-value is easy to misread."
+    ],
+    [
+     82.388,
+     85.524,
+     "First, it is not the chance that your idea is wrong."
+    ],
+    [
+     85.804,
+     88.705,
+     "It starts by assuming your idea is worthless."
+    ],
+    [
+     88.985,
+     91.439,
+     "So it cannot tell you how likely that is."
+    ]
+   ],
+   "end": 91.439
+  },
+  {
+   "start": 92.189,
+   "sents": [
+    [
+     92.189,
+     94.13,
+     "Here is why that matters."
+    ],
+    [
+     94.41,
+     98.997,
+     "Say you test 1,000 ideas, and 100 of them have a small real edge."
+    ],
+    [
+     99.277,
+     101.623,
+     "Your test finds 17 of those."
+    ],
+    [
+     101.903,
+     106.021,
+     "But among the 900 worthless ones, 5 percent pass by luck."
+    ],
+    [
+     106.301,
+     108.093,
+     "That is 45."
+    ]
+   ],
+   "end": 108.093
+  },
+  {
+   "start": 108.843,
+   "sents": [
+    [
+     108.843,
+     114.027,
+     "So nearly three quarters of your discoveries are luck, even though every one of them was significant."
+    ]
+   ],
+   "end": 114.027
+  },
+  {
+   "start": 114.777,
+   "sents": [
+    [
+     114.777,
+     117.315,
+     "Second, it is not the size of the effect."
+    ],
+    [
+     117.595,
+     121.137,
+     "A tiny edge, with enough trades, gets a tiny p-value."
+    ],
+    [
+     121.417,
+     124.19,
+     "Third, it is not the chance that it will repeat."
+    ],
+    [
+     124.47,
+     128.907,
+     "A result that just scrapes through may fail next time about as often as it passes."
+    ]
+   ],
+   "end": 128.907
+  },
+  {
+   "start": 130.207,
+   "sents": [
+    [
+     130.207,
+     131.743,
+     "Now some trades."
+    ],
+    [
+     132.023,
+     135.415,
+     "We measure results in R, the amount you risk each time."
+    ],
+    [
+     135.695,
+     139.557,
+     "Over 100 trades you average plus 0.12 R."
+    ],
+    [
+     139.837,
+     142.781,
+     "The spread of single trades is 1.2 R."
+    ]
+   ],
+   "end": 142.781
+  },
+  {
+   "start": 143.531,
+   "sents": [
+    [
+     143.531,
+     146.496,
+     "How far would that average wander by luck alone?"
+    ],
+    [
+     146.776,
+     150.168,
+     "Divide the spread by the square root of the number of trades."
+    ],
+    [
+     150.448,
+     152.901,
+     "The square root of 100 is 10."
+    ],
+    [
+     153.181,
+     155.784,
+     "So the answer is 0.12 R."
+    ],
+    [
+     156.064,
+     158.091,
+     "This is the standard error."
+    ]
+   ],
+   "end": 158.091
+  },
+  {
+   "start": 158.841,
+   "sents": [
+    [
+     158.841,
+     162.681,
+     "The t-statistic is the average divided by the standard error."
+    ],
+    [
+     162.961,
+     164.305,
+     "What is it here?"
+    ]
+   ],
+   "end": 164.305,
+   "ask": {
+    "q": "Average 0.12, standard error 0.12. What is t?",
+    "at": 164.305,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 171.055,
+   "sents": [
+    [
+     171.055,
+     172.249,
+     "It is 1."
+    ],
+    [
+     172.529,
+     175.729,
+     "Your result is one unit of luck away from zero."
+    ],
+    [
+     176.009,
+     179.721,
+     "A strategy with no skill does that about one time in three."
+    ],
+    [
+     180.001,
+     181.644,
+     "So this proves nothing."
+    ]
+   ],
+   "end": 181.644
+  },
+  {
+   "start": 182.394,
+   "sents": [
+    [
+     182.394,
+     186.063,
+     "Suppose the same average had come from 400 trades."
+    ],
+    [
+     186.343,
+     190.013,
+     "The square root doubles, so the uncertainty halves, and t is 2."
+    ],
+    [
+     190.293,
+     193.087,
+     "Luck does that about one time in 22."
+    ]
+   ],
+   "end": 193.087
+  },
+  {
+   "start": 193.837,
+   "sents": [
+    [
+     193.837,
+     196.056,
+     "The strategy did not get better."
+    ],
+    [
+     196.336,
+     198.149,
+     "Our view of it got sharper."
+    ]
+   ],
+   "end": 198.149
+  },
+  {
+   "start": 199.449,
+   "sents": [
+    [
+     199.449,
+     201.647,
+     "There is a better way to report this."
+    ],
+    [
+     201.927,
+     205.361,
+     "Take the average, and go about two standard errors either way."
+    ],
+    [
+     205.641,
+     208.692,
+     "That gives a 95 percent confidence interval."
+    ]
+   ],
+   "end": 208.692
+  },
+  {
+   "start": 209.442,
+   "sents": [
+    [
+     209.442,
+     214.925,
+     "With 100 trades it runs from minus 0.12 to plus 0.36."
+    ],
+    [
+     215.205,
+     218.831,
+     "Zero is inside, so no edge at all still fits the data."
+    ]
+   ],
+   "end": 218.831
+  },
+  {
+   "start": 219.581,
+   "sents": [
+    [
+     219.581,
+     224.637,
+     "With 400 trades it runs from just above zero to plus 0.24."
+    ],
+    [
+     224.917,
+     226.453,
+     "Only just clear."
+    ]
+   ],
+   "end": 226.453
+  },
+  {
+   "start": 227.203,
+   "sents": [
+    [
+     227.203,
+     230.51,
+     "Now take off costs of 0.05 R a trade."
+    ],
+    [
+     230.79,
+     234.225,
+     "The whole range slides down, and zero is inside again."
+    ],
+    [
+     234.505,
+     237.171,
+     "Significant is not the same as profitable."
+    ]
+   ],
+   "end": 237.171
+  },
+  {
+   "start": 237.921,
+   "sents": [
+    [
+     237.921,
+     239.18,
+     "One caution."
+    ],
+    [
+     239.46,
+     243.513,
+     "The 95 percent belongs to the method, not to your one range."
+    ],
+    [
+     243.793,
+     249.532,
+     "Use the recipe many times, and about 95 in every 100 ranges will contain the truth."
+    ]
+   ],
+   "end": 249.532
+  },
+  {
+   "start": 250.832,
+   "sents": [
+    [
+     250.832,
+     252.752,
+     "There are two ways to be wrong."
+    ],
+    [
+     253.032,
+     256.211,
+     "A false alarm says there is an edge when there is none."
+    ],
+    [
+     256.491,
+     258.901,
+     "A miss says there is none when there is."
+    ]
+   ],
+   "end": 258.901
+  },
+  {
+   "start": 259.651,
+   "sents": [
+    [
+     259.651,
+     265.305,
+     "Take a real edge of 0.05 R a trade, a spread of 1 R, and 400 trades."
+    ],
+    [
+     265.585,
+     268.102,
+     "The grey curve is a world with no edge."
+    ],
+    [
+     268.382,
+     270.131,
+     "The blue one is yours."
+    ],
+    [
+     270.411,
+     272.63,
+     "How often will the test find it?"
+    ]
+   ],
+   "end": 272.63,
+   "ask": {
+    "q": "A real edge of 0.05 R, 400 trades. How often does the test find it?",
+    "at": 272.63,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 281.38,
+   "sents": [
+    [
+     281.38,
+     283.641,
+     "17 percent of the time."
+    ],
+    [
+     283.921,
+     288.807,
+     "The other 83 people in a hundred decide that a real edge does not exist."
+    ]
+   ],
+   "end": 288.807
+  },
+  {
+   "start": 289.557,
+   "sents": [
+    [
+     289.557,
+     295.103,
+     "To find it 80 percent of the time you need about 3,140 trades."
+    ],
+    [
+     295.383,
+     297.751,
+     "At two a week, that is 30 years."
+    ],
+    [
+     298.031,
+     302.362,
+     "Double the edge and you need a quarter as many, 785."
+    ]
+   ],
+   "end": 302.362
+  },
+  {
+   "start": 303.662,
+   "sents": [
+    [
+     303.662,
+     305.987,
+     "So what does it mean when a test fails?"
+    ],
+    [
+     306.267,
+     309.105,
+     "That depends on the range, not on the word fail."
+    ]
+   ],
+   "end": 309.105
+  },
+  {
+   "start": 309.855,
+   "sents": [
+    [
+     309.855,
+     314.335,
+     "If the range is narrow and sits around zero, a useful edge is unlikely."
+    ],
+    [
+     314.615,
+     317.068,
+     "The test could have seen one, and it did not."
+    ]
+   ],
+   "end": 317.068
+  },
+  {
+   "start": 317.818,
+   "sents": [
+    [
+     317.818,
+     320.869,
+     "If the range is wide, you have learned almost nothing."
+    ],
+    [
+     321.149,
+     325.735,
+     "The strategy could be very good or very bad, and this sample cannot tell you which."
+    ]
+   ],
+   "end": 325.735
+  },
+  {
+   "start": 326.485,
+   "sents": [
+    [
+     326.485,
+     327.787,
+     "One more trap."
+    ],
+    [
+     328.067,
+     331.224,
+     "Do not check after every trade and stop when it looks good."
+    ],
+    [
+     331.504,
+     335.109,
+     "Keep looking, and luck will hand you a good moment sooner or later."
+    ],
+    [
+     335.389,
+     337.693,
+     "Decide the number of trades first."
+    ]
+   ],
+   "end": 337.693
+  },
+  {
+   "start": 338.993,
+   "sents": [
+    [
+     338.993,
+     342.513,
+     "All of that assumes each trade is a fresh flip of the coin."
+    ],
+    [
+     342.793,
+     344.329,
+     "Often it is not."
+    ]
+   ],
+   "end": 344.329
+  },
+  {
+   "start": 345.079,
+   "sents": [
+    [
+     345.079,
+     347.831,
+     "Say you open a five-day trade every day."
+    ],
+    [
+     348.111,
+     351.525,
+     "Today's trade and yesterday's share four of their five days."
+    ],
+    [
+     351.805,
+     354.663,
+     "A year looks like 250 trades."
+    ],
+    [
+     354.943,
+     356.757,
+     "It is closer to 50."
+    ]
+   ],
+   "end": 356.757
+  },
+  {
+   "start": 357.507,
+   "sents": [
+    [
+     357.507,
+     363.245,
+     "We ran 20,000 invented histories with no edge at all, using trades that overlap like this."
+    ],
+    [
+     363.525,
+     368.027,
+     "The usual formula called 38.5 percent of them significant."
+    ],
+    [
+     368.307,
+     369.949,
+     "It should have been 5."
+    ]
+   ],
+   "end": 369.949
+  },
+  {
+   "start": 370.699,
+   "sents": [
+    [
+     370.699,
+     375.585,
+     "And if you tried twenty ideas and are showing me the best one, the pass mark has to rise."
+    ],
+    [
+     375.865,
+     378.851,
+     "That is the next lesson, on multiple testing."
+    ]
+   ],
+   "end": 378.851
+  },
+  {
+   "start": 380.151,
+   "sents": [
+    [
+     380.151,
+     386.146,
+     "On the 7th of March 2016 the American Statistical Association did something unusual."
+    ],
+    [
+     386.426,
+     389.519,
+     "It published a warning about its own best-known tool."
+    ]
+   ],
+   "end": 389.519
+  },
+  {
+   "start": 390.269,
+   "sents": [
+    [
+     390.269,
+     391.933,
+     "There were six principles."
+    ],
+    [
+     392.213,
+     397.547,
+     "One said that p-values do not measure the probability that the studied hypothesis is true."
+    ]
+   ],
+   "end": 397.547
+  },
+  {
+   "start": 398.297,
+   "sents": [
+    [
+     398.297,
+     403.779,
+     "Another said that a p-value does not measure the size of an effect, or the importance of a result."
+    ],
+    [
+     404.059,
+     409.051,
+     "A third said that decisions should not rest only on whether a p-value passes a threshold."
+    ]
+   ],
+   "end": 409.051
+  },
+  {
+   "start": 409.801,
+   "sents": [
+    [
+     409.801,
+     420.639,
+     "The same year, three finance professors, Harvey, Liu and Zhu, argued that a new stock market pattern should need a t-statistic above 3, not 2, because so many people had searched the same data."
+    ]
+   ],
+   "end": 420.639
+  },
+  {
+   "start": 421.939,
+   "sents": [
+    [
+     421.939,
+     423.496,
+     "Let's pull it together."
+    ],
+    [
+     423.776,
+     427.787,
+     "A p-value asks how odd your result would be if nothing were going on."
+    ],
+    [
+     428.067,
+     430.221,
+     "It is not the chance that you are wrong."
+    ]
+   ],
+   "end": 430.221
+  },
+  {
+   "start": 430.971,
+   "sents": [
+    [
+     430.971,
+     435.003,
+     "The t-statistic is your average divided by its standard error."
+    ],
+    [
+     435.283,
+     438.675,
+     "Look at the range as well, in the same units as your costs."
+    ]
+   ],
+   "end": 438.675
+  },
+  {
+   "start": 439.425,
+   "sents": [
+    [
+     439.425,
+     442.263,
+     "Work out how many trades you need before you start."
+    ],
+    [
+     442.543,
+     444.719,
+     "A small edge needs thousands."
+    ]
+   ],
+   "end": 444.719
+  },
+  {
+   "start": 445.469,
+   "sents": [
+    [
+     445.469,
+     449.949,
+     "Then take off costs, count the separate bets, and count how many ideas you tried."
+    ],
+    [
+     450.229,
+     452.213,
+     "None of this finds you an edge."
+    ],
+    [
+     452.493,
+     455.223,
+     "It stops you believing in one that is not there."
+    ]
+   ],
+   "end": 455.223
+  }
+ ]
+}

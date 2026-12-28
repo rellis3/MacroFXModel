@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Measuring Growth: GDP, PMIs &amp; Nowcasts — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Data &amp; Releases / Measuring Growth</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Data &amp; Releases · Lesson 2 of 3</div>
+  <h1 class="tl-title">Measuring Growth: GDP, PMIs &amp; Nowcasts</h1>
+  <p class="tl-dek">What GDP adds up, why a US 4.3% and a UK 0.6% are closer than they look, what a PMI of 50 really says, and why two negative quarters may not be a recession.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — how growth is measured and quoted, not a trading signal</span>
+    <span>~21 min read</span>
+    <span>Prereqs: <a href="jobs-report-payrolls.html">The Jobs Report: Payrolls, Unemployment &amp; Wages</a>, <a href="inflation-cpi-pce-data-releases.html">Inflation: CPI, PCE &amp; Reading a Data Release</a> (helpful)</span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="growth-gdp-pmi-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=growth-gdp-pmi">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 8 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li><strong>GDP = C + I + G + (X − M).</strong> Imports are subtracted only because they are already inside the other three. Buying an imported car adds zero.</li>
+      <li>The US headline is an <strong>annualised</strong> rate. The UK and euro area quote the plain quarter. A US 4.3% is about 1.0% in the quarter.</li>
+      <li>GDP is published three times and then revised for years. From the advance estimate to the latest, the average change is <strong>1.3 points</strong>.</li>
+      <li>A <strong>PMI</strong> is the share of firms reporting "higher" plus half of those reporting "same". Above 50 means more firms up than down. It does not say how much.</li>
+      <li><strong>GDPNow</strong> is a running model estimate, not an official forecast. Its last reading misses by 0.76 points on average.</li>
+      <li><strong>Real-world episode:</strong> US GDP was first reported at −1.4% and −0.9% in early 2022, yet no recession was declared. The second figure now reads +0.6%.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Growth in the third quarter of 2026. On the left, as headlines quote it: United States 4.3 percent, United Kingdom 0.6 percent. On the right, both measured the same way, per quarter: United States 1.0 percent, United Kingdom 0.6 percent.">
+      <text class="tlp-text" x="150" y="26" text-anchor="middle" font-size="14" font-weight="700">as the headlines say it</text>
+      <text class="tlp-text" x="450" y="26" text-anchor="middle" font-size="14" font-weight="700">measured the same way</text>
+      <line class="tlp-line dash" x1="300" y1="14" x2="300" y2="208"/>
+      <line class="tlp-line" x1="50" y1="188" x2="260" y2="188"/><line class="tlp-line" x1="345" y1="188" x2="555" y2="188"/>
+      <rect class="tlp-box blue" x="78" y="59" width="58" height="129" rx="4"/>
+      <text class="tlp-blue" x="107" y="52" text-anchor="middle" font-size="15" font-weight="700">4.3%</text>
+      <rect class="tlp-box amber" x="178" y="170" width="58" height="18" rx="4"/>
+      <text class="tlp-amber" x="207" y="163" text-anchor="middle" font-size="15" font-weight="700">0.6%</text>
+      <rect class="tlp-box blue" x="373" y="158" width="58" height="30" rx="4"/>
+      <text class="tlp-blue" x="402" y="151" text-anchor="middle" font-size="15" font-weight="700">1.0%</text>
+      <rect class="tlp-box amber" x="473" y="170" width="58" height="18" rx="4"/>
+      <text class="tlp-amber" x="502" y="163" text-anchor="middle" font-size="15" font-weight="700">0.6%</text>
+      <text class="tlp-text2" x="107" y="205" text-anchor="middle" font-size="12">US, annual rate</text>
+      <text class="tlp-text2" x="207" y="205" text-anchor="middle" font-size="12">UK, one quarter</text>
+      <text class="tlp-text2" x="402" y="205" text-anchor="middle" font-size="12">US, one quarter</text>
+      <text class="tlp-text2" x="502" y="205" text-anchor="middle" font-size="12">UK, one quarter</text>
+      <text class="tlp-text3" x="300" y="234" text-anchor="middle" font-size="12">real GDP growth, July to September 2026, as published in December 2026</text>
+    </svg>
+    <figcaption>The US quotes growth as if the quarter's pace had lasted a whole year. The UK and the euro area quote the quarter itself. Compare the headlines directly and the US looks seven times faster. Compare like with like and it is less than twice as fast.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">An investor and an economist talk it through. No symbols.</p>
+    <div class="tl-listen-script">
+      <p data-who="Investor">America grew four point three percent last quarter and Britain only nought point six. Why would anyone invest in Britain?</p>
+      <p data-who="Economist">Because those two numbers are in different units. The American one says what would happen if the quarter's pace lasted a year. The British one is just the quarter.</p>
+      <p data-who="Investor">So what is the fair comparison?</p>
+      <p data-who="Economist">About one point nought against nought point six. America was faster. It wasn't seven times faster.</p>
+      <p data-who="Investor">And what is GDP actually adding up?</p>
+      <p data-who="Economist">Everything produced inside the country, measured by who bought it. Households, businesses, government, and foreigners. Then you take out imports, because they were made somewhere else.</p>
+      <p data-who="Investor">So imports make GDP smaller?</p>
+      <p data-who="Economist">No, that's the classic mistake. If you buy a foreign car, it goes in as spending and comes out as an import. Net effect, nothing.</p>
+      <p data-who="Investor">GDP comes out weeks after the quarter ends. Isn't there anything faster?</p>
+      <p data-who="Economist">Surveys of purchasing managers. They ask companies one simple thing: better, the same, or worse than last month? Fifty means as many better as worse.</p>
+      <p data-who="Investor">So fifty-five means growth of five percent?</p>
+      <p data-who="Economist">No. It counts how many firms improved. It doesn't say by how much.</p>
+      <p data-who="Investor">And two bad quarters is a recession?</p>
+      <p data-who="Economist">It's a rule of thumb. In twenty twenty-two America printed two negative quarters, while adding more than two million jobs. The committee that dates American recessions never called one. And later the second minus sign was revised away.</p>
+      <p data-who="Investor">One line?</p>
+      <p data-who="Economist">Check the units, look inside the total, and expect the number to change.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Growth sits underneath most other prices. Faster growth lifts company profits, tends to push
+    <a href="central-bank-policy.html">interest rates</a> up, and draws money towards a currency. Weak growth does the
+    reverse. So traders want to know how fast an economy is growing now.
+  </p>
+  <p>
+    The official answer, GDP, arrives weeks after the quarter has ended and is then rewritten several times. This lesson covers
+    how it is built, the unit trap that catches many beginners, and two faster substitutes: business surveys and nowcasts. As with
+    <a href="inflation-cpi-pce-data-releases.html">inflation</a> and <a href="jobs-report-payrolls.html">jobs</a>, markets
+    react to the gap between the number and the forecast, not to the number itself.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A car's trip meter, its speedometer and the passengers</h3>
+    <p style="margin-bottom:0">
+      GDP is the trip meter: it tells you how far you went, after you stop. The US then turns that into a speed, "at this
+      pace you would cover 400 miles in a day", while the UK just says "you did 100 miles in six hours". Same journey. A business survey
+      asks every passenger "are we going faster than before?" and counts hands. It is quick, but a show of hands is not a speed.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>What GDP adds up</h2>
+  <p>
+    <strong>Gross domestic product</strong> (GDP) is the value of everything newly produced inside a country in a period. The
+    usual way to add it up is by who bought it.
+  </p>
+  <div class="tl-math">\[ GDP = C + I + G + (X - M) \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>C</code><span>consumption: what households spend</span></div>
+    <div class="tl-eq-chip c2"><code>I</code><span>investment: business equipment, buildings, new homes, and changes in stocks of unsold goods</span></div>
+    <div class="tl-eq-chip c3"><code>G</code><span>government spending on goods and services (not benefits, which are transfers)</span></div>
+    <div class="tl-eq-chip c4"><code>X − M</code><span>exports minus imports, called net exports</span></div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative numbers)</div>
+    <h3>A small economy, then one imported car</h3>
+    <p>
+      In billions: households spend 700, businesses invest 180, government spends 200, exports are 110 and imports are 150.
+    </p>
+    <div class="tl-math">\[ GDP = 700 + 180 + 200 + (110 - 150) = 1{,}040 \]</div>
+    <div class="tl-eq-break">
+      <div class="tl-eq-chip c1"><code>700 + 180 + 200</code><span>all spending inside the country, 1,080, including spending on foreign goods</span></div>
+      <div class="tl-eq-chip c2"><code>110 − 150</code><span>add goods sold abroad, remove goods made abroad: −40</span></div>
+    </div>
+    <p style="margin-bottom:0">
+      Now a household buys a foreign-made car for 30,000. Consumption rises by 30,000. Imports rise by 30,000. GDP changes by
+      \(30{,}000 - 30{,}000 = 0\). Nothing was produced here, so nothing is added. If a dealer had bought the car and parked it, the
+      30,000 would sit in investment (stocks) instead, and the sum would still be zero.
+    </p>
+  </div>
+
+  <div class="tl-solid red">
+    <strong>The trap:</strong> "imports are subtracted, so imports reduce GDP." The subtraction only removes something already
+    counted inside C, I or G. It is a correction, not a penalty.
+  </div>
+  <p>
+    Why, then, do headlines say "imports dragged GDP down"? Because statisticians report how much each line contributed, and
+    the import line is negative by construction. In a rush, imports can also be recorded before the matching stocks and spending are
+    fully measured, so the quarter can really look weaker than it was. Quarters like that are a reason to look at
+    <strong>final sales to private domestic purchasers</strong>: consumer spending plus fixed investment by businesses and home builders. It
+    leaves out government, and also trade and stocks, which swing a lot from quarter to quarter.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You count all the cakes on the table to see how many your family baked. Two came from a shop. You take those two away. You are not punishing the shop cakes. You just never baked them.</p>
+  </div>
+
+  <h3>Real and nominal</h3>
+  <p>
+    <strong>Nominal</strong> GDP uses today's prices. It rises if the country makes more, or if prices go up. <strong>Real</strong> GDP
+    strips the price rise out. Suppose a bakery country sells 100 loaves at £2.00, then 102 loaves at £2.10. Nominal output goes from
+    £200 to £214.20, up 7.1%. At last year's price the second year is £204, so real output rose 2.0%. The other
+    5% is price. In the third quarter of 2026 US nominal GDP grew at a 6.3% annual rate and real GDP at 4.3%. The headline is the real one.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>The unit trap: annual rate or plain quarter</h2>
+  <p>
+    The US Bureau of Economic Analysis (BEA) takes the quarter's growth and compounds it four times. It answers "what
+    would a whole year at this pace give?" The UK's Office for National Statistics and the EU's Eurostat
+    headline the quarter's growth as it is.
+  </p>
+
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">From two GDP levels to the US headline</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{q = \frac{GDP_t}{GDP_{t-1}} - 1} \]</div>
+      <p>Growth over one quarter. This is the UK and euro-area headline.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ q = \frac{24{,}663.4}{24{,}408.0} - 1 = \color{#fbbf24}{1.0\%} \]</div>
+      <p>US real GDP, second to third quarter of 2026, in billions of 2017 dollars at annual rates, as published in December 2026.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ a = \color{#fbbf24}{(1 + q)^4} - 1 \]</div>
+      <p>Pretend that pace lasts four quarters, and compound it.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ a = (1.01046)^4 - 1 = \color{#10b981}{4.3\%} \]</div>
+      <p>The US headline. Same quarter, same economy, a number four times as big.</p>
+    </div>
+  </div>
+
+  <div class="tl-formula-parts">
+    <div class="tl-fp blue">
+      <div class="tl-fp-term">q</div>
+      <div class="tl-fp-name">Quarterly rate</div>
+      <div class="tl-fp-desc">What happened in three months. UK and euro-area style</div>
+    </div>
+    <div class="tl-fp amber">
+      <div class="tl-fp-term">^4</div>
+      <div class="tl-fp-name">Four quarters</div>
+      <div class="tl-fp-desc">Compounding the pace over a year. The noise is multiplied too</div>
+    </div>
+    <div class="tl-fp green">
+      <div class="tl-fp-term">a</div>
+      <div class="tl-fp-name">Annualised rate</div>
+      <div class="tl-fp-desc">A pace, not something that happened. US style</div>
+    </div>
+  </div>
+
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Q3 2026</td><td><strong>As headlined</strong></td><td><strong>Plain quarter</strong></td><td><strong>Annualised</strong></td></tr>
+      <tr><td>United States</td><td>4.3%</td><td>1.0%</td><td>4.3%</td></tr>
+      <tr><td>United Kingdom</td><td>0.6%</td><td>0.6%</td><td>2.4%</td></tr>
+      <tr><td>Euro area</td><td>0.4%</td><td>0.4%</td><td>1.6%</td></tr>
+    </table>
+  </div>
+  <p>
+    Figures as published by late December 2026. A quick shortcut works for small numbers: divide a US headline by four, or multiply a
+    UK one by four. There is a third style, <strong>year on year</strong>, which compares with the same quarter a year before.
+    UK GDP in that quarter was 1.8% higher on that measure. Before comparing two growth numbers, ask which of the three each one is.
+  </p>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculations, less help each round</div>
+    <p>Annualise with \((1+q)^4 - 1\). Go back with \((1+a)^{1/4} - 1\). Answers in percent.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>An economy grows 0.5% in a quarter. Annualised: \(1.005^4 - 1 =\) <span class="tl-blank" data-answer="2.02" data-tol="0.03" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · more left to you</h4>
+      <p>The US headline is 2.0%. The plain quarterly rate is \(1.02^{1/4} - 1 =\) <span class="tl-blank" data-answer="0.5" data-tol="0.02" data-unit="%"></span>. The euro area reports 0.3% for the same quarter. Annualised, that is <span class="tl-blank" data-answer="1.21" data-tol="0.03" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>The US prints −1.4% and the UK prints −0.3%. As plain quarters: US <span class="tl-blank" data-answer="-0.35" data-tol="0.02" data-unit="%"></span>. As annual rates: UK <span class="tl-blank" data-answer="-1.19" data-tol="0.03" data-unit="%"></span>. The two falls were almost the same size.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>Three estimates, then more revisions</h2>
+  <p>The BEA publishes each quarter three times, about a month apart, at 08:30 Eastern Time, and then keeps revising.</p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Advance</td><td>About a month after the quarter ends. Some of the last month's data are still assumptions. This is the one that gets the most attention.</td></tr>
+      <tr><td>Second, third</td><td>One and two months later, with fuller data. The average change from the advance figure is 0.5 points by the second and 0.6 points by the third, up or down.</td></tr>
+      <tr><td>Annual updates</td><td>Each September, going back at least five years. The average change from advance to latest is 1.3 points.</td></tr>
+    </table>
+  </div>
+  <p>
+    Those averages are the BEA's own, for 1999 to 2025, in annual-rate points. So an advance print of 1.0% could easily
+    end up anywhere from about zero to a little over 2%. The third quarter of 2026 shows the pattern: 3.4% in October, 4.3% in November, 4.3% in December. The
+    calendar can slip as well. After the 2025 government shutdown the BEA cancelled the advance estimate for the third quarter of 2025 and published two estimates
+    instead of three.
+  </p>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>PMIs: a show of hands</h2>
+  <p>
+    A <strong>PMI</strong>, or purchasing managers' index, is a monthly survey of companies. It asks whether things such as new orders,
+    output and jobs are higher, the same or lower than last month. The best known come from the Institute for Supply Management
+    (<strong>ISM</strong>, US only) and S&amp;P Global (many countries). They are out within days of the month's end, and S&amp;P Global
+    publishes an early "flash" version before the month is over. That speed is their whole appeal.
+  </p>
+  <p>The answers become a <strong>diffusion index</strong>: a number that shows how widely a change has spread.</p>
+  <div class="tl-math">\[ \text{index} = \%\,\text{higher} + \tfrac{1}{2} \times \%\,\text{same} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>% higher</code><span>share of firms reporting an increase</span></div>
+    <div class="tl-eq-chip c2"><code>½ × % same</code><span>firms with no change count as half</span></div>
+    <div class="tl-eq-chip c3"><code>50</code><span>as many firms up as down, whether that is 0 and 0 or 50 and 50</span></div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example · ISM manufacturing, November 2026</div>
+    <h3>From answers to the headline 55.4</h3>
+    <p>On new orders, 26.1% of firms said higher, 57.1% the same and 16.8% lower.</p>
+    <div class="tl-math">\[ 26.1 + \tfrac{1}{2} \times 57.1 = 54.65 \]</div>
+    <div class="tl-eq-break">
+      <div class="tl-eq-chip c1"><code>54.65</code><span>before adjusting for the time of year. ISM published 56.9 after seasonal adjustment</span></div>
+    </div>
+    <p>The headline PMI is the plain average of five such indices: new orders, production, employment, supplier deliveries and inventories.</p>
+    <div class="tl-math">\[ \frac{56.9 + 54.8 + 54.2 + 60.2 + 51.0}{5} = 55.4 \]</div>
+    <div class="tl-eq-break">
+      <div class="tl-eq-chip c1"><code>60.2</code><span>supplier deliveries: a high number means <em>slower</em> deliveries, normally a sign of strong demand, but also what a shortage looks like</span></div>
+    </div>
+    <p style="margin-bottom:0">S&amp;P Global weights its five parts unequally, so the two US surveys can disagree in the same month.</p>
+  </div>
+
+  <h3>What 50 means, and what it does not</h3>
+  <ul>
+    <li><strong>It is about change, not level.</strong> Above 50 means more firms improved than worsened since last month. Activity can still be low.</li>
+    <li><strong>It is about breadth, not size.</strong> A reading of 55 says nothing about "5% growth". Ten firms up a little and ten firms up a lot score the same.</li>
+    <li><strong>A fall from 60 to 55 is still growth,</strong> only less widespread. A rise from 42 to 47 is still shrinking, only less widespread.</li>
+    <li><strong>50 for factories is not 50 for the economy.</strong> ISM says a manufacturing PMI above 47.5, over a period of time, generally goes with an expanding US economy. Manufacturing is a small slice of the whole.</li>
+  </ul>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Build a PMI from 100 firms</div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One hundred dots stand for one hundred firms, coloured green for higher, grey for the same and red for lower. Beside them a scale from 0 to 100 marks the resulting diffusion index, with a line at 50.">
+      <g id="gro-dots"></g>
+      <text x="130" y="280" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">100 firms, compared with last month</text>
+      <line x1="300" y1="150" x2="610" y2="150" style="stroke:var(--border2);stroke-width:2"/>
+      <rect id="gro-bar" x="455" y="138" width="10" height="24" rx="3" style="opacity:.55"/>
+      <line x1="455" y1="112" x2="455" y2="188" style="stroke:var(--text2);stroke-width:1.5;stroke-dasharray:4,3"/>
+      <text x="455" y="206" text-anchor="middle" fill="var(--text2)" font-size="11" font-family="'DM Mono',monospace">50</text>
+      <text x="300" y="206" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">0</text>
+      <text x="610" y="206" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="'DM Mono',monospace">100</text>
+      <circle id="gro-dot" cx="455" cy="150" r="8" fill="var(--blue)"/>
+      <text id="gro-lab" x="455" y="98" text-anchor="middle" fill="var(--blue)" font-size="20" font-weight="700" font-family="'DM Mono',monospace">54.5</text>
+      <text x="376" y="240" text-anchor="middle" fill="var(--red)" font-size="11" font-family="'DM Mono',monospace">more firms down</text>
+      <text x="534" y="240" text-anchor="middle" fill="var(--green)" font-size="11" font-family="'DM Mono',monospace">more firms up</text>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Firms reporting higher</span><span class="tl-live" id="gro-up-val">26</span></div>
+        <input type="range" id="gro-up" min="0" max="100" step="1" value="26">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Firms reporting lower</span><span class="tl-live" id="gro-down-val">17</span></div>
+        <input type="range" id="gro-down" min="0" max="100" step="1" value="17">
+      </div>
+    </div>
+    <div class="tl-readout">Index = <b id="gro-out">26 + ½ × 57 = 54.5</b></div>
+    <div class="tl-readout"><span id="gro-alt">The same 54.5 would come from 9 higher and 0 lower.</span></div>
+    <div class="tl-hint">Try 40 higher and 30 lower. Then try 10 higher and 0 lower: same index, very different month.</div>
+    <div class="tl-chart-caption">
+      The default is close to ISM's new orders answers for November 2026, before seasonal adjustment. The index depends only on
+      the gap between firms up and firms down. It cannot tell a calm month from a divided one, and it does not know how much
+      any firm grew.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var sU = document.getElementById('gro-up');
+    if (!sU) return;
+    var $ = function(id){ return document.getElementById(id); };
+    var sD = $('gro-down'), NS = 'http://www.w3.org/2000/svg', dots = [];
+    for (var i = 0; i < 100; i++){
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', 31 + (i % 10) * 22); c.setAttribute('cy', 44 + Math.floor(i / 10) * 23); c.setAttribute('r', 7.5);
+      $('gro-dots').appendChild(c); dots.push(c);
+    }
+    function f1(v){ return (Math.round(v * 10) / 10).toFixed(1); }
+    function update(e){
+      var u = +sU.value, d = +sD.value;
+      if (u + d > 100){ if (e && e.target === sD){ u = 100 - d; sU.value = u; } else { d = 100 - u; sD.value = d; } }
+      var same = 100 - u - d, idx = u + same / 2, net = u - d;
+      dots.forEach(function(c, i){
+        var up = i < u, dn = i >= 100 - d;
+        c.setAttribute('fill', up ? 'var(--green)' : dn ? 'var(--red)' : 'var(--text3)'); c.setAttribute('opacity', up || dn ? 0.9 : 0.35);
+      });
+      var x = 300 + idx * 3.1, col = idx > 50 ? 'var(--green)' : idx < 50 ? 'var(--red)' : 'var(--blue)';
+      $('gro-bar').setAttribute('x', Math.min(455, x)); $('gro-bar').setAttribute('width', Math.abs(x - 455)); $('gro-bar').setAttribute('fill', col);
+      $('gro-dot').setAttribute('cx', x); $('gro-dot').setAttribute('fill', col);
+      $('gro-lab').setAttribute('x', Math.max(322, Math.min(588, x))); $('gro-lab').setAttribute('fill', col); $('gro-lab').textContent = f1(idx);
+      $('gro-up-val').textContent = u; $('gro-down-val').textContent = d;
+      $('gro-out').textContent = u + ' + ½ × ' + same + ' = ' + f1(idx);
+      var a = net >= 0 ? net : 0, b = net >= 0 ? 0 : -net, calm = u === a && d === b;
+      if (calm){ var k = Math.floor((100 - Math.abs(net)) / 2); a += k; b += k; }
+      $('gro-alt').textContent = a === u && b === d ? 'Every firm agrees, so no other mix gives this number.' : 'The same ' + f1(idx) + ' would come from ' + a + ' higher and ' + b + ' lower.';
+    }
+    sU.addEventListener('input', update); sD.addEventListener('input', update);
+    update();
+  })();
+  </script>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Forty up, thirty down</h3>
+    <div class="tl-predict" data-answer="55" data-tol="0.5">
+      <div class="tl-predict-q"><strong>Predict first.</strong> Out of 100 firms, 40 say higher, 30 say the same and 30 say lower. What is the index? Lock in a guess, then set the sliders above to 40 and 30.</div>
+      <div class="tl-predict-reveal"><p><strong>55.</strong> \(40 + \tfrac{1}{2} \times 30 = 55\). Now set 10 higher and 0 lower: \(10 + \tfrac{1}{2} \times 90 = 55\) again. One month had nearly a third of firms shrinking and the other had none. The headline is identical.</p></div>
+    </div>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>The teacher asks, "hands up if you grew since last month." More hands means more children grew. It does not tell you who is tall, or how many centimetres anyone grew.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>Nowcasts: estimating the quarter before it is published</h2>
+  <p>
+    A <strong>nowcast</strong> is a forecast of the present. Much of what goes into GDP is published monthly (retail sales, trade, building),
+    so a model can fill in the GDP sum as the pieces arrive. The best known is the Atlanta Fed's <strong>GDPNow</strong>,
+    which adds up model estimates of 13 parts of GDP. The Atlanta Fed says plainly that it "is not an official forecast of
+    the Atlanta Fed" but "a running estimate", with no judgement applied.
+  </p>
+  <p>
+    It moves a lot. For the fourth quarter of 2026 it read 3.1% on 1 December, about 1.5% on 17 December and 0.8% on 23 December. Even the last
+    reading before each release has missed the advance figure by 0.76 points on average since 2011. Early in a quarter, much of it is
+    assumption. The advance estimate for that quarter is due on 28 January 2027.
+  </p>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict context" data-evidence="nowcast-gap-gdp" data-evidence-date="2026-09-19">
+    <span class="tl-verdict-tag">Desk data: base rate</span>
+    <span><strong>nowcast-gap-gdp: when GDPNow and the consensus disagreed, the print landed on GDPNow's side about two times in three.</strong>
+    Advance GDP prints 2011 to 2025, 53 calls. With a gap of at least 0.2 points: <strong>29 of 44 right (66%, interval 52-80%)</strong>. At 0.6 or more: 19 of
+    24 (79%). But GDPNow was the worse forecaster of the number itself (average miss 0.76 against 0.61 for the consensus), which failed the test's
+    second condition. It is a base rate, not a pass, and not a reason to lean one way.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>What counts as a recession?</h2>
+  <p>Two definitions are in use, and they can give different answers.</p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Two quarters</td><td>Real GDP falls two quarters running, often called a "technical recession". Simple, quick, and common in the press. It ignores how deep the fall was, and it can be undone by a revision.</td></tr>
+      <tr><td>NBER</td><td>In the US, a committee at the National Bureau of Economic Research, a private research body, dates recessions. Its definition is "a significant decline in economic activity that is spread across the economy and that lasts more than a few months".</td></tr>
+    </table>
+  </div>
+  <p>
+    The NBER looks at monthly data: real income excluding benefits, payrolls, real consumer spending, sales, employment from the household survey, and
+    industrial production. It weighs depth, spread and length, and it gives real gross domestic <em>income</em> equal weight with GDP. It
+    is also slow. It has taken between 4 and 21 months to announce a turning point. The 2001 recession did not contain two falling
+    quarters in a row. The 2020 one lasted two months and counted, because it was so deep. As of December 2026 the latest US peak
+    on its list is February 2020.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>One rule says you are ill if you sneeze two days running. The other is a doctor who checks your temperature, your throat and your appetite, and takes a long time to say. The rule is faster. The doctor looks at more.</p>
+  </div>
+
+  <!-- WB:twominuses:START -->
+  <div class="wb" id="wb-twominuses" data-title="Two minus signs and no recession">
+    <script type="application/json">{"w":600,"h":720,"intro":"The year the US printed two falling quarters, kept hiring, and later found that one of the falls was not there. Press play, or step through.","steps":[{"cap":"A popular rule says two falling quarters in a row make a recession. In the US it is only a rule of thumb.","do":[{"box":"r","x":20,"y":20,"w":260,"h":76,"text":"rule of thumb","tone":"amber","sub":"two falling quarters","size":20}]},{"cap":"The US call belongs to a committee of economists at the National Bureau of Economic Research, the NBER. It looks at income, jobs, spending, sales and production.","do":[{"box":"n","x":320,"y":20,"w":260,"h":76,"text":"the NBER committee","tone":"green","sub":"jobs, income, sales, output","size":20}]},{"cap":"In 2022 the first quarter printed −1.4%. Then the second printed −0.9%. Both are annual rates: the pace for a whole year if the quarter had carried on.","do":[{"chart":"c","x":20,"y":116,"w":280,"h":220,"title":"First prints, 2022, %","xd":[0.4,2.6],"yd":[-2,1],"yt":[[0,"0"],[-1,"−1"]],"xt":[[1,"Q1"],[2,"Q2"]],"zero":true,"pl":40,"pr":8},{"bars":"b","chart":"c","data":[[1,-1.4,"−1.4","red"],[2,-0.9,"−0.9","red"]],"bw":62,"ms":1100}]},{"cap":"Two minus signs. But look at the people. Unemployment went from 4.0% in January to 3.6% in June, and about 2.5 million jobs were added in six months.","do":[{"icon":"cr","name":"crowd","x":390,"y":120,"s":0.8,"tone":"green","label":"still being hired"},{"note":"u","x":445,"y":252,"text":"unemployment 4.0% → 3.6%","size":19,"anchor":"middle","tone":"green"},{"note":"j","x":445,"y":282,"text":"about +2.5 million jobs","size":19,"anchor":"middle","tone":"green"}]},{"cap":"And look inside the first quarter. Households spent more. Trade took 3.2 points off, partly because imports jumped, and imports are subtracted.","do":[{"note":"tr","x":445,"y":318,"text":"Q1: spending up, trade −3.2","size":19,"anchor":"middle","tone":"blue"}]},{"cap":"Then the second quarter was revised. −0.9% became −0.6% in August 2022, then +0.3% in September 2024. In December 2026 it reads +0.6%.","do":[{"chart":"v","x":20,"y":356,"w":560,"h":200,"title":"The second quarter of 2022, as published over time, %","xd":[0.4,4.6],"yd":[-1.5,1.2],"yt":[[0,"0"]],"xt":[[1,"Jul 2022"],[2,"Aug 2022"],[3,"Sep 2024"],[4,"Dec 2026"]],"zero":true,"pl":40,"pr":10},{"bars":"vb","chart":"v","data":[[1,-0.9,"−0.9","red"],[2,-0.6,"−0.6","red"],[3,0.3,"+0.3","green"],[4,0.6,"+0.6","green"]],"bw":66,"ms":1300}]},{"cap":"The NBER never dated a recession in 2022. The first quarter still reads as a fall, −1.0%, so on today's figures there was one minus sign, not two.","do":[{"note":"o","x":300,"y":594,"text":"today: Q1 −1.0%, Q2 +0.6%, no NBER recession","size":20,"anchor":"middle","tone":"purple"}]},{"cap":"The first print is a first draft. Ask what drove it, check it against jobs, and leave room for the revision.","do":[{"box":"en","x":40,"y":626,"w":520,"h":68,"text":"a first draft, not the final answer","tone":"amber","size":22}]}]}</script>
+  </div>
+  <!-- WB:twominuses:END -->
+
+  <div class="tl-section-mark"><span>Section 08</span></div>
+  <h2>It actually happened: the US in 2022</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>Two minus signs and no recession</h3>
+    <p>
+      On 28 April 2022 the BEA's advance estimate said US real GDP fell at a 1.4% annual rate in the first quarter. Forecasts had been for
+      growth of about 1%. Inside the total, consumer spending <em>rose</em> at a 2.7% rate. The damage was in trade, which took off 3.2 points
+      as imports surged, and in smaller additions to stocks. The S&amp;P 500 rose 2.5% that day, driven mostly by strong
+      results from Meta.
+    </p>
+    <p>
+      On 28 July the second quarter came in at −0.9%, against a Reuters poll looking for +0.5%. Two falls in a row: by the
+      rule of thumb, a recession. The S&amp;P 500 rose 1.2% and the 10-year yield slipped, as some traders decided the Fed might now slow down. GDPNow's last readings had been
+      +0.4% for the first quarter, on the wrong side of zero, and −1.2% for the second, close.
+    </p>
+    <p>
+      Meanwhile the jobs market looked nothing like a recession. Unemployment went from 4.0% in January to 3.6% in June, and payrolls
+      rose by about 2.5 million in six months (current figures). The NBER never declared a recession.
+    </p>
+    <p style="margin-bottom:0">
+      Then the numbers moved. The first quarter was −1.4%, went as low as −2.0%, and stands at −1.0% in December 2026. The second was −0.9%, then −0.6%. The September 2024 update
+      turned it into growth of 0.3%, and it now stands at +0.6%. On today's figures there was only one negative quarter, so even the rule of thumb no longer finds a recession.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link"><b>First prints</b>Q1 2022 −1.4%, Q2 2022 −0.9%, both at annual rates</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link shock"><b>The headline</b>"Two negative quarters": a technical recession</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson</b>About −0.4% and −0.2% in plain quarters, driven by trade and stocks, with jobs growing</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>No NBER recession. Q2 now reads +0.6%</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>The history you test on is not the history people saw</h3>
+    <p style="margin-bottom:0">
+      Download US GDP today and the second quarter of 2022 is a rise. Nobody knew that in July 2022. If you test an idea on revised data you are giving yourself
+      information that did not exist. Use the first print for "what did the market react to?" and the latest figure for "what really happened?"
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 09</span></div>
+  <h2>How practitioners actually use this</h2>
+  <p>
+    By the time GDP is published, much of it has been guessed from the monthly pieces, so professionals look inside it: consumer
+    spending, business investment, and how much came from stocks and trade. They follow PMIs for turning points, with an eye on new orders. They use
+    nowcasts to see which data matter this quarter. And they compare countries only after putting the figures in the same units. For what the
+    bond market itself says about growth ahead, see <a href="yield-curve-growth-expectations.html">What the Yield Curve Says About Growth</a>.
+  </p>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>A chart says the US is "growing seven times faster than Britain"</h3>
+    <p style="margin-bottom:0">
+      It uses 4.3% and 0.6% for the third quarter of 2026, and someone in your group chat wants to sell the pound on it. You convert: 1.0% against 0.6%. The US
+      <em>is</em> ahead, so the direction holds, but the size does not. You also ask whether it is news. Both figures had been public
+      for days, and an exchange rate moves on what differs from expectations. The conversion does not give you a trade. It removes a bad reason for one.
+    </p>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where growth numbers get misread</h3>
+    <p><strong>Comparing an annual rate with a quarterly one.</strong> Divide the US figure by four first.</p>
+    <p><strong>Blaming imports.</strong> They were already counted elsewhere in the sum.</p>
+    <p><strong>Reading a PMI as a growth rate.</strong> It is a count of hands.</p>
+    <p><strong>Treating a nowcast as official.</strong> It is a model, and it can move by two points in three weeks.</p>
+    <p style="margin-bottom:0"><strong>Trusting a small minus sign.</strong> The average revision to the advance figure is larger than many of the numbers people argue over.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2025-04-30">
+    <div class="tl-drill-label">Scenario drill · 30 April 2025</div>
+    <h3>"The economy shrank"</h3>
+    <p>It is 08:30 in New York on Wednesday 30 April 2025. The advance estimate says US real GDP fell at a 0.3% annual rate in the first quarter. Forecasts had been for growth of roughly 0.4% to 0.8%. Imports rose at a 41.3% annual rate as companies rushed goods in before new tariffs, and net exports took 4.83 percentage points off the headline. Consumer spending rose at a 1.8% rate. Final sales to private domestic purchasers (consumer spending plus business and housing investment) rose 3.0%. Share futures drop. How do you read it?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Output is falling. One more quarter like this and it is officially a recession.<div class="tl-drill-why">Two quarters is a rule of thumb, not the US definition. And minus 0.3% annualised is less than 0.1% in the quarter, well inside the usual revision.</div></li>
+      <li data-verdict="bad">Imports are subtracted, so buying foreign goods made the country poorer.<div class="tl-drill-why">Imports are taken out because they were already counted in spending or stocks. A surge that size also makes the timing and measurement messy.</div></li>
+      <li data-verdict="good">Look past the headline. Domestic demand grew at 3.0%, the drag came from an import rush that is likely to unwind, and a number this close to zero may be revised. Keep watching jobs and spending.<div class="tl-drill-why">It uses the parts of the report, the size of normal revisions and other data, and it stays open to being wrong.</div></li>
+      <li data-verdict="ok">Ignore GDP because it is old news about a quarter that has ended.<div class="tl-drill-why">It is backward-looking, but the breakdown was useful: it showed firms stocking up, which borrows from later quarters.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The S&amp;P 500 fell more than 1% in early trading and closed 0.15% higher. In the second quarter imports dropped back, and the advance estimate was +3.0%. The first quarter went to −0.5% by its third estimate and, after later annual updates, stands at +0.1% in December 2026. No US recession has been declared for 2025. The minus sign that made the headline has gone.</p><p class="tl-drill-sources">Sources: <a href="https://www.bea.gov/news/2025/gross-domestic-product-1st-quarter-2025-advance-estimate">US Bureau of Economic Analysis, GDP, 1st Quarter 2025 (Advance Estimate), 30 April 2025</a>; <a href="https://fred.stlouisfed.org/series/A191RL1Q225SBEA">current figures from FRED, series A191RL1Q225SBEA</a>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a>; forecasts as reported on the day by PBS (0.8%) and Interactive Brokers (0.4%).</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 10</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>GDP = C + I + G + (X − M).</strong> Imports are removed because they were already counted in C, I or G. An imported car adds zero.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Match the units.</strong> The US headline is an annual rate; the UK and euro area give the plain quarter. In Q3 2026, 4.3% against 0.6% was really 1.0% against 0.6%.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A PMI is the share up plus half the share unchanged.</strong> Above 50, more firms improved than worsened. It measures breadth, not size.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>First prints move.</strong> The average change from the advance estimate to the latest is 1.3 points. Q2 2022 went from −0.9% to +0.6%.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Two negative quarters is a rule of thumb.</strong> In the US the NBER decides, slowly, from many series. It did not call 2022 a recession.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A nowcast is not an official forecast, and not an edge.</strong> GDPNow has missed the advance print by 0.76 points on average.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 11</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. A firm imports a machine for 500,000 and installs it. What happens to GDP that quarter?</summary>
+    <div class="tl-answer">Investment rises by 500,000 and imports rise by 500,000, so GDP is unchanged by the purchase. The machine may raise output later, and that would be counted then.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. The US reports 2.4% and the euro area reports 0.5% for the same quarter. Which grew faster?</summary>
+    <div class="tl-answer">The US, just. \(1.024^{1/4} - 1 = 0.59\%\) in the quarter, against 0.5%. As annual rates it is 2.4% against 2.0%. The headline gap makes it look nearly five times faster.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. In a survey 30% of firms say higher, 50% the same and 20% lower. What is the index, and does it mean the sector grew 5%?</summary>
+    <div class="tl-answer">\(30 + \tfrac{1}{2} \times 50 = 55\). No. It means more firms improved than worsened, by 10 percentage points. It says nothing about how much output changed.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. A PMI falls from 56 to 52. Is activity shrinking?</summary>
+    <div class="tl-answer">No. At 52 more firms are still improving than worsening. The improvement has become less widespread. Shrinking would show as a reading below 50.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. Why was 2022 not dated as a US recession, although GDP was first reported as falling for two quarters?</summary>
+    <div class="tl-answer">The NBER looks for a significant decline spread across the economy, using monthly income, jobs, spending, sales and production. Payrolls rose by about 2.5 million in the first half and unemployment fell to 3.6%. The falls in GDP were small, came mainly from trade and stocks, and the second one was later revised to growth.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>US Bureau of Economic Analysis, <em>GDP (Third Estimate), 3rd Quarter 2026</em>, 23 December 2026. The 4.3% annual rate and the 1.0% quarterly rate.</li>
+    <li>US Bureau of Economic Analysis, <em>Comparisons of Revisions to Real GDP</em>, updated October 2026. The 0.5, 0.6 and 1.3 point averages.</li>
+    <li>Office for National Statistics, <em>GDP quarterly national accounts, UK: July to September 2026</em>, December 2026, and Eurostat, <em>GDP flash estimate</em>, 30 October 2026. The plain quarterly rates.</li>
+    <li>Institute for Supply Management, <em>Manufacturing PMI Report, November 2026</em>. The survey answers used in the worked example.</li>
+    <li>Federal Reserve Bank of Atlanta, <em>GDPNow</em>. The method, the disclaimer and the track record.</li>
+    <li>National Bureau of Economic Research, <em>Business Cycle Dating Procedure: Frequently Asked Questions</em>. Why the committee does not use the two-quarter rule.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="jobs-report-payrolls.html">The Jobs Report: Payrolls, Unemployment &amp; Wages</a> <span>· surveys, noise and revisions</span></li>
+        <li><a href="inflation-cpi-pce-data-releases.html">Inflation: CPI, PCE &amp; Reading a Data Release</a> <span>· annualising, and why surprises move prices</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="fed-funds-futures-rate-expectations.html">What Is Priced In: Reading Rate Expectations</a> <span>· the next lesson in this series</span></li>
+        <li><a href="yield-curve-growth-expectations.html">What the Yield Curve Says About Growth</a> <span>· the bond market's view of what comes next</span></li>
+        <li><a href="balance-of-payments-terms-of-trade.html">Balance of Payments &amp; Terms of Trade</a> <span>· exports, imports and the currency</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> growth figures are quoted in different units, built from pieces that mislead, and later rewritten. Knowing that stops a headline from misleading you.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="jobs-report-payrolls.html">← The Jobs Report</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="fed-funds-futures-rate-expectations.html">What Is Priced In →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

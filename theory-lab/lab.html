@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Analyst's Lab — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>
+  /* Local: the exercise cards, code blocks and answer form. */
+  .lab-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .lab-top .tl-box-label{margin:0}
+  .lab-code{font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.55;overflow-x:auto;padding:12px;border:1px solid var(--border2);border-radius:8px;margin:8px 0}
+  .lab-ex details{margin:8px 0}
+  .lab-ex summary{cursor:pointer;font-weight:600;font-size:13.5px}
+  .lab-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:14px 0 6px}
+  .lab-field label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px}
+  .lab-out ul{list-style:none;padding:0;margin:8px 0}
+  .lab-out .ok{color:var(--green)}
+  .lab-out .no{color:var(--amber)}
+  .lab-learn,.lab-files{font-size:13px}
+</style>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="index.html">Theory Lab</a> · <a href="tree.html">Skill tree</a> · The Analyst's Lab</div>
+  <div class="tl-kicker">Hands-on · 🧪 Hands-On Analyst route</div>
+  <h1 class="tl-title">The Analyst's Lab</h1>
+  <p class="tl-dek">Ten exercises on real market data. You do the work, in Python or a spreadsheet, and this page checks your number. If you make one of the common mistakes, it tells you which one.</p>
+  <div class="tl-meta"><span class="tl-status course">HANDS-ON</span><span>Three levels</span><span>Your answers stay in this browser</span></div>
+  <div class="tl-callout"><strong>How it works.</strong> Download the file, work out the answer on your own computer, and type it in. Two decimal places are enough. The exercises build on each other, so start at the first one if you are new. Never used Python? Read <a href="lessons/python-first-analysis.html">Your First Market Analysis in Python</a>, or do every exercise in a spreadsheet.</div>
+  <div class="tl-btnrow" role="group" aria-label="Difficulty">
+    <button type="button" class="tl-btn active" data-lab-level="all" aria-pressed="true">All ten</button>
+    <button type="button" class="tl-btn" data-lab-level="1" aria-pressed="false">Beginner</button>
+    <button type="button" class="tl-btn" data-lab-level="2" aria-pressed="false">Intermediate</button>
+    <button type="button" class="tl-btn" data-lab-level="3" aria-pressed="false">Advanced</button>
+  </div>
+  <p id="lab-progress" class="tl-readout" role="status"></p>
+  <div id="lab-list"></div>
+  <div class="tl-callout"><strong>About the data.</strong> Exchange rates are the Federal Reserve's noon buying rates (H.10) and the 10-year yield is from its H.15 release. Yen positions are from the Commodity Futures Trading Commission's weekly reports: large speculators, futures only. All run from January 2005 to December 2025 and are frozen, so the answers do not move. The trading rule is there to teach testing. It is not a recommendation.</div>
+  <div class="tl-btnrow"><button type="button" class="tl-btn" id="lab-reset">Clear my answers</button></div>
+  <div class="tl-footer-nav"><a href="tree.html#handson">← Hands-On Analyst route</a><a href="practice.html">Practice Lab →</a></div>
+</div>
+<script src="assets/lab-key.js"></script>
+<script src="assets/lab.js"></script>
+<script src="assets/vark.js?v=2" defer></script>
+</body>
+</html>

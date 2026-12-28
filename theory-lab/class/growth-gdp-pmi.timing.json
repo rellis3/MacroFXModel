@@ -1,0 +1,946 @@
+{
+ "slug": "growth-gdp-pmi",
+ "hash": "e33af2c7",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 496.427,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.317,
+     "In the third quarter of 2026 the US said its economy grew 4.3 percent."
+    ],
+    [
+     8.597,
+     11.179,
+     "The UK said 0.6 percent."
+    ]
+   ],
+   "end": 11.179
+  },
+  {
+   "start": 11.929,
+   "sents": [
+    [
+     11.929,
+     14.19,
+     "That looks like seven times faster."
+    ],
+    [
+     14.47,
+     15.707,
+     "It is not."
+    ],
+    [
+     15.987,
+     19.017,
+     "The two countries report growth in different units."
+    ]
+   ],
+   "end": 19.017
+  },
+  {
+   "start": 19.767,
+   "sents": [
+    [
+     19.767,
+     24.161,
+     "Put them in the same units and it is 1.0 against 0.6."
+    ],
+    [
+     24.441,
+     26.596,
+     "Faster, but not seven times."
+    ]
+   ],
+   "end": 26.596
+  },
+  {
+   "start": 27.346,
+   "sents": [
+    [
+     27.346,
+     34.237,
+     "This class covers what growth numbers add up, how to compare them, what the monthly surveys say, and what counts as a recession."
+    ]
+   ],
+   "end": 34.237
+  },
+  {
+   "start": 35.537,
+   "sents": [
+    [
+     35.537,
+     38.374,
+     "GDP is gross domestic product."
+    ],
+    [
+     38.654,
+     42.921,
+     "It is the value of everything newly made inside a country in a period."
+    ]
+   ],
+   "end": 42.921
+  },
+  {
+   "start": 43.671,
+   "sents": [
+    [
+     43.671,
+     45.783,
+     "You can count it by who bought it."
+    ],
+    [
+     46.063,
+     48.559,
+     "Households, companies, and the government."
+    ],
+    [
+     48.839,
+     53.895,
+     "In our made-up example that is 700, 180 and 200 billion."
+    ]
+   ],
+   "end": 53.895
+  },
+  {
+   "start": 54.645,
+   "sents": [
+    [
+     54.645,
+     56.01,
+     "Then foreigners."
+    ],
+    [
+     56.29,
+     60.45,
+     "Add exports, which are made here and sold abroad, and take away imports."
+    ],
+    [
+     60.73,
+     64.933,
+     "110 minus 150 is minus 40."
+    ]
+   ],
+   "end": 64.933
+  },
+  {
+   "start": 65.683,
+   "sents": [
+    [
+     65.683,
+     68.755,
+     "Add it all and you get 1,040 billion."
+    ]
+   ],
+   "end": 68.755
+  },
+  {
+   "start": 69.505,
+   "sents": [
+    [
+     69.505,
+     71.339,
+     "Why take imports away?"
+    ],
+    [
+     71.619,
+     74.457,
+     "Think of a foreign car bought for 30,000."
+    ],
+    [
+     74.737,
+     76.87,
+     "What does it do to GDP?"
+    ]
+   ],
+   "end": 76.87,
+   "ask": {
+    "q": "A household buys a foreign-made car for 30,000. What happens to this country's GDP?",
+    "at": 76.87,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 85.62,
+   "sents": [
+    [
+     85.62,
+     86.58,
+     "Nothing."
+    ],
+    [
+     86.86,
+     93.132,
+     "Household spending goes up by 30,000 and imports go up by 30,000, so the two cancel."
+    ],
+    [
+     93.412,
+     96.015,
+     "Imports are a correction, not a penalty."
+    ]
+   ],
+   "end": 96.015
+  },
+  {
+   "start": 96.765,
+   "sents": [
+    [
+     96.765,
+     100.562,
+     "The headline growth rate is the growth of real GDP."
+    ],
+    [
+     100.842,
+     103.573,
+     "Real means with price rises taken out."
+    ]
+   ],
+   "end": 103.573
+  },
+  {
+   "start": 104.873,
+   "sents": [
+    [
+     104.873,
+     107.71,
+     "Think of a tiny country that is one bakery."
+    ],
+    [
+     107.99,
+     111.041,
+     "Last year it sold 100 loaves at £2."
+    ],
+    [
+     111.321,
+     113.603,
+     "That is £200 of output."
+    ]
+   ],
+   "end": 113.603
+  },
+  {
+   "start": 114.353,
+   "sents": [
+    [
+     114.353,
+     117.852,
+     "This year it sells 102 loaves at £2.10."
+    ],
+    [
+     118.132,
+     121.332,
+     "That comes to £214.20."
+    ]
+   ],
+   "end": 121.332
+  },
+  {
+   "start": 122.082,
+   "sents": [
+    [
+     122.082,
+     125.325,
+     "In money terms output rose 7.1 percent."
+    ],
+    [
+     125.605,
+     127.461,
+     "That is nominal growth."
+    ],
+    [
+     127.741,
+     129.789,
+     "But how much more bread is there?"
+    ]
+   ],
+   "end": 129.789,
+   "ask": {
+    "q": "The bakery went from 100 loaves to 102. How much did real output grow?",
+    "at": 129.789,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 138.539,
+   "sents": [
+    [
+     138.539,
+     140.288,
+     "Just 2 percent more."
+    ],
+    [
+     140.568,
+     142.339,
+     "That is real growth."
+    ],
+    [
+     142.619,
+     144.219,
+     "The rest is price."
+    ]
+   ],
+   "end": 144.219
+  },
+  {
+   "start": 144.969,
+   "sents": [
+    [
+     144.969,
+     147.55,
+     "The United States shows the same gap."
+    ],
+    [
+     147.83,
+     156.043,
+     "In the third quarter of 2026 nominal growth was 6.3 percent and real growth was 4.3, both as annual rates."
+    ]
+   ],
+   "end": 156.043
+  },
+  {
+   "start": 157.343,
+   "sents": [
+    [
+     157.343,
+     158.815,
+     "Back to the units."
+    ],
+    [
+     159.095,
+     165.239,
+     "In the third quarter of 2026 the US economy grew about 1 percent on the quarter before."
+    ]
+   ],
+   "end": 165.239
+  },
+  {
+   "start": 165.989,
+   "sents": [
+    [
+     165.989,
+     169.403,
+     "The US then asks what a whole year at that pace would give."
+    ],
+    [
+     169.683,
+     171.773,
+     "That is called an annual rate."
+    ],
+    [
+     172.053,
+     176.448,
+     "Growth builds on growth, four times over, and you get 4.3 percent."
+    ]
+   ],
+   "end": 176.448
+  },
+  {
+   "start": 177.198,
+   "sents": [
+    [
+     177.198,
+     180.377,
+     "The UK and the euro area just quote the quarter."
+    ],
+    [
+     180.657,
+     181.915,
+     "So try it."
+    ],
+    [
+     182.195,
+     184.99,
+     "UK growth was 0.6 percent."
+    ],
+    [
+     185.27,
+     187.851,
+     "What would the US headline style make of it?"
+    ]
+   ],
+   "end": 187.851,
+   "ask": {
+    "q": "UK GDP grew 0.6% in one quarter. Roughly what is that as an annual rate?",
+    "at": 187.851,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 196.601,
+   "sents": [
+    [
+     196.601,
+     198.564,
+     "About 2.4 percent."
+    ],
+    [
+     198.844,
+     204.625,
+     "A quick rule for small numbers is to multiply by four, or divide a US headline by four."
+    ]
+   ],
+   "end": 204.625
+  },
+  {
+   "start": 205.375,
+   "sents": [
+    [
+     205.375,
+     210.367,
+     "There is a third style, year on year, which compares with the same quarter a year earlier."
+    ],
+    [
+     210.647,
+     212.525,
+     "Ask which one you are looking at."
+    ]
+   ],
+   "end": 212.525
+  },
+  {
+   "start": 213.825,
+   "sents": [
+    [
+     213.825,
+     217.878,
+     "The US publishes each quarter three times, about a month apart."
+    ],
+    [
+     218.158,
+     220.633,
+     "The first is called the advance estimate."
+    ]
+   ],
+   "end": 220.633
+  },
+  {
+   "start": 221.383,
+   "sents": [
+    [
+     221.383,
+     227.761,
+     "For the third quarter of 2026 they went 3.4, then 4.3, then 4.3 percent."
+    ]
+   ],
+   "end": 227.761
+  },
+  {
+   "start": 228.511,
+   "sents": [
+    [
+     228.511,
+     231.071,
+     "Then it goes on being revised for years."
+    ],
+    [
+     231.351,
+     236.855,
+     "On average the latest figure sits 1.3 points away from the advance one, up or down."
+    ]
+   ],
+   "end": 236.855
+  },
+  {
+   "start": 237.605,
+   "sents": [
+    [
+     237.605,
+     242.597,
+     "So a first print of plus half a percent, or minus half a percent, is not firm ground."
+    ],
+    [
+     242.877,
+     245.288,
+     "Keep that in mind for the story later."
+    ]
+   ],
+   "end": 245.288
+  },
+  {
+   "start": 246.588,
+   "sents": [
+    [
+     246.588,
+     248.359,
+     "GDP is slow."
+    ],
+    [
+     248.639,
+     253.375,
+     "So people watch a quicker survey, the purchasing managers' index, or PMI."
+    ]
+   ],
+   "end": 253.375
+  },
+  {
+   "start": 254.125,
+   "sents": [
+    [
+     254.125,
+     256.898,
+     "It asks companies one simple kind of question."
+    ],
+    [
+     257.178,
+     260.485,
+     "Compared with last month, is it higher, the same, or lower?"
+    ]
+   ],
+   "end": 260.485
+  },
+  {
+   "start": 261.235,
+   "sents": [
+    [
+     261.235,
+     265.48,
+     "The index is the share saying higher, plus half the share saying the same."
+    ]
+   ],
+   "end": 265.48
+  },
+  {
+   "start": 266.23,
+   "sents": [
+    [
+     266.23,
+     270.561,
+     "Say 40 firms in 100 are up, 30 are the same and 30 are down."
+    ],
+    [
+     270.841,
+     272.483,
+     "What is the index?"
+    ]
+   ],
+   "end": 272.483,
+   "ask": {
+    "q": "40% higher, 30% the same, 30% lower. What is the index?",
+    "at": 272.483,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 281.233,
+   "sents": [
+    [
+     281.233,
+     284.071,
+     "40 plus half of 30 is 55."
+    ],
+    [
+     284.351,
+     287.849,
+     "But 10 up and 90 the same also gives 55."
+    ],
+    [
+     288.129,
+     290.22,
+     "Same number, very different months."
+    ]
+   ],
+   "end": 290.22
+  },
+  {
+   "start": 290.97,
+   "sents": [
+    [
+     290.97,
+     294.597,
+     "So above 50 means more firms improving than getting worse."
+    ],
+    [
+     294.877,
+     297.266,
+     "It does not mean 5 percent growth."
+    ],
+    [
+     297.546,
+     300.383,
+     "It counts hands, not how much each firm grew."
+    ]
+   ],
+   "end": 300.383
+  },
+  {
+   "start": 301.683,
+   "sents": [
+    [
+     301.683,
+     303.454,
+     "Here is a real one."
+    ],
+    [
+     303.734,
+     311.499,
+     "In November 2026 the American survey of factories, run by the Institute for Supply Management, asked about new orders."
+    ]
+   ],
+   "end": 311.499
+  },
+  {
+   "start": 312.249,
+   "sents": [
+    [
+     312.249,
+     317.284,
+     "26.1 percent said higher, and 57.1 percent said the same."
+    ],
+    [
+     317.564,
+     322.855,
+     "Half of 57.1, plus 26.1, is 54.65."
+    ]
+   ],
+   "end": 322.855
+  },
+  {
+   "start": 323.605,
+   "sents": [
+    [
+     323.605,
+     329.151,
+     "The published figure was 56.9, because the survey also adjusts for the time of year."
+    ]
+   ],
+   "end": 329.151
+  },
+  {
+   "start": 329.901,
+   "sents": [
+    [
+     329.901,
+     336.984,
+     "The headline PMI is the average of five such numbers: new orders, output, jobs, supplier deliveries and stocks."
+    ],
+    [
+     337.264,
+     339.824,
+     "That month it was 55.4."
+    ]
+   ],
+   "end": 339.824
+  },
+  {
+   "start": 340.574,
+   "sents": [
+    [
+     340.574,
+     341.811,
+     "Now a trap."
+    ],
+    [
+     342.091,
+     346.465,
+     "If a PMI slides from 60 to 55, are factories shrinking?"
+    ],
+    [
+     346.745,
+     347.598,
+     "No."
+    ],
+    [
+     347.878,
+     352.401,
+     "More firms are still improving than getting worse, only by a smaller margin."
+    ]
+   ],
+   "end": 352.401
+  },
+  {
+   "start": 353.701,
+   "sents": [
+    [
+     353.701,
+     357.925,
+     "The first GDP estimate comes about a month after the quarter ends."
+    ],
+    [
+     358.205,
+     360.509,
+     "A nowcast tries to fill the gap."
+    ]
+   ],
+   "end": 360.509
+  },
+  {
+   "start": 361.259,
+   "sents": [
+    [
+     361.259,
+     365.973,
+     "GDPNow, from the Federal Reserve Bank of Atlanta, is a well known one."
+    ],
+    [
+     366.253,
+     369.624,
+     "As new monthly reports come out, it updates its sum."
+    ]
+   ],
+   "end": 369.624
+  },
+  {
+   "start": 370.374,
+   "sents": [
+    [
+     370.374,
+     375.985,
+     "For the fourth quarter of 2026 it said 3.1 percent on 1 December."
+    ],
+    [
+     376.265,
+     379.379,
+     "By 23 December it said 0.8."
+    ]
+   ],
+   "end": 379.379
+  },
+  {
+   "start": 380.129,
+   "sents": [
+    [
+     380.129,
+     381.431,
+     "Nothing broke."
+    ],
+    [
+     381.711,
+     383.332,
+     "That is how it works."
+    ],
+    [
+     383.612,
+     386.129,
+     "New data goes in and the answer moves."
+    ]
+   ],
+   "end": 386.129
+  },
+  {
+   "start": 386.879,
+   "sents": [
+    [
+     386.879,
+     392.298,
+     "Even its last reading before the release has missed by 0.76 points on average."
+    ],
+    [
+     392.578,
+     394.925,
+     "It is a running sum, not a promise."
+    ]
+   ],
+   "end": 394.925
+  },
+  {
+   "start": 396.225,
+   "sents": [
+    [
+     396.225,
+     399.425,
+     "You may have heard that two falling quarters make a recession."
+    ],
+    [
+     399.705,
+     401.433,
+     "It is a rule of thumb."
+    ],
+    [
+     401.713,
+     407.451,
+     "In the US a committee of economists at the National Bureau of Economic Research decides."
+    ]
+   ],
+   "end": 407.451
+  },
+  {
+   "start": 408.201,
+   "sents": [
+    [
+     408.201,
+     410.804,
+     "In 2022 the two disagreed."
+    ],
+    [
+     411.084,
+     414.305,
+     "The first quarter printed minus 1.4 percent."
+    ],
+    [
+     414.585,
+     417.316,
+     "The second printed minus 0.9."
+    ]
+   ],
+   "end": 417.316
+  },
+  {
+   "start": 418.066,
+   "sents": [
+    [
+     418.066,
+     424.039,
+     "Yet unemployment fell, from 4.0 percent in January to 3.6 percent in June."
+    ],
+    [
+     424.319,
+     428.117,
+     "Employers added about 2.5 million jobs in six months."
+    ]
+   ],
+   "end": 428.117
+  },
+  {
+   "start": 428.867,
+   "sents": [
+    [
+     428.867,
+     431.533,
+     "And in the first quarter households spent more."
+    ],
+    [
+     431.813,
+     434.672,
+     "Trade alone took 3.2 points off growth."
+    ]
+   ],
+   "end": 434.672
+  },
+  {
+   "start": 435.422,
+   "sents": [
+    [
+     435.422,
+     437.747,
+     "The committee never called a recession."
+    ],
+    [
+     438.027,
+     440.651,
+     "And the second quarter has since been revised."
+    ],
+    [
+     440.931,
+     443.683,
+     "It now reads plus 0.6 percent."
+    ]
+   ],
+   "end": 443.683
+  },
+  {
+   "start": 444.433,
+   "sents": [
+    [
+     444.433,
+     447.591,
+     "One of the two minus signs was not there in the end."
+    ],
+    [
+     447.871,
+     451.711,
+     "A headline that rested on both of them was resting on a first draft."
+    ]
+   ],
+   "end": 451.711
+  },
+  {
+   "start": 453.011,
+   "sents": [
+    [
+     453.011,
+     454.568,
+     "Let's pull it together."
+    ],
+    [
+     454.848,
+     457.621,
+     "GDP adds up what is newly made."
+    ],
+    [
+     457.901,
+     461.165,
+     "Imports come out only because they were already counted."
+    ]
+   ],
+   "end": 461.165
+  },
+  {
+   "start": 461.915,
+   "sents": [
+    [
+     461.915,
+     464.198,
+     "The US quotes an annual rate."
+    ],
+    [
+     464.478,
+     467.635,
+     "The UK and the euro area quote the plain quarter."
+    ],
+    [
+     467.915,
+     469.921,
+     "Convert before you compare."
+    ]
+   ],
+   "end": 469.921
+  },
+  {
+   "start": 470.671,
+   "sents": [
+    [
+     470.671,
+     475.108,
+     "First prints get revised, so a small plus or minus is not firm ground."
+    ]
+   ],
+   "end": 475.108
+  },
+  {
+   "start": 475.858,
+   "sents": [
+    [
+     475.858,
+     478.247,
+     "A PMI is a show of hands."
+    ],
+    [
+     478.527,
+     481.77,
+     "Above 50, more firms are improving than getting worse."
+    ],
+    [
+     482.05,
+     484.098,
+     "It does not say by how much."
+    ]
+   ],
+   "end": 484.098
+  },
+  {
+   "start": 484.848,
+   "sents": [
+    [
+     484.848,
+     488.453,
+     "And two negative quarters is a rule of thumb, not a ruling."
+    ],
+    [
+     488.733,
+     491.4,
+     "None of this says what a market will do next."
+    ],
+    [
+     491.68,
+     494.027,
+     "It helps you read the number for what it is."
+    ]
+   ],
+   "end": 494.027
+  }
+ ]
+}

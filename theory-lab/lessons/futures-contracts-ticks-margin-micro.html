@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Futures: Contracts, Ticks &amp; Daily Margin — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Futures: Contracts, Ticks &amp; Daily Margin — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">14</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the worked examples line by line, a fill-in practice set and a 5-question self-test?<a href="futures-contracts-ticks-margin.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 1 · Futures &amp; Commodities</div>
+      <h1 class="sl-h1">Futures: Contracts, Ticks &amp; Daily Margin: <em>Settled Every Evening</em></h1>
+      <p class="sl-lede">What a futures contract is, what one tick is worth, and why cash leaves or enters your account every night.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A buyer on the left and a seller on the right, with the clearing house between them. The price falls 100 points in a day, so 200 dollars moves from the buyer to the clearing house and on to the seller that evening. Below, a long bar shows the 50,000 dollar contract and a short bar shows the 4,400 dollar deposit each side puts up.">
+      <rect class="tlp-box blue" x="20" y="40" width="130" height="62" rx="8"/>
+      <text class="tlp-blue" x="85" y="68" text-anchor="middle" font-size="15" font-weight="700">buyer</text>
+      <text class="tlp-text2" x="85" y="88" text-anchor="middle" font-size="12">long 1 MNQ</text>
+      <rect class="tlp-box amber" x="225" y="40" width="150" height="62" rx="8"/>
+      <text class="tlp-amber" x="300" y="68" text-anchor="middle" font-size="15" font-weight="700">clearing house</text>
+      <text class="tlp-text2" x="300" y="88" text-anchor="middle" font-size="12">stands in the middle</text>
+      <rect class="tlp-box green" x="450" y="40" width="130" height="62" rx="8"/>
+      <text class="tlp-green" x="515" y="68" text-anchor="middle" font-size="15" font-weight="700">seller</text>
+      <text class="tlp-text2" x="515" y="88" text-anchor="middle" font-size="12">short 1 MNQ</text>
+      <line class="tlp-line red thick" x1="154" y1="71" x2="212" y2="71"/><path class="tlp-red" d="M211,65 L221,71 L211,77 Z"/>
+      <line class="tlp-line green thick" x1="379" y1="71" x2="437" y2="71"/><path class="tlp-green" d="M436,65 L446,71 L436,77 Z"/>
+      <text class="tlp-red" x="187" y="60" text-anchor="middle" font-size="13" font-weight="700">$200</text>
+      <text class="tlp-green" x="412" y="60" text-anchor="middle" font-size="13" font-weight="700">$200</text>
+      <text class="tlp-text3" x="300" y="22" text-anchor="middle" font-size="12">Index down 100 points today: the cash moves tonight, not at the end</text>
+      <rect class="tlp-box blue" x="20" y="146" width="560" height="28" rx="5"/>
+      <text class="tlp-blue" x="300" y="165" text-anchor="middle" font-size="14" font-weight="700">the contract: $2 × 25,000 = $50,000</text>
+      <rect class="tlp-box amber" x="20" y="186" width="49" height="28" rx="4"/>
+      <text class="tlp-amber" x="80" y="205" font-size="14" font-weight="700">the deposit each side puts up: $4,400 (illustrative)</text>
+      <text class="tlp-text3" x="20" y="244" font-size="12">Both bars are drawn to the same scale. MNQ is the Micro Nasdaq-100 future.</text>
+    </svg>
+    <figcaption>A future is a standard contract, a small deposit on both sides, and gains and losses paid in cash every day.</figcaption>
+  </figure>
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">A farmer, a baker and a price for the autumn</h2>
+      <p class="sl-sub">A future fixes a price today for a deal on a later date. She has 5,000 bushels to sell; he has 5,000 to buy; they agree $6.00.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard red"><span class="sl-ctag red">Wheat falls to $5.00</span><p>She sells her wheat for $25,000. The future pays her $5,000. Total: <strong>$30,000</strong>.</p></div>
+        <div class="sl-ccard green"><span class="sl-ctag green">Wheat rises to $7.00</span><p>She sells her wheat for $35,000. She pays $5,000 on the future. Total: <strong>$30,000</strong>.</p></div>
+      </div>
+      <p class="sl-p">Removing a risk you already have is <strong>hedging</strong>. Taking one side to profit from the price is <strong>speculating</strong>. The market needs both. Prices here are made up.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">Who is on the other side?</h2>
+      <p class="sl-sub">On an exchange, the clearing house is the buyer to every seller and the seller to every buyer.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard green"><span class="sl-ctag green">A future</span><ul><li>Other side: the clearing house</li><li>One public order book</li><li>Whole contracts, fixed size</li><li>A last trading day</li><li>Holding cost is inside the price</li></ul></div>
+        <div class="sl-ccard neutral"><span class="sl-ctag blue">A CFD or retail spot</span><ul><li>Other side: your broker</li><li>The broker's quote</li><li>Almost any size</li><li>Often no expiry</li><li>Usually a financing charge each night</li></ul></div>
+      </div>
+      <div class="sl-note">Neither is better for everyone. A CFD can be tiny. A future does not depend on one firm's quote.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">What is one tick worth?</h2>
+      <p class="sl-sub">Tick value = smallest price step × contract size. Sizes from CME, checked in December 2026.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-tabs">
+          <button class="sl-tab active" data-panel="fmp-nq">NQ</button><button class="sl-tab" data-panel="fmp-mnq">MNQ</button><button class="sl-tab" data-panel="fmp-gc">GC</button><button class="sl-tab" data-panel="fmp-mgc">MGC</button><button class="sl-tab" data-panel="fmp-6e">6E</button>
+        </div>
+        <div class="sl-panel active" id="fmp-nq"><p class="sl-p"><strong>E-mini Nasdaq-100.</strong> $20 × the index. Tick 0.25 × $20 = <strong>$5.00</strong>. At 25,000 one contract is $500,000.</p></div>
+        <div class="sl-panel" id="fmp-mnq"><p class="sl-p"><strong>Micro Nasdaq-100.</strong> $2 × the index. Tick 0.25 × $2 = <strong>$0.50</strong>. At 25,000 one contract is $50,000.</p></div>
+        <div class="sl-panel" id="fmp-gc"><p class="sl-p"><strong>Gold.</strong> 100 ounces. Tick $0.10 × 100 = <strong>$10.00</strong>. At $4,000 one contract is $400,000.</p></div>
+        <div class="sl-panel" id="fmp-mgc"><p class="sl-p"><strong>Micro gold.</strong> 10 ounces. Tick $0.10 × 10 = <strong>$1.00</strong>. At $4,000 one contract is $40,000.</p></div>
+        <div class="sl-panel" id="fmp-6e"><p class="sl-p"><strong>Euro FX.</strong> €125,000. Tick 0.00005 × 125,000 = <strong>$6.25</strong>. At 1.2000 one contract is $150,000.</p></div>
+      </div>
+      <div class="sl-note">Prices are round illustrative numbers. NQ and MNQ settle in cash; gold and the euro are deliverable.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Two margin levels, and cash every evening</h2>
+      <p class="sl-sub">Margin is a deposit, not a loan and not a fee. It changes with the market, so look it up on the day.</p>
+      <div class="sl-quote">cash tonight = (today's settlement − yesterday's) × size × contracts</div>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🔑</div><div><h4>Initial margin</h4><p>What you need to open the position.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🚧</div><div><h4>Maintenance margin</h4><p>The floor. Settle below it and you must pay back up to the initial level.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">💵</div><div><h4>Variation margin</h4><p>The daily payment of gains and losses, in cash.</p></div></div>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Illustrative: $5,000, one MNQ at 25,000, margins $4,400 and $4,000</div>
+        <div class="sl-calc-steps">
+          <div>Day 1, 25,100: +$200 → <b>$5,200</b></div>
+          <div>Day 2, 24,700: −$800 → <b>$4,400</b></div>
+          <div>Day 3, 24,450: −$500 → <b>$3,900</b>, below the floor. Pay in $500.</div>
+          <div>Day 4, 24,800: +$700 → <b>$5,100</b>, if you paid</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">A winning trade that can still throw you out</h2>
+      <p class="sl-sub">One MNQ bought at 25,000 ends day 10 at 25,300. Find the smallest account that never gets a call.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of a futures account at the end of each of ten days while the index falls 750 points and then recovers to finish 300 points higher. Red bars are days the account settled below the maintenance margin line, and the amber piece on top is the money that had to be paid in.">
+      <line x1="70" y1="20" x2="70" y2="245" style="stroke:var(--border)"/>
+      <line x1="70" y1="245" x2="610" y2="245" style="stroke:var(--text3)"/>
+      <g id="fmm-bars"></g>
+      <line id="fmm-ini" x1="70" x2="610" y1="124" y2="124" style="stroke:var(--amber);stroke-width:1.6;stroke-dasharray:6,4"/>
+      <line id="fmm-mnt" x1="70" x2="610" y1="135" y2="135" style="stroke:var(--red);stroke-width:1.6;stroke-dasharray:6,4"/>
+      <g font-size="10" font-family="'DM Mono',monospace" style="fill:var(--text3)">
+        <text x="64" y="249" text-anchor="end">0</text><text id="fmm-ytop" x="64" y="29" text-anchor="end">$8,000</text>
+        <text x="94.5" y="260" text-anchor="middle">open</text><text x="143.5" y="260" text-anchor="middle">1</text><text x="192.5" y="260" text-anchor="middle">2</text><text x="241.5" y="260" text-anchor="middle">3</text><text x="290.5" y="260" text-anchor="middle">4</text><text x="339.5" y="260" text-anchor="middle">5</text><text x="388.5" y="260" text-anchor="middle">6</text><text x="437.5" y="260" text-anchor="middle">7</text><text x="486.5" y="260" text-anchor="middle">8</text><text x="535.5" y="260" text-anchor="middle">9</text><text x="584.5" y="260" text-anchor="middle">10</text>
+        <text x="94.5" y="275" text-anchor="middle">25,000</text><text x="143.5" y="275" text-anchor="middle">25,100</text><text x="192.5" y="275" text-anchor="middle">24,700</text><text x="241.5" y="275" text-anchor="middle">24,450</text><text x="290.5" y="275" text-anchor="middle">24,800</text><text x="339.5" y="275" text-anchor="middle">24,600</text><text x="388.5" y="275" text-anchor="middle">24,250</text><text x="437.5" y="275" text-anchor="middle">24,500</text><text x="486.5" y="275" text-anchor="middle">24,900</text><text x="535.5" y="275" text-anchor="middle">25,150</text><text x="584.5" y="275" text-anchor="middle">25,300</text>
+        <text x="340" y="294" text-anchor="middle">day, and the settlement price that evening</text>
+      </g>
+    </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Money in the account at the start</span><span class="sl-live" id="fmm-acct-val">$5,000</span></div>
+        <input type="range" class="sl-slider" id="fmm-acct" min="4000" max="14000" step="100" value="5000">
+        <div class="sl-sliderhead"><span>Contracts</span><span class="sl-live" id="fmm-con-val">1</span></div>
+        <input type="range" class="sl-slider" id="fmm-con" min="1" max="2" step="1" value="1">
+        <div class="sl-calc-steps"><div>Leverage <b id="fmm-lev">10.0:1</b> · margin calls <b id="fmm-calls">1</b> · money added <b id="fmm-added">$500</b> · day 10 <b id="fmm-end">$6,100</b></div></div>
+        <div class="sl-verdict" id="fmm-status">Margin call on day 3. The trade ends $600 up, but only if you could pay in $500 on the way.</div>
+        <div class="sl-note">Illustrative. Red dashes: maintenance. Amber dashes: initial. A red bar settled below the floor; amber on top is the money paid in. The answer is $5,500: 750 points × $2, plus the $4,000 floor.</div>
+      </div>
+    </section>
+
+    <!-- WB:dailymargin-deck:START -->
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">One contract, settled every evening</h2>
+      <!-- WB:dailymargin:START -->
+      <div class="wb" data-title="One contract, settled every evening">
+        <script type="application/json">{"w":600,"h":720,"intro":"One futures contract, four evenings. Watch the cash move before anyone closes the trade. Press play, or step through.","steps":[{"cap":"You buy one Micro Nasdaq future. Someone else sells it. You never meet: the clearing house stands between you, as buyer to every seller and seller to every buyer.","do":[{"box":"bu","x":20,"y":20,"w":140,"h":64,"text":"you: long","tone":"blue","size":20},{"box":"ch","x":220,"y":20,"w":160,"h":64,"text":"clearing house","tone":"amber","size":20},{"box":"se","x":440,"y":20,"w":140,"h":64,"text":"seller: short","tone":"green","size":20},{"arrow":["bu","ch"]},{"arrow":["se","ch"]}]},{"cap":"The contract is worth $2 for each index point. At 25,000 that is $50,000. The smallest step, one tick, is 0.25 of a point: 50 cents.","do":[{"box":"no","x":20,"y":108,"w":270,"h":64,"text":"one contract","tone":"blue","sub":"$2 × 25,000 = $50,000","size":19},{"box":"tk","x":310,"y":108,"w":270,"h":64,"text":"one tick","tone":"purple","sub":"0.25 × $2 = $0.50","size":19}]},{"cap":"You have $5,000. You need $4,400 to open: the initial margin. The floor is $4,000: the maintenance margin. These figures are made up; real ones change all the time.","do":[{"chart":"c","x":20,"y":196,"w":560,"h":320,"title":"Your account each evening","xd":[0,4.5],"yd":[3500,5550],"yt":[[5000,"$5,000"],[4400,"$4,400"],[4000,"$4,000"]],"xt":[[0,"25,000"],[1,"25,100"],[2,"24,700"],[3,"24,450"],[4,"24,800"]],"pl":74,"pr":20},{"series":"in","chart":"c","pts":[[0,4400],[4.5,4400]],"tone":"amber","dash":true,"ms":600},{"series":"mt","chart":"c","pts":[[0,4000],[4.5,4000]],"tone":"red","dash":true,"ms":600},{"dot":"d0","chart":"c","at":[0,5000],"text":"start","tone":"blue","dx":12,"dy":26,"anchor":"start"}]},{"cap":"Evening one. The index settles 100 points up, at 25,100. $200 arrives in your account tonight, from the seller, though nobody has closed anything.","do":[{"series":"s1","chart":"c","pts":[[0,5000],[1,5200]],"tone":"blue","ms":800}]},{"cap":"Evening two. It settles 400 points lower. $800 goes the other way. You have $4,400.","do":[{"series":"s2","chart":"c","pts":[[1,5200],[2,4400]],"tone":"blue","ms":900}]},{"cap":"Evening three. Another 250 points down costs $500. You settle at $3,900, under the floor. That is a margin call.","do":[{"series":"s3","chart":"c","pts":[[2,4400],[3,3900]],"tone":"red","ms":900},{"dot":"mc","chart":"c","at":[3,3900],"text":"margin call","tone":"red","dx":-12,"dy":16,"anchor":"end"}]},{"cap":"You must pay back up to $4,400, the initial level, not just to the floor. That is $500. If you do not, the broker closes you here.","do":[{"series":"s4","chart":"c","pts":[[3,3900],[3,4400]],"tone":"amber","ms":500},{"box":"py","x":40,"y":536,"w":250,"h":64,"text":"pay in $500","tone":"amber","sub":"back to $4,400","size":20},{"box":"cl","x":310,"y":536,"w":250,"h":64,"text":"or you are closed","tone":"red","sub":"near the low","size":20}]},{"cap":"Evening four. The index settles 350 points up. If you paid, $700 comes back and you have $5,100. If you did not, you missed it.","do":[{"series":"s5","chart":"c","pts":[[3,4400],[4,5100]],"tone":"green","ms":900}]},{"cap":"You can be right in the end and still be out by Wednesday. So work out how far the price can go before you are asked for money: here, $1,000 of room ÷ $2 a point = 500 points.","do":[{"icon":"w","name":"warn","x":30,"y":622,"s":0.6,"tone":"amber"},{"note":"en","x":335,"y":655,"text":"room = (account − floor) ÷ $ per point","size":21,"anchor":"middle","tone":"purple"}]}]}</script>
+      </div>
+      <!-- WB:dailymargin:END -->
+    </section>
+    <!-- WB:dailymargin-deck:END -->
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Volume and open interest</h2>
+      <p class="sl-sub">Volume counts trades done today. Open interest counts contracts still alive.</p>
+      <div class="sl-row">
+        <div class="sl-box blue">Ann buys 10 from Bob<br>both new<br>volume 10 · open 10</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box amber">Ann sells 10 to Cat<br>changes hands<br>volume 20 · open 10</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box green">Bob buys 4 from Cat<br>both shrink<br>volume 24 · open 6</div>
+      </div>
+      <p class="sl-p">Every open contract has one buyer and one seller, so high open interest never means "more buyers".</p>
+      <div class="sl-note">Nasdaq futures trade from 6 p.m. New York time on Sunday to 5 p.m. on Friday, with a break from 5 p.m. to 6 p.m. each day. Open is not the same as busy.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 7 · It actually happened</div>
+      <h2 class="sl-h2">6 May 2010: 75,000 contracts and no price limit</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened · the flash crash</div>
+        <p>At 2:32 p.m. New York time a mutual fund group began selling 75,000 E-mini S&amp;P 500 futures, about <strong>$4.1 billion</strong>, at 9% of recent volume and "without regard to price or time". From 2:41 to 2:45:27 the price fell more than 5%, to 1,056. Buy orders were under 1% of the morning's level. A five-second pause at 2:45:28 let buyers return.</p>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link"><b>Nervous market</b>Thinning order book</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link shock"><b>2:32 p.m.</b>75,000 contracts for sale</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ Volume is not depth</b>Many trades, few real buyers</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>Down over 5%, a pause, a recovery</div>
+      </div>
+      <p class="sl-p">The report's emphasis has been disputed. CME pointed out that the order was 1.3% of the day's 5.7 million contracts.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">Where this needs qualifying</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p><strong>The clearing house guarantees the contract, not the price.</strong> It makes sure the other side pays. It cannot promise that somebody wants to buy at the price you hoped for.</p>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Common pitfalls</div>
+        <p><strong>Funding to the minimum</strong>, so one ordinary bad day is a margin call. <strong>Trusting a small intraday deposit</strong>: the contract is just as big. <strong>Assuming you cannot owe money</strong>: EU and UK negative balance protection was written for CFDs. <strong>Forgetting the last trading day.</strong></p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>One NQ rises 30 points. What does a holder gain?</h4>
+        <button class="sl-quiz-opt">$150</button>
+        <button class="sl-quiz-opt" data-correct="true">$600</button>
+        <button class="sl-quiz-opt">$60</button>
+        <div class="sl-quiz-explain">30 points × $20 = $600. That is also 120 ticks at $5.00. One MNQ would gain $60.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>Initial margin $4,400, maintenance $4,000. You settle at $3,700. How much must you pay in?</h4>
+        <button class="sl-quiz-opt">$300</button>
+        <button class="sl-quiz-opt">$4,400</button>
+        <button class="sl-quiz-opt" data-correct="true">$700</button>
+        <div class="sl-quiz-explain">A call takes you back to the initial level: 4,400 − 3,700 = $700.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>Who is your counterparty on an exchange-traded future?</h4>
+        <button class="sl-quiz-opt" data-correct="true">The clearing house</button>
+        <button class="sl-quiz-opt">The trader who sold to you</button>
+        <button class="sl-quiz-opt">The exchange's biggest bank</button>
+        <div class="sl-quiz-explain">The clearing house becomes the buyer to every seller and the seller to every buyer.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>Volume is high and open interest falls. What happened?</h4>
+        <button class="sl-quiz-opt">More buyers than sellers</button>
+        <button class="sl-quiz-opt" data-correct="true">More contracts were closed than opened</button>
+        <button class="sl-quiz-opt">The price must have fallen</button>
+        <div class="sl-quiz-explain">Open interest counts contracts still alive. It says nothing about direction by itself.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="13">
+      <div class="sl-kicker">Your call</div>
+      <div class="tl-drill" data-date="2026-01-30">
+    <div class="tl-drill-label">Scenario drill · 30 January 2026</div>
+    <h3>The deposit goes up while you are holding</h3>
+    <p>It is Friday evening, 30 January 2026. Gold has just had its largest fall within a day since the early 1980s and has traded below $5,000 an ounce. CME says the margin on its 100-ounce gold future (GC) will rise from 6% to 8% of the contract's value after Monday's close. You are long one GC with $35,000 in the account (an illustrative position; use $4,900 as the gold price). What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Nothing. $35,000 covers the margin, so only a further fall can hurt you.<div class="tl-drill-why">It covers today's margin: 6% of $490,000 is $29,400. After Monday's close 8% is $39,200. You are $4,200 short even if gold does not move.</div></li>
+      <li data-verdict="ok">Pay in $5,000 so the account holds $40,000.<div class="tl-drill-why">That meets the new margin with $800 to spare. On 100 ounces, $800 is an $8 move in gold, in a week when gold was moving hundreds.</div></li>
+      <li data-verdict="good">Swap the one GC for three Micro contracts (MGC), 30 ounces in all.<div class="tl-drill-why">The position is now $147,000. At the same 8% rate it needs $11,760, and gold would have to fall about $775 an ounce to use up the rest of the $35,000. You kept the view and cut the size.</div></li>
+      <li data-verdict="bad">Wait for the margin call and decide then.<div class="tl-drill-why">A broker can want the money at once and can close the position if it does not arrive. You would be choosing in the worst minutes, or not choosing at all.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The 8% rate took effect after the close on Monday 2 February. CME then raised it again, to 9%, after the close on Friday 6 February; at $4,900 that is $44,100 a contract. During the 6 February session spot gold touched $4,654.29, about $246 below $4,900. That is a loss of about $24,600 on one GC, and about $7,400 on three MGC. The rates quoted are CME's standard ones; accounts classed as higher risk paid a tenth more (8.8% instead of 8%). Ask your broker which rate applies to you.</p><p class="tl-drill-sources">Sources: <a href="https://www.cmegroup.com/notices/clearing/2026/01/26-041.html">CME Clearing, advisory 26-041, January 2026</a>; <a href="https://news.metal.com/newscontent/103751166-CME-Raises-Gold-Silver-Margins-in-Wake-of-Historic-Precious-Metals-Crash">SMM / FX Leaders, 2 February 2026</a>; <a href="https://www.kitco.com/news/off-the-wire/2026-02-06/cme-group-hikes-gold-silver-margins-again-volatility-grips-markets">Reuters via Kitco, 6 February 2026</a>.</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="14">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>A future is a standard promise: fixed size, fixed date, price agreed today, with a clearing house in the middle.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Tick value = tick × size. NQ $5.00, MNQ $0.50, GC $10, MGC $1, 6E $6.25.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Gains and losses are paid in cash every evening.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Below maintenance you pay back up to initial, or you are closed. Margins tend to rise when markets get wild.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Volume is trades today. Open interest is contracts still open. Neither is depth.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Read a contract specification, turn any price move into dollars, and work out how far the price can go before you are asked for money.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>The Futures Curve: Contango, Backwardation &amp; the Roll</h3>
+        <p>Why the same oil has a different price for every month, and what that does to anyone who holds on.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="futures-curve-roll-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="futures-contracts-ticks-margin.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Ten illustrative daily settlements of a Micro Nasdaq-100 future, $2 a point. Below maintenance: pay back up to initial.
+  var acct = document.getElementById('fmm-acct');
+  if (!acct) return;
+  var con = document.getElementById('fmm-con');
+  var $ = function(id){ return document.getElementById('fmm-' + id); };
+  var P = [25000,25100,24700,24450,24800,24600,24250,24500,24900,25150,25300], MULT = 2, INI = 4400, MNT = 4000;
+  function money(v){ return (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US'); }
+  function update(){
+    var a = parseInt(acct.value, 10), n = parseInt(con.value, 10), ini = INI * n, mnt = MNT * n;
+    var open = a >= ini, bal = a, added = 0, calls = [], rows = [{ b: a, top: 0 }];
+    if (open) for (var i = 1; i < P.length; i++){
+      bal += (P[i] - P[i - 1]) * MULT * n;
+      var need = bal < mnt ? ini - bal : 0;
+      rows.push({ b: bal, top: need });
+      if (need){ calls.push(i); added += need; bal += need; }
+    }
+    var mx = ini;
+    rows.forEach(function(r){ mx = Math.max(mx, r.b + r.top); });
+    mx = Math.ceil((mx + 200) / 2000) * 2000;
+    function y(v){ return 245 - 220 * v / mx; }
+    var h = '';
+    rows.forEach(function(r, i){
+      var x = 70 + 49 * i + 8, col = !open ? 'var(--text3)' : r.top ? 'var(--red)' : 'var(--blue)', t = y(Math.max(0, r.b));
+      h += '<rect x="' + x + '" y="' + t.toFixed(1) + '" width="33" height="' + (245 - t).toFixed(1) + '" rx="2" style="fill:' + col + ';opacity:.75"/>';
+      if (r.top) h += '<rect x="' + x + '" y="' + y(r.b + r.top).toFixed(1) + '" width="33" height="' + (t - y(r.b + r.top)).toFixed(1) + '" rx="2" style="fill:var(--amber)"/>';
+    });
+    $('bars').innerHTML = h;
+    ['y1', 'y2'].forEach(function(k){ $('ini').setAttribute(k, y(ini).toFixed(1)); $('mnt').setAttribute(k, y(mnt).toFixed(1)); });
+    $('ytop').textContent = money(mx);
+    $('acct-val').textContent = money(a); $('con-val').textContent = n;
+    $('lev').textContent = (P[0] * MULT * n / a).toFixed(1) + ':1';
+    $('calls').textContent = open ? calls.length : '—';
+    $('added').textContent = open ? money(added) : '—';
+    $('end').textContent = open ? money(bal) : '—';
+    var win = (P[10] - P[0]) * MULT * n, s;
+    if (!open) s = 'Cannot open: ' + n + (n > 1 ? ' contracts need ' : ' contract needs ') + money(ini) + ' of initial margin.';
+    else if (calls.length) s = 'Margin call on day ' + calls.join(' and day ') + '. The trade ends ' + money(win) + ' up, but only if you could pay in ' + money(added) + ' on the way.';
+    else s = 'No margin call. The trade ends ' + money(win) + ' up and you never had to add money.';
+    $('status').textContent = s;
+  }
+  acct.addEventListener('input', update); con.addEventListener('input', update); update();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

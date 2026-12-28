@@ -1,0 +1,82 @@
+"""Build the data files and the answer key for The Analyst's Lab (theory-lab/lab.html).
+
+Data (all US government, public domain): Federal Reserve H.10 noon exchange rates and H.15 Treasury yields (via FRED),
+CFTC legacy futures-only positions in Japanese yen futures. Every file is frozen (it stops at END), so an answer never moves.
+
+Run:  python education/tools/build_lab.py FRED_FX_DIR FRED_YIELD_DIR COT_JSON     writes theory-lab/lab/*.csv
+      python education/tools/build_lab.py                                          only rebuilds the key from those files
+Writes theory-lab/assets/lab-key.js. js/lab.test.mjs recomputes every answer from the CSVs in JavaScript, on its own code.
+"""
+import json, os, sys
+import numpy as np, pandas as pd
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'theory-lab')
+LAB = os.path.join(ROOT, 'lab')
+START, END = '2005-01-01', '2025-12-31'
+
+
+def files(fx, yl, cot):
+    def cut(p, col, name):
+        d = pd.read_csv(p, dtype=str)
+        d = d[(d.observation_date >= START) & (d.observation_date <= END)]
+        d = d.rename(columns={'observation_date': 'date', col: name})[['date', name]]
+        d.to_csv(os.path.join(LAB, name + '.csv'), index=False, lineterminator='\n')
+    cut(os.path.join(fx, 'DEXUSEU.csv'), 'DEXUSEU', 'eurusd')
+    cut(os.path.join(fx, 'DEXJPUS.csv'), 'DEXJPUS', 'usdjpy')
+    cut(os.path.join(yl, 'DGS10.csv'), 'DGS10', 'us10y')
+    c = pd.DataFrame(json.load(open(cot)))
+    c['date'] = c['report_date_as_yyyy_mm_dd'].str[:10]
+    c = c[(c.date >= START) & (c.date <= END)].sort_values('date')
+    c = c.rename(columns={'noncomm_positions_long_all': 'long', 'noncomm_positions_short_all': 'short', 'open_interest_all': 'open_interest'})
+    c[['date', 'long', 'short', 'open_interest']].to_csv(os.path.join(LAB, 'yen_positions.csv'), index=False, lineterminator='\n')
+
+
+def load(n):
+    return pd.read_csv(os.path.join(LAB, n + '.csv'), parse_dates=['date']).set_index('date')
+
+
+def key():
+    e, j, y = load('eurusd').eurusd, load('usdjpy').usdjpy, load('us10y').us10y
+    ed = e.dropna(); r = np.log(ed).diff(); K = {}
+    # 1 look before you compute
+    e24 = e['2024']; K[1] = dict(rows=len(e24), blank=int(e24.isna().sum()), valid=int(e24.notna().sum()))
+    # 2 biggest day
+    s = ed.pct_change() * 100; d = s.abs().idxmax(); z = e.fillna(0)
+    K[2] = dict(pct=s[d], date=str(d.date()), log=r[d] * 100, top=[(str(i.date()), round(s[i], 3)) for i in s.abs().nlargest(4).index])
+    # 3 annualised vol 2022
+    a = r['2022']; K[3] = dict(sd=a.std() * 100, ann=a.std() * 252 ** .5 * 100, x365=a.std() * 365 ** .5 * 100, n=len(a), zero=np.log(e.ffill()).diff()['2022'].std() * 252 ** .5 * 100)
+    # 4 yields in bp
+    yd = y.dropna(); a0, a1 = yd[:'2021-12-31'].iloc[-1], yd[:'2022-12-31'].iloc[-1]
+    K[4] = dict(a0=a0, a1=a1, bp=(a1 - a0) * 100, pct=(a1 / a0 - 1) * 100)
+    # 5 rolling 20-day vol peak
+    v = r.rolling(20).std() * 252 ** .5 * 100; K[5] = dict(peak=v.max(), date=str(v.idxmax().date()), median=v.median())
+    # 6 correlation: levels v changes, 2022-2023
+    m = pd.concat([j, y], axis=1).dropna()['2022':'2023']
+    ch = pd.concat([np.log(m.usdjpy).diff(), m.us10y.diff()], axis=1).dropna()
+    K[6] = dict(n=len(m), levels=m.corr().iloc[0, 1], changes=ch.corr().iloc[0, 1])
+    # 7 crowding z
+    c = load('yen_positions'); net = c.long - c.short; w = net[:'2024-07-02'].iloc[-156:]
+    K[7] = dict(net=int(w.iloc[-1]), n=len(w), first=str(w.index[0].date()), z=(w.iloc[-1] - w.mean()) / w.std(), zall=(w.iloc[-1] - net.mean()) / net.std(), share=float(net['2024-07-02'] / c.open_interest['2024-07-02'] * 100))
+    # 8 a rule without lookahead
+    def rule(L, shift=1): return np.sign(np.log(ed).diff(L)).shift(shift) * r
+    q = rule(20).dropna(); bad = rule(20, 0).dropna()
+    K[8] = dict(n=len(q), mean_bp=q.mean() * 1e4, look_bp=bad.mean() * 1e4, ann=q.mean() * 252 * 100, look_ann=bad.mean() * 252 * 100)
+    # 9 costs and luck
+    pos = np.sign(np.log(ed).diff(20)).shift(1); t = pos.diff().abs().fillna(0); net_r = (pos * r - t * 0.5e-4).reindex(q.index)
+    K[9] = dict(t=q.mean() / (q.std() / len(q) ** .5), net_bp=net_r.mean() * 1e4, tnet=net_r.mean() / (net_r.std() / len(net_r) ** .5), turns=int((t > 0).sum()))
+    # 10 pick the best, then test it
+    out = {}
+    for L in (5, 10, 20, 60, 120, 250):
+        x = rule(L).dropna(); f = lambda u: u.mean() / u.std() * 252 ** .5
+        out[L] = (f(x[:'2014-12-31']), f(x['2015-01-01':]))
+    K[10] = {str(k): dict(first=a, second=b) for k, (a, b) in out.items()}
+    return K
+
+
+if __name__ == '__main__':
+    os.makedirs(LAB, exist_ok=True)
+    if len(sys.argv) == 4: files(*sys.argv[1:])
+    k = key()
+    for i, v in k.items(): print(i, v)
+    clean = json.loads(json.dumps(k, default=float))
+    open(os.path.join(ROOT, 'assets', 'lab-key.js'), 'w', encoding='utf-8', newline='\n').write(
+        '/* Generated by education/tools/build_lab.py from theory-lab/lab/*.csv. Do not edit by hand. Checked by js/lab.test.mjs. */\nwindow.TL_LAB_KEY = ' + json.dumps(clean, indent=1) + ';\n')

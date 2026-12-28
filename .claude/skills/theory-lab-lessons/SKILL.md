@@ -5,7 +5,7 @@ description: How to write, edit and register Theory Lab lessons (theory-lab/less
 
 # Theory Lab lessons
 
-Theory Lab is the repo's education site: 204 full lessons, each with a `-micro` slide-deck twin, plus hub, paths,
+Theory Lab is the repo's education site: 216 full lessons, each with a `-micro` slide-deck twin, plus hub, paths,
 glossary, stories and capstones. Lessons are hand-written static HTML on shared CSS. Consistency comes from copying the
 house skeleton exactly and passing the checks, so follow the workflow below rather than inventing structure.
 

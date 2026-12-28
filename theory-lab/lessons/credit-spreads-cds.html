@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Spreads &amp; CDS: The Price of Default — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Shares, Credit &amp; the Trading Day / Credit Spreads &amp; CDS: The Price of Default</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Shares, Credit &amp; the Trading Day · Lesson 2 of 3</div>
+  <h1 class="tl-title">Credit Spreads &amp; CDS: The Price of Default</h1>
+  <p class="tl-dek">What the extra yield on a company bond pays for, how to read a chance of default out of it, and how insurance against default works.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — how default risk is priced, not a trading signal</span>
+    <span>~18 min read</span>
+    <span>Prereqs: <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>, <a href="equity-indices-basics.html">Share Indices: What the S&amp;P 500 and Nasdaq-100 Are</a> (helpful)</span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="credit-spreads-cds-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=credit-spreads-cds">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 8 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li>A company bond yields the government rate plus a <strong>credit spread</strong>. The spread is the price of the risk that you are not paid back.</li>
+      <li>It covers the <strong>expected loss</strong> (chance of default × share lost) and a <strong>risk premium</strong> on top. The premium is often the larger part.</li>
+      <li>Rough rule: spread ÷ (1 − recovery) = the default rate the price allows for. At 1.20% and 40% recovery that is 2% a year.</li>
+      <li>A <strong>credit default swap</strong> (CDS) is insurance on the debt: you pay a yearly premium, and if a defined credit event happens you are paid the loss.</li>
+      <li>Spreads tend to widen when shares fall because both sit on the same company: shares are the cushion that protects the lenders.</li>
+      <li><strong>Real-world episode:</strong> in March 2020 the US high-yield spread went from about 4% to about 11%, and turned on 23 March when the Federal Reserve said it would support the corporate bond market.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A company bond yielding 5.20 percent drawn as one bar. The first 4.00 percent is what a government bond pays. The last 1.20 percent is the credit spread. Blown up below, the spread splits into 0.30 percent for the losses expected from default and 0.90 percent of pay for taking the risk.">
+      <text class="tlp-text3" x="40" y="26" font-size="13">a company bond yields 5.20%</text>
+      <rect class="tlp-box blue" x="40" y="38" width="400" height="44" rx="5"/>
+      <text class="tlp-blue" x="240" y="66" text-anchor="middle" font-size="15" font-weight="700">government bond yield 4.00%</text>
+      <rect class="tlp-box red" x="440" y="38" width="120" height="44" rx="5"/>
+      <text class="tlp-red" x="500" y="66" text-anchor="middle" font-size="14" font-weight="700">spread 1.20%</text>
+      <line class="tlp-line" x1="440" y1="84" x2="120" y2="132"/>
+      <line class="tlp-line" x1="560" y1="84" x2="560" y2="132"/>
+      <rect class="tlp-box red" x="120" y="134" width="110" height="44" rx="5"/>
+      <text class="tlp-red" x="175" y="162" text-anchor="middle" font-size="14" font-weight="700">0.30%</text>
+      <rect class="tlp-box amber" x="230" y="134" width="330" height="44" rx="5"/>
+      <text class="tlp-amber" x="395" y="162" text-anchor="middle" font-size="14" font-weight="700">0.90%</text>
+      <text class="tlp-text2" x="175" y="198" text-anchor="middle" font-size="12">expected loss</text>
+      <text class="tlp-text2" x="395" y="198" text-anchor="middle" font-size="12">pay for taking the risk</text>
+      <text class="tlp-text3" x="300" y="226" text-anchor="middle" font-size="12">0.5% chance of default a year × 60% lost if it happens = 0.30%</text>
+    </svg>
+    <figcaption>The spread is the extra yield for lending to a company. Part of it covers the losses you should expect. The rest is pay for bearing a risk that comes at the worst time. (Illustrative numbers.)</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">People say credit spreads are widening, in a worried voice. What is a credit spread?</p>
+      <p data-who="Quant">Say the government borrows for five years at four percent, and a company borrows for the same time at five point two. The gap, one point two percent, is the spread.</p>
+      <p data-who="Trader">And it is there because the company might not pay.</p>
+      <p data-who="Quant">Exactly. Say one company in two hundred defaults each year, and lenders lose sixty percent when it happens. That costs you nought point three percent a year on average.</p>
+      <p data-who="Trader">But I am being paid one point two.</p>
+      <p data-who="Quant">The other nought point nine is pay for taking the risk. Defaults arrive together, in recessions, when you can least afford them. Nobody does that for the average loss alone.</p>
+      <p data-who="Trader">Can I turn a spread into a chance of default?</p>
+      <p data-who="Quant">Roughly. Divide it by the share you would lose. One point two divided by sixty percent is two percent a year. It overstates the true odds, because the pay for risk is mixed in.</p>
+      <p data-who="Trader">And a credit default swap?</p>
+      <p data-who="Quant">Insurance on the debt. You pay a premium each year. If the company fails to pay, or goes bankrupt, you are paid what the bonds have lost.</p>
+      <p data-who="Trader">Why do spreads jump when shares fall?</p>
+      <p data-who="Quant">Shareholders lose first. They are the cushion under the lenders. When the cushion gets thinner, lending is riskier.</p>
+      <p data-who="Trader">So credit warns me before shares fall?</p>
+      <p data-who="Quant">People often say so. Both are looking at the same company at the same time, so do not take it for granted.</p>
+      <p data-who="Trader">So the one-line version?</p>
+      <p data-who="Quant">A spread is the market's charge for the chance of not being paid back, plus a fee for losing sleep over it.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Share prices get the headlines, but companies also live on borrowed money, and that money has a price of its own.
+    When lenders grow nervous the price rises, and firms that must borrow again feel it at once. The credit spread is
+    therefore a plain reading of how worried lenders are.
+  </p>
+  <p>
+    A <strong>bond</strong> is a loan you can trade. Its <strong>yield</strong> is the yearly return you earn if you buy
+    it today and everything is paid (see <a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a>). When
+    a bond's price falls, its yield rises. <strong>Default</strong> means the borrower breaks its promise: it misses a
+    payment or goes bankrupt.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>Two friends ask to borrow £100</h3>
+    <p>
+      One has always paid everybody back. You ask for £4 next year on top. The other is good company but has let people
+      down. You ask for more. Part of the extra covers the times you will lose out. Part is simply because you
+      would rather not have the worry.
+    </p>
+    <p style="margin-bottom:0">
+      The first friend is a government that borrows in its own currency. The second is a company. The extra is the credit spread.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>What the spread pays for, step by step</h2>
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">From a yield to the default rate hidden inside it</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \text{company yield} = \text{government yield} + \color{#fbbf24}{s} \]</div>
+      <p>Take a company and a government bond of the same length. The difference in yield is the spread: 5.20% − 4.00% = 1.20%, or 120 basis points (bp). A basis point is a hundredth of a percent.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \text{expected loss} = \color{#fbbf24}{PD \times LGD} \]</div>
+      <p>The chance of default in a year, times the share of the money you lose if it happens. 0.5% × 60% = 0.30%.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ s = PD \times LGD + \color{#fbbf24}{\text{risk premium}} \]</div>
+      <p>What is left over, 0.90% here, is pay for bearing the risk.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{\lambda = \frac{s}{1 - R}} \]</div>
+      <p>Pretend the premium is zero and turn the sum round. The result is the default rate that would explain the whole spread: 1.20% ÷ 0.60 = 2% a year.</p>
+    </div>
+  </div>
+
+  <p>
+    When a company defaults, lenders seldom lose everything. The <strong>recovery rate</strong> \(R\) is the part of the
+    face value they get back. The rest is <strong>loss given default</strong>, \(LGD = 1 - R\). Dealers in credit
+    default swaps use 40% as the standard assumption for ordinary senior debt. Real cases vary widely, as you will see.
+  </p>
+  <div class="tl-math">\[ \lambda = \frac{s}{1 - R} \qquad\qquad \text{survival over } T \text{ years} = e^{-\lambda T} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>s</code><span>the credit spread, per year</span></div>
+    <div class="tl-eq-chip c2"><code>R</code><span>recovery: the share of face value paid back after default</span></div>
+    <div class="tl-eq-chip c3"><code>λ</code><span>"lambda", the yearly default rate that would explain the spread</span></div>
+    <div class="tl-eq-chip c4"><code>e^(−λT)</code><span>the chance of no default in T years, shrinking a little each year</span></div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (illustrative numbers)</div>
+    <h3>$100,000 lent at a spread of 1.20%</h3>
+    <p>The government pays 4.00% and the company 5.20%. You think the chance of default is 0.5% a year, with 40% recovered.</p>
+    <div class="tl-symbols">
+      <table>
+        <tr><td>Extra income</td><td>1.20% of $100,000 = <strong>$1,200</strong> a year.</td></tr>
+        <tr><td>Expected loss</td><td>0.5% × 60% × $100,000 = <strong>$300</strong> a year.</td></tr>
+        <tr><td>Risk premium</td><td>1,200 − 300 = <strong>$900</strong> a year, on average, if your 0.5% is right.</td></tr>
+        <tr><td>The bad year</td><td>One default costs 60% of $100,000 = <strong>$60,000</strong>: fifty years of extra income.</td></tr>
+        <tr><td>Break-even</td><td>1.20% ÷ 0.60 = <strong>2%</strong> a year. If defaults run at that rate, the extra income only just covers the losses.</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">Over five years, a 2% yearly rate means a survival chance of \(e^{-0.02 \times 5} = 90.5\%\), so a 9.5% chance of default.</p>
+  </div>
+
+  <p>
+    <strong>How large is the premium in practice?</strong> The Bank for International Settlements reported in December 2003
+    that the average spread on BBB-rated bonds over the previous five years was about <em>eight times</em> the expected
+    loss. Economists call it the credit spread puzzle. Tax, the difficulty of selling company bonds quickly, and the way
+    defaults cluster in recessions have all been offered as reasons. So read \(\lambda\) as the rate in the price, not as a
+    forecast. It is a <a href="girsanov-risk-neutral.html">risk-neutral</a> number.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You lend out ten toys. Usually one comes back broken. You ask for one sweet to make up for it, and two more because you will be sad when it happens. The one sweet is the expected loss. The two are the premium.</p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>Turn a spread into a survival curve</h3>
+    <div class="tl-predict" data-answer="61" data-tol="1.5" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> Take a weak company with a spread of 600bp and a recovery of 40%. The rough rule gives a default rate of 10% a year. What is the chance it survives five years? Lock in a guess, then set the first slider to 600.</div>
+      <div class="tl-predict-reveal"><p><strong>60.7%.</strong> Many people say 50%, ten percent five times over. But each year's 10% applies only to companies that are still alive, so the losses shrink: \(e^{-0.5} = 60.7\%\).</p></div>
+    </div>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">The survival chance hidden in a spread</div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curve of the chance that a company has not defaulted, from 100 percent today falling over ten years. The shaded area above the curve is the chance of default. A dot marks the chosen horizon.">
+      <line x1="70" y1="270" x2="610" y2="270" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="210" x2="610" y2="210" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="150" x2="610" y2="150" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="90" x2="610" y2="90" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="30" x2="610" y2="30" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="24" x2="70" y2="270" style="stroke:var(--border)"/>
+      <path id="csl-area" d="" style="fill:var(--red);opacity:.12"/>
+      <path id="csl-line" d="" style="stroke:var(--blue);stroke-width:2.8;fill:none"/>
+      <line id="csl-cur" x1="340" y1="24" x2="340" y2="270" style="stroke:var(--text2);stroke-dasharray:3,3"/>
+      <circle id="csl-dot" cx="340" cy="53" r="5.5" fill="var(--blue)" stroke="var(--bg)" stroke-width="1.5"/>
+      <g font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)"><text x="64" y="274" text-anchor="end">0%</text><text x="64" y="214" text-anchor="end">25%</text><text x="64" y="154" text-anchor="end">50%</text><text x="64" y="94" text-anchor="end">75%</text><text x="64" y="34" text-anchor="end">100%</text><text x="70" y="288" text-anchor="middle">0</text><text x="178" y="288" text-anchor="middle">2</text><text x="286" y="288" text-anchor="middle">4</text><text x="394" y="288" text-anchor="middle">6</text><text x="502" y="288" text-anchor="middle">8</text><text x="610" y="288" text-anchor="middle">10</text>
+        <text x="340" y="299" text-anchor="middle">years from today</text>
+        <text x="84" y="262" fill="var(--blue)">below the line: still paying</text>
+        <text x="604" y="44" text-anchor="end" fill="var(--red)">above it: defaulted</text></g>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Credit spread</span><span class="tl-live" id="csl-spread-val">120 bp (1.20%)</span></div>
+        <input type="range" id="csl-spread" min="10" max="1500" step="10" value="120">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Recovery if it defaults</span><span class="tl-live" id="csl-rec-val">40%</span></div>
+        <input type="range" id="csl-rec" min="0" max="80" step="5" value="40">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Horizon</span><span class="tl-live" id="csl-hor-val">5 years</span></div>
+        <input type="range" id="csl-hor" min="1" max="10" step="1" value="5">
+      </div>
+    </div>
+    <div class="tl-readout">
+      Implied default rate <b id="csl-lam-o">2.00%</b> a year · survives <b id="csl-surv-o">90.5%</b> · defaults <b id="csl-def-o">9.5%</b>
+    </div>
+    <div class="tl-readout"><b id="csl-status">Out of 100 such companies, the spread allows for about 10 defaulting within 5 years.</b></div>
+    <div class="tl-hint">Assumes a constant default rate and the whole spread read as expected loss, so it overstates the true chance.</div>
+    <div class="tl-chart-caption">
+      Raise the recovery and the implied default rate goes <em>up</em>. If you would lose less each time, it takes more
+      defaults to explain the same spread.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var sp = document.getElementById('csl-spread');
+    if (!sp) return;
+    var rc = document.getElementById('csl-rec'), hz = document.getElementById('csl-hor');
+    var $ = function(id){ return document.getElementById('csl-' + id); };
+    var X0 = 70, X1 = 610, Y0 = 270, Y1 = 30, T = 10;
+    function x(t){ return X0 + (X1 - X0) * t / T; }
+    function y(s){ return Y0 - (Y0 - Y1) * s; }
+    function update(){
+      var s = parseFloat(sp.value), R = parseFloat(rc.value) / 100, h = parseInt(hz.value, 10);
+      var lam = s / 10000 / (1 - R);                    // yearly default rate implied by spread = lam x (1 - R)
+      function S(t){ return Math.exp(-lam * t); }       // chance of no default by year t
+      var line = '', t;
+      for (t = 0; t <= T + 1e-9; t += 0.25) line += (t ? ' L' : 'M') + x(t).toFixed(1) + ',' + y(S(t)).toFixed(1);
+      $('line').setAttribute('d', line);
+      var area = line.replace(/^M/, 'M' + X0 + ',' + Y1 + ' L') + ' L' + X1 + ',' + Y1 + ' Z';
+      $('area').setAttribute('d', area);
+      $('cur').setAttribute('x1', x(h)); $('cur').setAttribute('x2', x(h));
+      $('dot').setAttribute('cx', x(h)); $('dot').setAttribute('cy', y(S(h)).toFixed(1));
+      $('spread-val').textContent = s + ' bp (' + (s / 100).toFixed(2) + '%)';
+      $('rec-val').textContent = Math.round(R * 100) + '%';
+      $('hor-val').textContent = h + (h === 1 ? ' year' : ' years');
+      $('lam-o').textContent = (100 * lam).toFixed(2) + '%';
+      $('surv-o').textContent = (100 * S(h)).toFixed(1) + '%';
+      $('def-o').textContent = (100 * (1 - S(h))).toFixed(1) + '%';
+      $('status').textContent = 'Out of 100 such companies, the spread allows for about ' + Math.round(100 * (1 - S(h))) + ' defaulting within ' + h + (h === 1 ? ' year.' : ' years.');
+    }
+    [sp, rc, hz].forEach(function(e){ e.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>Default rate \(= s / (1 - R)\). Survival \(= e^{-\lambda T}\). A CDS pays \((1 - \text{auction price}) \times \text{amount insured}\).</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>Spread 3.00%, recovery 40%. The loss given default is 60%. The implied default rate is \(3.00 / 0.60 =\) <span class="tl-blank" data-answer="5" data-tol="0.05" data-unit="%"></span> a year.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>Spread 2.40%, recovery 20%. The implied default rate is <span class="tl-blank" data-answer="3" data-tol="0.03" data-unit="%"></span> a year. Over four years the survival chance is \(e^{-0.12} =\) <span class="tl-blank" data-answer="88.7" data-tol="0.3" data-unit="%"></span>, so the chance of default is <span class="tl-blank" data-answer="11.3" data-tol="0.3" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own, with a CDS</h4>
+      <p>You insure $5 million of bonds at 2% a year. After exactly two years there is a credit event and the auction price is 35. You have paid premiums of <span class="tl-blank" data-answer="200000" data-tol="1" data-unit="$"></span>. The payout is <span class="tl-blank" data-answer="3250000" data-tol="1" data-unit="$"></span>.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>Ratings, CDS and the link to shares</h2>
+  <h3>Ratings: a letter for the same risk</h3>
+  <p>
+    Agencies such as S&amp;P, Moody's and Fitch grade borrowers. On the S&amp;P scale AAA is the strongest, then AA, A and
+    BBB. Those four are <strong>investment grade</strong>. BB, B and CCC are <strong>high yield</strong>, also called
+    speculative grade or junk. Many funds may hold only investment grade, so a fall from BBB to BB (a "fallen angel")
+    can force sales. S&amp;P's count of global company defaults from 1981 to 2024 shows how steeply risk climbs:
+  </p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>A</td><td>0.39% defaulted within five years, on average</td></tr>
+      <tr><td>BBB</td><td>1.36%</td></tr>
+      <tr><td>BB</td><td>5.75%</td></tr>
+      <tr><td>B</td><td>15.60%</td></tr>
+      <tr><td>CCC and below</td><td>46.53%</td></tr>
+    </table>
+  </div>
+  <p>
+    All investment grade together: 0.77%. All speculative grade: 13.64%. Ratings change slowly and
+    spreads change all day, so the market often moves before the letter does.
+  </p>
+  <p>
+    You will see spreads quoted as <strong>OAS</strong>, option-adjusted spread: the spread after removing the value of any
+    option built into the bond, such as the company's right to repay early.
+  </p>
+
+  <h3>Credit default swaps: insurance you can trade</h3>
+  <p>
+    In a <strong>credit default swap</strong> the buyer of protection pays a premium on an amount insured, called the
+    notional. The seller pays out if a <strong>credit event</strong> happens to the named borrower. At a premium of 1%
+    a year, protection on $10 million costs $100,000 a year, normally paid each quarter. If there is no event, the seller keeps it.
+  </p>
+  <p>
+    <strong>What counts</strong> is written in the contract: bankruptcy, failure to pay and, in some contracts,
+    restructuring, meaning the terms are changed for all holders. North American company contracts normally leave
+    restructuring out. An industry panel, the Determinations Committee, decides whether an event has happened. A falling
+    bond price or a downgrade is not a credit event.
+  </p>
+  <p>
+    <strong>What is paid</strong> is the loss. An auction finds the price of the defaulted debt, and the seller pays the
+    rest. After Lehman Brothers filed for bankruptcy in September 2008, the auction on 10 October set 8.625 cents on
+    the dollar. Protection paid 91.375 cents: <strong>$9,137,500</strong> on $10 million. The 40% rule of thumb would
+    have said $6 million.
+  </p>
+  <p>
+    Because a CDS insures the same risk that a bond's spread pays for, the two tend to sit close together. Standard contracts
+    now use a fixed premium of 1% or 5% in North America, with a one-off payment at the start to make up the difference.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>You lent your bike to someone. Your cousin says: give me a sweet every week, and if the bike never comes back, I will buy you a new one. That is a CDS. But read the rules first. If it comes back scratched, your cousin may say that does not count.</p>
+  </div>
+
+  <h3>Why spreads widen when shares fall: Merton's picture</h3>
+  <p>
+    In 1974 Robert Merton described a company in the simplest way possible. It owns things worth \(V\) and owes \(D\). On the
+    day the debt is due, lenders are paid first and shareholders get what is left.
+  </p>
+  <div class="tl-math">\[ \text{shares} = \max(V - D,\ 0) \qquad\qquad \text{lenders get} = \min(V,\ D) \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>V</code><span>what the company's assets are worth</span></div>
+    <div class="tl-eq-chip c2"><code>D</code><span>what it owes</span></div>
+    <div class="tl-eq-chip c3"><code>max(V − D, 0)</code><span>shareholders keep the rest, and cannot lose more than everything</span></div>
+  </div>
+  <p>
+    Take assets of 100 and debt of 80. The shares are worth about 20: the lenders' cushion. If the assets fall by 10%, to 90, the
+    shares fall to about 10. A 10% drop in the business is a 50% drop in the shares, and the cushion has halved.
+    Nobody has defaulted, but it takes a much smaller shock to get there, so lenders ask for a wider spread. If assets end at
+    70, the shares are worth nothing and lenders get 70 of their 80, a recovery of 87.5%.
+  </p>
+  <p>
+    The shares behave like a call option on the company, which is where the
+    <a href="black-scholes.html">Black-Scholes-Merton</a> model comes in. A jumpier market makes the bad ending more
+    likely too, so spreads tend to widen when volatility rises.
+  </p>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>Shares up, spreads wider: is it a warning?</h3>
+    <p>
+      The share index is at a high, but high-yield spreads have widened by 40bp in two weeks. A commentator says: "Credit
+      is the smart money. Shares will follow." It is a good story, and 2007 is the example usually given.
+    </p>
+    <p style="margin-bottom:0">
+      Before acting, ask how often spreads widened and shares did <em>not</em> fall. Ask whether one sector, such as
+      energy, did all the widening. And ask whether the rule was tested over many years, or only remembered from one.
+      The box below is one such test.
+    </p>
+  </div>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict null" data-evidence="credit-leads-equities" data-evidence-date="2026-10-19">
+    <span class="tl-verdict-tag">Desk test: nothing found</span>
+    <span><strong>credit-leads-equities: do wider spreads come before lower share prices, or more volatility than
+    persistence predicts?</strong> Moody's Baa-minus-Aaa and Baa-over-Treasury spreads against the Nasdaq-100 and S&amp;P 500, scored
+    out of sample 2016 to 2026, at 1, 5 and 20 sessions. In all twelve scored cells the interval crosses zero, the
+    correlation is no larger than 0.07 in size, and a version lagged by 60 sessions looks the same. Credit and shares agree in the
+    same window; credit did not lead. One descriptive leg, on only three years of data, showed high-yield spread widening followed by higher
+    volatility the next week: correlation +0.26 [+0.10, +0.39]. That needs a longer history before it is anything.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <!-- WB:defaultprice:START -->
+  <div class="wb" id="wb-defaultprice" data-title="What a credit spread pays for">
+    <script type="application/json">{"w":600,"h":740,"intro":"Why a company pays more than a government to borrow, and what happens to that extra when things go wrong. Press play, or step through.","steps":[{"cap":"A government borrows at 4.00%. A company borrows for the same time at 5.20%. The extra 1.20% is the credit spread.","do":[{"icon":"gv","name":"govt","x":20,"y":12,"s":0.7,"tone":"blue","label":"4.00%"},{"icon":"co","name":"factory","x":150,"y":12,"s":0.7,"tone":"red","label":"5.20%"},{"box":"sp","x":290,"y":24,"w":290,"h":60,"text":"credit spread","tone":"red","sub":"5.20% − 4.00% = 1.20%","size":20}]},{"cap":"Lend $100,000 and the spread brings in $1,200 a year. Now suppose one company in 200 defaults each year, and lenders lose 60% when it does. That costs $300 a year on average.","do":[{"chart":"b","x":20,"y":116,"w":560,"h":180,"title":"Where $1,200 a year goes","xd":[0.4,2.6],"yd":[0,1180],"yt":[[300,"$300"],[900,"$900"]],"xt":[[1,"expected loss"],[2,"pay for risk"]],"pl":56,"pr":16},{"bars":"b1","chart":"b","data":[[1,300,"$300","red"]],"bw":90,"ms":800}]},{"cap":"The other $900 is pay for taking the risk. Defaults come together, in bad times, and a single one costs $60,000.","do":[{"bars":"b2","chart":"b","data":[[2,900,"$900","amber"]],"bw":90,"ms":800}]},{"cap":"Turn the sum round. Divide the spread by the share you lose and you get the default rate in the price: 2% a year. It is too high to be a forecast, because the pay for risk is mixed in.","do":[{"note":"rr","x":300,"y":322,"text":"1.20% ÷ 0.60 = 2% a year","size":22,"anchor":"middle","tone":"purple"}]},{"cap":"Now look inside the company. It owns 100 and owes 80. Lenders are paid first, so the 20 that belongs to shareholders is a cushion under them.","do":[{"box":"d1","x":30,"y":392,"w":120,"h":92,"text":"debt","tone":"blue","sub":"80","size":20},{"box":"e1","x":30,"y":346,"w":120,"h":44,"text":"shares 20","tone":"green","size":19}]},{"cap":"The business loses 10%. It is worth 90, the debt is still 80, and the shares have halved to 10. The cushion is thinner, so lenders ask for a wider spread.","do":[{"box":"d2","x":180,"y":392,"w":120,"h":92,"text":"debt","tone":"blue","sub":"80","size":20},{"box":"e2","x":180,"y":358,"w":120,"h":32,"text":"shares 10","tone":"amber","size":17},{"note":"cu","x":455,"y":420,"text":"thinner cushion,\nwider spread","size":20,"anchor":"middle","tone":"red"}]},{"cap":"You can insure the debt. With a credit default swap you pay a premium, and if there is a credit event you are paid the loss. For Lehman in 2008 that was 91.375 cents on the dollar.","do":[{"icon":"sh","name":"shield","x":326,"y":338,"s":0.5,"tone":"green"},{"note":"cd","x":478,"y":366,"text":"CDS: Lehman paid 91.375c","size":17,"anchor":"middle","tone":"green"}]},{"cap":"In March 2020 the high-yield spread went from about 4% to about 11%, as everyone rushed for cash.","do":[{"chart":"m","x":20,"y":500,"w":560,"h":180,"title":"US high-yield spread, 2020 (sketch between dated levels)","xd":[0,10],"yd":[2,13.5],"yt":[[4,"4%"],[6,"6%"],[11,"11%"]],"xt":[[1,"Feb"],[4,"23 Mar"],[9,"early Jun"]],"pl":50,"pr":20},{"series":"m1","chart":"m","pts":[[0,4],[1.5,4],[2.5,6.5],[4,11]],"tone":"red","ms":1300}]},{"cap":"On 23 March the Federal Reserve said it would buy company bonds. The spread fell to around 6% by early June. The first purchase came only on 12 May, so a promise did much of the work.","do":[{"series":"m2","chart":"m","pts":[[4,11],[5.5,8.5],[7,7.2],[9,6]],"tone":"green","ms":1300}]},{"cap":"Shares made their low that same day. Credit and shares describe the same companies, so they tend to turn together. A wide spread says lenders are worried now, not what comes next.","do":[{"note":"en","x":300,"y":714,"text":"a reading of worry now, not a forecast","size":21,"anchor":"middle","tone":"purple"}]}]}</script>
+  </div>
+  <!-- WB:defaultprice:END -->
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>It actually happened: the corporate bond market, March 2020</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>The spread that turned on a promise</h3>
+    <p>
+      In February 2020 US investment-grade bonds yielded about 1% more than comparable Treasuries, and high-yield bonds
+      about 4% more. Then the pandemic closed much of the economy. Investors wanted cash and sold what they could,
+      including the bonds of strong companies. By 23 March the spreads had reached about 4% and about 11%.
+    </p>
+    <p>
+      At 8:00 that Monday morning the Federal Reserve announced two facilities to support credit to
+      large companies. One would lend to them directly. The other would buy their existing bonds. At first only
+      investment-grade borrowers qualified; the programmes were widened on 9 April.
+    </p>
+    <p>
+      Spreads began to narrow within days, on high-yield bonds too, and companies rushed to borrow. By early June
+      the high-yield spread was around 6%. The Fed had not needed to buy much: its first purchases, of bond funds, came only on
+      12 May, and of single bonds on 16 June.
+    </p>
+    <p style="margin-bottom:0">
+      The S&amp;P 500 closed at 2,237.40 on 23 March, about a third below its February peak. That was its low. Credit and
+      shares turned together, not one after the other.
+    </p>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example (Fed spreads, 40% recovery assumed)</div>
+    <h3>What an 11% spread says if you take it literally</h3>
+    <div class="tl-symbols">
+      <table>
+        <tr><td>February</td><td>4% ÷ 0.60 = 6.7% a year. Five-year survival 71.7%.</td></tr>
+        <tr><td>23 March</td><td>11% ÷ 0.60 = 18.3% a year. Five-year survival 40.0%.</td></tr>
+        <tr><td>History</td><td>13.64% of speculative-grade companies defaulted within five years on average, 1981 to 2024 (S&amp;P). That is a survival rate of 86.36%.</td></tr>
+      </table>
+    </div>
+    <p style="margin-bottom:0">Few people thought 60% of these companies would fail. Much of the 11% was the price of selling in a hurry. A promise to buy can remove that part without a single default being avoided.</p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>Shock</b>The pandemic: falling sales, a rush for cash</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Thin cushions</b>Shares fall about a third; default looks closer</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson: the spread</b>High yield from about 4% to about 11%</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>23 Mar 2020</b>The Fed says it will support company bonds</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>About 6% by early June; companies can borrow again</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>A spread is not only about default</h3>
+    <p style="margin-bottom:0">
+      The formula puts the whole spread down to default. Real spreads also contain the cost of selling a bond that few people
+      are bidding for. In calm times that part is small. In a rush for cash it can dominate, and then the spread says more
+      about the market for bonds than about the companies.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>How practitioners actually use this</h2>
+  <p>
+    <strong>Bond investors</strong> compare the spread with their own view of default. If they think a 1.20% spread holds
+    0.30% of expected loss, they decide whether 0.90% is enough. <strong>Banks</strong> use CDS to pass on the risk of
+    loans they want to keep. <strong>Macro traders</strong> watch investment-grade and high-yield spreads as one line in
+    a picture of risk appetite, next to shares and the dollar (<a href="risk-on-risk-off-dollar-smile.html">Risk-On,
+    Risk-Off &amp; the Dollar Smile</a>). They read it as a description of now, and look for places where it
+    disagrees with the rest.
+  </p>
+  <p>
+    The published index spreads most people quote come from ICE and Moody's, whose data are licensed. The St Louis Fed's FRED site
+    shows several of them. Check which index you have: a different maturity or method can give a different peak for the same day.
+  </p>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where people go wrong</h3>
+    <p><strong>Reading the implied rate as a forecast.</strong> It includes the risk premium, so it is usually too high.</p>
+    <p><strong>Comparing yields instead of spreads.</strong> A company yield can rise only because government yields rose. That is not credit stress.</p>
+    <p><strong>Treating 40% recovery as a fact.</strong> Lehman's debt fetched 8.625 cents in its auction. The new Greek bonds fetched 21.5.</p>
+    <p><strong>Thinking a CDS pays when a bond falls.</strong> It pays on a defined credit event. You can sell it at a profit before then, but that is a trade, not a payout.</p>
+    <p style="margin-bottom:0"><strong>Reaching for yield.</strong> The extra income is steady and the loss is rare and large: in the worked example one default costs fifty years of it.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2012-03-01">
+    <div class="tl-drill-label">Scenario drill · 1 March 2012</div>
+    <h3>Your insurance says no</h3>
+    <p>It is 1 March 2012. Greece has offered private holders new bonds in exchange for the old ones, cutting their face value by 53.5%. The offer is described as voluntary, though in February parliament passed a law that lets a large enough majority bind everyone else. You hold credit default swaps on $10 million of Greek debt as protection (an illustrative position). Today the industry committee that rules on these contracts has said, unanimously, that no credit event has happened. What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Sell the protection. If a 53.5% cut does not count, nothing will.<div class="tl-drill-why">The committee ruled on two specific questions, on the facts it had that day. It said in the same statement that later events could be judged differently.</div></li>
+      <li data-verdict="bad">Demand payment. Bondholders are plainly losing money.<div class="tl-drill-why">A CDS pays on a defined event, not on a loss. A voluntary swap that each holder can refuse is not one.</div></li>
+      <li data-verdict="good">Keep it, and watch for the exchange being forced on holders who refuse.<div class="tl-drill-why">That is the line in the contract. Once the new terms bind every holder, it is a restructuring. You may still be wrong on timing, and the premium keeps running.</div></li>
+      <li data-verdict="ok">Sell half.<div class="tl-drill-why">Reasonable if you cannot judge the legal point. It cuts the damage if the exchange stays voluntary, and half the payout if it does not.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> Most holders accepted, and Greece used the new clauses to bind most of the rest. On 9 March the same committee ruled, again unanimously, that a restructuring credit event had occurred. The auction on 19 March set the new bonds' value at 21.5% of face, so sellers of protection paid 78.5%: $7.85 million on $10 million. Nothing about the size of the loss changed between the two rulings. The force did.</p><p class="tl-drill-sources">Sources: ISDA, EMEA Determinations Committee statements of <a href="https://www.isda.org/a/tLiDE/not-a-credit-event-final.pdf">1 March 2012</a> and <a href="https://www.isda.org/2012/03/09/isda-emea-determinations-committee-restructuring-credit-event-has-occurred-with-respect-to-the-hellenic-republic">9 March 2012</a>; Markit and Creditex auction result, 19 March 2012; <a href="https://www.rba.gov.au/publications/smp/2012/may/box-b.html">Reserve Bank of Australia, Statement on Monetary Policy, May 2012, Box B</a>.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Company yield = government yield + spread.</strong> The spread covers expected loss, plus a premium for bearing the risk.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Spread ÷ (1 − recovery) = the default rate in the price.</strong> 1.20% at 40% recovery is 2% a year, or 9.5% over five years.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A CDS is insurance on debt.</strong> It pays one minus the auction price, and only on a defined credit event.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The implied rate is not a forecast.</strong> The BIS found BBB spreads about eight times the expected loss in the five years to 2003.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Shares and spreads describe one company.</strong> Shares are the lenders' cushion, so they tend to move together.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Credit moves first" is a story, not a rule.</strong> In March 2020 the spread and the share index turned on the same day.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. A five-year company bond yields 6.5% and a five-year government bond 4.1%. What is the spread?</summary>
+    <div class="tl-answer">6.5 − 4.1 = 2.4%, or 240bp. Always compare bonds of similar length.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. With a spread of 240bp and 40% recovery, what yearly default rate does the price allow for?</summary>
+    <div class="tl-answer">2.4% ÷ 0.6 = 4% a year. The true expected rate is probably lower, because part of the spread is a risk premium.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. You own protection on $10 million and the auction price after bankruptcy is 30. What are you paid?</summary>
+    <div class="tl-answer">(1 − 0.30) × $10 million = $7 million, less any premium still owed up to the event.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. A company's assets are 100 and its debt 80. Assets fall to 90. What happens to the shares, and why do lenders care?</summary>
+    <div class="tl-answer">In Merton's simple picture the shares go from about 20 to about 10, a fall of half. The cushion under the lenders has halved, so default is closer and the spread should widen.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. Why did spreads fall after 23 March 2020, weeks before the Fed had bought a bond?</summary>
+    <div class="tl-answer">Much of the spread was the cost of finding a buyer in a panic. A credible promise to buy, and to lend to large firms, removed the fear of being stuck and made it easier for firms to refinance.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>Robert C. Merton, "On the Pricing of Corporate Debt: The Risk Structure of Interest Rates", <em>Journal of Finance</em> 29(2), 1974, 449–470 — shares as an option on the company.</li>
+    <li>Jeffery D. Amato and Eli M. Remolona, "The credit spread puzzle", <em>BIS Quarterly Review</em>, December 2003 — why spreads are so much wider than expected losses.</li>
+    <li>S&amp;P Global Ratings, <em>Default, Transition, and Recovery: 2024 Annual Global Corporate Default And Rating Transition Study</em>, 27 March 2025, Table 24 — default rates by rating, 1981 to 2024.</li>
+    <li>Federal Reserve, <em>Federal Reserve announces extensive new measures to support the economy</em>, press release, 23 March 2020.</li>
+    <li>Steven A. Sharpe and Alex X. Zhou, "The Corporate Bond Market Crises and the Government Response", <em>FEDS Notes</em>, 7 October 2020 — the spread levels used in this lesson.</li>
+    <li>Bank for International Settlements, "Three market implications of the Lehman bankruptcy", <em>BIS Quarterly Review</em>, December 2008 — how the CDS were settled.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="bond-pricing-ytm.html">Bond Pricing &amp; Yield to Maturity</a> <span>· what a yield is</span></li>
+        <li><a href="equity-indices-basics.html">Share Indices: What the S&amp;P 500 and Nasdaq-100 Are</a> <span>· the share side of the same companies</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="risk-on-risk-off-dollar-smile.html">Risk-On, Risk-Off &amp; the Dollar Smile</a> <span>· what else moves when lenders are nervous</span></li>
+        <li><a href="collateral-margin-repo-markets.html">Collateral, Margin &amp; Repo Markets</a> <span>· how lenders protect themselves overnight</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> spreads are quoted in every report on market stress, and you can now say what the number means and what it does not.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="equity-indices-basics.html">← Share Indices</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="intraday-patterns-volume.html">The Shape of the Trading Day →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

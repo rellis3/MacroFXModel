@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Futures Curve: Contango, Backwardation &amp; the Roll — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">The Futures Curve: Contango, Backwardation &amp; the Roll — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">13</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the formula step by step, a fill-in practice set and a 5-question self-test?<a href="futures-curve-roll.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 2 · Futures &amp; Commodities</div>
+      <h1 class="sl-h1">The Futures Curve: Contango, Backwardation &amp; the Roll: <em>One Barrel, Many Prices</em></h1>
+      <p class="sl-lede">Why each delivery month has its own price, what the slope does to anyone who holds on, and how it plants false profits in a backtest.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two futures curves starting from the same 70 dollar spot price. The red one rises to about 75 dollars for delivery in a year: contango. The green one falls to about 67 dollars: backwardation. Arrows show that if spot does not move, the red contract slides down to 70 as its date arrives and the green one climbs up to 70.">
+      <line class="tlp-line" x1="60" y1="30" x2="60" y2="215"/>
+      <line class="tlp-line" x1="60" y1="215" x2="560" y2="215"/>
+      <line class="tlp-line dash" x1="60" y1="125" x2="480" y2="125"/>
+      <circle class="tlp-blue" cx="60" cy="125" r="6"/>
+      <text class="tlp-blue" x="72" y="98" font-size="14" font-weight="700">spot $70</text>
+      <path class="tlp-line red thick" d="M60,125 Q270,95 480,55"/>
+      <path class="tlp-line green thick" d="M60,125 Q270,150 480,172"/>
+      <circle class="tlp-red" cx="480" cy="55" r="6"/><circle class="tlp-green" cx="480" cy="172" r="6"/>
+      <text class="tlp-red" x="470" y="38" text-anchor="end" font-size="14" font-weight="700">contango: later costs more</text>
+      <text class="tlp-green" x="470" y="200" text-anchor="end" font-size="14" font-weight="700">backwardation: later costs less</text>
+      <text class="tlp-red" x="494" y="60" font-size="13" font-weight="700">$75.08</text>
+      <text class="tlp-green" x="494" y="177" font-size="13" font-weight="700">$66.59</text>
+      <line class="tlp-line red" x1="480" y1="66" x2="480" y2="108"/><path class="tlp-red" d="M474,106 L486,106 L480,118 Z"/>
+      <line class="tlp-line green" x1="480" y1="161" x2="480" y2="142"/><path class="tlp-green" d="M474,144 L486,144 L480,132 Z"/>
+      <text class="tlp-text3" x="492" y="98" font-size="12">holder loses</text>
+      <text class="tlp-text3" x="492" y="146" font-size="12">holder gains</text>
+      <text class="tlp-text3" x="60" y="234" text-anchor="middle" font-size="12">now</text>
+      <text class="tlp-text3" x="480" y="234" text-anchor="middle" font-size="12">delivery in 12 months</text>
+      <text class="tlp-text3" x="300" y="252" text-anchor="middle" font-size="12">If the spot price never moves, every contract still ends at $70 (illustrative)</text>
+    </svg>
+    <figcaption>A futures price must meet the spot price on its last day. The gap you buy at is the gap you win or lose if nothing else happens.</figcaption>
+  </figure>
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">Two shapes, two reasons</h2>
+      <p class="sl-sub">The futures curve is the list of prices for each delivery month.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard red"><span class="sl-ctag red">Contango · slopes up</span><p>Coal for January costs more in July, because someone must tie up money and rent a shed until then.</p></div>
+        <div class="sl-ccard green"><span class="sl-ctag green">Backwardation · slopes down</span><p>It is freezing and the sheds are empty. A sack tonight is worth more than a sack in June.</p></div>
+      </div>
+      <div class="sl-note">The curve is not a forecast. It is mostly a statement about interest, storage and how badly goods are wanted now.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">Building the price, one term at a time</h2>
+      <p class="sl-sub">Illustrative: spot oil is $70, delivery is in one year.</p>
+      <div class="sl-quote">F = S × e^((r + u − y) × T)</div>
+      <div class="sl-row">
+        <div class="sl-box blue">Spot S<br>$70.00</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box amber">+ interest r 4%<br>$72.86</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box red">+ storage u 3%<br>$75.08<br>contango</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box green">− convenience y 12%<br>$66.59<br>backwardation</div>
+      </div>
+      <p class="sl-p"><strong>Convenience yield</strong> is what it is worth to have the goods in hand. You cannot look it up. It is the number that makes the formula fit the prices you see.</p>
+      <div class="sl-note">Share index: dividends play the part of y. Gold: storage is cheap, so interest leads. Currency: y is the foreign interest rate.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Bend the curve</h2>
+      <p class="sl-sub">Interest 4%, storage 3%. How big must the convenience yield be for the curve to go flat?</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Futures price against months to delivery, from spot at 70 dollars out to twelve months. The curve slopes up in contango and down in backwardation as the three sliders change. An arrow at twelve months shows the gap that closes if spot never moves.">
+      <g font-size="10" font-family="'DM Mono',monospace" style="fill:var(--text3)"><line x1="70" x2="600" y1="250.0" y2="250.0" style="stroke:var(--border);stroke-dasharray:2,4"/><text x="64" y="254.0" text-anchor="end">$50</text><line x1="70" x2="600" y1="201.1" y2="201.1" style="stroke:var(--border);stroke-dasharray:2,4"/><text x="64" y="205.1" text-anchor="end">$60</text><line x1="70" x2="600" y1="152.2" y2="152.2" style="stroke:var(--border);stroke-dasharray:2,4"/><text x="64" y="156.2" text-anchor="end">$70</text><line x1="70" x2="600" y1="103.3" y2="103.3" style="stroke:var(--border);stroke-dasharray:2,4"/><text x="64" y="107.3" text-anchor="end">$80</text><line x1="70" x2="600" y1="54.4" y2="54.4" style="stroke:var(--border);stroke-dasharray:2,4"/><text x="64" y="58.4" text-anchor="end">$90</text><text x="70.0" y="267" text-anchor="middle">spot</text><text x="202.5" y="267" text-anchor="middle">3</text><text x="335.0" y="267" text-anchor="middle">6</text><text x="467.5" y="267" text-anchor="middle">9</text><text x="600.0" y="267" text-anchor="middle">12</text>
+        <text x="335" y="288" text-anchor="middle">months until delivery</text></g>
+      <line x1="70" y1="20" x2="70" y2="250" style="stroke:var(--border)"/>
+      <line x1="70" y1="152.2" x2="600" y2="152.2" style="stroke:var(--blue);stroke-width:1.4;stroke-dasharray:6,4"/>
+      <path id="fcm-line" d="" style="fill:none;stroke-width:2.8;stroke-linecap:round"/>
+      <g id="fcm-dots"></g>
+      <line id="fcm-gap" x1="600" x2="600" y1="152.2" y2="152.2" style="stroke-width:3"/>
+      <text id="fcm-lab" x="590" y="40" text-anchor="end" font-size="12" font-weight="600" font-family="'DM Mono',monospace"></text>
+    </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Interest rate, a year</span><span class="sl-live" id="fcm-r-val">4.0%</span></div>
+        <input type="range" class="sl-slider" id="fcm-r" min="0" max="8" step="0.5" value="4">
+        <div class="sl-sliderhead"><span>Storage cost, a year</span><span class="sl-live" id="fcm-u-val">3.0%</span></div>
+        <input type="range" class="sl-slider" id="fcm-u" min="0" max="20" step="0.5" value="3">
+        <div class="sl-sliderhead"><span>Convenience yield, a year</span><span class="sl-live" id="fcm-y-val">0.0%</span></div>
+        <input type="range" class="sl-slider" id="fcm-y" min="0" max="30" step="0.5" value="0">
+        <div class="sl-calc-steps"><div>Net carry <b id="fcm-net">+7.0%</b> · 3-month <b id="fcm-f3">$71.24</b> · 12-month <b id="fcm-f12">$75.08</b> · roll yield if spot stays still <b id="fcm-roll">−6.8%</b></div></div>
+        <div class="sl-verdict" id="fcm-status">Contango: if spot stays at $70, a buyer of the 12-month contract pays $75.08 and ends at $70.00, a loss of $5.08 a barrel.</div>
+        <div class="sl-note">The answer is 7%: 4 + 3 − 7 = 0. Set it to 12% to get $66.59.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Roll yield: oil does nothing, you lose $12,000</h2>
+      <p class="sl-sub">Every contract must meet spot on its last day. To keep a position you swap it for a later month: the roll.</p>
+      <div class="sl-row">
+        <div class="sl-box blue">Roll day<br>sell at $70, buy at $71<br>lost on the swap: $0</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box red">A month later<br>$71 has slid to $70<br>−$1,000 on 1,000 barrels</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box red">Twelve times<br>−$12,000<br>oil never moved</div>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">The common misreading</div>
+        <p>"You sell low and buy high, so rolling loses money." The two prices belong to two different contracts, each fairly priced. The drag comes from <strong>holding</strong> a contract priced above spot, not from the swap.</p>
+      </div>
+      <div class="sl-note">Illustrative: spot $70.00 all year, next month always $71.00. In backwardation the sign flips and a buyer gains.</div>
+    </section>
+
+    <!-- WB:rollslide-deck:START -->
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">The slope, the slide and oil below zero</h2>
+      <!-- WB:rollslide:START -->
+      <div class="wb" data-title="The slope, the slide and oil below zero">
+        <script type="application/json">{"w":600,"h":740,"intro":"Why later oil has a different price, what the slope does to a holder, and what happens when the tanks are full. Press play, or step through.","steps":[{"cap":"Oil costs $70 today. To deliver a barrel in a year you could buy it now, borrow the money and rent a tank.","do":[{"icon":"b","name":"barrel","x":20,"y":14,"s":0.75,"tone":"amber","label":"$70 today"},{"box":"r","x":150,"y":26,"w":200,"h":60,"text":"+ interest","tone":"amber","sub":"4% a year","size":19},{"box":"u","x":370,"y":26,"w":200,"h":60,"text":"+ storage","tone":"red","sub":"3% a year","size":19}]},{"cap":"So a barrel for next year is worth about $75.08. Later costs more: that is contango. Nobody has to expect oil to rise.","do":[{"chart":"c","x":20,"y":122,"w":560,"h":230,"title":"The futures curve (illustrative)","xd":[0,13.6],"yd":[63.5,78.5],"yt":[[70,"$70"],[75.08,"$75.08"],[66.59,"$66.59"]],"xt":[[0,"spot"],[6,"6 months"],[12,"12 months"]],"pl":74,"pr":16},{"series":"sp","chart":"c","pts":[[0,70],[13.6,70]],"tone":"blue","dash":true,"ms":500},{"series":"up","chart":"c","pts":[[0,70],[3,71.24],[6,72.49],[9,73.77],[12,75.08]],"tone":"red","ms":1100},{"note":"cu","chart":"c","at":[6,74.6],"text":"contango","tone":"red","size":17,"anchor":"middle","dx":0,"dy":0}]},{"cap":"If oil is badly wanted now, having it in hand is worth paying for. Take off 12% a year for that and next year falls to $66.59. Later costs less: backwardation.","do":[{"series":"dn","chart":"c","pts":[[0,70],[3,69.13],[6,68.27],[9,67.42],[12,66.59]],"tone":"green","ms":1100},{"note":"cd","chart":"c","at":[6,65.9],"text":"backwardation","tone":"green","size":17,"anchor":"middle","dx":0,"dy":0}]},{"cap":"Every contract must meet the spot price on its last day. If oil stays at $70, the red one slides down and its buyer loses $5.08. The green one climbs and its buyer gains $3.41.","do":[{"series":"ud","chart":"c","pts":[[12,75.08],[12,70]],"tone":"red","dash":true,"ms":700},{"series":"dd","chart":"c","pts":[[12,66.59],[12,70]],"tone":"green","dash":true,"ms":700}]},{"cap":"To stay in, you roll: sell the old month at $70, buy the next at $71. That swap loses nothing. They are two different contracts, each at a fair price.","do":[{"box":"o","x":20,"y":372,"w":170,"h":60,"text":"sell old","tone":"amber","sub":"$70","size":19},{"box":"n","x":230,"y":372,"w":170,"h":60,"text":"buy next","tone":"amber","sub":"$71","size":19},{"arrow":["o","n"]},{"note":"z","x":498,"y":402,"text":"lost today: $0","size":19,"anchor":"middle","tone":"green"}]},{"cap":"The loss comes while you hold. The $71 contract slides to $70 by its last day: $1,000 on 1,000 barrels. After twelve months of that you are $12,000 down and oil has not moved.","do":[{"note":"l","x":300,"y":458,"text":"each month held: −$1,000 · a year: −$12,000","size":20,"anchor":"middle","tone":"red"}]},{"cap":"Now a real curve. On Friday 17 April 2020 US oil for May settled at $18.27 and for June at $25.03. Demand had collapsed and the tanks were filling.","do":[{"chart":"m","x":20,"y":480,"w":330,"h":210,"title":"WTI, $ a barrel","xd":[0.5,2.5],"yd":[-46,36],"yt":[[0,"0"],[-37.63,"−37.63"]],"xt":[[1,"Fri 17 Apr"],[2,"Mon 20 Apr"]],"zero":true,"pl":62,"pr":12},{"dot":"m1","chart":"m","at":[1,18.27],"text":"May","tone":"red","dx":-8,"dy":18,"anchor":"end"},{"dot":"j1","chart":"m","at":[1,25.03],"text":"June","tone":"green","dx":-8,"dy":-10,"anchor":"end"}]},{"cap":"On Monday the May contract settled at minus $37.63. Holders with nowhere to put the oil paid to be rid of it. June settled at $20.43.","do":[{"series":"ms","chart":"m","pts":[[1,18.27],[2,-37.63]],"tone":"red","ms":1300},{"series":"js","chart":"m","pts":[[1,25.03],[2,20.43]],"tone":"green","ms":700}]},{"cap":"Staying in May lost $55,900 on one contract. Rolling into the dearer June on Friday lost $4,600.","do":[{"box":"a","x":370,"y":500,"w":210,"h":64,"text":"stayed in May","tone":"red","sub":"−$55,900","size":19},{"box":"k","x":370,"y":584,"w":210,"h":64,"text":"rolled on Friday","tone":"green","sub":"−$4,600","size":19}]},{"cap":"You never own \"oil\". You own one contract on a curve, and the slope is part of your result.","do":[{"note":"en","x":300,"y":716,"text":"you own a contract, not the oil price","size":21,"anchor":"middle","tone":"purple"}]}]}</script>
+      </div>
+      <!-- WB:rollslide:END -->
+    </section>
+    <!-- WB:rollslide-deck:END -->
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">The false gap in a backtest</h2>
+      <p class="sl-sub">Long charts are made of many contracts joined together. You roll at Wednesday's close: old $70.40, new $71.60. Thursday the new one closes at $71.50.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard red"><span class="sl-ctag red">Unadjusted</span><p>70.00, 70.20, 70.40, <strong>71.50</strong>. Thursday looks like +$1.10. You really lost $0.10.</p></div>
+        <div class="sl-ccard green"><span class="sl-ctag green">Back-adjusted</span><p>Add the $1.20 gap to every older price: 71.20, 71.40, 71.60, <strong>71.50</strong>. Thursday is −$0.10.</p></div>
+      </div>
+      <p class="sl-p">That is $1,200 of false profit on one 1,000-barrel contract, each roll. In contango it flatters a buyer; in backwardation, a seller.</p>
+      <div class="sl-note">Many people move to the next month when its volume passes the old one's. Write your rule down. Use adjusted prices for profit and loss, raw prices for levels.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">Section 6 · It actually happened</div>
+      <h2 class="sl-h2">20 April 2020: oil below zero</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened · the May WTI contract</div>
+        <p>Demand had collapsed and storage at Cushing, Oklahoma was filling. On Friday 17 April May oil settled at $18.27 and June at $25.03. On Monday May fell through zero at 2:08 p.m. New York time, touched −$40.32, and settled at <strong>−$37.63</strong>. June settled at $20.43.</p>
+      </div>
+      <div class="sl-compare">
+        <div class="sl-ccard red"><span class="sl-ctag red">Stayed in May</span><p>$18.27 to −$37.63: a loss of <strong>$55,900</strong> on one contract.</p></div>
+        <div class="sl-ccard green"><span class="sl-ctag green">Rolled to June on Friday</span><p>$25.03 to $20.43: a loss of <strong>$4,600</strong>. Buying the "dearer" month saved $51,300.</p></div>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link shock"><b>Spring 2020</b>Demand collapses</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>Tanks fill</b>No room for a May barrel</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ Steep contango</b>June $6.76 above May</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>20 April</b>May −$37.63, June $20.43</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">The oil fund that did not follow oil</h2>
+      <p class="sl-sub">A fund cannot easily keep barrels, so it holds futures. In 2020, for the United States Oil Fund (USO):</p>
+      <div class="sl-row">
+        <div class="sl-box amber">Front-month contract price<br>−20.54%</div>
+        <div class="sl-arrow">vs</div>
+        <div class="sl-box red">The fund's value per share<br>−67.66%</div>
+      </div>
+      <p class="sl-p">Not all of that is roll yield: the fund also had to change which months it held in the middle of the crisis. Before buying a commodity fund, find out which contracts it holds and look at the slope between them.</p>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p><strong>The formula needs a tank.</strong> It works because someone can buy the cheap month, store it and sell the dear one. When storage is full, nothing holds the gap, and nothing stops a price at zero.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>Spot is $80 and the one-year future is $75.34. What is this called?</h4>
+        <button class="sl-quiz-opt">Contango</button>
+        <button class="sl-quiz-opt" data-correct="true">Backwardation</button>
+        <button class="sl-quiz-opt">A forecast of falling prices</button>
+        <div class="sl-quiz-explain">Later costs less, so it is backwardation. If spot stays at $80, a buyer gains 6.2%.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>Interest 5%, storage 2%, and the curve is flat. What is the convenience yield?</h4>
+        <button class="sl-quiz-opt">3%</button>
+        <button class="sl-quiz-opt">0%</button>
+        <button class="sl-quiz-opt" data-correct="true">7%</button>
+        <div class="sl-quiz-explain">Flat means r + u − y = 0, so y = 5 + 2 = 7%.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>You sell the old month at $70 and buy the next at $71. What did the swap cost?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Nothing beyond trading costs</button>
+        <button class="sl-quiz-opt">$1 a barrel</button>
+        <button class="sl-quiz-opt">$71 a barrel</button>
+        <div class="sl-quiz-explain">You exchanged one fairly priced contract for another. The $1 is lost later, and only if spot does not rise.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>Your always-long oil backtest makes a neat profit once a month. First suspect?</h4>
+        <button class="sl-quiz-opt">A strong seasonal pattern</button>
+        <button class="sl-quiz-opt" data-correct="true">Unadjusted roll gaps</button>
+        <button class="sl-quiz-opt">The interest rate</button>
+        <div class="sl-quiz-explain">In contango the join jumps up on roll day and the test books it as profit. Back-adjust and run it again.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="12">
+      <div class="sl-kicker">Your call</div>
+      <div class="tl-drill" data-date="2020-04-28">
+    <div class="tl-drill-label">Scenario drill · 28 April 2020</div>
+    <h3>You are right about oil. Which vehicle do you own?</h3>
+    <p>It is the evening of Tuesday 28 April 2020, eight days after US oil settled below zero. The June contract has settled at $12.34 a barrel. The day before, the July contract stood $5.30 above June. You think oil will recover strongly by the end of the year. A large oil fund, USO, holds oil futures and is moving them into later months; after a reverse share split tonight, which turns every eight shares into one, each share stands for $16.35 of assets. A friend says: "Just buy the fund. If oil triples, so do you." What is your answer?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Agree. It is an oil fund, so it will follow the oil price.<div class="tl-drill-why">It follows the futures it holds. The headline price is the nearest contract, and later months already cost much more than $12.34.</div></li>
+      <li data-verdict="good">Look at the curve first, and expect the fund to rise by much less than the headline price.<div class="tl-drill-why">Part of the recovery is already in the price of later months. A fund that buys them at those prices cannot earn that part.</div></li>
+      <li data-verdict="ok">Buy the June future yourself instead.<div class="tl-drill-why">That is the headline price, for a few weeks. Then you must roll into a dearer month yourself. One contract is 1,000 barrels, and the month before had just traded below zero.</div></li>
+      <li data-verdict="bad">Refuse, because the fund loses cash each time it rolls.<div class="tl-drill-why">Right to be wary, wrong reason. Selling June and buying July at market prices loses nothing on the day beyond trading costs. The drag comes afterwards, if the new contract slides down towards spot.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> You were right about oil. The front contract ended 2020 at about $48.50, nearly four times $12.34. The fund ended the year at $33.07 a share, about twice $16.35. Two reasons: it held later months, which had started far above June, and it held contracts that cost more than spot for most of the year. Its own annual report calls the change in the front contract's price a hypothetical return that an investor holding futures could not actually have achieved.</p><p class="tl-drill-sources">Sources: S&amp;P Global Commodity Insights, NYMEX crude settlement reports, <a href="https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/042720-oil-futures-wti-sinks-25-as-uso-fund-moves-to-liquidate-prompt-positions">27 April</a> and <a href="https://www.spglobal.com/platts/en/market-insights/latest-news/oil/042820-oil-futures-nymex-crude-settles-lower-after-dip-to-10b-level">28 April 2020</a>; United States Oil Fund, <a href="https://www.sec.gov/Archives/edgar/data/1327068/000117120020000310/i20281_uso-8k.htm">Form 8-K, 28 April 2020</a>, and <a href="https://www.sec.gov/Archives/edgar/data/1327068/000110465921029202/uso-20201231x10k.htm">Form 10-K for 2020</a>.</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>F = S × e^((r + u − y) × T). Interest and storage tilt the curve up; the value of having goods now tilts it down.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>Every contract ends at spot. If spot stands still, a buyer loses the slope in contango and earns it in backwardation.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>The swap on roll day costs nothing by itself. The drag comes from holding.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Back-adjust before you backtest.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>On 20 April 2020 May oil settled at −$37.63 with June at $20.43. You own a contract, not "oil".</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Read a futures curve, work out what you make or lose if nothing happens, and spot a backtest that has booked its roll gaps as profit.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Gold: What Drives the Price</h3>
+        <p>A metal with cheap storage, huge stocks and no yield, and what moves it.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="gold-what-drives-it-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="futures-curve-roll.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Cost of carry on an illustrative $70 spot: F(T) = S * exp((r + u - y) * T).
+  var r = document.getElementById('fcm-r');
+  if (!r) return;
+  var $ = function(id){ return document.getElementById('fcm-' + id); };
+  var S = 70, X0 = 70, X1 = 600;
+  function x(m){ return X0 + (X1 - X0) * m / 12; }
+  function y(v){ return 250 - 220 * (v - 50) / 45; }
+  function sgn(v, d){ return (v < -1e-9 ? '−' : v > 1e-9 ? '+' : '') + Math.abs(v).toFixed(d); }
+  function update(){
+    var R = parseFloat(r.value), U = parseFloat($('u').value), Y = parseFloat($('y').value), c = (R + U - Y) / 100;
+    if (Math.abs(c) < 1e-9) c = 0;
+    var F = function(m){ return S * Math.exp(c * m / 12); }, col = c > 0 ? 'var(--red)' : c < 0 ? 'var(--green)' : 'var(--text2)';
+    var d = '', dots = '';
+    for (var m = 0; m <= 12; m++){
+      d += (m ? ' L' : 'M') + x(m).toFixed(1) + ',' + y(F(m)).toFixed(1);
+      if (m) dots += '<circle cx="' + x(m).toFixed(1) + '" cy="' + y(F(m)).toFixed(1) + '" r="3.6" style="fill:' + col + '"/>';
+    }
+    $('line').setAttribute('d', d); $('line').style.stroke = col; $('dots').innerHTML = dots;
+    $('gap').setAttribute('y2', y(F(12)).toFixed(1)); $('gap').style.stroke = col;
+    var name = c > 0 ? 'Contango' : c < 0 ? 'Backwardation' : 'Flat';
+    $('lab').textContent = name; $('lab').style.fill = col; $('lab').setAttribute('y', c > 0 ? (y(F(12)) - 12).toFixed(1) : (y(F(12)) + 24).toFixed(1));
+    $('r-val').textContent = R.toFixed(1) + '%'; $('u-val').textContent = U.toFixed(1) + '%'; $('y-val').textContent = Y.toFixed(1) + '%';
+    $('net').textContent = sgn(100 * c, 1) + '%';
+    $('f3').textContent = '$' + F(3).toFixed(2); $('f12').textContent = '$' + F(12).toFixed(2);
+    var ry = 100 * (S / F(12) - 1);
+    $('roll').textContent = sgn(ry, 1) + '%';
+    $('status').textContent = c === 0 ? 'Flat: carry and convenience cancel. If spot stays at $70, a holder makes nothing.'
+      : name + ': if spot stays at $70, a buyer of the 12-month contract pays $' + F(12).toFixed(2) + ' and ends at $70.00, ' + (c > 0 ? 'a loss of $' : 'a gain of $') + Math.abs(S - F(12)).toFixed(2) + ' a barrel.';
+  }
+  [r, $('u'), $('y')].forEach(function(el){ el.addEventListener('input', update); });
+  update();
+})();
+</script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

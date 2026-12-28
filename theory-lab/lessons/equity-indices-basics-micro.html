@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share Indices: What the S&amp;P 500 and Nasdaq-100 Are — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Share Indices: What the S&amp;P 500 and Nasdaq-100 Are — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">15</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the three-company example line by line, a fill-in practice set and a 5-question self-test?<a href="equity-indices-basics.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Lesson 1 · Shares, Credit &amp; the Trading Day</div>
+      <h1 class="sl-h1">Share Indices: <em>One Number, Hundreds of Companies</em></h1>
+      <p class="sl-lede">What the S&amp;P 500 and Nasdaq-100 are, who counts for most inside them, and why an index can fall on a day when most of its shares rise.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+      <div class="sl-kicker">The whole idea</div>
+
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three stacked bars showing the same three companies in three indices. Weighted by market value, Alpha is 53 percent, Beta 33 percent and Gamma 13 percent. Weighted by share price, Gamma is 73 percent. After Gamma splits its shares four for one, its price weight falls to 40 percent although the company is worth exactly the same.">
+      <text class="tlp-text2" x="20" y="24" font-size="13" font-weight="700">Weighted by market value (S&amp;P 500, Nasdaq-100)</text>
+      <rect class="tlp-box blue" x="20" y="34" width="298" height="38" rx="4"/><text class="tlp-blue" x="169" y="58" text-anchor="middle" font-size="14" font-weight="700">Alpha 53%</text>
+      <rect class="tlp-box green" x="320" y="34" width="185" height="38" rx="4"/><text class="tlp-green" x="412" y="58" text-anchor="middle" font-size="14" font-weight="700">Beta 33%</text>
+      <rect class="tlp-box amber" x="507" y="34" width="73" height="38" rx="4"/><text class="tlp-amber" x="543" y="58" text-anchor="middle" font-size="13" font-weight="700">G 13%</text>
+      <text class="tlp-text2" x="20" y="102" font-size="13" font-weight="700">Weighted by share price (the Dow)</text>
+      <rect class="tlp-box blue" x="20" y="112" width="101" height="38" rx="4"/><text class="tlp-blue" x="70" y="136" text-anchor="middle" font-size="13" font-weight="700">A 18%</text>
+      <rect class="tlp-box green" x="123" y="112" width="50" height="38" rx="4"/><text class="tlp-green" x="148" y="136" text-anchor="middle" font-size="12" font-weight="700">B 9%</text>
+      <rect class="tlp-box amber" x="175" y="112" width="405" height="38" rx="4"/><text class="tlp-amber" x="377" y="136" text-anchor="middle" font-size="14" font-weight="700">Gamma 73%</text>
+      <text class="tlp-text2" x="20" y="180" font-size="13" font-weight="700">By share price, after Gamma splits 4-for-1</text>
+      <rect class="tlp-box blue" x="20" y="190" width="223" height="38" rx="4"/><text class="tlp-blue" x="131" y="214" text-anchor="middle" font-size="14" font-weight="700">Alpha 40%</text>
+      <rect class="tlp-box green" x="245" y="190" width="111" height="38" rx="4"/><text class="tlp-green" x="300" y="214" text-anchor="middle" font-size="14" font-weight="700">Beta 20%</text>
+      <rect class="tlp-box amber" x="358" y="190" width="222" height="38" rx="4"/><text class="tlp-amber" x="469" y="214" text-anchor="middle" font-size="14" font-weight="700">Gamma 40%</text>
+      <text class="tlp-text3" x="300" y="253" text-anchor="middle" font-size="12">same three companies, worth the same every time; only the weighting rule changes</text>
+    </svg>
+    <figcaption>An index is a rule for averaging share prices. Change the rule and the same day's news gives a different number.</figcaption>
+  </figure>
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">A list, a rule and a number</h2>
+      <p class="sl-sub">Nobody can sell you the number itself. You buy something built to follow it.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">🧺</div><div><h4>ETF</h4><p>A fund that owns the shares and trades like a share itself. You receive the dividends, less a small fee.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📄</div><div><h4>Future</h4><p>An exchange contract settled against the index. The E-mini S&amp;P 500 is $50 × the index, the Micro $5 ×.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🤝</div><div><h4>CFD</h4><p>A private contract with a broker that pays the change in price. Leveraged, with a nightly charge.</p></div></div>
+      </div>
+      <div class="sl-note">The level (6,000, say) has no unit. Only its percentage change means anything.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">Weighting by market value: an index of three</h2>
+      <p class="sl-sub">Price × number of shares × the fraction outside investors can buy (the free float). Invented companies.</p>
+      <div class="sl-row">
+        <div class="sl-box blue">Alpha<br>$100 × 1,000m × 80%<br>$80bn · 53.3%</div>
+        <div class="sl-box green">Beta<br>$50 × 1,000m × 100%<br>$50bn · 33.3%</div>
+        <div class="sl-box amber">Gamma<br>$400 × 50m × 100%<br>$20bn · 13.3%</div>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Worked example</div>
+        <div class="sl-calc-steps">
+          <div>Total $150bn ÷ divisor 150 million = index <b>1,000</b></div>
+          <div>Alpha rises 10%: total $158bn, index <b>1,053.3</b>, up <b>5.33%</b></div>
+          <div>In one step: 53.3% × 10% = <b>5.33%</b></div>
+        </div>
+      </div>
+      <div class="sl-quote">what a company does to the index = its weight × its move</div>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">Weighting by share price: the Dow</h2>
+      <p class="sl-sub">Add up the prices of 30 shares and divide. Company size never enters.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">Before the split</span>
+          <p>Prices 100, 50 and 400 sum to 550. Divisor 0.55, index 1,000. Gamma, the smallest company, is <strong>72.7%</strong>.</p>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Gamma splits 4-for-1</span>
+          <p>Prices 100, 50 and 100 sum to 250. The divisor is cut to 0.25, so the index stays at 1,000. Gamma is now <strong>40%</strong>, and worth the same as before.</p>
+        </div>
+      </div>
+      <p class="sl-p">The <strong>divisor</strong> is the number that keeps the level steady when shares split or members change. The real Dow's has been 0.16825 since 29 June 2026: $1 on any member is 5.94 points.</p>
+      <div class="sl-note">On 21 December 2026 Goldman Sachs was 9.8% of the Dow and Nike 0.4%, because of the price of one share.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">Move one giant, watch the index</h2>
+      <p class="sl-sub">An index of 500 companies. The purple bar is the same 500 counted equally.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of four numbers in percentage points: what the largest company adds to the index, what all the other companies add, the index move they sum to, and the move of an equal-weighted version of the same 500 companies.">
+      <line x1="60" y1="125" x2="620" y2="125" style="stroke:var(--text3)"/>
+      <g id="eim-grid" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)"></g>
+      <g id="eim-bars"></g>
+      <g font-size="11.5" font-family="'DM Mono',monospace" fill="var(--text2)" text-anchor="middle">
+        <text x="130" y="262">the giant adds</text><text x="270" y="262">the rest add</text><text x="410" y="262">index move</text><text x="550" y="262">equal-weighted</text>
+      </g>
+    </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Weight of the largest company</span><span class="sl-live" id="eim-w-val">7.0%</span></div>
+        <input type="range" class="sl-slider" id="eim-w" min="0.5" max="15" step="0.5" value="7">
+        <div class="sl-sliderhead"><span>Its move today</span><span class="sl-live" id="eim-g-val">−10%</span></div>
+        <input type="range" class="sl-slider" id="eim-g" min="-20" max="20" step="1" value="-10">
+        <div class="sl-sliderhead"><span>Average move of the other 499</span><span class="sl-live" id="eim-r-val">0.00%</span></div>
+        <input type="range" class="sl-slider" id="eim-r" min="-2" max="2" step="0.05" value="0">
+        <div class="sl-calc-steps">
+          <div>Giant <b id="eim-giant">−0.70%</b> · rest <b id="eim-rest">0.00%</b> · index <b id="eim-idx">−0.70%</b> · equal-weighted <b id="eim-eq">−0.02%</b></div>
+        </div>
+        <div class="sl-verdict" id="eim-note">To cancel the giant, the other companies would have to move +0.75% on average.</div>
+        <div class="sl-note">Try 7%, −17% and −0.30%: close to 27 January 2025, an index loss of about 1.5%. The equal-weighted bar will not match that day: here the others all move together.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Who gets in, and how fast</h2>
+      <p class="sl-sub">Funds that copy an index must buy what joins and sell what leaves, so the rules matter.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">S&amp;P 500</span>
+          <p>A committee chooses from US companies worth at least $22.7bn (guideline of July 2025) with positive profits, enough float, and 12 months since listing. On 4 June 2026 S&amp;P decided to keep these rules.</p>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">Nasdaq-100</span>
+          <p>The 100 largest non-financial companies on the Nasdaq. No profit test. Since 1 May 2026 a newcomer ranking in the top 40 can join after 15 trading days.</p>
+        </div>
+      </div>
+      <p class="sl-p">So the same new company can be in one index within a month of listing, and out of the other for a year.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6</div>
+      <h2 class="sl-h2">Ten lines, more than a third of the index</h2>
+      <p class="sl-sub">S&amp;P 500, end of November 2026.</p>
+      <div class="sl-row">
+        <div class="sl-box red">Ten largest lines<br>36.9%</div>
+        <div class="sl-arrow">vs</div>
+        <div class="sl-box green">Ten of 500, counted equally<br>2%</div>
+      </div>
+      <p class="sl-p"><strong>Breadth</strong> asks how many shares are taking part. The quick check is the <strong>equal-weighted</strong> index, which gives every company the same 0.2%. If the usual index is up 10% and the equal one 3%, the giants did the lifting.</p>
+      <!-- DESK:START -->
+      <div class="sl-stamp null" data-evidence="breadth-narrowing" data-evidence-date="2026-09-23"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>Is narrow breadth a signal?</strong> 23 years, 35 narrowing events against 267 controls: null on all four pre-registered hypotheses. Use it to see what you own, not to time the market.</span></div>
+      <!-- DESK:END -->
+    </section>
+
+    <!-- WB:indexweights-deck:START -->
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">Three companies, two rules, one index</h2>
+      <!-- WB:indexweights:START -->
+      <div class="wb" data-title="Three companies, two rules, one index">
+        <script type="application/json">{"w":600,"h":720,"intro":"An index is a rule for averaging share prices. Watch the same three companies give different answers under different rules. Press play, or step through.","steps":[{"cap":"Three companies. Take the share price, times the number of shares, times the part outside investors can buy. That is what each one is worth to the index.","do":[{"box":"a","x":20,"y":16,"w":176,"h":70,"text":"Alpha","tone":"blue","sub":"$80bn","size":22},{"box":"b","x":212,"y":16,"w":176,"h":70,"text":"Beta","tone":"green","sub":"$50bn","size":22},{"box":"g","x":404,"y":16,"w":176,"h":70,"text":"Gamma","tone":"amber","sub":"$20bn","size":22}]},{"cap":"Each company's weight is its share of the $150 billion total: 53%, 33% and 13%.","do":[{"chart":"w","x":20,"y":108,"w":270,"h":200,"title":"Weight by market value, %","xd":[0.4,3.6],"yd":[0,90],"yt":[[0,"0"],[50,"50"]],"xt":[[1,"Alpha"],[2,"Beta"],[3,"Gamma"]],"pl":40},{"bars":"wb","chart":"w","data":[[1,53.3,"53","blue"],[2,33.3,"33","green"],[3,13.3,"13","amber"]],"bw":48,"ms":1000}]},{"cap":"A company moves the index by its weight times its own move. Alpha rises 10%, so the index gains 53.3% × 10% = 5.33%.","do":[{"note":"f","x":300,"y":336,"text":"effect = weight × move","size":22,"anchor":"middle","tone":"purple"}]},{"cap":"The Dow uses another rule: the share price alone. Prices of 100, 50 and 400. Now Gamma, the smallest company, is 73%.","do":[{"chart":"p","x":310,"y":108,"w":270,"h":200,"title":"Weight by share price, %","xd":[0.4,3.6],"yd":[0,90],"yt":[[0,"0"],[50,"50"]],"xt":[[1,"Alpha"],[2,"Beta"],[3,"Gamma"]],"pl":40},{"bars":"pb","chart":"p","data":[[1,18.2,"18","blue"],[2,9.1,"9","green"],[3,72.7,"73","amber"]],"bw":48,"ms":1000}]},{"cap":"Gamma splits its shares 4-for-1. The company is worth the same, but its price drops to 100 and its weight in a price index falls from 73% to 40%. The divisor is cut so the level does not move.","do":[{"box":"s","x":60,"y":356,"w":480,"h":58,"text":"split: 73% → 40% by price","tone":"red","sub":"by market value: still 13%","size":20}]},{"cap":"In a real index the giants dominate. At the end of November 2026 the ten largest lines were 36.9% of the S&P 500. Counted equally, ten of 500 would be 2%.","do":[{"box":"t","x":20,"y":432,"w":270,"h":66,"text":"ten largest lines","tone":"amber","sub":"36.9% of the S&P 500","size":20}]},{"cap":"On 27 January 2025 Nvidia, about 7% of the index, fell about 17%. That is 1.2% off the index from one share.","do":[{"icon":"d","name":"down","x":30,"y":514,"s":0.8,"tone":"red","label":"Nvidia −17%"},{"note":"n","x":215,"y":556,"text":"7% × −17%\n= −1.2%","size":21,"anchor":"middle","tone":"red"}]},{"cap":"The S&P 500 lost 1.5%. Yet about 70% of its shares rose, the equal-weighted version gained about 0.1% and the Dow gained 0.7%.","do":[{"chart":"r","x":310,"y":432,"w":270,"h":200,"title":"27 January 2025, %","xd":[0.4,3.6],"yd":[-2.1,1.3],"yt":[[0,"0"]],"xt":[[1,"S&P 500"],[2,"equal"],[3,"Dow"]],"zero":true,"pl":34},{"bars":"rb","chart":"r","data":[[1,-1.5,"−1.5","red"],[2,0.1,"+0.1","purple"],[3,0.7,"+0.7","green"]],"bw":48,"ms":1200}]},{"cap":"So when somebody says the market fell, ask who. An index is a weighted average. It is not a head count.","do":[{"box":"en","x":40,"y":648,"w":520,"h":58,"text":"a weighted average, not a head count","tone":"purple","size":21}]}]}</script>
+      </div>
+      <!-- WB:indexweights:END -->
+    </section>
+    <!-- WB:indexweights-deck:END -->
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">Three numbers people mix up</h2>
+      <p class="sl-sub">Dividends, results and price tags.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">💵</div><div><h4>Price or total return?</h4><p>The headline S&amp;P 500 leaves dividends out. In 2025: +16.39% on price, +17.88% with dividends.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📢</div><div><h4>Earnings season</h4><p>Many giants report after the 4pm New York close. A 7% weight falling 10% overnight is −0.7% on the index.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🏷️</div><div><h4>Price/earnings</h4><p>Dollars paid per dollar of yearly profit. Forward P/E was 16.9 on 18 December 2026 against a ten-year average of 19.1. Other things equal, higher real yields pull it down.</p></div></div>
+      </div>
+      <div class="sl-note">A P/E says how much optimism is in the price. It is a poor clock.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 8 · It actually happened</div>
+      <h2 class="sl-h2">27 January 2025: the index fell, most shares rose</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">It actually happened · Nvidia's one-day fall</div>
+        <p>News of a cheaper Chinese AI model, DeepSeek, hit the chip makers. Nvidia closed down about 17%, losing about <strong>$589 billion</strong>, the largest one-day loss by any company up to then. The S&amp;P 500 fell 1.5%. Yet <strong>about 70%</strong> of its shares rose, the equal-weighted index gained about 0.1%, and the Dow rose 0.7%.</p>
+      </div>
+      <div class="sl-chain">
+        <div class="sl-chain-link shock"><b>The news</b>A cheaper AI model</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>One share</b>Nvidia −17%</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ Weight</b>About 7% × −17% = −1.2%</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>Outcome</b>S&amp;P 500 −1.5%, equal weight +0.1%</div>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">Where this needs qualifying</h2>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where this needs qualifying</div>
+        <p><strong>Weights and rules move.</strong> Nvidia was 8.9% of the S&amp;P 500 at its peak in May 2026 and about 6.4% on 23 November. Look up today's figure. And 500 companies spread risk less than the number suggests, because several of the largest are in related businesses.</p>
+      </div>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Common pitfalls</div>
+        <p><strong>Comparing points</strong> instead of percentages. <strong>Counting the S&amp;P 500 and Nasdaq-100 as two bets</strong> when both hold the same giants. <strong>Testing the past on today's members</strong>, who are the winners. <strong>Mixing up the Nasdaq Composite</strong> with the Nasdaq-100.</p>
+      </div>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Quick check</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>A company is 5% of an index and rises 12%. Nothing else moves. The index:</h4>
+        <button class="sl-quiz-opt">Rises 12%</button>
+        <button class="sl-quiz-opt" data-correct="true">Rises 0.6%</button>
+        <button class="sl-quiz-opt">Rises 2.4%</button>
+        <div class="sl-quiz-explain">Weight × move: 5% × 12% = 0.6%.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>A $500 share splits 5-for-1. What happens to its weight in the S&amp;P 500?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Nothing</button>
+        <button class="sl-quiz-opt">It falls to about a fifth</button>
+        <button class="sl-quiz-opt">It rises five times</button>
+        <div class="sl-quiz-explain">Five times the shares at a fifth of the price is the same market value. Only a price-weighted index such as the Dow would cut its weight.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>The S&amp;P 500 falls 1.5%. What do you know about the number of shares that fell?</h4>
+        <button class="sl-quiz-opt">Most of them fell</button>
+        <button class="sl-quiz-opt">All ten of the largest fell</button>
+        <button class="sl-quiz-opt" data-correct="true">Nothing yet</button>
+        <div class="sl-quiz-explain">It is a weighted average. On 27 January 2025 it lost 1.5% and about 70% of its shares rose.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>A fund made 17% in 2025, dividends included. The fair S&amp;P 500 comparison is:</h4>
+        <button class="sl-quiz-opt">16.39%</button>
+        <button class="sl-quiz-opt" data-correct="true">17.88%</button>
+        <button class="sl-quiz-opt">Whichever is lower</button>
+        <div class="sl-quiz-explain">Dividends included on one side means dividends included on the other: the total return index, 17.88%.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="14">
+      <div class="sl-kicker">Your call</div>
+
+      <div class="tl-drill" data-date="2020-08-28">
+    <div class="tl-drill-label">Scenario drill · 28 August 2020</div>
+    <h3>Your biggest Dow stock splits on Monday</h3>
+    <p>It is Friday 28 August 2020. Apple is the largest weight in the Dow Jones Industrial Average, about 12%, because its share price is near $500. On Monday its shares split 4-for-1. You hold a Dow futures position mainly because you want exposure to Apple (an illustrative position). What does Monday change for you?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Nothing. A split does not change what a company is worth.<div class="tl-drill-why">True of the company, and true of its weight in the S&amp;P 500. The Dow weights by share price, and the price is about to be divided by four.</div></li>
+      <li data-verdict="bad">Get out: the Dow will gap down when Apple's price falls by three quarters.<div class="tl-drill-why">The divisor is changed at the same moment, so the split itself moves the index by nothing.</div></li>
+      <li data-verdict="good">Move to something that still holds what you want, such as Apple itself or an index weighted by market value.<div class="tl-drill-why">Your reason for the trade was Apple. From Monday the Dow holds far less of it, so the position no longer matches the reason.</div></li>
+      <li data-verdict="ok">Keep the Dow position but accept that it is now a different bet.<div class="tl-drill-why">Reasonable if you know it. The mistake is to go on calling it an Apple trade.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> S&amp;P Dow Jones Indices put Apple's Dow weight at 12.20% before the split and 3.36% after it. To offset the lost technology weight it swapped three members the same day: Salesforce, Amgen and Honeywell in; Exxon Mobil, Pfizer and Raytheon out. On Monday 31 August Apple rose about 3.4%. The Dow fell 223.82 points, 0.8%, to 28,430.05, while the S&amp;P 500 slipped about 0.2%. A 3.4% rise in Apple adds about 0.41% to the Dow at the old weight and about 0.11% at the new one.</p><p class="tl-drill-sources">Sources: <a href="https://press.spglobal.com/2020-08-24-Salesforce-com-Amgen-and-Honeywell-International-Set-to-Join-Dow-Jones-Industrial-Average">S&amp;P Dow Jones Indices, press release, 24 August 2020</a>; S&amp;P Dow Jones Indices, "Dow Jones Industrial Average: 124 years and it keeps changing", 2020 (the weights); Investing.com and Fox Business market reports, 31 August 2020 (the closes).</p></div>
+  </div>
+    </section>
+
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>An index is a rule for averaging shares. You trade an ETF, a future or a CFD that follows it.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>What a company does to the index = its weight × its move. 7% × −10% = −0.7%.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>The S&amp;P 500 and Nasdaq-100 weight by market value, the Dow by share price. A split only changes a weight in the Dow.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Ten lines were 36.9% of the S&amp;P 500 at the end of November 2026.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>"The market fell" and "most shares fell" are different statements. Check the equal-weighted index.</p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Take any index move, ask who caused it, and answer with one multiplication. And know what you own before you hold an index through somebody else's results.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next in this series</div>
+        <h3>Credit Spreads &amp; CDS: The Price of Default</h3>
+        <p>The same companies, seen by the people who lend to them.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="credit-spreads-cds-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="equity-indices-basics.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  // Cap-weighted move = w*g + (1-w)*r. Equal-weighted move of the same 500 companies = g/500 + r*499/500.
+  var w = document.getElementById('eim-w');
+  if (!w) return;
+  var g = document.getElementById('eim-g'), r = document.getElementById('eim-r');
+  var $ = function(id){ return document.getElementById('eim-' + id); };
+  var NS = 'http://www.w3.org/2000/svg', Y0 = 125, H = 92;
+  function fmt(v, dp){ var s = Math.abs(v).toFixed(dp); return parseFloat(s) === 0 ? s : (v < 0 ? '−' : '+') + s; }
+  function el(tag, at, txt){ var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+  function update(){
+    var W = parseFloat(w.value) / 100, G = parseFloat(g.value), R = parseFloat(r.value);
+    var a = W * G, b = (1 - W) * R, idx = a + b, eq = G / 500 + R * 499 / 500;
+    var top = Math.max(Math.abs(a), Math.abs(b), Math.abs(idx), Math.abs(eq));
+    var M = [1, 2, 3, 5].filter(function(m){ return m >= top; })[0] || 6;
+    var grid = $('grid'), bars = $('bars');
+    grid.textContent = ''; bars.textContent = '';
+    [-M, -M / 2, 0, M / 2, M].forEach(function(v){
+      var y = Y0 - H * v / M;
+      grid.appendChild(el('text', { x: 54, y: y + 4, 'text-anchor': 'end' }, fmt(v, 1) + '%'));
+      if (v) grid.appendChild(el('line', { x1: 60, x2: 620, y1: y, y2: y, style: 'stroke:var(--border);stroke-dasharray:2,4' }));
+    });
+    [[130, a, 'amber'], [270, b, 'blue'], [410, idx, idx < 0 ? 'red' : 'green'], [550, eq, 'purple']].forEach(function(d){
+      var h = Math.max(1, H * Math.abs(d[1]) / M), y = d[1] >= 0 ? Y0 - h : Y0;
+      bars.appendChild(el('rect', { x: d[0] - 42, y: y.toFixed(1), width: 84, height: h.toFixed(1), rx: 3, style: 'fill:var(--' + d[2] + ');opacity:.78' }));
+      bars.appendChild(el('text', { x: d[0], y: (d[1] >= 0 ? y - 6 : y + h + 15).toFixed(1), 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'font-family': "'DM Mono',monospace", fill: 'var(--' + d[2] + ')' }, fmt(d[1], 2) + '%'));
+    });
+    $('w-val').textContent = (100 * W).toFixed(1) + '%';
+    $('g-val').textContent = fmt(G, 0) + '%';
+    $('r-val').textContent = fmt(R, 2) + '%';
+    $('giant').textContent = fmt(a, 2) + '%';
+    $('rest').textContent = fmt(b, 2) + '%';
+    $('idx').textContent = fmt(idx, 2) + '%';
+    $('eq').textContent = fmt(eq, 2) + '%';
+    $('note').textContent = G === 0 ? 'The giant is flat, so the index moves with the rest.' : 'To cancel the giant, the other companies would have to move ' + fmt(-a / (1 - W), 2) + '% on average.';
+  }
+  [w, g, r].forEach(function(e){ e.addEventListener('input', update); });
+  update();
+})();
+</script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

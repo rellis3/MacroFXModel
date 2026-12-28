@@ -232,6 +232,13 @@
    "lesson": "lessons/covered-call-equals-short-put.html"
   },
   {
+   "slug": "credit-spreads-cds",
+   "title": "Credit spreads and CDS, from scratch",
+   "minutes": 8,
+   "blurb": "What the extra yield on a company bond pays for, how to turn it into a chance of default, how insurance on debt works, why spreads and shares move together, and the promise that turned the bond market in March 2020.",
+   "lesson": "lessons/credit-spreads-cds.html"
+  },
+  {
    "slug": "cross-currency-basis",
    "title": "The cross-currency basis, from scratch",
    "minutes": 8,
@@ -330,6 +337,13 @@
    "lesson": "lessons/entropy-kl-mutual-information.html"
   },
   {
+   "slug": "equity-indices-basics",
+   "title": "Share indices, from scratch",
+   "minutes": 9,
+   "blurb": "What the S&P 500 and Nasdaq-100 are, how weights are worked out, why a split changes the Dow, who gets in, and the day in January 2025 when the index fell and most of its shares rose.",
+   "lesson": "lessons/equity-indices-basics.html"
+  },
+  {
    "slug": "event-trading-playbook",
    "title": "The event-trading playbook, from scratch",
    "minutes": 20,
@@ -370,6 +384,13 @@
    "minutes": 20,
    "blurb": "How the Fed keeps overnight cash in a lane with a floor and a ceiling, why mid-month jumps are the calendar, and the two times the walls were tested.",
    "lesson": "lessons/fed-corridor-iorb-srf-discount-window.html"
+  },
+  {
+   "slug": "fed-funds-futures-rate-expectations",
+   "title": "What is priced in, from scratch",
+   "minutes": 8,
+   "blurb": "How one futures price becomes \"an 80% chance of a cut\": the average for the month, the days before and after a Fed meeting, what the odds leave out, and the September 2024 decision where the size was the question.",
+   "lesson": "lessons/fed-funds-futures-rate-expectations.html"
   },
   {
    "slug": "fft-option-pricing-carr-madan",
@@ -442,6 +463,20 @@
    "lesson": "lessons/fractional-brownian-motion.html"
   },
   {
+   "slug": "futures-contracts-ticks-margin",
+   "title": "Futures contracts, from scratch",
+   "minutes": 8,
+   "blurb": "A farmer, a baker and a clearing house: what a futures contract is, what one tick is worth, why cash moves every evening, and the afternoon in May 2010 when volume was not enough.",
+   "lesson": "lessons/futures-contracts-ticks-margin.html"
+  },
+  {
+   "slug": "futures-curve-roll",
+   "title": "The futures curve and the roll, from scratch",
+   "minutes": 7,
+   "blurb": "Why oil has a different price for every month, what the slope does to anyone who holds on, how it plants false profits in a backtest, and the day in April 2020 when oil settled below zero.",
+   "lesson": "lessons/futures-curve-roll.html"
+  },
+  {
    "slug": "fx-fixings-wm-reuters",
    "title": "The 4pm FX fix, from scratch",
    "minutes": 21,
@@ -491,6 +526,13 @@
    "lesson": "lessons/girsanov-risk-neutral.html"
   },
   {
+   "slug": "gold-what-drives-it",
+   "title": "Gold, from scratch",
+   "minutes": 8,
+   "blurb": "Why gold has a price at all, how real yields and the dollar pull on it, a rough rule tested on real years, and two panics when the safe haven fell.",
+   "lesson": "lessons/gold-what-drives-it.html"
+  },
+  {
    "slug": "gradient-boosting",
    "title": "Gradient boosting, from scratch",
    "minutes": 18,
@@ -503,6 +545,13 @@
    "minutes": 18,
    "blurb": "Which node in a network matters most? Count links, count the routes you sit on, or weigh who you know: three honest answers that crown different winners on the same seven currencies. No maths background needed.",
    "lesson": "lessons/graph-theory-centrality.html"
+  },
+  {
+   "slug": "growth-gdp-pmi",
+   "title": "Measuring growth: GDP, PMIs and nowcasts, from scratch",
+   "minutes": 8,
+   "blurb": "What GDP adds up, why US and UK growth numbers cannot be compared as printed, what a PMI of 50 says, how a nowcast moves, and the two minus signs of 2022 that were not a recession.",
+   "lesson": "lessons/growth-gdp-pmi.html"
   },
   {
    "slug": "hamiltonian-monte-carlo-nuts",
@@ -559,6 +608,13 @@
    "minutes": 19,
    "blurb": "Is a market trending, wandering at random, or snapping back? Two ways to measure it, and why the variance ratio is the one to trust more. No maths background needed.",
    "lesson": "lessons/hurst-variance-ratio.html"
+  },
+  {
+   "slug": "hypothesis-testing-p-values",
+   "title": "Is it luck? P-values, intervals and sample size, from scratch",
+   "minutes": 8,
+   "blurb": "How easily could chance have done this? The coin-flip picture, three things a p-value does not say, a worked t-statistic, how many trades you need, and the day the statisticians published a warning about their own tool.",
+   "lesson": "lessons/hypothesis-testing-p-values.html"
   },
   {
    "slug": "implied-vol-smile-skew",
@@ -792,6 +848,13 @@
    "lesson": "lessons/interest-rate-parity.html"
   },
   {
+   "slug": "intraday-patterns-volume",
+   "title": "The shape of the trading day",
+   "minutes": 9,
+   "blurb": "Why share trading makes a U, why currencies have two humps, how one stop can be wide at night and tight in the afternoon, how to read volume against the clock, and ten minutes on 24 August 2015.",
+   "lesson": "lessons/intraday-patterns-volume.html"
+  },
+  {
    "slug": "investor-mood-forced-selling",
    "title": "Mood, the quote and forced selling, from scratch",
    "minutes": 19,
@@ -804,6 +867,13 @@
    "minutes": 7,
    "blurb": "A coin-flip walk, the square-root rule, and the one extra term that random paths add to calculus. No maths background needed.",
    "lesson": "lessons/ito-lemma.html"
+  },
+  {
+   "slug": "jobs-report-payrolls",
+   "title": "The jobs report, from scratch",
+   "minutes": 9,
+   "blurb": "Where the US payroll and unemployment numbers come from, how wide the error band is, why the rate can fall for a bad reason, and the day in August 2025 when the revisions were the news.",
+   "lesson": "lessons/jobs-report-payrolls.html"
   },
   {
    "slug": "kalman-filter",
@@ -981,6 +1051,13 @@
    "lesson": "lessons/numerical-integration.html"
   },
   {
+   "slug": "oil-energy-markets",
+   "title": "Oil, from scratch",
+   "minutes": 8,
+   "blurb": "Why losing a little oil moves the price a lot, what the weekly stock report counts, how full tanks bend the futures curve, and two supply shocks that ended very differently.",
+   "lesson": "lessons/oil-energy-markets.html"
+  },
+  {
    "slug": "open-interest-walls-max-pain",
    "title": "Open interest walls and max pain, from scratch",
    "minutes": 19,
@@ -1119,6 +1196,13 @@
    "minutes": 21,
    "blurb": "Why a basket of goods should cost the same everywhere, why currencies take years to get there, and why 'cheap' is not a timing signal.",
    "lesson": "lessons/purchasing-power-parity.html"
+  },
+  {
+   "slug": "python-first-analysis",
+   "title": "Your first market analysis in Python, from scratch",
+   "minutes": 8,
+   "blurb": "One real file of exchange rates, how to look at it before you compute, returns and volatility, the one missing word that turns a losing rule into a miracle, and the famous spreadsheet that stopped five rows early.",
+   "lesson": "lessons/python-first-analysis.html"
   },
   {
    "slug": "q-learning-temporal-difference",

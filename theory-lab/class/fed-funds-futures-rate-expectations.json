@@ -1,0 +1,1066 @@
+{
+ "slug": "fed-funds-futures-rate-expectations",
+ "title": "What is priced in, from scratch",
+ "lesson": "lessons/fed-funds-futures-rate-expectations.html",
+ "minutes": 8,
+ "blurb": "How one futures price becomes \"an 80% chance of a cut\": the average for the month, the days before and after a Fed meeting, what the odds leave out, and the September 2024 decision where the size was the question.",
+ "sources": [
+  "lessons/fed-funds-futures-rate-expectations.html"
+ ],
+ "scenes": [
+  {
+   "title": "The umbrella seller",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A woman sells umbrellas. The forecast says there is an 80 percent chance of rain, so this morning she put her prices up.",
+     "speak": "A woman sells umbrellas. The forecast says there is an eighty percent chance of rain, so this morning she put her prices up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the forecast is already in the price",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 100,
+       "y": 110,
+       "s": 1.5,
+       "tone": "blue",
+       "label": "price: up already"
+      },
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 520,
+       "y": 110,
+       "s": 1.4,
+       "tone": "green",
+       "label": "forecast: 80% rain"
+      }
+     ]
+    },
+    {
+     "say": "If it rains, her prices hardly move. The rain was already in them.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 320,
+       "text": "it rains  →  a small move",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If the sun comes out, prices fall a long way. The surprise is what was not expected.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 370,
+       "text": "the sun comes out  →  a big move",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Interest rate decisions work the same way. In this class you will learn to read what is already in the price, and turn it into a percentage chance.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 425,
+       "text": "a rate decision is the weather; a futures price is the umbrella",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two words to know",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In America, banks lend each other money overnight. The rate they pay is called the federal funds rate.",
+     "do": [
+      {
+       "icon": "b1",
+       "name": "bank",
+       "x": 80,
+       "y": 40,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "bank",
+       "sym": "$"
+      },
+      {
+       "icon": "b2",
+       "name": "bank",
+       "x": 600,
+       "y": 40,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "bank",
+       "sym": "$"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ],
+       "label": "overnight loan",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The Federal Reserve, or Fed, sets a target range for it, a quarter of a percent wide, at scheduled meetings: eight in 2026, seven in 2027.",
+     "speak": "The Federal Reserve, or Fed, sets a target range for it, a quarter of a percent wide, at scheduled meetings: eight in twenty twenty-six, seven in twenty twenty-seven.",
+     "do": [
+      {
+       "box": "r",
+       "x": 150,
+       "y": 210,
+       "w": 500,
+       "h": 80,
+       "text": "the target range",
+       "size": 26,
+       "tone": "amber",
+       "sub": "eight rate meetings in 2026"
+      }
+     ]
+    },
+    {
+     "say": "A basis point is a hundredth of a percent. So a quarter of a percent is 25 basis points, and that is the usual size of one move.",
+     "speak": "A basis point is a hundredth of a percent. So a quarter of a percent is twenty-five basis points, and that is the usual size of one move.",
+     "do": [
+      {
+       "note": "bp",
+       "x": 400,
+       "y": 350,
+       "text": "25 basis points (bp) = 0.25%",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The rate banks really pay is published each business day. In late December 2026 it is 4.14 percent, inside a range of 4 to 4.25.",
+     "speak": "The rate banks really pay is published each business day. In late December twenty twenty-six it is four point one four percent, inside a range of four to four and a quarter.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 405,
+       "text": "late December 2026: 4.14%, in a range of 4.00% to 4.25%",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A price that is upside down",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In Chicago you can trade a futures contract on that rate, one for each month. Its price is 100 minus the average rate over the month.",
+     "speak": "In Chicago you can trade a futures contract on that rate, one for each month. Its price is one hundred minus the average rate over the month.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 80,
+       "size": 36,
+       "parts": [
+        [
+         "price",
+         "a",
+         "blue"
+        ],
+        [
+         " = 100 − ",
+         "b"
+        ],
+        [
+         "average rate",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So a price of 95.90 means the market expects the month to average 4.10 percent.",
+     "speak": "So a price of ninety-five point nine means the market expects the month to average four point one percent.",
+     "do": [
+      {
+       "box": "p",
+       "x": 90,
+       "y": 150,
+       "w": 260,
+       "h": 100,
+       "text": "price",
+       "size": 26,
+       "tone": "blue",
+       "sub": "95.90"
+      },
+      {
+       "box": "q",
+       "x": 450,
+       "y": 150,
+       "w": 260,
+       "h": 100,
+       "text": "average rate",
+       "size": 26,
+       "tone": "amber",
+       "sub": "4.10%"
+      },
+      {
+       "arrow": [
+        "p",
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It is upside down. If traders expect higher rates, the price goes down.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 320,
+       "text": "higher rates expected  →  lower price",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Remember that word, average. It covers every day of the month, including days before the Fed has met. That is the part most people miss.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 380,
+       "text": "the average includes the days before the meeting",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Weight the days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is a month with 30 days. The rate today is 4 percent, and the Fed meets on day 10. The new rate starts the day after.",
+     "speak": "Here is a month with thirty days. The rate today is four percent, and the Fed meets on day ten. The new rate starts the day after.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 20,
+       "w": 720,
+       "h": 280,
+       "title": "The overnight rate through the month",
+       "xd": [
+        0,
+        30
+       ],
+       "yd": [
+        3.9,
+        4.25
+       ],
+       "yt": [
+        [
+         4.0,
+         "4.00%"
+        ],
+        [
+         4.1,
+         "4.10%"
+        ],
+        [
+         4.15,
+         "4.15%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         10,
+         "10: meeting"
+        ],
+        [
+         30,
+         "30"
+        ]
+       ],
+       "pl": 70,
+       "pr": 30
+      },
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.0
+        ],
+        [
+         10,
+         4.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "The futures price says the whole month will average 4.10 percent.",
+     "speak": "The futures price says the whole month will average four point one percent.",
+     "do": [
+      {
+       "series": "av",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.1
+        ],
+        [
+         30,
+         4.1
+        ]
+       ],
+       "tone": "amber",
+       "ms": 900,
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "The first ten days are fixed at 4. So what must the last twenty average? Pause and work it out.",
+     "speak": "The first ten days are fixed at four. So what must the last twenty average? Pause and work it out.",
+     "ask": {
+      "q": "Ten days at 4.00% and twenty at a new rate average 4.10%. What is the new rate?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 335,
+       "text": "(30 × 4.10 − 10 × 4.00) ÷ 20 = ?",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "30 times 4.10 is 123. Take away ten days at 4, which is 40, and 83 is left for twenty days. That is 4.15 percent.",
+     "speak": "Thirty times four point one is one hundred and twenty-three. Take away ten days at four, which is forty, and eighty-three is left for twenty days. That is four point one five percent.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         10,
+         4.15
+        ],
+        [
+         30,
+         4.15
+        ]
+       ],
+       "tone": "green",
+       "ms": 900
+      },
+      {
+       "note": "w2",
+       "x": 400,
+       "y": 375,
+       "text": "(123 − 40) ÷ 20 = 4.15%",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the market expects a rise of 15 basis points. A normal move is 25. Fifteen out of 25 is 60 percent, and that is the headline: a 60 percent chance of a hike. The other 40 percent is no change at all.",
+     "speak": "So the market expects a rise of fifteen basis points. A normal move is twenty-five. Fifteen out of twenty-five is sixty percent, and that is the headline: a sixty percent chance of a hike. The other forty percent is no change at all.",
+     "do": [
+      {
+       "note": "w3",
+       "x": 400,
+       "y": 422,
+       "text": "15 ÷ 25 = 60% chance of a hike",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the meeting is late",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now move the meeting to day 28 of a month with 31 days. Only three days feel the new rate.",
+     "speak": "Now move the meeting to day twenty-eight of a month with thirty-one days. Only three days feel the new rate.",
+     "do": [
+      {
+       "box": "old",
+       "x": 40,
+       "y": 60,
+       "w": 620,
+       "h": 90,
+       "text": "28 days at the old rate",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "new",
+       "x": 670,
+       "y": 60,
+       "w": 90,
+       "h": 90,
+       "text": "3",
+       "size": 30,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Those three days have to carry the whole change. So the smallest step in the price, a quarter of a basis point, moves the answer by about 10 percentage points.",
+     "speak": "Those three days have to carry the whole change. So the smallest step in the price, a quarter of a basis point, moves the answer by about ten percentage points.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 200,
+       "text": "one tiny step in the price = about 10 points of probability",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The cure is simple. Look at the next month, as long as it has no meeting of its own. Every day in it is at the new rate, so nothing needs weighting.",
+     "do": [
+      {
+       "box": "nx",
+       "x": 150,
+       "y": 240,
+       "w": 500,
+       "h": 90,
+       "text": "next month's contract",
+       "size": 26,
+       "tone": "green",
+       "sub": "every day at the new rate"
+      }
+     ]
+    },
+    {
+     "say": "Say that contract trades at 95.80. That is 4.20 percent, up 20 basis points from 4. Twenty out of 25 is 80 percent.",
+     "speak": "Say that contract trades at ninety-five point eight. That is four point two percent, up twenty basis points from four. Twenty out of twenty-five is eighty percent.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 385,
+       "text": "95.80  →  4.20%  →  20 ÷ 25 = 80%",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Eighty percent priced",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So a hike is 80 percent priced. What is left for the day itself?",
+     "speak": "So a hike is eighty percent priced. What is left for the day itself?",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "surprise",
+         "a",
+         "red"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "what happened",
+         "c",
+         "green"
+        ],
+        [
+         " − ",
+         "d"
+        ],
+        [
+         "what was priced",
+         "f",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If the Fed hikes, 25 arrives and 20 was expected. Only 5 basis points are news.",
+     "speak": "If the Fed hikes, twenty-five arrives and twenty was expected. Only five basis points are news.",
+     "do": [
+      {
+       "box": "h",
+       "x": 60,
+       "y": 130,
+       "w": 310,
+       "h": 110,
+       "text": "they hike",
+       "size": 26,
+       "tone": "green",
+       "sub": "25 − 20 = +5bp"
+      }
+     ]
+    },
+    {
+     "say": "If the Fed does nothing, 20 basis points have to come back out of the price. The unlikely result is the big move. Weigh the two by their chances, and on average nothing is expected.",
+     "speak": "If the Fed does nothing, twenty basis points have to come back out of the price. The unlikely result is the big move. Weigh the two by their chances, and on average nothing is expected.",
+     "do": [
+      {
+       "box": "o",
+       "x": 430,
+       "y": 130,
+       "w": 310,
+       "h": 110,
+       "text": "they hold",
+       "size": 26,
+       "tone": "red",
+       "sub": "0 − 20 = −20bp"
+      }
+     ]
+    },
+    {
+     "say": "That is why a cut does not have to hurt a currency. In June 2024 the European Central Bank made a cut that was fully priced, and the euro edged up on the day.",
+     "speak": "That is why a cut does not have to hurt a currency. In June twenty twenty-four the European Central Bank made a cut that was fully priced, and the euro edged up on the day.",
+     "do": [
+      {
+       "note": "x",
+       "x": 400,
+       "y": 320,
+       "text": "\"a cut weakens the currency\": only the unpriced part",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The other thing that moves markets is the message about later meetings. A decision can match the price exactly and still be a surprise.",
+     "do": [
+      {
+       "note": "y",
+       "x": 400,
+       "y": 380,
+       "text": "also watch: what they say about the next meetings",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Is it a real probability?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One warning about that percentage. It comes from a price, and a price is what people will pay, not what they believe.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 45,
+       "text": "a price is not a belief",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "icon": "s",
+       "name": "scales",
+       "x": 330,
+       "y": 75,
+       "s": 1.3,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Some people buy these contracts as insurance against a recession, and accept a slightly worse price for the comfort. Economists call the result a risk-neutral probability.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 70,
+       "text": "price = beliefs + a charge for risk",
+       "size": 28,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "From 1988 to 2005 these contracts pointed, on average, to higher rates than arrived. The gap was about 3 to 5 basis points for each month ahead. That is small for next week, and it matters more for next year.",
+     "speak": "From nineteen eighty-eight to two thousand and five these contracts pointed, on average, to higher rates than arrived. The gap was about three to five basis points for each month ahead. That is small for next week, and it matters more for next year.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 345,
+       "text": "1988 to 2005: about 3 to 5bp too high per month ahead",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "There is a second limit. One price gives one average, and different mixes can share it. An expected cut of 40.75 could be a coin toss between 25 and 50, leaning to 50. It could also be a big cut or nothing at all. The published odds assume neighbouring steps of 25.",
+     "speak": "There is a second limit. One price gives one average, and different mixes can share it. An expected cut of forty point seven five could be a coin toss between twenty-five and fifty, leaning to fifty. It could also be a big cut or nothing at all. The published odds assume neighbouring steps of twenty-five.",
+     "do": [
+      {
+       "note": "mx",
+       "x": 400,
+       "y": 390,
+       "text": "one price = one average, many possible mixes",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So use the number as a good guide to what is in the price. It is not a promise, and everyone else can see it too.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 430,
+       "text": "a guide to the price, not a forecast, and not an edge",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 18 September 2024",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is a real one. In September 2024 everyone knew the Fed would cut. The question was whether it would be 25 or 50 basis points.",
+     "speak": "Here is a real one. In September twenty twenty-four everyone knew the Fed would cut. The question was whether it would be twenty-five or fifty basis points.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "18 September 2024: 25 or 50?",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "chart": "b",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 230,
+       "title": "Priced chance of a 50bp cut",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        85
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "a week before"
+        ],
+        [
+         2,
+         "the eve"
+        ]
+       ],
+       "pl": 52,
+       "pr": 14
+      }
+     ]
+    },
+    {
+     "say": "A week before, the price gave the big cut about 14 percent. On the eve it gave 63. Economists polled by Reuters still leaned towards the small one.",
+     "speak": "A week before, the price gave the big cut about fourteen percent. On the eve it gave sixty-three. Economists polled by Reuters still leaned towards the small one.",
+     "do": [
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         14,
+         "14%",
+         "blue"
+        ],
+        [
+         2,
+         63,
+         "63%",
+         "amber"
+        ]
+       ],
+       "bw": 70,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "Work out what was in the price. 63 percent of 50, plus 37 percent of 25, is 40.75 basis points.",
+     "speak": "Work out what was in the price. Sixty-three percent of fifty, plus thirty-seven percent of twenty-five, is forty point seven five basis points.",
+     "do": [
+      {
+       "box": "p",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 95,
+       "text": "priced",
+       "size": 22,
+       "tone": "blue",
+       "sub": "0.63×50 + 0.37×25 = 40.75bp"
+      }
+     ]
+    },
+    {
+     "say": "The Fed cut by 50. So a headline of 50 carried only about 9 basis points of news.",
+     "speak": "The Fed cut by fifty. So a headline of fifty carried only about nine basis points of news.",
+     "do": [
+      {
+       "box": "d",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 95,
+       "text": "the news",
+       "size": 22,
+       "tone": "red",
+       "sub": "50 − 40.75 = 9.25bp"
+      }
+     ]
+    },
+    {
+     "say": "The dollar index slid to 100.21, its lowest for over a year, and then recovered part of the fall. It was at 100.71 the next day.",
+     "speak": "The dollar index slid to one hundred point two one, its lowest for over a year, and then recovered part of the fall. It was at one hundred point seven one the next day.",
+     "do": [
+      {
+       "note": "x",
+       "x": 400,
+       "y": 345,
+       "text": "dollar index: down to 100.21, then 100.71 the next day",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three months later the Fed made another cut, and this one was 97 percent priced. But it also projected fewer cuts for 2025, and that part was new. Shares fell, and the dollar rose to a two-year high.",
+     "speak": "Three months later the Fed made another cut, and this one was ninety-seven percent priced. But it also projected fewer cuts for twenty twenty-five, and that part was new. Shares fell, and the dollar rose to a two-year high.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 400,
+       "text": "18 December 2024: an expected cut, and the dollar rose",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Before the meeting: a short list",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is how people who trade rates use this. Before a meeting they write down three things.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "write it down before the meeting",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "First, how much of a move is priced for this meeting.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "1 · this meeting",
+       "size": 24,
+       "tone": "blue",
+       "sub": "how much is priced?"
+      }
+     ]
+    },
+    {
+     "say": "Second, how much is priced for the rest of the year. That is the path, and it often matters more than the single decision.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "2 · the path",
+       "size": 24,
+       "tone": "amber",
+       "sub": "the rest of the year"
+      }
+     ]
+    },
+    {
+     "say": "Third, which result would be the surprise, and how large it would be in basis points.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 195,
+       "w": 350,
+       "h": 90,
+       "text": "3 · the surprise",
+       "size": 24,
+       "tone": "red",
+       "sub": "which result, how large?"
+      }
+     ]
+    },
+    {
+     "say": "Afterwards they compare. Did the contracts move in the same direction as the currency? If they did, the move has a reason. If they did not, something else is going on, and it is better to say so than to invent a story.",
+     "do": [
+      {
+       "box": "d",
+       "x": 410,
+       "y": 195,
+       "w": 350,
+       "h": 90,
+       "text": "4 · afterwards",
+       "size": 24,
+       "tone": "green",
+       "sub": "do rates and currency agree?"
+      }
+     ]
+    },
+    {
+     "say": "You can do the same outside America. There are contracts on other overnight rates, and swaps where one side pays a fixed rate and the other pays whatever the overnight rate turns out to be.",
+     "do": [
+      {
+       "note": "o",
+       "x": 400,
+       "y": 340,
+       "text": "same idea: SOFR futures, overnight index swaps (OIS)",
+       "size": 25,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The fixed side of that swap is the market's average for the period, so you read it in the same way. Euros and sterling are read like this.",
+     "do": [
+      {
+       "note": "p",
+       "x": 400,
+       "y": 395,
+       "text": "the fixed rate = the average expected overnight rate",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. The price is 100 minus the average rate for the month.",
+     "speak": "Let's pull it together. The price is one hundred minus the average rate for the month.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to carry forward",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 105,
+       "text": "1 · price = 100 − average rate",
+       "size": 24,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take out the days before the meeting, and what is left is the rate expected after it. Divide the change by 25 basis points and you have the chance.",
+     "speak": "Take out the days before the meeting, and what is left is the rate expected after it. Divide the change by twenty-five basis points and you have the chance.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 160,
+       "text": "2 · weight the days, then divide by 25bp",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If the meeting is late, use the next month, as long as it has no meeting.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 215,
+       "text": "3 · late meeting: next month, if it has no meeting",
+       "size": 24,
+       "anchor": "start",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then, before any decision, write down what is priced. Only the difference is news.",
+     "do": [
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 270,
+       "text": "4 · surprise = actual − priced",
+       "size": 24,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This will not tell you what the Fed will do. It will stop you being puzzled when a cut arrives and the market shrugs.",
+     "do": [
+      {
+       "note": "r5",
+       "x": 400,
+       "y": 350,
+       "text": "next: the event-trading playbook",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

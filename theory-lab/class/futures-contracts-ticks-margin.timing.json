@@ -1,0 +1,851 @@
+{
+ "slug": "futures-contracts-ticks-margin",
+ "hash": "e897cdd2",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 456.208,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.88,
+     "It is spring."
+    ],
+    [
+     4.16,
+     8.021,
+     "A farmer will have 5,000 bushels of wheat to sell in September."
+    ],
+    [
+     8.301,
+     10.861,
+     "A baker will need 5,000 bushels."
+    ]
+   ],
+   "end": 10.861
+  },
+  {
+   "start": 11.611,
+   "sents": [
+    [
+     11.611,
+     13.489,
+     "She fears a low price."
+    ],
+    [
+     13.769,
+     15.475,
+     "He fears a high one."
+    ],
+    [
+     15.755,
+     19.169,
+     "So they agree today on $6 a bushel, for September."
+    ]
+   ],
+   "end": 19.169
+  },
+  {
+   "start": 19.919,
+   "sents": [
+    [
+     19.919,
+     22.009,
+     "Say wheat falls to $5."
+    ],
+    [
+     22.289,
+     27.815,
+     "She sells her wheat for $25,000, and the contract pays her the missing $5,000."
+    ],
+    [
+     28.095,
+     30.228,
+     "That makes $30,000."
+    ]
+   ],
+   "end": 30.228
+  },
+  {
+   "start": 30.978,
+   "sents": [
+    [
+     30.978,
+     33.133,
+     "Say it rises to $7."
+    ],
+    [
+     33.413,
+     38.575,
+     "She sells the wheat for $35,000 and pays $5,000 on the contract."
+    ],
+    [
+     38.855,
+     41.458,
+     "She still ends with $30,000."
+    ]
+   ],
+   "end": 41.458
+  },
+  {
+   "start": 42.208,
+   "sents": [
+    [
+     42.208,
+     44.213,
+     "That is a futures contract."
+    ],
+    [
+     44.493,
+     47.437,
+     "A deal on a later date, at a price fixed now."
+    ],
+    [
+     47.717,
+     51.195,
+     "Using one to remove a risk you already have is called hedging."
+    ],
+    [
+     51.475,
+     56.509,
+     "Taking one side to profit from the price is speculating, and the market needs both."
+    ]
+   ],
+   "end": 56.509
+  },
+  {
+   "start": 57.809,
+   "sents": [
+    [
+     57.809,
+     60.049,
+     "But what if one of them does not pay?"
+    ],
+    [
+     60.329,
+     62.996,
+     "Between strangers, that is the whole problem."
+    ]
+   ],
+   "end": 62.996
+  },
+  {
+   "start": 63.746,
+   "sents": [
+    [
+     63.746,
+     66.413,
+     "So on an exchange a clearing house steps in."
+    ],
+    [
+     66.693,
+     70.426,
+     "It becomes the buyer to every seller, and the seller to every buyer."
+    ]
+   ],
+   "end": 70.426
+  },
+  {
+   "start": 71.176,
+   "sents": [
+    [
+     71.176,
+     74.653,
+     "You never meet the farmer, and you never check whether she is honest."
+    ],
+    [
+     74.933,
+     77.472,
+     "You only ever face the clearing house."
+    ]
+   ],
+   "end": 77.472
+  },
+  {
+   "start": 78.222,
+   "sents": [
+    [
+     78.222,
+     82.595,
+     "If the person you traded with goes bust tomorrow, your contract is still good."
+    ],
+    [
+     82.875,
+     88.657,
+     "The clearing house can promise that because it takes a deposit from both sides, and settles up every day."
+    ]
+   ],
+   "end": 88.657
+  },
+  {
+   "start": 89.407,
+   "sents": [
+    [
+     89.407,
+     91.433,
+     "A C F D is different."
+    ],
+    [
+     91.713,
+     95.447,
+     "That is a private deal with your broker, at the broker's own quote."
+    ],
+    [
+     95.727,
+     98.009,
+     "It can be any size, which is handy."
+    ],
+    [
+     98.289,
+     100.593,
+     "But your broker is the other side."
+    ]
+   ],
+   "end": 100.593
+  },
+  {
+   "start": 101.343,
+   "sents": [
+    [
+     101.343,
+     103.434,
+     "Neither is better for everyone."
+    ],
+    [
+     103.714,
+     106.914,
+     "A C F D can be tiny, which suits a small account."
+    ],
+    [
+     107.194,
+     113.402,
+     "A future comes in whole contracts, but everyone sees the same order book, and the trading volume is published."
+    ]
+   ],
+   "end": 113.402
+  },
+  {
+   "start": 114.702,
+   "sents": [
+    [
+     114.702,
+     118.969,
+     "Every contract has a fixed size, and a smallest price step called a tick."
+    ],
+    [
+     119.249,
+     122.086,
+     "Multiply the two and you get the tick value."
+    ]
+   ],
+   "end": 122.086
+  },
+  {
+   "start": 122.836,
+   "sents": [
+    [
+     122.836,
+     126.1,
+     "Take the E-mini Nasdaq-100, code NQ."
+    ],
+    [
+     126.38,
+     131.137,
+     "It is worth $20 for each index point, and it moves in quarters of a point."
+    ],
+    [
+     131.417,
+     134.553,
+     "A quarter of $20 is $5 a tick."
+    ]
+   ],
+   "end": 134.553
+  },
+  {
+   "start": 135.303,
+   "sents": [
+    [
+     135.303,
+     138.397,
+     "The Micro, code MNQ, is a tenth of that."
+    ],
+    [
+     138.677,
+     141.663,
+     "It is $2 a point, so 50 cents a tick."
+    ]
+   ],
+   "end": 141.663
+  },
+  {
+   "start": 142.413,
+   "sents": [
+    [
+     142.413,
+     146.232,
+     "Gold is 100 ounces, and moves in steps of 10 cents."
+    ],
+    [
+     146.512,
+     148.219,
+     "What is one tick worth?"
+    ],
+    [
+     148.499,
+     150.184,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 150.184,
+   "ask": {
+    "q": "One gold contract is 100 ounces. The tick is $0.10 an ounce. What is one tick worth?",
+    "at": 150.184,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 157.934,
+   "sents": [
+    [
+     157.934,
+     160.899,
+     "100 times 10 cents is $10."
+    ],
+    [
+     161.179,
+     164.059,
+     "Micro gold is 10 ounces, so $1."
+    ],
+    [
+     164.339,
+     170.739,
+     "And the euro contract is 125,000 euros, with a tick worth $6.25."
+    ]
+   ],
+   "end": 170.739
+  },
+  {
+   "start": 171.489,
+   "sents": [
+    [
+     171.489,
+     173.196,
+     "Now the full size."
+    ],
+    [
+     173.476,
+     178.66,
+     "With the index at 25,000, one MNQ controls $50,000."
+    ],
+    [
+     178.94,
+     182.161,
+     "One NQ controls $500,000."
+    ],
+    [
+     182.441,
+     185.919,
+     "One wrong letter on the ticket is ten times the position."
+    ]
+   ],
+   "end": 185.919
+  },
+  {
+   "start": 186.669,
+   "sents": [
+    [
+     186.669,
+     189.719,
+     "Each contract also has a month and a last day."
+    ],
+    [
+     189.999,
+     195.055,
+     "The Nasdaq ones list March, June, September and December, and end with a cash payment."
+    ],
+    [
+     195.335,
+     200.903,
+     "Gold and the euro can end in real delivery, so a trader who does not want that gets out before."
+    ]
+   ],
+   "end": 200.903
+  },
+  {
+   "start": 202.203,
+   "sents": [
+    [
+     202.203,
+     207.494,
+     "You buy one MNQ at 25,000, with $5,000 in the account."
+    ],
+    [
+     207.774,
+     210.355,
+     "These prices and margins are made up."
+    ]
+   ],
+   "end": 210.355
+  },
+  {
+   "start": 211.105,
+   "sents": [
+    [
+     211.105,
+     213.601,
+     "You put down a deposit, called margin."
+    ],
+    [
+     213.881,
+     216.356,
+     "It is not a loan, and it is not a fee."
+    ],
+    [
+     216.636,
+     219.324,
+     "It is there so the clearing house can trust you."
+    ]
+   ],
+   "end": 219.324
+  },
+  {
+   "start": 220.074,
+   "sents": [
+    [
+     220.074,
+     222.015,
+     "There are two margin levels."
+    ],
+    [
+     222.295,
+     227.01,
+     "The initial margin, $4,400 here, is what you need to open."
+    ],
+    [
+     227.29,
+     230.725,
+     "The maintenance margin, $4,000, is the floor."
+    ]
+   ],
+   "end": 230.725
+  },
+  {
+   "start": 231.475,
+   "sents": [
+    [
+     231.475,
+     234.568,
+     "Day one, the index settles 100 points higher."
+    ],
+    [
+     234.848,
+     238.069,
+     "$200 is paid into your account that evening."
+    ],
+    [
+     238.349,
+     242.211,
+     "Day two, it falls 400 points, and $800 leaves."
+    ]
+   ],
+   "end": 242.211
+  },
+  {
+   "start": 242.961,
+   "sents": [
+    [
+     242.961,
+     247.547,
+     "Day three, down another 250 points, which is $500."
+    ],
+    [
+     247.827,
+     250.985,
+     "The account settles at $3,900."
+    ],
+    [
+     251.265,
+     254.251,
+     "That is under the floor, so you get a margin call."
+    ]
+   ],
+   "end": 254.251
+  },
+  {
+   "start": 255.001,
+   "sents": [
+    [
+     255.001,
+     256.729,
+     "And here is the catch."
+    ],
+    [
+     257.009,
+     259.185,
+     "You do not just top up to the floor."
+    ],
+    [
+     259.465,
+     264.329,
+     "You pay back up to the initial level, so $500, or the broker closes you."
+    ]
+   ],
+   "end": 264.329
+  },
+  {
+   "start": 265.079,
+   "sents": [
+    [
+     265.079,
+     268.279,
+     "Day four, the index jumps 350 points."
+    ],
+    [
+     268.559,
+     271.226,
+     "If you paid, you gain $700."
+    ],
+    [
+     271.506,
+     273.895,
+     "If you did not, it happened without you."
+    ]
+   ],
+   "end": 273.895
+  },
+  {
+   "start": 275.195,
+   "sents": [
+    [
+     275.195,
+     277.435,
+     "Run that same trade for ten days."
+    ],
+    [
+     277.715,
+     284.073,
+     "The index falls as far as 24,250, then climbs to 25,300."
+    ],
+    [
+     284.353,
+     285.483,
+     "You were right."
+    ],
+    [
+     285.763,
+     287.726,
+     "You are $600 up."
+    ]
+   ],
+   "end": 287.726
+  },
+  {
+   "start": 288.476,
+   "sents": [
+    [
+     288.476,
+     291.868,
+     "But the worst evening was 750 points down."
+    ],
+    [
+     292.148,
+     295.241,
+     "At $2 a point, that is $1,500."
+    ],
+    [
+     295.521,
+     300.236,
+     "How much did you need at the start, to never fall below the $4,000 floor?"
+    ]
+   ],
+   "end": 300.236,
+   "ask": {
+    "q": "Worst evening: $1,500 down. Floor: $4,000. What is the smallest starting account that never gets a call?",
+    "at": 300.236,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 307.986,
+   "sents": [
+    [
+     307.986,
+     310.162,
+     "$5,500."
+    ],
+    [
+     310.442,
+     313.685,
+     "The exchange let you in with $4,400."
+    ],
+    [
+     313.965,
+     317.25,
+     "The gap between those two numbers is what catches people."
+    ]
+   ],
+   "end": 317.25
+  },
+  {
+   "start": 318.0,
+   "sents": [
+    [
+     318.0,
+     319.621,
+     "And margins move."
+    ],
+    [
+     319.901,
+     326.963,
+     "In early 2026 the gold margin went from 6 percent of the contract to 8, and then 9, in about a week."
+    ],
+    [
+     327.243,
+     329.76,
+     "The deposit can rise while you are holding."
+    ]
+   ],
+   "end": 329.76
+  },
+  {
+   "start": 331.06,
+   "sents": [
+    [
+     331.06,
+     332.873,
+     "Two numbers people mix up."
+    ],
+    [
+     333.153,
+     335.905,
+     "Volume is how many contracts traded today."
+    ],
+    [
+     336.185,
+     339.044,
+     "Open interest is how many are still alive."
+    ]
+   ],
+   "end": 339.044
+  },
+  {
+   "start": 339.794,
+   "sents": [
+    [
+     339.794,
+     342.439,
+     "Ann buys 10 from Bob, and both are new."
+    ],
+    [
+     342.719,
+     345.045,
+     "Volume 10, open interest 10."
+    ]
+   ],
+   "end": 345.045
+  },
+  {
+   "start": 345.795,
+   "sents": [
+    [
+     345.795,
+     347.949,
+     "Then Ann sells her 10 to Cat."
+    ],
+    [
+     348.229,
+     351.835,
+     "Volume is now 20, but open interest is still 10."
+    ],
+    [
+     352.115,
+     354.312,
+     "The contracts just changed hands."
+    ]
+   ],
+   "end": 354.312
+  },
+  {
+   "start": 355.062,
+   "sents": [
+    [
+     355.062,
+     357.387,
+     "Then Bob buys back 4 from Cat."
+    ],
+    [
+     357.667,
+     360.355,
+     "Volume 24, open interest 6."
+    ],
+    [
+     360.635,
+     366.075,
+     "Every open contract has one buyer and one seller, so a high number never means more buyers."
+    ]
+   ],
+   "end": 366.075
+  },
+  {
+   "start": 367.375,
+   "sents": [
+    [
+     367.375,
+     370.469,
+     "And high volume does not mean it is easy to sell."
+    ],
+    [
+     370.749,
+     373.394,
+     "The 6th of May 2010 is the proof."
+    ]
+   ],
+   "end": 373.394
+  },
+  {
+   "start": 374.144,
+   "sents": [
+    [
+     374.144,
+     382.741,
+     "At 2:32 in the afternoon, New York time, one large fund began selling 75,000 E-mini S&P 500 futures."
+    ],
+    [
+     383.021,
+     385.624,
+     "That was about $4.1 billion."
+    ]
+   ],
+   "end": 385.624
+  },
+  {
+   "start": 386.374,
+   "sents": [
+    [
+     386.374,
+     391.643,
+     "Its program aimed for 9 percent of recent volume, without regard to price or time."
+    ],
+    [
+     391.923,
+     397.321,
+     "Fast traders passed contracts back and forth, volume jumped, and so the program sold faster."
+    ]
+   ],
+   "end": 397.321
+  },
+  {
+   "start": 398.071,
+   "sents": [
+    [
+     398.071,
+     403.34,
+     "In four and a half minutes the price fell more than 5 percent, to 1,056."
+    ],
+    [
+     403.62,
+     407.439,
+     "Buy orders were down to less than 1 percent of the morning's level."
+    ]
+   ],
+   "end": 407.439
+  },
+  {
+   "start": 408.189,
+   "sents": [
+    [
+     408.189,
+     411.175,
+     "Then the exchange paused trading for five seconds."
+    ],
+    [
+     411.455,
+     414.57,
+     "Buyers came back, and the price began to recover."
+    ],
+    [
+     414.85,
+     417.261,
+     "The clearing house makes sure you are paid."
+    ],
+    [
+     417.541,
+     419.866,
+     "It cannot make somebody want to buy."
+    ]
+   ],
+   "end": 419.866
+  },
+  {
+   "start": 421.166,
+   "sents": [
+    [
+     421.166,
+     422.723,
+     "Let's pull it together."
+    ],
+    [
+     423.003,
+     425.137,
+     "A future is a standard promise."
+    ],
+    [
+     425.417,
+     429.833,
+     "Fixed size, fixed date, a price agreed today, and a clearing house in the middle."
+    ]
+   ],
+   "end": 429.833
+  },
+  {
+   "start": 430.583,
+   "sents": [
+    [
+     430.583,
+     433.249,
+     "Tick value is the tick times the size."
+    ],
+    [
+     433.529,
+     437.263,
+     "Know it, and know the full size of the contract, before you trade it."
+    ]
+   ],
+   "end": 437.263
+  },
+  {
+   "start": 438.013,
+   "sents": [
+    [
+     438.013,
+     439.933,
+     "Cash moves every evening."
+    ],
+    [
+     440.213,
+     445.055,
+     "Settle under the maintenance level, and you pay back up to the initial level, or you are out."
+    ]
+   ],
+   "end": 445.055
+  },
+  {
+   "start": 445.805,
+   "sents": [
+    [
+     445.805,
+     449.859,
+     "And keep a cushion, because the deposit can rise and the price can jump."
+    ],
+    [
+     450.139,
+     453.808,
+     "Next time, why the same oil has a different price for every month."
+    ]
+   ],
+   "end": 453.808
+  }
+ ]
+}

@@ -44,7 +44,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
-  var SHORT = { core: 'Core', trader: 'Trader', volatility: 'Volatility', 'options-practice': 'Options', macro: 'Macro & FX', plumbing: 'Plumbing', systems: 'Systems',
+  var SHORT = { core: 'Core', trader: 'Trader', handson: 'Hands-On', futures: 'Futures', releases: 'Data', markets: 'Markets', volatility: 'Volatility', 'options-practice': 'Options', macro: 'Macro & FX', plumbing: 'Plumbing', systems: 'Systems',
     risk: 'Risk', foundations: 'Maths', stochastic: 'Stochastic', quantml: 'Quant ML' };
 
   // ── Routes ────────────────────────────────────────────────────────────────
@@ -136,6 +136,14 @@
     for (var k = 0; k < l.tiers.length; k++) if (tierDone(l, st, l.tiers[k]) < l.tiers[k].idx.length) return k;
     return -1;
   }
+  // Level, from the hub's own pill (lesson-index.js `lv`): 1 Beginner, 2 Intermediate, 3 Advanced; 0 = not known.
+  var LVN = ['', 'Beginner', 'Intermediate', 'Advanced'];
+  function lv(slug) { return 'bia'.indexOf(((window.TL_LESSONS || {})[slug] || {}).lv || '-') + 1; }
+  function lvRange(l) {
+    var a = l.nodes.map(function (n) { return lv(n.slug); }).filter(Boolean); if (!a.length) return '';
+    var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a);
+    return LVN[lo] + (hi > lo ? ' to ' + LVN[hi] : '');
+  }
   function fmtScore(x) { return (Math.round(x * 2) / 2).toString(); }
 
   // ── State ─────────────────────────────────────────────────────────────────
@@ -167,9 +175,10 @@
     var lng = longest > ({ big: 10, small: 9, mini: 8 })[size];
     // On the lesson you are reading or open next, flag a prerequisite you have not mastered (assets/prereq.js). A warning, never a lock.
     var gap = (k === 'open' || k === 'started') && window.TLPrereq ? TLPrereq.unmet(n.slug).length : 0;
+    var v = lv(n.slug); if (v) lbl += ', ' + LVN[v];
     if (gap) lbl += ', ' + gap + ' prerequisite' + (gap > 1 ? 's' : '') + ' not mastered';
-    return '<button type="button" class="tt-tile st-' + k + (isF ? ' focus' : '') + (lng ? ' tt-long' : '') + (gap ? ' tt-gap' : '') + '" data-lane="' + l.id + '" data-i="' + i + '" title="' + esc(full + (gap ? ' · builds on ' + gap + ' lesson' + (gap > 1 ? 's' : '') + ' you have not mastered yet' : '')) + '" aria-label="' +
-      esc(full + ' (' + n.stage + ', ' + lbl + ')') + '">' + (gap ? '<i class="tt-gapmark" aria-hidden="true">!</i>' : '') + '<span class="tt-tt">' + esc(size === 'mini' ? miniTitle(n.slug) : shortTitle(n.slug)) + '</span>' + badge(n.slug, k) + '</button>';
+    return '<button type="button" class="tt-tile st-' + k + (isF ? ' focus' : '') + (lng ? ' tt-long' : '') + (gap ? ' tt-gap' : '') + '" data-lane="' + l.id + '" data-i="' + i + '" title="' + esc(full + (v ? ' · ' + LVN[v] : '') + (gap ? ' · builds on ' + gap + ' lesson' + (gap > 1 ? 's' : '') + ' you have not mastered yet' : '')) + '" aria-label="' +
+      esc(full + ' (' + n.stage + ', ' + lbl + ')') + '">' + (gap ? '<i class="tt-gapmark" aria-hidden="true">!</i>' : '') + '<span class="tt-tt">' + esc(size === 'mini' ? miniTitle(n.slug) : shortTitle(n.slug)) + '</span>' + (v ? '<i class="tt-lv lv' + v + '" aria-hidden="true"></i>' : '') + badge(n.slug, k) + '</button>';
   }
   function tree(l, st, size) {
     var h = '<div class="tt-t tt-t-' + size + '" data-lane="' + l.id + '"><svg class="tt-wires" aria-hidden="true"></svg>';
@@ -191,6 +200,7 @@
     var cur = currentTier(l, st);
     return '<div class="tt-th"><' + tag + ' class="tt-th-name"><span class="tt-ic" aria-hidden="true">' + icon(l) + '</span>' + esc(l.p.name) + '</' + tag + '>' +
       '<div class="tt-th-stats"><span>Lessons done: <b>' + st.cnt + ' / ' + l.nodes.length + '</b></span>' +
+      (lvRange(l) ? '<span>Level: <b>' + lvRange(l) + '</b></span>' : '') +
       (l.tiers.length > 1 ? '<span>Stage: <b>' + (cur < 0 ? 'all done' : (cur + 1) + ' · ' + esc(l.tiers[cur].name)) + '</b></span>' : '') + '</div></div>';
   }
 
@@ -295,6 +305,7 @@
     var st = states[l.id], k = status(l, st, focus.i), p = Math.round(pct(n.slug)), q = quiz[n.slug];
     var chip = { done: '<span class="tl-chip gold">done</span>', open: '<span class="tl-chip up">open next</span>',
       started: '<span class="tl-chip pur">' + p + '% read</span>', ahead: '<span class="tl-chip">not started</span>' }[k];
+    if (lv(n.slug)) chip += '<span class="tl-chip">' + LVN[lv(n.slug)] + '</span>';
     if (q) chip += '<span class="tl-chip' + (q.mastered ? ' gold' : '') + '">self-test ' + fmtScore(q.got) + '/' + q.n + (q.mastered ? ' · mastered' : '') + '</span>';
     var also = lanes.filter(function (x) { return x !== l && x.nodes.some(function (m) { return m.slug === n.slug; }); }).map(function (x) { return esc(short(x)); });
     var info = D.lessons[n.slug] || {}, qi = (window.TL_LESSONS || {})[n.slug], links = [];
@@ -456,7 +467,7 @@
   // Capstones with a workbench page. Volatility and macro are pre-filled from the desk's live board, so they are
   // admin-only: window.TL_DESK sits inside DESK markers, which the server strips for everyone else (and it 404s those
   // two pages for them too). Systems and risk are fill-in calculators with worked defaults, open to every reader.
-  var WORKBENCH = { systems: 'capstone-systems.html', risk: 'capstone-risk.html', trader: 'capstone-trader.html' };
+  var WORKBENCH = { systems: 'capstone-systems.html', risk: 'capstone-risk.html', trader: 'capstone-trader.html', handson: 'lab.html' };
   if (window.TL_DESK) { WORKBENCH.volatility = 'capstone-vol.html'; WORKBENCH.macro = 'capstone-macro.html'; }
   function capHtml(l) {
     var p = l.p, dv = p.deliverable, c = capChecks(p), order = routeOrder(l);

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold: What Drives the Price — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Futures &amp; Commodities / Gold</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Futures &amp; Commodities · Lesson 3 of 4</div>
+  <h1 class="tl-title">Gold: What Drives the Price</h1>
+  <p class="tl-dek">It earns nothing and is almost never used up. What pulls the price about, how strong each pull is, and why the usual explanations stop working for years at a time.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT — what moves gold and how unsteady each driver is, not a forecast</span>
+    <span>~17 min read</span>
+    <span>Prereqs: <a href="real-yields-term-premium.html">Real Yields, Breakevens &amp; the Term Premium</a>, <a href="futures-contracts-ticks-margin.html">Futures: Contracts, Ticks &amp; Daily Margin</a></span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="gold-what-drives-it-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=gold-what-drives-it">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 8 minutes.
+  </div>
+  <!-- CLASS:END -->
+
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li>Nearly all the gold ever mined still exists, and a year of mining adds about 1.6%. The price is set by <strong>how much people want to hold</strong>, not by how much is dug up.</li>
+      <li>Gold pays no interest. The <strong>real yield</strong>, the return on safe bonds after inflation, is what you give up to own it.</li>
+      <li>A <strong>rising dollar</strong> usually goes with weaker gold, because gold is priced in dollars.</li>
+      <li>From 2022 to 2024 real yields and the dollar both rose, which should have hurt gold. It rose 44%. Central banks were buying more than 1,000 tonnes a year.</li>
+      <li><strong>Real-world episode:</strong> in March 2020, at the height of the panic, gold fell about 12% in seven trading days because investors needed cash.</li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A long bar shows the 224,200 tonnes of gold already above ground: jewellery 44 percent, bars and coins 21 percent, exchange-traded funds 2 percent, central banks 18 percent, other 15 percent. A sliver on the same scale shows one year of mining, 1.6 percent. Below, three boxes pull on the price: real yields, the dollar, and buyers who are not looking at either.">
+      <text class="tlp-text" x="20" y="24" font-size="14" font-weight="700">All the gold ever mined and still above ground: 224,200 tonnes</text>
+      <rect class="tlp-box amber" x="20" y="36" width="246" height="44" rx="4"/>
+      <rect class="tlp-box blue" x="266" y="36" width="118" height="44" rx="4"/>
+      <rect class="tlp-box green" x="384" y="36" width="11" height="44" rx="2"/>
+      <rect class="tlp-box purple" x="395" y="36" width="101" height="44" rx="4"/>
+      <rect class="tlp-box" x="496" y="36" width="84" height="44" rx="4"/>
+      <text class="tlp-amber" x="143" y="63" text-anchor="middle" font-size="13" font-weight="700">jewellery 44%</text>
+      <text class="tlp-blue" x="325" y="63" text-anchor="middle" font-size="12" font-weight="700">bars, coins 21%</text>
+      <text class="tlp-purple" x="445" y="63" text-anchor="middle" font-size="12" font-weight="700">c. banks 18%</text>
+      <text class="tlp-text3" x="538" y="63" text-anchor="middle" font-size="12">other 15%</text>
+      <text class="tlp-green" x="390" y="97" text-anchor="middle" font-size="12">funds 2%</text>
+      <rect class="tlp-red" x="20" y="108" width="9" height="16"/>
+      <text class="tlp-red" x="38" y="121" font-size="13" font-weight="700">one year of mining, same scale: 1.6%</text>
+      <text class="tlp-text" x="20" y="158" font-size="14" font-weight="700">So the price is what makes holders willing to keep holding</text>
+      <rect class="tlp-box blue" x="20" y="172" width="176" height="62" rx="6"/>
+      <text class="tlp-blue" x="108" y="198" text-anchor="middle" font-size="14" font-weight="700">real yields</text>
+      <text class="tlp-text2" x="108" y="220" text-anchor="middle" font-size="12">what a safe bond would pay</text>
+      <rect class="tlp-box green" x="212" y="172" width="176" height="62" rx="6"/>
+      <text class="tlp-green" x="300" y="198" text-anchor="middle" font-size="14" font-weight="700">the dollar</text>
+      <text class="tlp-text2" x="300" y="220" text-anchor="middle" font-size="12">the unit it is priced in</text>
+      <rect class="tlp-box purple" x="404" y="172" width="176" height="62" rx="6"/>
+      <text class="tlp-purple" x="492" y="198" text-anchor="middle" font-size="14" font-weight="700">other buyers</text>
+      <text class="tlp-text2" x="492" y="220" text-anchor="middle" font-size="12">reserves, fear, trend</text>
+      <text class="tlp-text3" x="300" y="264" text-anchor="middle" font-size="13">Which one matters most changes from year to year</text>
+    </svg>
+    <figcaption>Stock figures: World Gold Council, end of September 2026. New supply is tiny beside what already exists, so holders set the price, not miners.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="3">
+    <div class="tl-listen-head">🎧 Listen · the three-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">What is gold actually worth? It has no profits and pays no interest.</p>
+      <p data-who="Quant">Right, so you cannot value it like a share or a bond. Its price is whatever makes people content to keep holding all the gold there is.</p>
+      <p data-who="Trader">Surely mining matters?</p>
+      <p data-who="Quant">Very little. A year of mining adds less than two percent to what is already above ground.</p>
+      <p data-who="Trader">So what do holders care about?</p>
+      <p data-who="Quant">First, what they give up. If a safe government bond pays nearly three percent a year above inflation, holding gold costs you that. If it pays less than inflation, holding gold costs you nothing.</p>
+      <p data-who="Trader">Put a number on it.</p>
+      <p data-who="Quant">In December 2026 the real yield on ten-year bonds is about two point nine percent. Over ten years, gold has to rise by about a third, after inflation, just to match the bond.</p>
+      <p data-who="Trader">So real yields up, gold down.</p>
+      <p data-who="Quant">Often. But between the end of 2021 and the end of 2024 real yields rose by more than three points, the dollar rose too, and gold went up forty-four percent.</p>
+      <p data-who="Trader">Who was buying?</p>
+      <p data-who="Quant">Central banks bought more than a thousand tonnes a year. That is the usual explanation, though nobody can prove how much of the rise it caused.</p>
+      <p data-who="Trader">At least gold is safe in a crisis.</p>
+      <p data-who="Quant">Not on every day of one. In March 2020 it fell about twelve percent in seven trading days, because people sold what they could to raise cash. It reached a record five months later.</p>
+      <p data-who="Trader">So the one-line version?</p>
+      <p data-who="Quant">Real yields, the dollar and other buyers all pull on gold. Ask which one is pulling now, and be ready for the answer to be none of them.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Gold is one of the most traded things in the world, and one of the most confidently explained. "Gold is up
+    because of inflation." "Gold is up because of war." Such lines are easy to write after the move. This lesson
+    gives you the main drivers, a rough size for each, and an honest look at the years when they failed.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A painting that never earns rent</h3>
+    <p>
+      You can own a flat or a painting. The flat pays rent. The painting pays nothing, so you only keep it if you
+      think it will gain value or if you like the safety of owning it.
+    </p>
+    <p style="margin-bottom:0">
+      Gold is the painting. When rents are high, owning the painting costs you a lot. When rents are close to
+      zero, it costs you almost nothing. And some buyers never cared about rent at all.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>Who owns gold, and where the price is made</h2>
+  <p>
+    The World Gold Council, an industry body funded by miners, publishes the standard figures. It estimated that
+    about <strong>224,200 tonnes</strong> of gold were above ground at the end of September 2026. Jewellery is 44%,
+    bars and coins 21%, central banks 18%, and exchange-traded funds (<strong>ETFs</strong>, funds you buy like a
+    share, which hold bars in a vault) 2%. Mines produced 3,672 tonnes in 2025, about 1.6% of that stock.
+  </p>
+  <p>Who bought in 2025, when total demand came to 5,002 tonnes, the first year above 5,000:</p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>Jewellery</td><td>1,542 tonnes. Sensitive to price: volume fell 18% in a year when gold rose steeply.</td></tr>
+      <tr><td>Bars and coins</td><td>1,374 tonnes. Savers and small investors.</td></tr>
+      <tr><td>Central banks</td><td>863 tonnes, after deducting sales. They hold gold as part of national reserves.</td></tr>
+      <tr><td>Gold ETFs</td><td>801 tonnes. This one swings: close to zero in 2024, and negative in some years.</td></tr>
+      <tr><td>Technology</td><td>323 tonnes. Mainly electronics.</td></tr>
+    </table>
+  </div>
+  <p>
+    The small remainder, about 100 tonnes, is almost all jewellery that was made but not yet sold. The pattern kept shifting in 2026: in the third
+    quarter jewellery had its weakest third quarter on record (313 tonnes) while central banks took 321.
+  </p>
+  <p>
+    <strong>Where the price is made.</strong> About $361 billion of gold changed hands every day in 2025. Three
+    centres lead:
+  </p>
+  <div class="tl-symbols">
+    <table>
+      <tr><td>London</td><td>More than $180 billion a day, dealt "over the counter": bank to bank, with no exchange. Twice a day, at 10:30 and 15:00 London time, an electronic auction sets the <strong>LBMA Gold Price</strong>, the market's reference price. (LBMA is the London Bullion Market Association.)</td></tr>
+      <tr><td>New York</td><td>$114 billion a day in COMEX futures. One standard contract is 100 troy ounces, so at $3,650 an ounce it controls $365,000 of gold. The smallest move, $0.10, is worth $10. See <a href="futures-contracts-ticks-margin.html">Futures: Contracts, Ticks &amp; Daily Margin</a>.</td></tr>
+      <tr><td>Shanghai</td><td>$51 billion a day on the Shanghai Futures Exchange.</td></tr>
+    </table>
+  </div>
+  <p>
+    Dealers trade between these places, which normally keeps the prices close together. A troy ounce is
+    31.1 grams, a little heavier than a kitchen ounce.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Imagine a playground where almost every marble ever made is still in someone's pocket. A shop sells a few new ones each year. If marbles get more expensive, it is not because of the shop. It is because children want to keep theirs.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>The cost of holding gold, step by step</h2>
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">What gold must do just to match a safe bond, one piece at a time</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{r = \text{bond yield} - \text{expected inflation}} \]</div>
+      <p>Start with the <strong>real yield</strong>: what a safe bond pays after inflation. US inflation-linked bonds, called TIPS, quote it directly. On 22 December 2026 the 10-year real yield was 2.86%.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#fbbf24}{1 + r} \]</div>
+      <p>After one year, $100 in the bond has become $102.86 in today's spending power. An ounce of gold is still an ounce of gold.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ (1 + r)^{\color{#fbbf24}{10}} \]</div>
+      <p>Repeat for ten years, with each year's gain earning its own: \(1.0286^{10} = 1.326\).</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ \color{#10b981}{g = (1 + r)^{10} - 1} \]</div>
+      <p>Take away the 1 you started with. Gold has to gain 32.6% above inflation over ten years just to draw level. That is the <strong>opportunity cost</strong>: what you give up by choosing gold.</p>
+    </div>
+  </div>
+
+  <p>For any number of years:</p>
+  <div class="tl-math">\[ g = (1 + r)^{n} - 1 \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>r</code><span>real yield per year, as a decimal: 2.86% is 0.0286</span></div>
+    <div class="tl-eq-chip c2"><code>n</code><span>years you hold</span></div>
+    <div class="tl-eq-chip c4"><code>g</code><span>the gain above inflation gold needs to match the bond</span></div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example</div>
+    <h3>The same metal, two very different hurdles</h3>
+    <p>At the end of 2021 the 10-year real yield was −1.04%. Safe savers were losing to inflation.</p>
+    <div class="tl-math">\[ 0.9896^{10} - 1 = -9.9\% \qquad\qquad 1.0286^{10} - 1 = +32.6\% \]</div>
+    <p style="margin-bottom:0">
+      Then, gold could lose 9.9% of its spending power over ten years and still tie with the bond. In December
+      2026 it has to gain 32.6%. That is why higher real yields should weigh on gold. It is an argument about what
+      <em>should</em> happen, not a law. <a href="real-yields-term-premium.html">Real Yields, Breakevens &amp; the
+      Term Premium</a> explains where the real yield comes from.
+    </p>
+  </div>
+
+  <h3>The second pull: the dollar</h3>
+  <p>
+    Gold is quoted in dollars. If the dollar gains 5% against other currencies and the dollar price of gold does
+    not move, gold has become 5% dearer for a buyer in India or Europe. Some of them buy less, and the dollar price
+    tends to slip. So gold and the dollar often move in opposite directions, though not every day or every year.
+  </p>
+
+  <h3>Test the two drivers against four real periods</h3>
+  <p>
+    Suppose gold falls 10% for each point that real yields rise, and 1% for each 1% the dollar rises. These are
+    round numbers for illustration, not estimates. Add the two effects, compare with what gold did, and call the
+    difference <strong>the part left over</strong>.
+  </p>
+  <div class="tl-math">\[ \text{left over} = \text{gold's move} - \left( -b_r \, \Delta r - b_d \, \Delta d \right) \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>Δr</code><span>change in the 10-year real yield, in percentage points</span></div>
+    <div class="tl-eq-chip c2"><code>Δd</code><span>change in the broad dollar index, %</span></div>
+    <div class="tl-eq-chip c3"><code>b</code><span>how strongly gold is assumed to react: 10 for real yields, 1 for the dollar</span></div>
+    <div class="tl-eq-chip c4"><code>left over</code><span>everything else: central banks, fear, trend, chance</span></div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧪</div>
+    <div class="tl-box-label">Try it yourself</div>
+    <h3>How much do yields and the dollar explain?</h3>
+    <div class="tl-predict" data-answer="-44.9" data-tol="3" data-unit="%">
+      <div class="tl-predict-q"><strong>Predict first.</strong> From the end of 2021 to the end of 2024 the real yield rose 3.28 points and the dollar 12.1%. Under the 10-and-1 rule, what move does the rule predict for gold? Use a minus sign for a fall. Then drag the period slider to "2022 to 2024".</div>
+      <div class="tl-predict-reveal"><p><strong>−44.9%.</strong> That is \(-10 \times 3.28 = -32.8\) from real yields and \(-12.1\) from the dollar. Gold actually rose 44.4%, which leaves 89.3 points unexplained.</p></div>
+    </div>
+  </div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Two drivers against what gold did</div>
+    <svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart with four bars for a chosen period: the part of gold's move the rule assigns to real yields, the part it assigns to the dollar, the part left over, and gold's actual move.">
+      <line x1="60" y1="20" x2="60" y2="270" style="stroke:var(--border)"/>
+      <g id="gd-grid" font-size="10" font-family="'DM Mono',monospace" fill="var(--text3)"></g>
+      <rect id="gd-b0" x="95" width="90" y="0" height="0" rx="3" style="fill:var(--blue)"/>
+      <rect id="gd-b1" x="230" width="90" y="0" height="0" rx="3" style="fill:var(--green)"/>
+      <rect id="gd-b2" x="365" width="90" y="0" height="0" rx="3" style="fill:var(--purple)"/>
+      <rect id="gd-b3" x="500" width="90" y="0" height="0" rx="3" style="fill:var(--amber)"/>
+      <g font-size="13" font-family="'DM Mono',monospace" text-anchor="middle" fill="var(--text)">
+        <text id="gd-t0" x="140" y="0"></text><text id="gd-t1" x="275" y="0"></text><text id="gd-t2" x="410" y="0"></text><text id="gd-t3" x="545" y="0"></text>
+      </g>
+      <g font-size="12" text-anchor="middle" fill="var(--text2)">
+        <text x="140" y="294">real yields</text><text x="275" y="294">the dollar</text><text x="410" y="294">left over</text><text x="545" y="294">gold's move</text>
+      </g>
+    </svg>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Period</span><span class="tl-live" id="gd-per-val">2013</span></div>
+        <input type="range" id="gd-per" min="0" max="3" step="1" value="0" aria-label="Period">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Assumed fall in gold per 1-point rise in real yields</span><span class="tl-live" id="gd-br-val">10%</span></div>
+        <input type="range" id="gd-br" min="0" max="20" step="1" value="10">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Assumed fall in gold per 1% rise in the dollar</span><span class="tl-live" id="gd-bd-val">1.0%</span></div>
+        <input type="range" id="gd-bd" min="0" max="3" step="0.1" value="1">
+      </div>
+    </div>
+    <div class="tl-readout">Real yield <b id="gd-dr">+1.47 points</b> · dollar <b id="gd-dd">+2.7%</b> · the rule says <b id="gd-rule">−17.4%</b> · gold did <b id="gd-act">−28.2%</b> · left over <b id="gd-left">−10.8 points</b></div>
+    <div class="tl-hint">Real yields and the dollar are Federal Reserve data (FRED: DFII10, DTWEXBGS). Gold is the change in the COMEX front-month closing price between the two dates. The strengths are your assumption. Adding percentages over several years is rough arithmetic, good enough to show the size of the gap.</div>
+    <div class="tl-chart-caption">
+      At the starting settings the rule gets the direction right in 2013, 2025 and 2026, and badly wrong in 2022 to 2024. Even in 2025,
+      when it pointed the right way, it accounts for 10.5 of gold's 64.4%. No setting of the sliders makes the
+      left-over bar small in all four periods.
+    </div>
+  </div>
+  <script>
+  (function(){
+    var per = document.getElementById('gd-per');
+    if (!per) return;
+    var br = document.getElementById('gd-br'), bd = document.getElementById('gd-bd');
+    var $ = function(id){ return document.getElementById(id); };
+    // [label, real yield start, end, dollar index start, end, gold start, end]
+    var P = [
+      ['2013', -0.67, 0.80, 91.0834, 93.5576, 1674.8, 1201.9],
+      ['2022 to 2024', -1.04, 2.24, 115.283, 129.2775, 1828.6, 2641.0],
+      ['2025', 2.24, 1.93, 129.2775, 119.7456, 2641.0, 4341.1],
+      ['2026 to end November', 1.93, 2.78, 119.7456, 124.3334, 4341.1, 3665.8]
+    ];
+    function sg(v, dp){ return (v < -1e-9 ? '−' : '+') + Math.abs(v).toFixed(dp); }
+    function r1(v){ return Math.round(v * 10) / 10; }
+    function update(){
+      var p = P[+per.value], BR = +br.value, BD = +bd.value;
+      var dr = p[2] - p[1], dd = r1(100 * (p[4] / p[3] - 1)), act = r1(100 * (p[6] / p[5] - 1));
+      var a = r1(-BR * dr), b = r1(-BD * dd), rule = r1(a + b), left = r1(act - rule);
+      var v = [a, b, left, act], top = 40, bot = -40;
+      v.forEach(function(x){ top = Math.max(top, x); bot = Math.min(bot, x); });
+      top = Math.ceil((top + 8) / 20) * 20; bot = Math.floor((bot - 8) / 20) * 20;
+      function y(x){ return 22 + 246 * (top - x) / (top - bot); }
+      var stepV = (top - bot) > 160 ? 40 : 20, g = '';
+      for (var t = Math.ceil(bot / stepV) * stepV; t <= top; t += stepV){
+        g += '<line x1="60" y1="' + y(t).toFixed(1) + '" x2="620" y2="' + y(t).toFixed(1) + '" style="stroke:' + (t === 0 ? 'var(--text3)' : 'var(--border);stroke-dasharray:2,4') + '"/><text x="54" y="' + (y(t) + 4).toFixed(1) + '" text-anchor="end">' + (t < 0 ? '−' : '') + Math.abs(t) + '%</text>';
+      }
+      $('gd-grid').innerHTML = g;
+      v.forEach(function(x, i){
+        var y0 = y(Math.max(x, 0)), h = Math.abs(y(x) - y(0));
+        $('gd-b' + i).setAttribute('y', y0.toFixed(1)); $('gd-b' + i).setAttribute('height', Math.max(h, 1).toFixed(1));
+        $('gd-t' + i).setAttribute('y', (x >= 0 ? y0 - 6 : y0 + h + 14).toFixed(1)); $('gd-t' + i).textContent = sg(x, 1);
+      });
+      $('gd-per-val').textContent = p[0]; $('gd-br-val').textContent = BR + '%'; $('gd-bd-val').textContent = BD.toFixed(1) + '%';
+      $('gd-dr').textContent = sg(dr, 2) + ' points'; $('gd-dd').textContent = sg(dd, 1) + '%';
+      $('gd-rule').textContent = sg(rule, 1) + '%'; $('gd-act').textContent = sg(act, 1) + '%'; $('gd-left').textContent = sg(left, 1) + ' points';
+    }
+    [per, br, bd].forEach(function(e){ e.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculations, less help each round</div>
+    <p>\(g = (1 + r)^{10} - 1\). For the split: rule \(= -10 \times \Delta r - 1 \times \Delta d\), and left over \(=\) gold's move \(-\) rule.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>The real yield is 2.00%. After ten years the bond has grown to \(1.02^{10} = 1.219\). To match it, gold must gain <span class="tl-blank" data-answer="21.9" data-tol="0.2" data-unit="%"></span> above inflation.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>The real yield falls 0.40 points and the dollar falls 3%. The real-yield part is a rise of <span class="tl-blank" data-answer="4" data-tol="0.05" data-unit="%"></span>, the dollar part is a rise of 3%, so the rule says a rise of <span class="tl-blank" data-answer="7" data-tol="0.05" data-unit="%"></span>.</p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>The real yield rises 0.50 points, the dollar rises 3%, and gold rises 6%. The rule says a fall of <span class="tl-blank" data-answer="8" data-tol="0.05" data-unit="%"></span>, so <span class="tl-blank" data-answer="14" data-tol="0.05"></span> points are left over. Something else was buying.</p>
+    </div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>The buyers who do not look at yields</h2>
+  <p>
+    After Russia invaded Ukraine in February 2022, Western governments froze a large part of its foreign currency
+    reserves. Gold held in a country's own vault cannot be frozen that way. Central banks bought 450 tonnes in 2021. The first
+    estimate for 2022 was 1,136 tonnes, then the most in records back to 1950, and buying stayed above 1,000 tonnes in 2023
+    and 2024. It eased to 863 tonnes in 2025, with 675 in the first nine months of 2026.
+  </p>
+  <p>
+    The European Central Bank noted in June 2025 that gold and real yields had moved in opposite directions from 2008
+    to early 2022, and that the link broke after the invasion. It also reported research linking
+    sanctions with larger gold holdings. That fits the story. It is not proof: a good part of the buying is an estimate, because
+    not every central bank reports it.
+  </p>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict context" data-evidence="which-gold" data-evidence-date="2026-09-21">
+    <span class="tl-verdict-tag">Desk data: base rate</span>
+    <span><strong>which-gold (CONTEXT): nearly half the time, neither driver explains gold.</strong> Rolling 60-session regressions of gold on real yields and the broad dollar, 689 windows 2010-2026: rates gold 19% of windows, dollar gold 18%, both 16%, neither 45%, the wrong sign 3%. 2022 rates 36% + both 16%; 2025 neither 96%. What is left over is often called reserve buying, but that cannot be confirmed from a free feed.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <p>
+    <strong>And then 2026.</strong> Gold set a London record of $5,405 on 29 January. At the end of November it was
+    $3,653 on the London price, down 16.4% for the year. Over the same months the real yield rose 0.85 points and the dollar 3.8%. The
+    World Gold Council named a stronger dollar, higher interest rates and shifting sentiment as the headwinds. The old
+    pattern seemed to be back, even though central banks were still net buyers. In late December 2026 gold trades
+    around $3,650.
+  </p>
+
+  <div class="tl-solid red">
+    <strong>The trap: picking the driver after the move.</strong> With three drivers to choose from, one of them will
+    fit almost any day. Write down which one you think is in charge <em>before</em> the move, and check later.
+  </div>
+
+  <!-- WB:goldpulls:START -->
+  <div class="wb" id="wb-goldpulls" data-title="What pulls on gold, and when it stops working">
+    <script type="application/json">{"w":600,"h":720,"intro":"Gold earns nothing. So what sets its price, and how well do the usual reasons hold up? Press play, or step through.","steps":[{"cap":"Nearly all the gold ever mined is still here: about 224,200 tonnes. A year of mining adds about 1.6%. So the price is set by the people who hold it.","do":[{"icon":"g","name":"gold","x":20,"y":14,"s":0.8,"tone":"amber","label":"224,200 t"},{"icon":"m","name":"factory","x":160,"y":14,"s":0.8,"tone":"blue","label":"+1.6% a year"}]},{"cap":"Gold pays nothing. A safe bond pays the real yield, what is left after inflation. The higher it is, the more you give up by holding gold.","do":[{"box":"ry","x":300,"y":24,"w":280,"h":62,"text":"real yield up","tone":"blue","sub":"gold costs more to hold","size":20}]},{"cap":"Gold is priced in dollars. When the dollar rises, gold gets dearer for everyone else, and the dollar price tends to slip.","do":[{"box":"us","x":300,"y":100,"w":280,"h":62,"text":"dollar up","tone":"green","sub":"dearer for other buyers","size":20}]},{"cap":"Try a rough rule: gold falls 10% for each point on real yields and 1% for each 1% on the dollar. In 2013 it says down 17%. Gold fell 28%. Right direction.","do":[{"chart":"c","x":20,"y":184,"w":560,"h":270,"title":"The rule (blue) against what gold did (amber), %","xd":[0.3,8.7],"yd":[-66,86],"yt":[[-40,"−40"],[0,"0"],[40,"40"]],"xt":[[1.5,"2013"],[3.5,"2022–24"],[5.5,"2025"],[7.5,"2026*"]],"zero":true,"pl":48},{"bars":"b1","chart":"c","data":[[1.1,-17.4,"−17","blue"],[1.9,-28.2,"−28","amber"]],"bw":40,"ms":1100}]},{"cap":"From 2022 to 2024 real yields and the dollar both rose sharply. The rule says down 45%. Gold rose 44%.","do":[{"bars":"b2","chart":"c","data":[[3.1,-44.9,"−45","blue"],[3.9,44.4,"+44","amber"]],"bw":40,"ms":1200}]},{"cap":"One reason people give: after Russia's reserves were frozen in 2022, central banks bought more than 1,000 tonnes a year for three years. It fits, but it cannot be proved.","do":[{"icon":"cb","name":"bank","x":60,"y":500,"s":0.75,"tone":"purple","label":"over 1,000 t a year","sym":"$"}]},{"cap":"In 2025 the rule says up 10.5% and gold rose 64%. In 2026, up to the end of November, it says down 12% and gold fell 16%.","do":[{"bars":"b3","chart":"c","data":[[5.1,10.5,"+10.5","blue"],[5.9,64.4,"+64","amber"],[7.1,-12.3,"−12","blue"],[7.9,-15.6,"−16","amber"]],"bw":40,"ms":1300},{"note":"st","x":500,"y":472,"text":"* to end November","size":15,"anchor":"middle"}]},{"cap":"And in a panic? From 9 to 18 March 2020 gold fell 11.8%. People needed cash, and gold was easy to sell. It was at a record by August.","do":[{"chart":"p","x":250,"y":486,"w":330,"h":158,"title":"Gold futures, March 2020","xd":[0,7],"yd":[1440,1710],"yt":[[1674.5,"1,674"],[1477.3,"1,477"]],"xt":[[0.5,"9 Mar"],[6.4,"18 Mar"]],"pl":56,"pr":14},{"series":"ps","chart":"p","pts":[[0,1674.5],[1,1659.1],[2,1641.4],[3,1589.3],[4,1515.7],[5,1485.9],[6,1524.9],[7,1477.3]],"tone":"red","ms":1500}]},{"cap":"So name the driver you think is in charge before the move, and check afterwards. Quite often the honest answer is: none of them.","do":[{"box":"en","x":30,"y":656,"w":540,"h":54,"text":"no single driver holds in every period","tone":"purple","size":21}]}]}</script>
+  </div>
+  <!-- WB:goldpulls:END -->
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>It actually happened: gold in the panic of March 2020</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>The safe haven that was sold for cash</h3>
+    <p>
+      In late February 2020 markets woke up to Covid. The S&amp;P 500 share index closed at 3,386 on 19 February and 2,237 on
+      23 March, a fall of 34%. Here, surely, was the moment for gold. On 9 March gold futures closed at $1,674.50.
+    </p>
+    <p>
+      Seven trading days later, on 18 March, they closed at $1,477.30, down 11.8%. Investors who had borrowed
+      against shares were being asked for cash, known as a margin call. They sold what still had buyers. The World
+      Gold Council wrote that gold was reportedly used as a source of liquidity, meaning ready cash, to meet those
+      calls. Even US government bonds were being sold.
+    </p>
+    <p>
+      Look at the other two drivers. Between the same dates the 10-year real yield jumped a full point, from −0.45%
+      to +0.55%, and the broad dollar index rose 6.0%. Everyone wanted dollars.
+    </p>
+    <p style="margin-bottom:0">
+      On 23 March the US Federal Reserve said it would buy government bonds in whatever amounts were needed. Gold
+      futures closed at $1,660.20 the next day. On 6 August they closed at $2,069.40, a record at the time.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>Covid panic</b>Shares fall 34% from 19 February to 23 March 2020</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Margin calls</b>Investors with borrowed money need cash now</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson: gold is sold too</b>Down 11.8% in seven trading days; real yields and the dollar jump</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>The Fed steps in</b>23 March: bond buying without a set limit</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>Gold recovers within days and sets a record in August</div>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Where the textbook version breaks</div>
+    <h3>"Safe haven" is an average, not a promise</h3>
+    <p style="margin-bottom:0">
+      A 2010 study by Baur and Lucey found that gold was, on average, a safe haven for shares after extreme falls, but
+      only for about 15 trading days. An average over many shocks says little about one of them. In a rush for cash,
+      the easiest things to sell go first, and gold is very easy to sell.
+    </p>
+  </div>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict underpowered" data-evidence="fear-gold" data-evidence-date="2026-11-28">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>fear-gold (UNDERPOWERED): does a jump in fear bring a gold bid?</strong> 63 VIX spikes (+5 points in five sessions) 2010-2026-08-21. Gold five sessions on +0.39% vs +0.20% ordinary: excess +0.19% [-0.46, +0.87]; higher at five sessions 49% [37-61]. Twenty sessions on +0.70% vs +0.78%: excess -0.08% [-1.48, +1.26]. No fear bid is shown, and none is ruled out.</span>
+  </div>
+  <!-- DESK:END -->
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>Your most precious toy is the one you would never swap. Then one day you owe a friend money and must pay by lunch. The precious toy is the one everybody wants, so that is the one you sell.</p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>How practitioners use this</h2>
+  <p>
+    A careful analyst keeps a short list next to the gold chart: the 10-year real yield, the broad dollar, ETF
+    holdings, futures positions from the
+    <a href="positioning-cot-report.html">Commitments of Traders report</a>, and the quarterly central-bank figures. They ask one question:
+    <em>is gold moving with yields and the dollar at the moment, or against them?</em>
+  </p>
+  <p>
+    If with, the next inflation report or Fed meeting deserves the attention. If against, someone else is buying or selling,
+    and the honest note says "unexplained", not "central banks" by default.
+  </p>
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario (illustrative)</div>
+    <h3>Gold rises on a day it "should" fall</h3>
+    <p style="margin-bottom:0">
+      Real yields are up 0.10 points and the dollar is up 0.4%. The 10-and-1 rule says gold down 1.4%. It is up 0.8%,
+      so 2.2 points are left over. One day means little. After two weeks of the same, you would check ETF holdings
+      and futures positions, and stop leaning on a yields argument for a gold trade.
+    </p>
+  </div>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where gold stories go wrong</h3>
+    <p><strong>"Gold always protects against inflation."</strong> Over a few years it can badly fail to. In 2022 US inflation reached 9.1% and gold ended the year about where it began.</p>
+    <p><strong>Using mine supply to explain a week.</strong> A 5% change in a year's mine output is less than 0.1% of the stock.</p>
+    <p><strong>Treating a link as fixed.</strong> A strength measured in one period fails in another, as the chart shows.</p>
+    <p style="margin-bottom:0"><strong>Counting gold as cash.</strong> In December 2026 the World Gold Council put gold's volatility at 29% a year, just below its 2008 peak of 31%. Cash does not do that.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2026-02-28">
+    <div class="tl-drill-label">Scenario drill · 28 February 2026</div>
+    <h3>War breaks out on a Saturday. Is gold a certain buy?</h3>
+    <p>On Saturday 28 February 2026 the United States and Israel strike Iran, and shipping through the Strait of Hormuz, a route for oil equal to about a fifth of world consumption, is under threat. Gold ended Friday at $5,222 an ounce in London. It set a record of $5,405 a month earlier and is already up about 20% this year. Friends say war always lifts gold. What do you do before Monday?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Buy as much as the account allows. War means fear, and fear means gold.<div class="tl-drill-why">One driver, assumed to be in charge, at full size, after a 20% rise in two months.</div></li>
+      <li data-verdict="good">Trace the chain first: dearer oil, higher inflation, higher interest rates, a stronger dollar. Then decide whether you want any position at all.<div class="tl-drill-why">Two of gold's usual drivers could push down while fear pushes up. Knowing that stops you treating the trade as certain.</div></li>
+      <li data-verdict="ok">Buy a small amount, with the exit and the loss decided now.<div class="tl-drill-why">The idea may be wrong, but the size makes that survivable. You still need a reason beyond the headline.</div></li>
+      <li data-verdict="bad">Sell gold short at full size, because oil will push interest rates up.<div class="tl-drill-why">The same mistake facing the other way. A sensible chain is not a forecast, and gold rose on the Monday.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> Gold futures rose on Monday 2 March, to $5,311.60. Then they fell. By 31 March the London price was $4,608, down 11.8% on the month. The 10-year real yield rose from 1.72% to 2.00% and the broad dollar index gained 2.7%. The World Gold Council put much of the fall down to a reversing price trend and to investors cutting borrowed positions, with $12 billion leaving gold funds; the dollar and yields played a smaller part. It is one episode. It shows that war does not guarantee a higher gold price, not that war lowers it.</p><p class="tl-drill-sources">Sources: <a href="https://www.gold.org/goldhub/research/gold-market-commentary-february-2026">World Gold Council, Gold Market Commentary, February 2026</a> and <a href="https://www.gold.org/goldhub/research/gold-market-commentary-march-2026">March 2026</a>; FRED series DFII10 and DTWEXBGS; COMEX front-month closing price for 2 March.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Holders set the price.</strong> About 224,200 tonnes exist; a year of mining adds about 1.6%.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The real yield is the cost of holding gold.</strong> At 2.86%, gold must gain 32.6% above inflation in ten years just to match a safe bond.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A stronger dollar usually weighs on gold,</strong> because it makes gold dearer for everyone else.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Other buyers can overrule both.</strong> From 2022 to 2024 yields and the dollar rose and gold gained 44%, while central banks bought more than 1,000 tonnes a year.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A crisis can push gold down first.</strong> It fell 11.8% in seven trading days in March 2020, and 11.8% over March 2026 after war broke out.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>No single driver holds in every period.</strong> If you pick the reason after the move, you will always find one.</span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 08</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. Why does a rise in mine output barely move the gold price?</summary>
+    <div class="tl-answer">Almost all gold ever mined still exists. A year of mining is about 1.6% of the stock, so even a large change in output is tiny beside what holders could decide to sell or keep.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. The 10-year real yield is 1.00%. By how much must gold rise above inflation over ten years to match the bond?</summary>
+    <div class="tl-answer">\(1.01^{10} - 1 = 10.5\%\).</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. Real yields fall 0.31 points and the dollar falls 7.4%, as in 2025. What does the 10-and-1 rule predict, and why is the actual +64.4% a problem for it?</summary>
+    <div class="tl-answer">\(+3.1 + 7.4 = +10.5\%\). The direction is right, but about 54 points are left over. The rule cannot say where they came from.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. Why did gold fall in mid-March 2020, in the middle of a panic?</summary>
+    <div class="tl-answer">Investors facing margin calls needed cash and sold what they could, gold included. At the same time real yields jumped a full point and the dollar rose 6%, so both usual drivers pointed down too.</div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. A headline says "gold jumps today as central banks buy". What would you ask?</summary>
+    <div class="tl-answer">How do they know today? Central-bank purchases are published with a delay, and part is estimated. First check what real yields and the dollar did the same day, then label the rest unexplained.</div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>World Gold Council, <em><a href="https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025">Gold Demand Trends: Full Year 2025</a></em> and <em><a href="https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-q3-2026">Q3 2026</a></em>: who bought, in tonnes. The Council is funded by the gold industry.</li>
+    <li>World Gold Council, <em><a href="https://www.gold.org/goldhub/research/gold-outlook-2027">Gold Outlook 2027</a></em>, December 2026: the review of 2026 used here.</li>
+    <li>European Central Bank, <em><a href="https://www.ecb.europa.eu/press/other-publications/ire/focus/html/ecb.irebox202506_01~f93400a4aa.en.html">Gold demand: the role of the official sector and geopolitics</a></em>, June 2025: the broken link with real yields, and sanctions.</li>
+    <li>Claude B. Erb and Campbell R. Harvey, "The Golden Dilemma," <em>Financial Analysts Journal</em> 69(4), 2013: a sceptical look at the usual arguments for gold.</li>
+    <li>Dirk G. Baur and Brian M. Lucey, "Is Gold a Hedge or a Safe Haven? An Analysis of Stocks, Bonds and Gold," <em>Financial Review</em> 45(2), 2010: the 15-day result.</li>
+    <li>ICE Benchmark Administration, <em><a href="https://www.ice.com/iba/lbma-gold-silver-price">LBMA Gold and Silver Price</a></em>: how the twice-daily auction works.</li>
+    <li>Data in the chart: FRED series DFII10 and DTWEXBGS at each year's end (30 December 2021 for the dollar), and COMEX front-month closing prices.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="real-yields-term-premium.html">Real Yields, Breakevens &amp; the Term Premium</a> <span>· what a real yield is</span></li>
+        <li><a href="futures-contracts-ticks-margin.html">Futures: Contracts, Ticks &amp; Daily Margin</a> <span>· how the COMEX contract works</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="oil-energy-markets.html">Oil: Supply, Stocks &amp; the Shape of the Curve</a> <span>· a commodity that is used up, not stored for ever</span></li>
+        <li><a href="risk-on-risk-off-dollar-smile.html">Risk-On, Risk-Off &amp; the Dollar Smile</a> <span>· why the dollar rises in a panic</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> gold is where interest rates, the dollar and politics meet, and a good place to learn that a sensible story can still be wrong.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="futures-curve-roll.html">← The Futures Curve: Contango, Backwardation &amp; the Roll</a>
+    <a href="../hub.html">Theory Lab hub</a>
+    <a href="oil-energy-markets.html">Oil: Supply, Stocks &amp; the Shape of the Curve →</a>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '\u2713 Simple mode on' : "\ud83e\uddd2 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

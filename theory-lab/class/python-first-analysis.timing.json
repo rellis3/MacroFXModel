@@ -1,0 +1,933 @@
+{
+ "slug": "python-first-analysis",
+ "hash": "67c4ddef",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 484.547,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.675,
+     "Somebody shows you a chart and says this rule makes 40 percent a year."
+    ],
+    [
+     6.955,
+     8.384,
+     "How would you check?"
+    ],
+    [
+     8.664,
+     11.736,
+     "You would need their data and a way to repeat the sum."
+    ]
+   ],
+   "end": 11.736
+  },
+  {
+   "start": 12.486,
+   "sents": [
+    [
+     12.486,
+     14.705,
+     "That is what this class is about."
+    ],
+    [
+     14.985,
+     19.23,
+     "We will take one real file, look at it, measure it, and test an idea on it."
+    ],
+    [
+     19.51,
+     21.579,
+     "You need no coding experience."
+    ]
+   ],
+   "end": 21.579
+  },
+  {
+   "start": 22.329,
+   "sents": [
+    [
+     22.329,
+     26.063,
+     "We use Python, a free programming language, inside a notebook."
+    ],
+    [
+     26.343,
+     28.945,
+     "A notebook is a page of small boxes."
+    ],
+    [
+     29.225,
+     34.196,
+     "You type an instruction in a box, press shift and enter, and the answer appears underneath."
+    ]
+   ],
+   "end": 34.196
+  },
+  {
+   "start": 34.946,
+   "sents": [
+    [
+     34.946,
+     39.618,
+     "You can run one on your own computer, or in your browser on somebody else's."
+    ],
+    [
+     39.898,
+     43.503,
+     "A spreadsheet can do every step too, and the lesson shows how."
+    ]
+   ],
+   "end": 43.503
+  },
+  {
+   "start": 44.803,
+   "sents": [
+    [
+     44.803,
+     46.403,
+     "Here is the file."
+    ],
+    [
+     46.683,
+     54.193,
+     "It is the price of one euro in dollars, at noon in New York, from January 2005 to December 2025."
+    ],
+    [
+     54.473,
+     57.843,
+     "It has 5,478 rows."
+    ]
+   ],
+   "end": 57.843
+  },
+  {
+   "start": 58.593,
+   "sents": [
+    [
+     58.593,
+     61.495,
+     "Before you calculate anything, ask four questions."
+    ],
+    [
+     61.775,
+     63.14,
+     "How big is it?"
+    ],
+    [
+     63.42,
+     64.764,
+     "What is in it?"
+    ],
+    [
+     65.044,
+     66.409,
+     "What is missing?"
+    ],
+    [
+     66.689,
+     68.524,
+     "Is anything there twice?"
+    ]
+   ],
+   "end": 68.524
+  },
+  {
+   "start": 69.274,
+   "sents": [
+    [
+     69.274,
+     71.493,
+     "The third question matters here."
+    ],
+    [
+     71.773,
+     75.613,
+     "217 of those rows have no price at all."
+    ]
+   ],
+   "end": 75.613
+  },
+  {
+   "start": 76.363,
+   "sents": [
+    [
+     76.363,
+     78.176,
+     "Why would a price be missing?"
+    ],
+    [
+     78.456,
+     80.909,
+     "Think about which days those might be."
+    ]
+   ],
+   "end": 80.909,
+   "ask": {
+    "q": "Which days would have no New York price?",
+    "at": 80.909,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 87.659,
+   "sents": [
+    [
+     87.659,
+     90.987,
+     "Nearly all are US holidays, when New York was shut."
+    ],
+    [
+     91.267,
+     92.526,
+     "Christmas Day."
+    ],
+    [
+     92.806,
+     94.278,
+     "New Year's Day."
+    ],
+    [
+     94.558,
+     96.179,
+     "The blank is correct."
+    ],
+    [
+     96.459,
+     98.401,
+     "What you do with it is up to you."
+    ]
+   ],
+   "end": 98.401
+  },
+  {
+   "start": 99.701,
+   "sents": [
+    [
+     99.701,
+     102.111,
+     "Here is Christmas 2024."
+    ],
+    [
+     102.391,
+     108.599,
+     "The price is about 1.04 before, nothing on the day itself, and about 1.04 after."
+    ]
+   ],
+   "end": 108.599
+  },
+  {
+   "start": 109.349,
+   "sents": [
+    [
+     109.349,
+     111.973,
+     "Now suppose you fill the gap with a zero."
+    ],
+    [
+     112.253,
+     116.584,
+     "You have just told the computer that a euro was worth nothing on Christmas Day."
+    ]
+   ],
+   "end": 116.584
+  },
+  {
+   "start": 117.334,
+   "sents": [
+    [
+     117.334,
+     120.683,
+     "Your return for that day is minus 100 percent."
+    ],
+    [
+     120.963,
+     122.883,
+     "The next day it is infinite."
+    ],
+    [
+     123.163,
+     125.233,
+     "And the computer does not stop you."
+    ],
+    [
+     125.513,
+     127.134,
+     "It does what you typed."
+    ]
+   ],
+   "end": 127.134
+  },
+  {
+   "start": 127.884,
+   "sents": [
+    [
+     127.884,
+     129.783,
+     "So we leave those days out."
+    ],
+    [
+     130.063,
+     133.967,
+     "That gives 5,261 real prices."
+    ],
+    [
+     134.247,
+     140.881,
+     "The lowest is about 0.96 and the highest is about 1.60, which is sensible for the euro."
+    ]
+   ],
+   "end": 140.881
+  },
+  {
+   "start": 142.181,
+   "sents": [
+    [
+     142.181,
+     144.677,
+     "One more thing to look at before the sums."
+    ],
+    [
+     144.957,
+     146.856,
+     "A date is not a time."
+    ],
+    [
+     147.136,
+     150.016,
+     "These prices were taken at noon in New York."
+    ]
+   ],
+   "end": 150.016
+  },
+  {
+   "start": 150.766,
+   "sents": [
+    [
+     150.766,
+     153.774,
+     "In July, that is five in the afternoon in London."
+    ],
+    [
+     154.054,
+     159.323,
+     "But in the middle of March it is four o'clock, because American clocks change before British ones."
+    ]
+   ],
+   "end": 159.323
+  },
+  {
+   "start": 160.073,
+   "sents": [
+    [
+     160.073,
+     161.545,
+     "Why should you care?"
+    ],
+    [
+     161.825,
+     163.639,
+     "Because news keeps coming."
+    ],
+    [
+     163.919,
+     169.935,
+     "If one file was stamped at noon and another at five, one of them has already seen news that the other has not."
+    ],
+    [
+     170.215,
+     173.585,
+     "Match them up and you have built a time machine by accident."
+    ]
+   ],
+   "end": 173.585
+  },
+  {
+   "start": 174.335,
+   "sents": [
+    [
+     174.335,
+     177.194,
+     "So write down where and when each price was taken."
+    ],
+    [
+     177.474,
+     182.103,
+     "Anything that happened in New York after noon will show up in the next day's row."
+    ]
+   ],
+   "end": 182.103
+  },
+  {
+   "start": 183.403,
+   "sents": [
+    [
+     183.403,
+     184.897,
+     "Next, returns."
+    ],
+    [
+     185.177,
+     187.737,
+     "Divide each price by the one before it."
+    ],
+    [
+     188.017,
+     190.918,
+     "That tells you how much the euro moved that day."
+    ]
+   ],
+   "end": 190.918
+  },
+  {
+   "start": 191.668,
+   "sents": [
+    [
+     191.668,
+     194.036,
+     "Then ask how big a normal day is."
+    ],
+    [
+     194.316,
+     198.305,
+     "That is the standard deviation of the returns, or the volatility."
+    ],
+    [
+     198.585,
+     201.167,
+     "Here it is 0.56 percent."
+    ]
+   ],
+   "end": 201.167
+  },
+  {
+   "start": 201.917,
+   "sents": [
+    [
+     201.917,
+     208.21,
+     "To turn a day into a year, multiply by the square root of 252, the number of trading days."
+    ],
+    [
+     208.49,
+     210.73,
+     "That is about 15.9."
+    ],
+    [
+     211.01,
+     213.975,
+     "The answer is 8.88 percent a year."
+    ]
+   ],
+   "end": 213.975
+  },
+  {
+   "start": 214.725,
+   "sents": [
+    [
+     214.725,
+     216.517,
+     "One number hides a lot."
+    ],
+    [
+     216.797,
+     219.933,
+     "In 2024 it was 5.8 percent."
+    ],
+    [
+     220.213,
+     225.589,
+     "In 2008, the year of the financial crisis, it was 14.25 percent."
+    ]
+   ],
+   "end": 225.589
+  },
+  {
+   "start": 226.339,
+   "sents": [
+    [
+     226.339,
+     233.017,
+     "So analysts also measure it over a moving window, the last 20 days, then slide along one day and measure again."
+    ],
+    [
+     233.297,
+     235.409,
+     "That shows you when the storms were."
+    ]
+   ],
+   "end": 235.409
+  },
+  {
+   "start": 236.709,
+   "sents": [
+    [
+     236.709,
+     238.735,
+     "Now let us test an idea."
+    ],
+    [
+     239.015,
+     242.749,
+     "When the euro is above its average of the last 20 days, hold it."
+    ],
+    [
+     243.029,
+     245.119,
+     "When it is below, bet against it."
+    ],
+    [
+     245.399,
+     247.49,
+     "This is only to learn testing."
+    ],
+    [
+     247.77,
+     249.327,
+     "It is not advice."
+    ]
+   ],
+   "end": 249.327
+  },
+  {
+   "start": 250.077,
+   "sents": [
+    [
+     250.077,
+     251.443,
+     "First attempt."
+    ],
+    [
+     251.723,
+     254.624,
+     "Take today's signal, times today's return."
+    ],
+    [
+     254.904,
+     257.784,
+     "The result is 40.6 percent a year."
+    ],
+    [
+     258.064,
+     259.067,
+     "Wonderful."
+    ],
+    [
+     259.347,
+     260.904,
+     "What is wrong with it?"
+    ]
+   ],
+   "end": 260.904,
+   "ask": {
+    "q": "Today's signal is multiplied by today's return. What does the rule know that you would not?",
+    "at": 260.904,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 269.654,
+   "sents": [
+    [
+     269.654,
+     272.555,
+     "You only know today's price once it has printed."
+    ],
+    [
+     272.835,
+     275.502,
+     "By then, today's move has already happened."
+    ],
+    [
+     275.782,
+     278.833,
+     "The rule is being paid for a move it had already seen."
+    ],
+    [
+     279.113,
+     280.841,
+     "That is called lookahead."
+    ]
+   ],
+   "end": 280.841
+  },
+  {
+   "start": 281.591,
+   "sents": [
+    [
+     281.591,
+     283.617,
+     "The cure is one word, shift."
+    ],
+    [
+     283.897,
+     286.671,
+     "Yesterday's signal earns today's return."
+    ],
+    [
+     286.951,
+     290.385,
+     "Now the same rule loses 1.8 percent a year."
+    ]
+   ],
+   "end": 290.385
+  },
+  {
+   "start": 291.685,
+   "sents": [
+    [
+     291.685,
+     293.477,
+     "Lookahead has company."
+    ],
+    [
+     293.757,
+     296.339,
+     "A bond yield is already a percentage."
+    ],
+    [
+     296.619,
+     304.597,
+     "In March 2020 the US 10-year yield fell in one trading day from 0.74 percent to 0.54 percent."
+    ]
+   ],
+   "end": 304.597
+  },
+  {
+   "start": 305.347,
+   "sents": [
+    [
+     305.347,
+     309.422,
+     "Work out a percentage change and you get minus 27 percent."
+    ],
+    [
+     309.702,
+     312.433,
+     "The market says it fell 20 basis points."
+    ],
+    [
+     312.713,
+     316.361,
+     "So prices get returns, and yields get plain subtraction."
+    ]
+   ],
+   "end": 316.361
+  },
+  {
+   "start": 317.111,
+   "sents": [
+    [
+     317.111,
+     319.073,
+     "Next, joining two files."
+    ],
+    [
+     319.353,
+     323.236,
+     "The dollar against the yen and US yields do tend to move together."
+    ],
+    [
+     323.516,
+     328.892,
+     "Match the rows by date and the correlation of their daily changes is 0.39."
+    ]
+   ],
+   "end": 328.892
+  },
+  {
+   "start": 329.642,
+   "sents": [
+    [
+     329.642,
+     333.973,
+     "Paste them side by side by row instead, and it is 0.01."
+    ],
+    [
+     334.253,
+     339.479,
+     "The two files skip different holidays, so the rows slip apart and a real link disappears."
+    ]
+   ],
+   "end": 339.479
+  },
+  {
+   "start": 340.229,
+   "sents": [
+    [
+     340.229,
+     341.979,
+     "Last, small samples."
+    ],
+    [
+     342.259,
+     346.589,
+     "A standard deviation divides by the number of returns minus one."
+    ],
+    [
+     346.869,
+     349.536,
+     "With thousands of days it makes no difference."
+    ],
+    [
+     349.816,
+     354.424,
+     "With four, it moves the answer from 0.48 to 0.55."
+    ]
+   ],
+   "end": 354.424
+  },
+  {
+   "start": 355.724,
+   "sents": [
+    [
+     355.724,
+     358.049,
+     "This is not only a beginner's problem."
+    ],
+    [
+     358.329,
+     364.772,
+     "In 2010 two well-known economists, Carmen Reinhart and Kenneth Rogoff, published a paper on government debt."
+    ]
+   ],
+   "end": 364.772
+  },
+  {
+   "start": 365.522,
+   "sents": [
+    [
+     365.522,
+     373.159,
+     "It said that when debt passes 90 percent of the economy, average growth is slightly negative, minus 0.1 percent a year."
+    ],
+    [
+     373.439,
+     376.042,
+     "It was cited in a US budget plan."
+    ]
+   ],
+   "end": 376.042
+  },
+  {
+   "start": 376.792,
+   "sents": [
+    [
+     376.792,
+     381.229,
+     "A graduate student, Thomas Herndon, tried to repeat it for a class and could not."
+    ],
+    [
+     381.509,
+     383.856,
+     "The authors sent him their spreadsheet."
+    ],
+    [
+     384.136,
+     387.592,
+     "One average ran from row 30 to row 44."
+    ],
+    [
+     387.872,
+     390.133,
+     "It should have run to row 49."
+    ]
+   ],
+   "end": 390.133
+  },
+  {
+   "start": 390.883,
+   "sents": [
+    [
+     390.883,
+     392.739,
+     "Five countries were missing."
+    ],
+    [
+     393.019,
+     395.046,
+     "But be fair about the size."
+    ],
+    [
+     395.326,
+     397.459,
+     "That slip was the smaller part."
+    ],
+    [
+     397.739,
+     402.219,
+     "Most of the gap came from which years were left out, and how countries were weighted."
+    ]
+   ],
+   "end": 402.219
+  },
+  {
+   "start": 402.969,
+   "sents": [
+    [
+     402.969,
+     407.855,
+     "With everything corrected, Herndon and two colleagues put growth at 2.2 percent."
+    ],
+    [
+     408.135,
+     411.825,
+     "The authors accepted the spreadsheet error and disputed the rest."
+    ]
+   ],
+   "end": 411.825
+  },
+  {
+   "start": 413.125,
+   "sents": [
+    [
+     413.125,
+     416.155,
+     "So the last step of an analysis is not a number."
+    ],
+    [
+     416.435,
+     418.973,
+     "It is a note that lets somebody else check you."
+    ]
+   ],
+   "end": 418.973
+  },
+  {
+   "start": 419.723,
+   "sents": [
+    [
+     419.723,
+     421.686,
+     "Say where the data came from."
+    ],
+    [
+     421.966,
+     425.059,
+     "Say the first date, the last date and how many rows."
+    ],
+    [
+     425.339,
+     427.281,
+     "Say what you did with the blanks."
+    ]
+   ],
+   "end": 427.281
+  },
+  {
+   "start": 428.031,
+   "sents": [
+    [
+     428.031,
+     430.036,
+     "Give the result with its unit."
+    ],
+    [
+     430.316,
+     434.817,
+     "And then write the uncomfortable line: what would make this wrong, and what did I not check?"
+    ]
+   ],
+   "end": 434.817
+  },
+  {
+   "start": 435.567,
+   "sents": [
+    [
+     435.567,
+     436.975,
+     "One more habit."
+    ],
+    [
+     437.255,
+     439.645,
+     "A notebook remembers old answers."
+    ],
+    [
+     439.925,
+     443.85,
+     "Before you believe a number, restart it, and run everything from the top."
+    ]
+   ],
+   "end": 443.85
+  },
+  {
+   "start": 445.15,
+   "sents": [
+    [
+     445.15,
+     446.707,
+     "Let's pull it together."
+    ],
+    [
+     446.987,
+     448.779,
+     "Look before you compute."
+    ],
+    [
+     449.059,
+     452.473,
+     "Count the rows, find the gaps, check the lowest and the highest."
+    ]
+   ],
+   "end": 452.473
+  },
+  {
+   "start": 453.223,
+   "sents": [
+    [
+     453.223,
+     456.103,
+     "Prices get returns, yields get differences."
+    ],
+    [
+     456.383,
+     462.079,
+     "Volatility is the size of a normal day, scaled up by the square root of 252."
+    ]
+   ],
+   "end": 462.079
+  },
+  {
+   "start": 462.829,
+   "sents": [
+    [
+     462.829,
+     465.474,
+     "Today's signal earns tomorrow's return."
+    ],
+    [
+     465.754,
+     469.957,
+     "One missing shift turned a losing rule into a miracle, and nothing warned us."
+    ]
+   ],
+   "end": 469.957
+  },
+  {
+   "start": 470.707,
+   "sents": [
+    [
+     470.707,
+     472.904,
+     "Join by date, never by row."
+    ],
+    [
+     473.184,
+     475.232,
+     "And write down every choice."
+    ],
+    [
+     475.512,
+     482.147,
+     "Then go to the Analyst's Lab, where ten exercises on these same files are waiting, and the page checks your answers."
+    ]
+   ],
+   "end": 482.147
+  }
+ ]
+}

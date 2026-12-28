@@ -1,0 +1,1111 @@
+{
+ "slug": "python-first-analysis",
+ "title": "Your first market analysis in Python, from scratch",
+ "lesson": "lessons/python-first-analysis.html",
+ "minutes": 8,
+ "blurb": "One real file of exchange rates, how to look at it before you compute, returns and volatility, the one missing word that turns a losing rule into a miracle, and the famous spreadsheet that stopped five rows early.",
+ "sources": [
+  "lessons/python-first-analysis.html"
+ ],
+ "scenes": [
+  {
+   "title": "A file, a notebook, a recipe",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Somebody shows you a chart and says this rule makes 40 percent a year. How would you check? You would need their data and a way to repeat the sum.",
+     "speak": "Somebody shows you a chart and says this rule makes forty percent a year. How would you check? You would need their data and a way to repeat the sum.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "“this rule makes 40% a year”",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "icon": "m",
+       "name": "megaphone",
+       "x": 330,
+       "y": 90,
+       "s": 1.3,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That is what this class is about. We will take one real file, look at it, measure it, and test an idea on it. You need no coding experience.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 260,
+       "w": 200,
+       "h": 80,
+       "text": "look",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 300,
+       "y": 260,
+       "w": 200,
+       "h": 80,
+       "text": "measure",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "c",
+       "x": 540,
+       "y": 260,
+       "w": 200,
+       "h": 80,
+       "text": "test",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "We use Python, a free programming language, inside a notebook. A notebook is a page of small boxes. You type an instruction in a box, press shift and enter, and the answer appears underneath.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "type → run → read the answer underneath",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You can run one on your own computer, or in your browser on somebody else's. A spreadsheet can do every step too, and the lesson shows how.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 430,
+       "text": "or use a spreadsheet: the lesson shows both",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Look before you compute",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the file. It is the price of one euro in dollars, at noon in New York, from January 2005 to December 2025. It has 5,478 rows.",
+     "speak": "Here is the file. It is the price of one euro in dollars, at noon in New York, from January two thousand and five to December twenty twenty-five. It has five thousand four hundred and seventy-eight rows.",
+     "do": [
+      {
+       "icon": "s",
+       "name": "scroll",
+       "x": 60,
+       "y": 40,
+       "s": 1.3,
+       "tone": "blue",
+       "label": "eurusd.csv"
+      },
+      {
+       "box": "r",
+       "x": 240,
+       "y": 60,
+       "w": 240,
+       "h": 90,
+       "text": "rows",
+       "size": 26,
+       "tone": "blue",
+       "sub": "5,478"
+      }
+     ]
+    },
+    {
+     "say": "Before you calculate anything, ask four questions. How big is it? What is in it? What is missing? Is anything there twice?",
+     "do": [
+      {
+       "note": "q1",
+       "x": 270,
+       "y": 210,
+       "text": "how big?",
+       "size": 26,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "q2",
+       "x": 270,
+       "y": 250,
+       "text": "what is in it?",
+       "size": 26,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "q3",
+       "x": 270,
+       "y": 290,
+       "text": "what is missing?",
+       "size": 26,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "q4",
+       "x": 270,
+       "y": 330,
+       "text": "anything twice?",
+       "size": 26,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The third question matters here. 217 of those rows have no price at all.",
+     "speak": "The third question matters here. Two hundred and seventeen of those rows have no price at all.",
+     "do": [
+      {
+       "box": "bl",
+       "x": 520,
+       "y": 60,
+       "w": 240,
+       "h": 90,
+       "text": "blank",
+       "size": 26,
+       "tone": "red",
+       "sub": "217"
+      }
+     ]
+    },
+    {
+     "say": "Why would a price be missing? Think about which days those might be.",
+     "ask": {
+      "q": "Which days would have no New York price?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Nearly all are US holidays, when New York was shut. Christmas Day. New Year's Day. The blank is correct. What you do with it is up to you.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 410,
+       "text": "25 December · 1 January · other US holidays",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A blank is not a zero",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is Christmas 2024. The price is about 1.04 before, nothing on the day itself, and about 1.04 after.",
+     "speak": "Here is Christmas twenty twenty-four. The price is about one point nought four before, nothing on the day itself, and about one point nought four after.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 30,
+       "w": 680,
+       "h": 270,
+       "title": "EUR/USD, December 2024",
+       "xd": [
+        0,
+        7
+       ],
+       "yd": [
+        -0.15,
+        1.3
+       ],
+       "yt": [
+        [
+         1.04,
+         "1.04"
+        ],
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "23"
+        ],
+        [
+         2,
+         "24"
+        ],
+        [
+         3,
+         "25"
+        ],
+        [
+         4,
+         "26"
+        ],
+        [
+         5,
+         "27"
+        ]
+       ],
+       "pl": 60,
+       "pr": 20,
+       "zero": true
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.0409
+        ],
+        [
+         2,
+         1.0388
+        ]
+       ],
+       "tone": "blue",
+       "ms": 600
+      },
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         1.0423
+        ],
+        [
+         5,
+         1.0423
+        ]
+       ],
+       "tone": "blue",
+       "ms": 600
+      }
+     ]
+    },
+    {
+     "say": "Now suppose you fill the gap with a zero. You have just told the computer that a euro was worth nothing on Christmas Day.",
+     "do": [
+      {
+       "series": "z",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         1.0388
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         4,
+         1.0423
+        ]
+       ],
+       "tone": "red",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "Your return for that day is minus 100 percent. The next day it is infinite. And the computer does not stop you. It does what you typed.",
+     "speak": "Your return for that day is minus one hundred percent. The next day it is infinite. And the computer does not stop you. It does what you typed.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 345,
+       "text": "−100%, then infinity, and no error message",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So we leave those days out. That gives 5,261 real prices. The lowest is about 0.96 and the highest is about 1.60, which is sensible for the euro.",
+     "speak": "So we leave those days out. That gives five thousand two hundred and sixty-one real prices. The lowest is about nought point nine six and the highest is about one point six, which is sensible for the euro.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 400,
+       "text": "5,261 real prices · lowest 0.96 · highest 1.60",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Whose noon is it?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more thing to look at before the sums. A date is not a time. These prices were taken at noon in New York.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a date is not a time",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "icon": "k",
+       "name": "clock",
+       "x": 60,
+       "y": 80,
+       "s": 1.3,
+       "tone": "blue",
+       "label": "noon, New York"
+      }
+     ]
+    },
+    {
+     "say": "In July, that is five in the afternoon in London. But in the middle of March it is four o'clock, because American clocks change before British ones.",
+     "do": [
+      {
+       "box": "j",
+       "x": 260,
+       "y": 80,
+       "w": 460,
+       "h": 80,
+       "text": "July 2025",
+       "size": 26,
+       "tone": "blue",
+       "sub": "17:00 in London"
+      },
+      {
+       "box": "m",
+       "x": 260,
+       "y": 185,
+       "w": 460,
+       "h": 80,
+       "text": "14 March 2025",
+       "size": 26,
+       "tone": "amber",
+       "sub": "16:00 in London"
+      }
+     ]
+    },
+    {
+     "say": "Why should you care? Because news keeps coming. If one file was stamped at noon and another at five, one of them has already seen news that the other has not. Match them up and you have built a time machine by accident.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 335,
+       "text": "different stamp times = one file knows more",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So write down where and when each price was taken. Anything that happened in New York after noon will show up in the next day's row.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 395,
+       "text": "write down where, and when",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From prices to volatility",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, returns. Divide each price by the one before it. That tells you how much the euro moved that day.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 70,
+       "size": 32,
+       "parts": [
+        [
+         "return",
+         "a",
+         "blue"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "today ÷ yesterday",
+         "c",
+         "amber"
+        ],
+        [
+         " − 1",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then ask how big a normal day is. That is the standard deviation of the returns, or the volatility. Here it is 0.56 percent.",
+     "speak": "Then ask how big a normal day is. That is the standard deviation of the returns, or the volatility. Here it is nought point five six percent.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 130,
+       "w": 300,
+       "h": 100,
+       "text": "a normal day",
+       "size": 26,
+       "tone": "blue",
+       "sub": "0.56%"
+      }
+     ]
+    },
+    {
+     "say": "To turn a day into a year, multiply by the square root of 252, the number of trading days. That is about 15.9. The answer is 8.88 percent a year.",
+     "speak": "To turn a day into a year, multiply by the square root of two hundred and fifty-two, the number of trading days. That is about fifteen point nine. The answer is eight point eight eight percent a year.",
+     "do": [
+      {
+       "box": "y",
+       "x": 440,
+       "y": 130,
+       "w": 300,
+       "h": 100,
+       "text": "a year",
+       "size": 26,
+       "tone": "green",
+       "sub": "8.88%"
+      },
+      {
+       "arrow": [
+        "d",
+        "y"
+       ],
+       "label": "× √252"
+      }
+     ]
+    },
+    {
+     "say": "One number hides a lot. In 2024 it was 5.8 percent. In 2008, the year of the financial crisis, it was 14.25 percent.",
+     "speak": "One number hides a lot. In twenty twenty-four it was five point eight percent. In two thousand and eight, the year of the financial crisis, it was fourteen and a quarter percent.",
+     "do": [
+      {
+       "chart": "v",
+       "x": 180,
+       "y": 255,
+       "w": 440,
+       "h": 180,
+       "title": "Volatility, % a year",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        19
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1,
+         "2024"
+        ],
+        [
+         2,
+         "all years"
+        ],
+        [
+         3,
+         "2008"
+        ]
+       ],
+       "pl": 30,
+       "pr": 20
+      },
+      {
+       "bars": "vb",
+       "chart": "v",
+       "data": [
+        [
+         1,
+         5.8,
+         "5.8",
+         "green"
+        ],
+        [
+         2,
+         8.88,
+         "8.88",
+         "blue"
+        ],
+        [
+         3,
+         14.25,
+         "14.25",
+         "red"
+        ]
+       ],
+       "bw": 70,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "So analysts also measure it over a moving window, the last 20 days, then slide along one day and measure again. That shows you when the storms were.",
+     "speak": "So analysts also measure it over a moving window, the last twenty days, then slide along one day and measure again. That shows you when the storms were.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "The most expensive missing word",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let us test an idea. When the euro is above its average of the last 20 days, hold it. When it is below, bet against it. This is only to learn testing. It is not advice.",
+     "speak": "Now let us test an idea. When the euro is above its average of the last twenty days, hold it. When it is below, bet against it. This is only to learn testing. It is not advice.",
+     "do": [
+      {
+       "box": "u",
+       "x": 60,
+       "y": 40,
+       "w": 320,
+       "h": 80,
+       "text": "above the average",
+       "size": 24,
+       "tone": "green",
+       "sub": "hold euros"
+      },
+      {
+       "box": "dn",
+       "x": 420,
+       "y": 40,
+       "w": 320,
+       "h": 80,
+       "text": "below the average",
+       "size": 24,
+       "tone": "red",
+       "sub": "bet against"
+      }
+     ]
+    },
+    {
+     "say": "First attempt. Take today's signal, times today's return. The result is 40.6 percent a year. Wonderful. What is wrong with it?",
+     "speak": "First attempt. Take today's signal, times today's return. The result is forty point six percent a year. Wonderful. What is wrong with it?",
+     "ask": {
+      "q": "Today's signal is multiplied by today's return. What does the rule know that you would not?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chart": "r",
+       "x": 200,
+       "y": 145,
+       "w": 400,
+       "h": 215,
+       "title": "Average result, % a year, no costs",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -15,
+        50
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [],
+       "zero": true,
+       "pl": 40,
+       "pr": 20
+      },
+      {
+       "bars": "b1",
+       "chart": "r",
+       "data": [
+        [
+         1,
+         40.6,
+         "+40.6",
+         "red"
+        ]
+       ],
+       "bw": 100,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "You only know today's price once it has printed. By then, today's move has already happened. The rule is being paid for a move it had already seen. That is called lookahead.",
+     "do": [
+      {
+       "note": "l",
+       "x": 400,
+       "y": 395,
+       "text": "lookahead: using what you could not have known",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The cure is one word, shift. Yesterday's signal earns today's return. Now the same rule loses 1.8 percent a year.",
+     "speak": "The cure is one word, shift. Yesterday's signal earns today's return. Now the same rule loses one point eight percent a year.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "r",
+       "data": [
+        [
+         2,
+         -1.8,
+         "−1.8",
+         "green"
+        ]
+       ],
+       "bw": 100,
+       "ms": 1100
+      },
+      {
+       "note": "s",
+       "x": 400,
+       "y": 435,
+       "text": "signal.shift(1) × return",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three more quiet mistakes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Lookahead has company. A bond yield is already a percentage. In March 2020 the US 10-year yield fell in one trading day from 0.74 percent to 0.54 percent.",
+     "speak": "Lookahead has company. A bond yield is already a percentage. In March twenty twenty the US ten-year yield fell in one trading day from nought point seven four percent to nought point five four percent.",
+     "do": [
+      {
+       "box": "y",
+       "x": 40,
+       "y": 50,
+       "w": 340,
+       "h": 90,
+       "text": "10-year yield, 9 March 2020",
+       "size": 22,
+       "tone": "blue",
+       "sub": "0.74% → 0.54%"
+      }
+     ]
+    },
+    {
+     "say": "Work out a percentage change and you get minus 27 percent. The market says it fell 20 basis points. So prices get returns, and yields get plain subtraction.",
+     "speak": "Work out a percentage change and you get minus twenty-seven percent. The market says it fell twenty basis points. So prices get returns, and yields get plain subtraction.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 420,
+       "y": 50,
+       "w": 340,
+       "h": 90,
+       "text": "say it this way",
+       "size": 22,
+       "tone": "green",
+       "sub": "−20 basis points"
+      }
+     ]
+    },
+    {
+     "say": "Next, joining two files. The dollar against the yen and US yields do tend to move together. Match the rows by date and the correlation of their daily changes is 0.39.",
+     "speak": "Next, joining two files. The dollar against the yen and US yields do tend to move together. Match the rows by date and the correlation of their daily changes is nought point three nine.",
+     "do": [
+      {
+       "box": "j1",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 90,
+       "text": "joined by date",
+       "size": 22,
+       "tone": "green",
+       "sub": "correlation 0.39"
+      }
+     ]
+    },
+    {
+     "say": "Paste them side by side by row instead, and it is 0.01. The two files skip different holidays, so the rows slip apart and a real link disappears.",
+     "speak": "Paste them side by side by row instead, and it is nought point nought one. The two files skip different holidays, so the rows slip apart and a real link disappears.",
+     "do": [
+      {
+       "box": "j2",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 90,
+       "text": "pasted by row",
+       "size": 22,
+       "tone": "red",
+       "sub": "correlation 0.01"
+      }
+     ]
+    },
+    {
+     "say": "Last, small samples. A standard deviation divides by the number of returns minus one. With thousands of days it makes no difference. With four, it moves the answer from 0.48 to 0.55.",
+     "speak": "Last, small samples. A standard deviation divides by the number of returns minus one. With thousands of days it makes no difference. With four, it moves the answer from nought point four eight to nought point five five.",
+     "do": [
+      {
+       "box": "n",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 90,
+       "text": "four returns: divide by 4 or by 3?",
+       "size": 24,
+       "tone": "amber",
+       "sub": "0.48% or 0.55%"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: April 2013",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is not only a beginner's problem. In 2010 two well-known economists, Carmen Reinhart and Kenneth Rogoff, published a paper on government debt.",
+     "speak": "This is not only a beginner's problem. In twenty ten two well-known economists, Carmen Reinhart and Kenneth Rogoff, published a paper on government debt.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "“Growth in a Time of Debt”, 2010",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 60,
+       "y": 70,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "the paper"
+      }
+     ]
+    },
+    {
+     "say": "It said that when debt passes 90 percent of the economy, average growth is slightly negative, minus 0.1 percent a year. It was cited in a US budget plan.",
+     "speak": "It said that when debt passes ninety percent of the economy, average growth is slightly negative, minus nought point one percent a year. It was cited in a US budget plan.",
+     "do": [
+      {
+       "box": "p",
+       "x": 240,
+       "y": 80,
+       "w": 500,
+       "h": 90,
+       "text": "growth above 90% debt",
+       "size": 24,
+       "tone": "red",
+       "sub": "−0.1% a year"
+      }
+     ]
+    },
+    {
+     "say": "A graduate student, Thomas Herndon, tried to repeat it for a class and could not. The authors sent him their spreadsheet. One average ran from row 30 to row 44. It should have run to row 49.",
+     "speak": "A graduate student, Thomas Herndon, tried to repeat it for a class and could not. The authors sent him their spreadsheet. One average ran from row thirty to row forty-four. It should have run to row forty-nine.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 225,
+       "w": 440,
+       "h": 70,
+       "text": "rows 30 to 44: averaged",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 510,
+       "y": 225,
+       "w": 230,
+       "h": 70,
+       "text": "45 to 49: missed",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five countries were missing. But be fair about the size. That slip was the smaller part. Most of the gap came from which years were left out, and how countries were weighted.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 340,
+       "text": "small part: the formula · large part: choices about the data",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With everything corrected, Herndon and two colleagues put growth at 2.2 percent. The authors accepted the spreadsheet error and disputed the rest.",
+     "speak": "With everything corrected, Herndon and two colleagues put growth at two point two percent. The authors accepted the spreadsheet error and disputed the rest.",
+     "do": [
+      {
+       "box": "e",
+       "x": 200,
+       "y": 370,
+       "w": 400,
+       "h": 70,
+       "text": "the critics' figure: +2.2%",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Write it down",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So the last step of an analysis is not a number. It is a note that lets somebody else check you.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a note somebody else can check",
+       "size": 30,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Say where the data came from. Say the first date, the last date and how many rows. Say what you did with the blanks.",
+     "do": [
+      {
+       "note": "a",
+       "x": 120,
+       "y": 110,
+       "text": "source: which file, downloaded when",
+       "size": 25,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "b",
+       "x": 120,
+       "y": 155,
+       "text": "range: dates and number of rows",
+       "size": 25,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "c",
+       "x": 120,
+       "y": 200,
+       "text": "choices: blanks, returns, days in a year",
+       "size": 25,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Give the result with its unit. And then write the uncomfortable line: what would make this wrong, and what did I not check?",
+     "do": [
+      {
+       "note": "d",
+       "x": 120,
+       "y": 245,
+       "text": "result: the number and its unit",
+       "size": 25,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "e",
+       "x": 120,
+       "y": 290,
+       "text": "doubt: what I did not check",
+       "size": 25,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One more habit. A notebook remembers old answers. Before you believe a number, restart it, and run everything from the top.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 380,
+       "text": "restart, then run from the top",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's pull it together. Look before you compute. Count the rows, find the gaps, check the lowest and the highest.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to carry forward",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 110,
+       "text": "1 · look first; a blank is not a zero",
+       "size": 24,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Prices get returns, yields get differences. Volatility is the size of a normal day, scaled up by the square root of 252.",
+     "speak": "Prices get returns, yields get differences. Volatility is the size of a normal day, scaled up by the square root of two hundred and fifty-two.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 170,
+       "text": "2 · volatility = a normal day × √252",
+       "size": 24,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Today's signal earns tomorrow's return. One missing shift turned a losing rule into a miracle, and nothing warned us.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 230,
+       "text": "3 · shift the signal by one day",
+       "size": 24,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Join by date, never by row. And write down every choice. Then go to the Analyst's Lab, where ten exercises on these same files are waiting, and the page checks your answers.",
+     "do": [
+      {
+       "note": "r4",
+       "x": 60,
+       "y": 290,
+       "text": "4 · join by date, and write it down",
+       "size": 24,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "note": "r5",
+       "x": 400,
+       "y": 390,
+       "text": "next: is your number more than luck?",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

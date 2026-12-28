@@ -10,6 +10,7 @@ window.TL_PATHS = {
    "primer-correlation-regression",
    "primer-returns-compounding",
    "bayesian-inference",
+   "hypothesis-testing-p-values",
    "multiple-testing",
    "research-pipeline-hypothesis-to-backtest",
    "loss-aversion-prospect-theory",
@@ -90,6 +91,267 @@ window.TL_PATHS = {
      {
       "text": "Follow it for a week, then judge the decision separately from the result",
       "lesson": "process-vs-outcome-decision-journals"
+     }
+    ]
+   }
+  },
+  {
+   "id": "handson",
+   "name": "Hands-On Analyst",
+   "icon": "🧪",
+   "who": "For anyone who learns by doing. You open real price files, measure them, test an idea on them, and find out how easily a wrong answer can look right. Python or a spreadsheet, your choice.",
+   "stages": [
+    {
+     "name": "Your first analysis",
+     "lessons": [
+      "python-first-analysis",
+      "data-cleaning-outliers-missing-data"
+     ]
+    },
+    {
+     "name": "Is it luck?",
+     "lessons": [
+      "hypothesis-testing-p-values",
+      "bootstrapping-monte-carlo"
+     ]
+    },
+    {
+     "name": "Not fooling yourself",
+     "lessons": [
+      "feature-engineering-leakage-reproducibility",
+      "walk-forward-purged-cv"
+     ]
+    },
+    {
+     "name": "The human side",
+     "lessons": [
+      "process-vs-outcome-decision-journals"
+     ]
+    }
+   ],
+   "deliverable": {
+    "title": "The lab: ten exercises on real prices",
+    "what": "Ten exercises on four public data files, from counting missing days to a trading rule tested after costs. You work in Python or a spreadsheet, and the page checks each answer.",
+    "steps": [
+     {
+      "text": "Load a real file, count the gaps and measure how much the price moves",
+      "lesson": "python-first-analysis"
+     },
+     {
+      "text": "Join two files by date, and see what a wrong join does to the answer",
+      "lesson": "data-cleaning-outliers-missing-data"
+     },
+     {
+      "text": "Test a rule against doing nothing, and against chance",
+      "lesson": "hypothesis-testing-p-values"
+     },
+     {
+      "text": "Check that no line of your work uses tomorrow's price",
+      "lesson": "feature-engineering-leakage-reproducibility"
+     },
+     {
+      "text": "Take off the costs, then write down what you found, even if it is nothing",
+      "lesson": "process-vs-outcome-decision-journals"
+     }
+    ]
+   }
+  },
+  {
+   "id": "futures",
+   "name": "Futures & Commodities",
+   "icon": "🛢️",
+   "who": "For anyone who wants to trade or follow futures: what one contract commits you to, why every month has its own price, and what moves gold and oil.",
+   "stages": [
+    {
+     "name": "How futures work",
+     "lessons": [
+      "leverage-margin-order-types",
+      "futures-contracts-ticks-margin",
+      "futures-curve-roll"
+     ]
+    },
+    {
+     "name": "Gold and oil",
+     "lessons": [
+      "real-yields-term-premium",
+      "gold-what-drives-it",
+      "oil-energy-markets"
+     ]
+    },
+    {
+     "name": "Who is in the trade",
+     "lessons": [
+      "positioning-cot-report",
+      "balance-of-payments-terms-of-trade"
+     ]
+    },
+    {
+     "name": "The human side",
+     "lessons": [
+      "drawdowns-risk-of-ruin"
+     ]
+    }
+   ],
+   "deliverable": {
+    "title": "One futures trade, costed to the tick",
+    "what": "One page for one futures trade you will not place: the contract, the money it ties up, the month you would hold, what drives the price and who already owns it.",
+    "steps": [
+     {
+      "text": "Pick one contract. Work out its full value, what one tick is worth, and whether a smaller version exists",
+      "lesson": "futures-contracts-ticks-margin"
+     },
+     {
+      "text": "Say how much cash it needs, and how far the price can move before a margin call",
+      "lesson": "leverage-margin-order-types"
+     },
+     {
+      "text": "Look up the prices of the next few months. Say whether holding on costs you or pays you",
+      "lesson": "futures-curve-roll"
+     },
+     {
+      "text": "Name the two or three things that move this market, and which of them is moving now",
+      "lesson": "gold-what-drives-it"
+     },
+     {
+      "text": "Check who already holds the position, and how crowded it is",
+      "lesson": "positioning-cot-report"
+     },
+     {
+      "text": "Decide the loss that would make you stop",
+      "lesson": "drawdowns-risk-of-ruin"
+     }
+    ]
+   }
+  },
+  {
+   "id": "releases",
+   "name": "Data & Releases",
+   "icon": "📅",
+   "who": "For anyone who has watched a market jump at 13:30 and wondered why: what the big reports count, how wrong the first number can be, and what was already in the price.",
+   "stages": [
+    {
+     "name": "The big three",
+     "lessons": [
+      "inflation-cpi-pce-data-releases",
+      "jobs-report-payrolls",
+      "growth-gdp-pmi"
+     ]
+    },
+    {
+     "name": "What was expected",
+     "lessons": [
+      "central-bank-policy",
+      "fed-funds-futures-rate-expectations"
+     ]
+    },
+    {
+     "name": "On the day",
+     "lessons": [
+      "event-trading-playbook",
+      "intraday-patterns-volume"
+     ]
+    },
+    {
+     "name": "The human side",
+     "lessons": [
+      "overconfidence-overtrading"
+     ]
+    }
+   ],
+   "deliverable": {
+    "title": "A one-page release plan",
+    "what": "For one report in the next month: what it counts, what is expected, how big a miss could be chance alone, and what you would do before, during and after.",
+    "steps": [
+     {
+      "text": "Pick one report. Write down what it counts, what it leaves out, and when it is published",
+      "lesson": "inflation-cpi-pce-data-releases"
+     },
+     {
+      "text": "Write down the forecast, the last figure, and how much the number is usually revised",
+      "lesson": "growth-gdp-pmi"
+     },
+     {
+      "text": "Work out how big a miss would have to be before it is more than noise",
+      "lesson": "jobs-report-payrolls"
+     },
+     {
+      "text": "Read what rate futures expect now, so you can see afterwards what changed",
+      "lesson": "fed-funds-futures-rate-expectations"
+     },
+     {
+      "text": "Write what you will do before, during and after, including doing nothing",
+      "lesson": "event-trading-playbook"
+     },
+     {
+      "text": "Afterwards, write down what happened, and judge the plan separately from the result",
+      "lesson": "overconfidence-overtrading"
+     }
+    ]
+   }
+  },
+  {
+   "id": "markets",
+   "name": "Shares, Credit & the Trading Day",
+   "icon": "🏛️",
+   "who": "For anyone who follows the S&P 500 or the Nasdaq: what an index really measures, what lenders and option traders are saying, and how a trading day is shaped.",
+   "stages": [
+    {
+     "name": "What you are looking at",
+     "lessons": [
+      "equity-indices-basics",
+      "credit-spreads-cds"
+     ]
+    },
+    {
+     "name": "How nervous is everyone?",
+     "lessons": [
+      "vix-uncertainty-not-fear",
+      "risk-on-risk-off-dollar-smile",
+      "investor-mood-forced-selling"
+     ]
+    },
+    {
+     "name": "Inside the day",
+     "lessons": [
+      "intraday-patterns-volume",
+      "limit-order-books",
+      "dark-pools-off-exchange-trading"
+     ]
+    },
+    {
+     "name": "The human side",
+     "lessons": [
+      "herding-narratives-bubbles"
+     ]
+    }
+   ],
+   "deliverable": {
+    "title": "A market health check",
+    "what": "One page on one share index: what is carrying it, whether lenders agree, how nervous the options market is, and what a normal day looks like.",
+    "steps": [
+     {
+      "text": "Pick one index. Find its ten biggest members and how much of it they make up",
+      "lesson": "equity-indices-basics"
+     },
+     {
+      "text": "Compare it with its equal-weighted version, and say whether most shares agree with the headline",
+      "lesson": "equity-indices-basics"
+     },
+     {
+      "text": "Look up the extra yield on risky company bonds, and say whether lenders look worried",
+      "lesson": "credit-spreads-cds"
+     },
+     {
+      "text": "Read how much movement the options market expects over the next month",
+      "lesson": "vix-uncertainty-not-fear"
+     },
+     {
+      "text": "Sketch the normal shape of its day, and mark the hours when your stop would be too tight",
+      "lesson": "intraday-patterns-volume"
+     },
+     {
+      "text": "Write down the popular story about this market, and one fact that does not fit it",
+      "lesson": "herding-narratives-bubbles"
      }
     ]
    }
@@ -1678,6 +1940,66 @@ window.TL_PATHS = {
   "implied-vol-smile-skew": {
    "t": "The IV Smile & Skew",
    "min": 15,
+   "micro": true
+  },
+  "python-first-analysis": {
+   "t": "Your First Market Analysis in Python",
+   "min": 19,
+   "micro": true
+  },
+  "hypothesis-testing-p-values": {
+   "t": "Is It Luck? P-values, Confidence Intervals & Sample Size",
+   "min": 19,
+   "micro": true
+  },
+  "futures-contracts-ticks-margin": {
+   "t": "Futures: Contracts, Ticks & Daily Margin",
+   "min": 18,
+   "micro": true
+  },
+  "futures-curve-roll": {
+   "t": "The Futures Curve: Contango, Backwardation & the Roll",
+   "min": 18,
+   "micro": true
+  },
+  "gold-what-drives-it": {
+   "t": "Gold: What Drives the Price",
+   "min": 17,
+   "micro": true
+  },
+  "oil-energy-markets": {
+   "t": "Oil: Supply, Stocks & the Shape of the Curve",
+   "min": 18,
+   "micro": true
+  },
+  "jobs-report-payrolls": {
+   "t": "The Jobs Report: Payrolls, Unemployment & Wages",
+   "min": 21,
+   "micro": true
+  },
+  "growth-gdp-pmi": {
+   "t": "Measuring Growth: GDP, PMIs & Nowcasts",
+   "min": 21,
+   "micro": true
+  },
+  "fed-funds-futures-rate-expectations": {
+   "t": "What Is Priced In: Reading Rate Expectations",
+   "min": 18,
+   "micro": true
+  },
+  "equity-indices-basics": {
+   "t": "Share Indices: What the S&P 500 and Nasdaq-100 Are",
+   "min": 19,
+   "micro": true
+  },
+  "credit-spreads-cds": {
+   "t": "Credit Spreads & CDS: The Price of Default",
+   "min": 18,
+   "micro": true
+  },
+  "intraday-patterns-volume": {
+   "t": "The Shape of the Trading Day: Volume, Range & the Open",
+   "min": 20,
    "micro": true
   }
  }

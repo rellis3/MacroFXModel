@@ -8,9 +8,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'theory-lab');
 const dir = path.join(root, 'lessons');
+// Windows checkouts have CRLF: read every file as LF, so this writes the same bytes there as in CI.
+const read = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const pub = [], adm = [], lpub = {}, ladm = {};
 // The level each lesson carries on the hub, as b, i or a: practice.html splits its drills by it.
-const LV = Object.fromEntries(fs.readFileSync(path.join(root, 'hub.html'), 'utf8').split('<a class="tl-card" ').slice(1).map(c => [(c.match(/href="lessons\/([a-z0-9-]+)\.html/) || [])[1], (c.match(/tl-diff-pill">(Beginner|Intermediate|Advanced)</) || [])[1]?.[0].toLowerCase()]));
+const LV = Object.fromEntries(read(path.join(root, 'hub.html')).split('<a class="tl-card" ').slice(1).map(c => [(c.match(/href="lessons\/([a-z0-9-]+)\.html/) || [])[1], (c.match(/tl-diff-pill">(Beginner|Intermediate|Advanced)</) || [])[1]?.[0].toLowerCase()]));
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.html') && !f.includes('-micro')).sort();
 
 // ── Prerequisites ─────────────────────────────────────────────────────────────
@@ -38,7 +40,7 @@ const ALIAS = {
 const names = [];   // [normalised name, slug], longest first so "Conjugate Priors & Bayesian Updating" wins over "Bayesian"
 const prereqRaw = {};
 for (const f of files) {
-  const s = fs.readFileSync(path.join(dir, f), 'utf8'), slug = f.slice(0, -5);
+  const s = read(path.join(dir, f)), slug = f.slice(0, -5);
   const t = norm(((s.match(/<h1 class="tl-title">([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, ''));
   if (t) { names.push([t, slug]); if (t.startsWith('the ')) names.push([t.slice(4), slug]); }
   const m = s.match(/<div class="tl-meta">[\s\S]*?<span>Prereqs?:([\s\S]*?)<\/span>/);
@@ -70,12 +72,13 @@ function resolvePrereqs(slug, raw) {
 }
 const report = process.argv.includes('--report');
 for (const f of files) {
-  const s = fs.readFileSync(path.join(dir, f), 'utf8'), slug = f.slice(0, -5);
+  const s = read(path.join(dir, f)), slug = f.slice(0, -5);
   const admin = /^(action|institutional)-/.test(slug);
   const h1 = ((s.match(/<h1 class="tl-title">([\s\S]*?)<\/h1>/) || [])[1] || slug).replace(/<[^>]+>/g, '').trim();
   // Self-test size as a non-admin reader sees it, so practice.html can say "mastered" without fetching the lesson.
   const seen = admin ? s : s.replace(/<!-- DESK:START -->[\s\S]*?<!-- DESK:END -->/g, '');
   const entry = (admin ? ladm : lpub)[slug] = { t: h1, q: (seen.match(/<details class="tl-quiz"/g) || []).length };
+  if (LV[slug]) entry.lv = LV[slug];   // b, i or a, from the hub's pill: the skill tree shows it
   if (prereqRaw[slug] != null) {
     // A public lesson never points at an admin-only one: the shared view would show a dead link.
     const ok = sl => admin || !/^(action|institutional)-/.test(sl), r = resolvePrereqs(slug, prereqRaw[slug]);
@@ -102,7 +105,7 @@ const check = process.argv.includes('--check'); let bad = 0;
 // lesson-index.js: { slug: { t: title, q: self-test questions, p: [prerequisite slugs], h: [helpful slugs] } } for every public lesson; admin lessons are added by practice-admin.js.
 for (const [name, txt] of Object.entries(out)) {
   const p = path.join(root, 'assets', name);
-  if (check) { const cur = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; if (cur !== txt) { console.log(`  ✗ FAIL ${name} is out of date: run node js/buildPracticeIndex.mjs`); bad++; } }
+  if (check) { const cur = fs.existsSync(p) ? read(p) : ''; if (cur !== txt) { console.log(`  ✗ FAIL ${name} is out of date: run node js/buildPracticeIndex.mjs`); bad++; } }
   else fs.writeFileSync(p, txt);
 }
 console.log(`  ${pub.length} public drills, ${adm.length} admin drills` + (check ? (bad ? `\n\n${bad} FAILED` : '\n\nall passed') : ' written'));

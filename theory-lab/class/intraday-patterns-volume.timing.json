@@ -1,0 +1,1092 @@
+{
+ "slug": "intraday-patterns-volume",
+ "hash": "d90ce3ce",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 536.202,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.781,
+     "Stand by a road at half past eight on a Tuesday morning and count the cars."
+    ],
+    [
+     7.061,
+     9.088,
+     "900 in an hour."
+    ],
+    [
+     9.368,
+     10.733,
+     "Is that news?"
+    ],
+    [
+     11.013,
+     11.867,
+     "No."
+    ],
+    [
+     12.147,
+     13.853,
+     "It is the rush hour."
+    ]
+   ],
+   "end": 13.853
+  },
+  {
+   "start": 14.603,
+   "sents": [
+    [
+     14.603,
+     17.398,
+     "Now count 900 at three in the morning."
+    ],
+    [
+     17.678,
+     19.107,
+     "That is news."
+    ],
+    [
+     19.387,
+     21.137,
+     "The count is the same."
+    ],
+    [
+     21.417,
+     24.062,
+     "What changed is what is usual at that time."
+    ]
+   ],
+   "end": 24.062
+  },
+  {
+   "start": 24.812,
+   "sents": [
+    [
+     24.812,
+     26.967,
+     "Markets have rush hours too."
+    ],
+    [
+     27.247,
+     34.329,
+     "In this class you will see where they are, and why they decide how wide a stop should be and whether a burst of volume means anything."
+    ]
+   ],
+   "end": 34.329
+  },
+  {
+   "start": 35.629,
+   "sents": [
+    [
+     35.629,
+     39.384,
+     "Here is the main American share session, cut into half-hours."
+    ],
+    [
+     39.664,
+     42.117,
+     "The bars show how much trades in each."
+    ],
+    [
+     42.397,
+     45.64,
+     "This is a sketch of the usual shape, not real data."
+    ]
+   ],
+   "end": 45.64
+  },
+  {
+   "start": 46.39,
+   "sents": [
+    [
+     46.39,
+     49.099,
+     "It is tall at both ends and low in the middle."
+    ],
+    [
+     49.379,
+     50.361,
+     "A U."
+    ],
+    [
+     50.641,
+     53.563,
+     "The size of price moves has much the same shape."
+    ]
+   ],
+   "end": 53.563
+  },
+  {
+   "start": 54.313,
+   "sents": [
+    [
+     54.313,
+     56.404,
+     "Why is the open so busy?"
+    ],
+    [
+     56.684,
+     59.052,
+     "Because news has piled up all night."
+    ],
+    [
+     59.332,
+     62.511,
+     "Company results, other markets, economic figures."
+    ],
+    [
+     62.791,
+     65.863,
+     "At half past nine everybody acts on it at once."
+    ]
+   ],
+   "end": 65.863
+  },
+  {
+   "start": 66.613,
+   "sents": [
+    [
+     66.613,
+     67.935,
+     "Why the close?"
+    ],
+    [
+     68.215,
+     72.205,
+     "Because index funds, and many others, are measured at the closing price."
+    ],
+    [
+     72.485,
+     76.943,
+     "So they want to trade at it, and their orders gather for one big auction at four."
+    ]
+   ],
+   "end": 76.943
+  },
+  {
+   "start": 77.693,
+   "sents": [
+    [
+     77.693,
+     79.656,
+     "And crowds attract crowds."
+    ],
+    [
+     79.936,
+     86.144,
+     "A busy market absorbs your order more cheaply, so anyone who can choose when to trade chooses a busy time."
+    ]
+   ],
+   "end": 86.144
+  },
+  {
+   "start": 86.894,
+   "sents": [
+    [
+     86.894,
+     88.942,
+     "Hours are changing, by the way."
+    ],
+    [
+     89.222,
+     94.726,
+     "Since December 2026 two big American exchanges also trade through the night."
+    ],
+    [
+     95.006,
+     101.043,
+     "Before that, less than 1 percent of trading happened overnight, and nobody knows yet how much will move there."
+    ]
+   ],
+   "end": 101.043
+  },
+  {
+   "start": 102.343,
+   "sents": [
+    [
+     102.343,
+     104.306,
+     "One warning about the open."
+    ],
+    [
+     104.586,
+     106.634,
+     "Busy does not mean easy."
+    ]
+   ],
+   "end": 106.634
+  },
+  {
+   "start": 107.384,
+   "sents": [
+    [
+     107.384,
+     111.971,
+     "The American regulator looked at three ordinary weeks in August 2015."
+    ],
+    [
+     112.251,
+     119.099,
+     "In the first 15 minutes, prices jumped about the most, and the gap between buying and selling prices was at its widest."
+    ]
+   ],
+   "end": 119.099
+  },
+  {
+   "start": 119.849,
+   "sents": [
+    [
+     119.849,
+     122.622,
+     "And the fewest shares were on offer near the price."
+    ],
+    [
+     122.902,
+     126.273,
+     "That number grew through the day, and was highest near the close."
+    ]
+   ],
+   "end": 126.273
+  },
+  {
+   "start": 127.023,
+   "sents": [
+    [
+     127.023,
+     130.223,
+     "So the open is crowded and thin at the same time."
+    ],
+    [
+     130.503,
+     132.017,
+     "Keep that in mind."
+    ],
+    [
+     132.297,
+     134.559,
+     "It comes back at the end of this class."
+    ]
+   ],
+   "end": 134.559
+  },
+  {
+   "start": 135.859,
+   "sents": [
+    [
+     135.859,
+     138.035,
+     "Currencies have no opening bell."
+    ],
+    [
+     138.315,
+     140.811,
+     "They trade round the clock, following the sun."
+    ],
+    [
+     141.091,
+     146.979,
+     "Here is a sketch of how far a pair like the euro against the dollar moves in each hour, on a London clock."
+    ]
+   ],
+   "end": 146.979
+  },
+  {
+   "start": 147.729,
+   "sents": [
+    [
+     147.729,
+     149.179,
+     "Small in the night."
+    ],
+    [
+     149.459,
+     152.723,
+     "Up a step when London arrives, around seven or eight."
+    ],
+    [
+     153.003,
+     157.227,
+     "Then the big hump in the afternoon, when London and New York are both at work."
+    ]
+   ],
+   "end": 157.227
+  },
+  {
+   "start": 157.977,
+   "sents": [
+    [
+     157.977,
+     160.132,
+     "In that hump sit the fixed events."
+    ],
+    [
+     160.412,
+     163.591,
+     "American data at half past eight New York time."
+    ],
+    [
+     163.871,
+     166.175,
+     "The share market an hour later."
+    ],
+    [
+     166.455,
+     170.572,
+     "And the London fix, the benchmark currency rate, at four in the afternoon."
+    ]
+   ],
+   "end": 170.572
+  },
+  {
+   "start": 171.322,
+   "sents": [
+    [
+     171.322,
+     176.186,
+     "After that London goes home, and the market fades towards the end of the New York day."
+    ]
+   ],
+   "end": 176.186
+  },
+  {
+   "start": 177.486,
+   "sents": [
+    [
+     177.486,
+     178.766,
+     "Now use it."
+    ],
+    [
+     179.046,
+     182.246,
+     "You trade with a stop 15 pips away, day and night."
+    ],
+    [
+     182.526,
+     186.281,
+     "At three in the morning, a typical hour in our sketch covers 6 pips."
+    ]
+   ],
+   "end": 186.281
+  },
+  {
+   "start": 187.031,
+   "sents": [
+    [
+     187.031,
+     190.273,
+     "15 divided by 6 is 2.5."
+    ],
+    [
+     190.553,
+     193.604,
+     "Your stop is two and a half typical hours away."
+    ],
+    [
+     193.884,
+     195.271,
+     "That is wide."
+    ]
+   ],
+   "end": 195.271
+  },
+  {
+   "start": 196.021,
+   "sents": [
+    [
+     196.021,
+     199.818,
+     "At three in the afternoon a typical hour covers 24 pips."
+    ],
+    [
+     200.098,
+     203.063,
+     "How many typical hours away is the same stop?"
+    ]
+   ],
+   "end": 203.063,
+   "ask": {
+    "q": "A typical hour covers 24 pips and your stop is 15 pips away. How many typical hours is that?",
+    "at": 203.063,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 211.813,
+   "sents": [
+    [
+     211.813,
+     213.499,
+     "About 0.6."
+    ],
+    [
+     213.779,
+     216.808,
+     "Your stop now sits inside one ordinary hour."
+    ],
+    [
+     217.088,
+     219.456,
+     "Movement that means nothing can hit it."
+    ],
+    [
+     219.736,
+     221.485,
+     "Nobody is hunting you."
+    ],
+    [
+     221.765,
+     223.109,
+     "It is the clock."
+    ]
+   ],
+   "end": 223.109
+  },
+  {
+   "start": 223.859,
+   "sents": [
+    [
+     223.859,
+     228.297,
+     "For the same room you need two and a half times 24, which is 60 pips."
+    ],
+    [
+     228.577,
+     230.539,
+     "That is four times as far."
+    ],
+    [
+     230.819,
+     234.211,
+     "So trade a quarter of the size, and the loss stays the same."
+    ]
+   ],
+   "end": 234.211
+  },
+  {
+   "start": 235.511,
+   "sents": [
+    [
+     235.511,
+     237.687,
+     "The same idea works for volume."
+    ],
+    [
+     237.967,
+     239.567,
+     "Here are two bars."
+    ],
+    [
+     239.847,
+     241.703,
+     "Which one is unusual?"
+    ]
+   ],
+   "end": 241.703
+  },
+  {
+   "start": 242.453,
+   "sents": [
+    [
+     242.453,
+     245.205,
+     "The first is the last half-hour of the day."
+    ],
+    [
+     245.485,
+     249.069,
+     "6 million shares, after a bar of 3.4 million."
+    ],
+    [
+     249.349,
+     250.949,
+     "It looks like a surge."
+    ],
+    [
+     251.229,
+     253.875,
+     "But that half-hour usually has 6 million."
+    ]
+   ],
+   "end": 253.875
+  },
+  {
+   "start": 254.625,
+   "sents": [
+    [
+     254.625,
+     256.651,
+     "The second is at lunchtime."
+    ],
+    [
+     256.931,
+     259.854,
+     "3 million shares, after 2.2 million."
+    ],
+    [
+     260.134,
+     261.371,
+     "It looks dull."
+    ],
+    [
+     261.651,
+     264.041,
+     "But lunchtime usually has 2 million."
+    ],
+    [
+     264.321,
+     266.731,
+     "This is one and a half times normal."
+    ]
+   ],
+   "end": 266.731
+  },
+  {
+   "start": 267.481,
+   "sents": [
+    [
+     267.481,
+     270.084,
+     "That ratio is called relative volume."
+    ],
+    [
+     270.364,
+     274.097,
+     "Volume now, divided by the usual volume at this time of day."
+    ],
+    [
+     274.377,
+     276.553,
+     "Never divide by the last bar."
+    ]
+   ],
+   "end": 276.553
+  },
+  {
+   "start": 277.853,
+   "sents": [
+    [
+     277.853,
+     282.632,
+     "One more tool you will meet is V WAP, the volume-weighted average price."
+    ],
+    [
+     282.912,
+     287.008,
+     "It is all the money spent today, divided by all the shares traded."
+    ]
+   ],
+   "end": 287.008
+  },
+  {
+   "start": 287.758,
+   "sents": [
+    [
+     287.758,
+     290.51,
+     "Say 1,000 shares trade at $50."
+    ],
+    [
+     290.79,
+     293.649,
+     "Then 3,000 at $50.20."
+    ],
+    [
+     293.929,
+     296.638,
+     "Then 1,000 at $50.10."
+    ],
+    [
+     296.918,
+     300.246,
+     "The plain average of those prices is $50.10."
+    ]
+   ],
+   "end": 300.246
+  },
+  {
+   "start": 300.996,
+   "sents": [
+    [
+     300.996,
+     303.449,
+     "But the biggest trade was the dearest one."
+    ],
+    [
+     303.729,
+     307.804,
+     "Count each trade by its size and the answer is $50.14."
+    ]
+   ],
+   "end": 307.804
+  },
+  {
+   "start": 308.554,
+   "sents": [
+    [
+     308.554,
+     311.114,
+     "Funds use it to mark their own buying."
+    ],
+    [
+     311.394,
+     313.997,
+     "Did we pay less than the average buyer today?"
+    ],
+    [
+     314.277,
+     315.834,
+     "It is a yardstick."
+    ],
+    [
+     316.114,
+     318.717,
+     "Nothing in the sum pulls the price back to it."
+    ]
+   ],
+   "end": 318.717
+  },
+  {
+   "start": 320.017,
+   "sents": [
+    [
+     320.017,
+     322.022,
+     "Here is a claim you will see."
+    ],
+    [
+     322.302,
+     325.139,
+     "Mark the high and low of the first half-hour."
+    ],
+    [
+     325.419,
+     329.345,
+     "The price breaks out of that range on 97 percent of days."
+    ],
+    [
+     329.625,
+     331.161,
+     "So trade the break."
+    ]
+   ],
+   "end": 331.161
+  },
+  {
+   "start": 331.911,
+   "sents": [
+    [
+     331.911,
+     334.812,
+     "Before you believe it, ask what pure chance would do."
+    ],
+    [
+     335.092,
+     339.615,
+     "We made 40,000 days out of coin flips, with no pattern in them at all."
+    ]
+   ],
+   "end": 339.615
+  },
+  {
+   "start": 340.365,
+   "sents": [
+    [
+     340.365,
+     343.565,
+     "The range broke on at least 99 percent of them."
+    ],
+    [
+     343.845,
+     347.023,
+     "Half an hour is short, and the rest of the day is long."
+    ],
+    [
+     347.303,
+     349.309,
+     "Nearly every range breaks."
+    ]
+   ],
+   "end": 349.309
+  },
+  {
+   "start": 350.059,
+   "sents": [
+    [
+     350.059,
+     353.493,
+     "And how often did the day end beyond the side that broke first?"
+    ],
+    [
+     353.773,
+     355.672,
+     "About 52 percent."
+    ],
+    [
+     355.952,
+     356.997,
+     "A coin."
+    ]
+   ],
+   "end": 356.997
+  },
+  {
+   "start": 357.747,
+   "sents": [
+    [
+     357.747,
+     359.987,
+     "So a big count is not evidence."
+    ],
+    [
+     360.267,
+     363.233,
+     "It has to beat the coin-flip market, after costs."
+    ]
+   ],
+   "end": 363.233
+  },
+  {
+   "start": 364.533,
+   "sents": [
+    [
+     364.533,
+     366.431,
+     "Now a trap in the diary."
+    ],
+    [
+     366.711,
+     369.719,
+     "London is normally five hours ahead of New York."
+    ],
+    [
+     369.999,
+     372.901,
+     "But the two change their clocks on different Sundays."
+    ]
+   ],
+   "end": 372.901
+  },
+  {
+   "start": 373.651,
+   "sents": [
+    [
+     373.651,
+     376.296,
+     "In between, the gap is only four hours."
+    ],
+    [
+     376.576,
+     384.192,
+     "In 2027 that is from the 14th to the 28th of March, and from the 31st of October to the 7th of November."
+    ]
+   ],
+   "end": 384.192
+  },
+  {
+   "start": 384.942,
+   "sents": [
+    [
+     384.942,
+     388.547,
+     "In those weeks American events come an hour early in London."
+    ],
+    [
+     388.827,
+     392.411,
+     "Figures you expect at half past one arrive at half past twelve."
+    ]
+   ],
+   "end": 392.411
+  },
+  {
+   "start": 393.161,
+   "sents": [
+    [
+     393.161,
+     395.956,
+     "Take the 11th of March 2026."
+    ],
+    [
+     396.236,
+     400.887,
+     "American inflation figures came out at half past eight in New York, as scheduled."
+    ],
+    [
+     401.167,
+     404.431,
+     "In London that was half past twelve, not half past one."
+    ]
+   ],
+   "end": 404.431
+  },
+  {
+   "start": 405.181,
+   "sents": [
+    [
+     405.181,
+     406.802,
+     "The cure is simple."
+    ],
+    [
+     407.082,
+     411.498,
+     "Write down the time in the country that publishes, and convert it every time."
+    ]
+   ],
+   "end": 411.498
+  },
+  {
+   "start": 412.798,
+   "sents": [
+    [
+     412.798,
+     414.889,
+     "Last, the open at its worst."
+    ],
+    [
+     415.169,
+     422.251,
+     "On Monday the 24th of August 2015, share markets had fallen hard in Asia and Europe before New York opened."
+    ]
+   ],
+   "end": 422.251
+  },
+  {
+   "start": 423.001,
+   "sents": [
+    [
+     423.001,
+     427.225,
+     "The biggest American index fund opened 5.2 percent down."
+    ],
+    [
+     427.505,
+     430.855,
+     "Five minutes later it was 7.8 percent down."
+    ],
+    [
+     431.135,
+     434.335,
+     "By twenty to ten it was back above its opening price."
+    ],
+    [
+     434.615,
+     436.983,
+     "It closed 4.2 percent down."
+    ]
+   ],
+   "end": 436.983
+  },
+  {
+   "start": 437.733,
+   "sents": [
+    [
+     437.733,
+     442.426,
+     "Suppose Friday’s close was $100, and you had a stop at $94."
+    ],
+    [
+     442.706,
+     444.775,
+     "It was hit within five minutes."
+    ],
+    [
+     445.055,
+     447.85,
+     "The day ended at $95.80."
+    ]
+   ],
+   "end": 447.85
+  },
+  {
+   "start": 448.6,
+   "sents": [
+    [
+     448.6,
+     453.443,
+     "Volume in the largest shares was more than five times normal just after the open."
+    ],
+    [
+     453.723,
+     457.093,
+     "The shares on offer were down by more than 70 percent."
+    ],
+    [
+     457.373,
+     460.659,
+     "The thinnest minutes of the day had met the biggest orders."
+    ]
+   ],
+   "end": 460.659
+  },
+  {
+   "start": 461.959,
+   "sents": [
+    [
+     461.959,
+     463.772,
+     "So what do you do with all this?"
+    ],
+    [
+     464.052,
+     466.847,
+     "Make a small table for each market you trade."
+    ]
+   ],
+   "end": 466.847
+  },
+  {
+   "start": 467.597,
+   "sents": [
+    [
+     467.597,
+     469.41,
+     "One row for each hour."
+    ],
+    [
+     469.69,
+     474.405,
+     "In it, the typical range for that hour, and the typical volume, over the last few months."
+    ],
+    [
+     474.685,
+     476.925,
+     "Your platform can export the bars."
+    ]
+   ],
+   "end": 476.925
+  },
+  {
+   "start": 477.675,
+   "sents": [
+    [
+     477.675,
+     479.936,
+     "Then every question has an answer."
+    ],
+    [
+     480.216,
+     481.965,
+     "Is this stop wide enough?"
+    ],
+    [
+     482.245,
+     483.803,
+     "Is this bar busy?"
+    ],
+    [
+     484.083,
+     485.619,
+     "Is this move big?"
+    ],
+    [
+     485.899,
+     488.032,
+     "You look at the row, and you divide."
+    ]
+   ],
+   "end": 488.032
+  },
+  {
+   "start": 488.782,
+   "sents": [
+    [
+     488.782,
+     490.745,
+     "Remember it is an average."
+    ],
+    [
+     491.025,
+     494.993,
+     "A surprise at lunchtime can make lunch the busiest hour of the day."
+    ],
+    [
+     495.273,
+     498.537,
+     "The table is there to show you the days that do not fit."
+    ]
+   ],
+   "end": 498.537
+  },
+  {
+   "start": 499.837,
+   "sents": [
+    [
+     499.837,
+     501.394,
+     "Let's pull it together."
+    ],
+    [
+     501.674,
+     503.509,
+     "Shares trade in a U."
+    ],
+    [
+     503.789,
+     508.567,
+     "Currencies have two humps, and the bigger one is when London and New York are both open."
+    ]
+   ],
+   "end": 508.567
+  },
+  {
+   "start": 509.317,
+   "sents": [
+    [
+     509.317,
+     513.819,
+     "Divide your stop by the usual range for this hour, and set the size to match."
+    ]
+   ],
+   "end": 513.819
+  },
+  {
+   "start": 514.569,
+   "sents": [
+    [
+     514.569,
+     518.899,
+     "Compare volume with the same time on other days, never with the last bar."
+    ]
+   ],
+   "end": 518.899
+  },
+  {
+   "start": 519.649,
+   "sents": [
+    [
+     519.649,
+     522.657,
+     "Watch the clocks in March, October and November."
+    ],
+    [
+     522.937,
+     526.18,
+     "And ask what coin flips would do before you trust a count."
+    ]
+   ],
+   "end": 526.18
+  },
+  {
+   "start": 526.93,
+   "sents": [
+    [
+     526.93,
+     529.767,
+     "None of this tells you which way the price will go."
+    ],
+    [
+     530.047,
+     533.802,
+     "It tells you what is normal, so that you notice when something is not."
+    ]
+   ],
+   "end": 533.802
+  }
+ ]
+}

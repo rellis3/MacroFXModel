@@ -1,0 +1,875 @@
+{
+ "slug": "oil-energy-markets",
+ "hash": "248cc231",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 455.755,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.541,
+     "Picture the last train home."
+    ],
+    [
+     4.821,
+     7.424,
+     "One hundred people want one hundred seats."
+    ]
+   ],
+   "end": 7.424
+  },
+  {
+   "start": 8.174,
+   "sents": [
+    [
+     8.174,
+     9.539,
+     "Two seats break."
+    ],
+    [
+     9.819,
+     14.15,
+     "Nobody wants to walk, so the ticket price climbs until two people give up."
+    ],
+    [
+     14.43,
+     16.606,
+     "It may have to climb a long way."
+    ]
+   ],
+   "end": 16.606
+  },
+  {
+   "start": 17.356,
+   "sents": [
+    [
+     17.356,
+     18.956,
+     "Oil works like that."
+    ],
+    [
+     19.236,
+     22.436,
+     "When a little goes missing, the price has to move a lot."
+    ]
+   ],
+   "end": 22.436
+  },
+  {
+   "start": 23.186,
+   "sents": [
+    [
+     23.186,
+     30.482,
+     "This class covers who pumps the oil, why the price is so jumpy, what sits in the tanks, and two real shocks that ended very differently."
+    ]
+   ],
+   "end": 30.482
+  },
+  {
+   "start": 31.782,
+   "sents": [
+    [
+     31.782,
+     33.681,
+     "There are two main prices."
+    ],
+    [
+     33.961,
+     37.203,
+     "Brent is oil loaded on ships, so it can go anywhere."
+    ],
+    [
+     37.483,
+     39.211,
+     "It is the world price."
+    ]
+   ],
+   "end": 39.211
+  },
+  {
+   "start": 39.961,
+   "sents": [
+    [
+     39.961,
+     45.721,
+     "W T I is American oil, delivered at Cushing in Oklahoma, a long way from the sea."
+    ]
+   ],
+   "end": 45.721
+  },
+  {
+   "start": 46.471,
+   "sents": [
+    [
+     46.471,
+     53.618,
+     "The biggest producer is the United States, with 13.7 million barrels a day of crude in 2025."
+    ],
+    [
+     53.898,
+     57.695,
+     "Many private companies pump it, and each decides for itself."
+    ]
+   ],
+   "end": 57.695
+  },
+  {
+   "start": 58.445,
+   "sents": [
+    [
+     58.445,
+     65.037,
+     "OPEC plus is a group of exporting countries, led by Saudi Arabia and Russia, that agrees targets together."
+    ],
+    [
+     65.317,
+     71.675,
+     "The countries in its agreements today pumped about 42 percent of the world's crude in 2025."
+    ]
+   ],
+   "end": 71.675
+  },
+  {
+   "start": 72.975,
+   "sents": [
+    [
+     72.975,
+     75.151,
+     "Now, why is the price so jumpy?"
+    ],
+    [
+     75.431,
+     79.015,
+     "Economists use a word for how much people react to a price."
+    ],
+    [
+     79.295,
+     81.343,
+     "The word is elasticity."
+    ]
+   ],
+   "end": 81.343
+  },
+  {
+   "start": 82.093,
+   "sents": [
+    [
+     82.093,
+     85.997,
+     "If oil gets 10 percent dearer, you still drive to work next week."
+    ],
+    [
+     86.277,
+     91.162,
+     "One careful estimate says the world uses only about 1.2 percent less."
+    ]
+   ],
+   "end": 91.162
+  },
+  {
+   "start": 91.912,
+   "sents": [
+    [
+     91.912,
+     95.56,
+     "Producers cannot hurry either, because a new well takes months."
+    ],
+    [
+     95.84,
+     99.808,
+     "The same estimate says they add only about 0.8 percent."
+    ]
+   ],
+   "end": 99.808
+  },
+  {
+   "start": 100.558,
+   "sents": [
+    [
+     100.558,
+     102.094,
+     "Put the two together."
+    ],
+    [
+     102.374,
+     105.766,
+     "A 10 percent rise closes a gap of just 2 percent."
+    ],
+    [
+     106.046,
+     109.801,
+     "Turn that round, and a 2 percent gap needs a 10 percent rise."
+    ]
+   ],
+   "end": 109.801
+  },
+  {
+   "start": 111.101,
+   "sents": [
+    [
+     111.101,
+     112.637,
+     "Here is the rule."
+    ],
+    [
+     112.917,
+     117.695,
+     "The price rise is the shortage divided by the two elasticities added together."
+    ]
+   ],
+   "end": 117.695
+  },
+  {
+   "start": 118.445,
+   "sents": [
+    [
+     118.445,
+     122.264,
+     "Oil is at $80 and 2 percent of supply disappears."
+    ],
+    [
+     122.544,
+     127.899,
+     "Two divided by 0.20 is 10 percent, so oil goes to $88."
+    ]
+   ],
+   "end": 127.899
+  },
+  {
+   "start": 128.649,
+   "sents": [
+    [
+     128.649,
+     129.758,
+     "Your turn."
+    ],
+    [
+     130.038,
+     132.171,
+     "Supply falls 5 percent."
+    ],
+    [
+     132.451,
+     134.627,
+     "How far does the price rise?"
+    ]
+   ],
+   "end": 134.627,
+   "ask": {
+    "q": "5 percent divided by 0.20. What is the price rise?",
+    "at": 134.627,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 143.377,
+   "sents": [
+    [
+     143.377,
+     146.94,
+     "25 percent, which takes $80 to $100."
+    ],
+    [
+     147.22,
+     150.505,
+     "The oil that is missing looks small, and the bill does not."
+    ]
+   ],
+   "end": 150.505
+  },
+  {
+   "start": 151.255,
+   "sents": [
+    [
+     151.255,
+     154.178,
+     "Now let tanks cover 60 percent of that gap."
+    ],
+    [
+     154.458,
+     157.914,
+     "Only 2 percent is left, so the rise is back to 10."
+    ],
+    [
+     158.194,
+     159.965,
+     "Storage is the cushion."
+    ]
+   ],
+   "end": 159.965
+  },
+  {
+   "start": 160.715,
+   "sents": [
+    [
+     160.715,
+     161.973,
+     "One warning."
+    ],
+    [
+     162.253,
+     166.947,
+     "Other studies give smaller elasticities, and then the price jumps even further."
+    ],
+    [
+     167.227,
+     169.467,
+     "Treat the rule as a rough guide."
+    ]
+   ],
+   "end": 169.467
+  },
+  {
+   "start": 170.767,
+   "sents": [
+    [
+     170.767,
+     173.604,
+     "So everyone wants to know how full the tanks are."
+    ],
+    [
+     173.884,
+     180.711,
+     "The American government counts its own every week, and normally publishes on Wednesday at half past ten, New York time."
+    ]
+   ],
+   "end": 180.711
+  },
+  {
+   "start": 181.461,
+   "sents": [
+    [
+     181.461,
+     183.53,
+     "Do not stop at the first number."
+    ],
+    [
+     183.81,
+     187.842,
+     "Look at petrol, diesel, exports and how hard refineries are working."
+    ],
+    [
+     188.122,
+     190.426,
+     "They tell you why crude stocks moved."
+    ]
+   ],
+   "end": 190.426
+  },
+  {
+   "start": 191.176,
+   "sents": [
+    [
+     191.176,
+     193.267,
+     "And remember whose tanks they are."
+    ],
+    [
+     193.547,
+     202.315,
+     "Between the end of February and the middle of April 2026 American stocks rose by about 26 million barrels, while the world was short of oil."
+    ]
+   ],
+   "end": 202.315
+  },
+  {
+   "start": 203.065,
+   "sents": [
+    [
+     203.065,
+     205.603,
+     "Stocks also bend the futures curve."
+    ],
+    [
+     205.883,
+     209.339,
+     "When tanks are low, oil today costs more than oil for later."
+    ],
+    [
+     209.619,
+     211.369,
+     "That is backwardation."
+    ]
+   ],
+   "end": 211.369
+  },
+  {
+   "start": 212.119,
+   "sents": [
+    [
+     212.119,
+     215.703,
+     "When tanks are full, oil today costs less than oil for later."
+    ],
+    [
+     215.983,
+     217.711,
+     "That is contango."
+    ]
+   ],
+   "end": 217.711
+  },
+  {
+   "start": 219.011,
+   "sents": [
+    [
+     219.011,
+     225.048,
+     "On Saturday the 14th of September 2019, an attack hit two oil sites in Saudi Arabia."
+    ],
+    [
+     225.328,
+     227.483,
+     "The bigger one is called Abqaiq."
+    ]
+   ],
+   "end": 227.483
+  },
+  {
+   "start": 228.233,
+   "sents": [
+    [
+     228.233,
+     231.113,
+     "5.7 million barrels a day stopped."
+    ],
+    [
+     231.393,
+     234.529,
+     "That is about 5 percent of all the oil in the world."
+    ]
+   ],
+   "end": 234.529
+  },
+  {
+   "start": 235.279,
+   "sents": [
+    [
+     235.279,
+     241.167,
+     "On Monday Brent closed at $69.02, up 14.6 percent in one day."
+    ]
+   ],
+   "end": 241.167
+  },
+  {
+   "start": 241.917,
+   "sents": [
+    [
+     241.917,
+     247.101,
+     "Then the Saudis said the oil would be back by the end of the month, and stocks kept exports moving."
+    ],
+    [
+     247.381,
+     250.794,
+     "By the 1st of October Brent was below where it started."
+    ]
+   ],
+   "end": 250.794
+  },
+  {
+   "start": 251.544,
+   "sents": [
+    [
+     251.544,
+     254.637,
+     "So the question is not only how much oil is lost."
+    ],
+    [
+     254.917,
+     256.475,
+     "It is for how long."
+    ]
+   ],
+   "end": 256.475
+  },
+  {
+   "start": 257.775,
+   "sents": [
+    [
+     257.775,
+     259.524,
+     "Now the opposite case."
+    ],
+    [
+     259.804,
+     267.313,
+     "On the 28th of February 2026 war broke out, and ships stopped using the Strait of Hormuz, the narrow way out of the Gulf."
+    ]
+   ],
+   "end": 267.313
+  },
+  {
+   "start": 268.063,
+   "sents": [
+    [
+     268.063,
+     271.605,
+     "Oil equal to a fifth of world use normally passes there."
+    ],
+    [
+     271.885,
+     274.551,
+     "Worse, nearly all the spare wells are behind it."
+    ],
+    [
+     274.831,
+     276.623,
+     "The cushion was locked in."
+    ]
+   ],
+   "end": 276.623
+  },
+  {
+   "start": 277.373,
+   "sents": [
+    [
+     277.373,
+     282.109,
+     "Brent went from $71 to $138 in under six weeks."
+    ],
+    [
+     282.389,
+     286.741,
+     "Anyone who sold the first jump, thinking of 2019, was badly hurt."
+    ]
+   ],
+   "end": 286.741
+  },
+  {
+   "start": 287.491,
+   "sents": [
+    [
+     287.491,
+     289.262,
+     "Buying was no safer."
+    ],
+    [
+     289.542,
+     294.022,
+     "After an agreement in June, Brent was at $69 by early July."
+    ],
+    [
+     294.302,
+     298.59,
+     "It did not hold, and in October the price was at $136."
+    ]
+   ],
+   "end": 298.59
+  },
+  {
+   "start": 299.34,
+   "sents": [
+    [
+     299.34,
+     302.775,
+     "By the 22nd of December it was $93."
+    ],
+    [
+     303.055,
+     306.297,
+     "No simple rule would have carried you safely through that year."
+    ]
+   ],
+   "end": 306.297
+  },
+  {
+   "start": 307.597,
+   "sents": [
+    [
+     307.597,
+     310.264,
+     "People often use oil to guess other markets."
+    ],
+    [
+     310.544,
+     315.152,
+     "Look at those same six weeks, when the Brent spot price rose 94 percent."
+    ]
+   ],
+   "end": 315.152
+  },
+  {
+   "start": 315.902,
+   "sents": [
+    [
+     315.902,
+     322.046,
+     "The bond market's ten-year inflation guess went from 2.25 percent to 2.37."
+    ],
+    [
+     322.326,
+     326.337,
+     "That is hardly anything, because one shock is small over ten years."
+    ]
+   ],
+   "end": 326.337
+  },
+  {
+   "start": 327.087,
+   "sents": [
+    [
+     327.087,
+     330.713,
+     "Canada and Norway sell oil, so their currencies should have gained."
+    ],
+    [
+     330.993,
+     335.473,
+     "Both fell against the US dollar, because frightened investors wanted dollars."
+    ]
+   ],
+   "end": 335.473
+  },
+  {
+   "start": 336.223,
+   "sents": [
+    [
+     336.223,
+     338.314,
+     "The links are real, but loose."
+    ],
+    [
+     338.594,
+     341.133,
+     "Something else can easily be stronger."
+    ]
+   ],
+   "end": 341.133
+  },
+  {
+   "start": 342.433,
+   "sents": [
+    [
+     342.433,
+     344.438,
+     "There is one more price to know."
+    ],
+    [
+     344.718,
+     346.702,
+     "Nobody burns crude oil."
+    ],
+    [
+     346.982,
+     350.651,
+     "A refinery turns it into petrol, diesel and other fuels."
+    ]
+   ],
+   "end": 350.651
+  },
+  {
+   "start": 351.401,
+   "sents": [
+    [
+     351.401,
+     355.711,
+     "The value of the fuels, minus the cost of the crude, is called the crack spread."
+    ]
+   ],
+   "end": 355.711
+  },
+  {
+   "start": 356.461,
+   "sents": [
+    [
+     356.461,
+     359.469,
+     "Take three barrels of crude at $80 each."
+    ],
+    [
+     359.749,
+     364.997,
+     "They cost $240, and suppose they make fuels worth $315."
+    ],
+    [
+     365.277,
+     369.991,
+     "That leaves $75 over three barrels, or $25 a barrel."
+    ]
+   ],
+   "end": 369.991
+  },
+  {
+   "start": 370.741,
+   "sents": [
+    [
+     370.741,
+     374.645,
+     "When that gap is wide, the shortage is in the fuels, not in the crude."
+    ],
+    [
+     374.925,
+     377.933,
+     "That happened with diesel in late 2026."
+    ]
+   ],
+   "end": 377.933
+  },
+  {
+   "start": 379.233,
+   "sents": [
+    [
+     379.233,
+     381.644,
+     "Let us practise on a made-up Wednesday."
+    ],
+    [
+     381.924,
+     386.127,
+     "Traders expect crude stocks to fall by 2 and a half million barrels."
+    ],
+    [
+     386.407,
+     388.113,
+     "The report says 5."
+    ]
+   ],
+   "end": 388.113
+  },
+  {
+   "start": 388.863,
+   "sents": [
+    [
+     388.863,
+     393.045,
+     "Oil jumps at once, because the fall is twice as big as people thought."
+    ],
+    [
+     393.325,
+     395.927,
+     "It is the surprise that counts, not the number."
+    ]
+   ],
+   "end": 395.927
+  },
+  {
+   "start": 396.677,
+   "sents": [
+    [
+     396.677,
+     398.64,
+     "Now look further down the page."
+    ],
+    [
+     398.92,
+     403.848,
+     "Exports were unusually high, so some of that oil only moved from a tank to a ship."
+    ]
+   ],
+   "end": 403.848
+  },
+  {
+   "start": 404.598,
+   "sents": [
+    [
+     404.598,
+     408.395,
+     "Petrol stocks rose by 6 million, so drivers used less."
+    ],
+    [
+     408.675,
+     410.937,
+     "Refineries slowed down as well."
+    ]
+   ],
+   "end": 410.937
+  },
+  {
+   "start": 411.687,
+   "sents": [
+    [
+     411.687,
+     414.695,
+     "By the evening oil is lower than before the report."
+    ],
+    [
+     414.975,
+     418.644,
+     "The first number was right, and the first reading of it was wrong."
+    ]
+   ],
+   "end": 418.644
+  },
+  {
+   "start": 419.944,
+   "sents": [
+    [
+     419.944,
+     421.501,
+     "Let's pull it together."
+    ],
+    [
+     421.781,
+     426.667,
+     "A small shortage makes a big move, because drivers and wells cannot adjust quickly."
+    ]
+   ],
+   "end": 426.667
+  },
+  {
+   "start": 427.417,
+   "sents": [
+    [
+     427.417,
+     431.918,
+     "Stocks and spare wells are the cushion, and stocks also bend the futures curve."
+    ]
+   ],
+   "end": 431.918
+  },
+  {
+   "start": 432.668,
+   "sents": [
+    [
+     432.668,
+     435.164,
+     "How long matters as much as how much."
+    ],
+    [
+     435.444,
+     439.583,
+     "The first shock faded in just over two weeks, and the second did not."
+    ]
+   ],
+   "end": 439.583
+  },
+  {
+   "start": 440.333,
+   "sents": [
+    [
+     440.333,
+     443.277,
+     "So when you see an oil headline, ask three things."
+    ],
+    [
+     443.557,
+     446.671,
+     "How many barrels, for how long, and what can replace them?"
+    ]
+   ],
+   "end": 446.671
+  },
+  {
+   "start": 447.421,
+   "sents": [
+    [
+     447.421,
+     449.555,
+     "You will not always know the answers."
+    ],
+    [
+     449.835,
+     453.355,
+     "Knowing that you do not know is a good reason to stay small."
+    ]
+   ],
+   "end": 453.355
+  }
+ ]
+}
