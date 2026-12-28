@@ -13,7 +13,7 @@ export const GROUPS = [
   { id: 'opts', label: 'Options', tabs: ['options', 'pos', 'oireplay'] },
   { id: 'events', label: 'Calendar & News', tabs: ['cal', 'news', 'live'] },
   { id: 'record', label: 'Record', tabs: ['overview@desk', 'charts', 'ana', 'replay'] },
-  { id: 'tools', label: 'More', quiet: true, tabs: ['workspace', 'media', 'infomap'] },
+  { id: 'tools', label: 'More', quiet: true, tabs: ['workspace', 'media', 'infomap', 'datastatus'] },
 ];
 /** What a view is called on its pill (a plain tab keeps the tab button's own words). */
 export const VIEW_LABEL = { 'macro@policy': 'Rates & central banks', 'macro@rates': 'Curve & yields', 'macro@economy': 'Economy', 'macro@credit': 'Credit & liquidity', 'macro@markets': 'Markets & FX', 'overview@desk': 'Calls' };

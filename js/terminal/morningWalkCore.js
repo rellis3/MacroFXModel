@@ -47,7 +47,7 @@ export const STEPS = [
   { id: 'desk', q: 'What does the desk think, and what would prove it wrong?', why: 'Read the desk\'s view last, so you meet it with your own picture already formed.',
     look: 'The one-sentence read of the day, then the regime card\'s "what would flip it" line.',
     limit: 'The desk\'s read is an argument written by analysts over this morning\'s data. It is not a tested forecast.',
-    go: { tab: 'overview', ov: 'today', surface: 'panel.ov.book' }, evidence: [] },
+    go: { tab: 'overview', ov: 'desk', surface: 'panel.ov.book' }, evidence: [] },
 ];
 export const STEP_IDS = STEPS.map(s => s.id);
 export const EVIDENCE_IDS = [...new Set(STEPS.flatMap(s => s.evidence))];

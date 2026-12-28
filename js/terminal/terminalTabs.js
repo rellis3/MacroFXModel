@@ -1304,6 +1304,8 @@ const RENDER = { today: renderToday, pair: renderPair, deep: renderDeep, changed
   read: () => import('./traderReadView.js').then(V => V.render(el('read'), { getJson, openModal })).catch(e => { el('read').innerHTML = `<div class="card"><p class="muted">The Trader's Read did not load: ${h(e.message)}</p></div>`; }),
   // the Info map: every information family the repo holds against what the terminal draws (js/infoMap.js, built by scripts/build_info_map.mjs)
   infomap: () => import('./infoMapView.js').then(V => { const r = el('infomap'); if (!r.dataset.built) { r.dataset.built = '1'; V.mount(r); } }).catch(e => { el('infomap').innerHTML = `<div class="card"><p class="muted">The Info map did not load: ${h(e.message)}</p></div>`; }),
+  // the Data status tab (owner only): stopped and late data, sorted by who has to act (js/terminal/dataStatusView.js)
+  datastatus: () => import('./dataStatusView.js').then(V => V.mount(el('datastatus'), { getJson })).catch(e => { el('datastatus').innerHTML = `<div class="card"><p class="muted">Data status did not load: ${h(e.message)}</p></div>`; }),
   // the Replay tab (the time machine): pick a London session and play it forward; the view loads on first use (js/terminal/replayView.js)
   replay: () => import('./replayView.js').then(V => V.mount(el('replay'))).catch(e => { el('replay').innerHTML = `<div class="card"><p class="muted">The Replay tab did not load: ${h(e.message)}</p></div>`; }),
   // the Media tab (owner only): every H.E.L.I.X. video by day and the podcast player (js/terminal/mediaView.js, GET /api/helix/media); mounted once, kept while you switch tabs

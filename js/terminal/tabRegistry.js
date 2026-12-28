@@ -69,6 +69,7 @@ export const SURFACES = [
   mk('tab.news', 'tab', 'News', 'Tabs', null, 'the wire with its reads'),
   mk('tab.corr', 'tab', 'Correlations & hedges', 'Tabs', null, 'matrix, rolling, factors and regimes; the hedge finder is a separate switch'),
   mk('tab.infomap', 'tab', 'Info map', 'Tabs', I, 'the owner\'s inventory of the repo\'s data'),
+  mk('tab.datastatus', 'tab', 'Data status', 'Tabs', I, 'which data has stopped, which is late and who has to act (site review 2026-12-27): the macro releases that stopped printing, the publishers with nothing newer, our own pulls and laptop jobs that are behind; it reads the health checks the site already runs'),
   mk('tab.media', 'tab', 'Media (H.E.L.I.X. videos, podcast and the Helix Letter)', 'Tabs', I, 'every H.E.L.I.X. video by day (played in place) and the podcast with a player; the videos are unlisted and the feed is private, so it is the owner\'s own: GET /api/helix/media is owner only and stays refused for the desk login even if this is switched on'),
   // ── navigation links out to other pages (locked hidden: they would bounce a desk login to the main login) ──
   mk('nav.research-tab', 'nav', 'Research link (tab bar)', 'Links', C, 'research.html: expensive paid model work'),

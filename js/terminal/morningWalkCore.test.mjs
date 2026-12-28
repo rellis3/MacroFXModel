@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { STEPS, STEP_IDS, EVIDENCE_IDS, gradedSteps, evidenceMap, sanitizeLines, withLines, lastBefore, londonDay, LINES_KEEP, LINE_MAX } from './morningWalkCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { SURFACES } from './tabRegistry.js';
-import { GROUPS } from './tabGroupsCore.js';
+import { GROUPS, tabOf } from './tabGroupsCore.js';
 import { OV_SUBS } from './overviewSubtabs.js';
 import { groupKeyIndex } from './tabGroups.js';
 
 test('every step is complete, points at a registered surface in a real tab, and its Overview section holds that panel', () => {
   assert.equal(new Set(STEP_IDS).size, STEPS.length);
-  const ids = new Set(SURFACES.map(s => s.id)), tabs = new Set(GROUPS.flatMap(g => g.tabs));
+  const ids = new Set(SURFACES.map(s => s.id)), tabs = new Set(GROUPS.flatMap(g => g.tabs).map(tabOf));   // a nav page may be a VIEW of a tab ("macro@rates", 2026-12-27): the step names the tab
   for (const s of STEPS) {
     for (const k of ['q', 'why', 'look', 'limit']) assert.ok(typeof s[k] === 'string' && s[k].length > 12, `${s.id}.${k}`);
     assert.ok(ids.has(s.go.surface), `${s.id}: ${s.go.surface} is not registered`);

@@ -19,7 +19,7 @@ test('every tab button in the page has a page in the nav, every page is a real t
 });
 test('eight tabs and a quiet More: the layout the owner approved on 2026-12-27', () => {
   assert.deepEqual(GROUPS.filter(g => !g.quiet).map(g => g.label), ['Today', 'Markets', 'Currencies', 'Macro', 'Rates', 'Options', 'Calendar & News', 'Record']);
-  assert.deepEqual(GROUPS.filter(g => g.quiet).map(g => g.tabs), [['workspace', 'media', 'infomap']]);
+  assert.deepEqual(GROUPS.filter(g => g.quiet).map(g => g.tabs), [['workspace', 'media', 'infomap', 'datastatus']]);
   assert.deepEqual(GROUPS.find(g => g.id === 'today').tabs, ['overview', 'changed', 'today', 'read']);      // Chain and Trader's read fold into Today
   assert.ok(['corr', 'insight'].every(t => groupOf(t) === 'markets'));
   assert.equal(groupOf('oireplay'), 'opts');
@@ -42,7 +42,7 @@ test('the nav follows the open view: pageOf and groupOf', () => {
 });
 test('visibility under access rules: a tab switched off takes its views with it; one view can be off alone', () => {
   assert.deepEqual(pillsFor('markets', new Set(['deep', 'kchart', 'river'])), ['assets', 'monitor', 'world', 'pair', 'corr', 'insight']);
-  assert.ok(!visibleGroups(new Set(['workspace', 'infomap', 'media'])).some(g => g.id === 'tools'));
+  assert.ok(!visibleGroups(new Set(['workspace', 'infomap', 'media', 'datastatus'])).some(g => g.id === 'tools'));
   assert.ok(!visibleGroups(new Set(['macro'])).some(g => g.id === 'macro' || g.id === 'rates'));
   assert.deepEqual(pillsFor('record', new Set([`overview@${CALLS_SUB}`])), ['charts', 'ana', 'replay']);
   assert.deepEqual(pillsFor('today', new Set([`overview@${CALLS_SUB}`])), ['overview', 'changed', 'today', 'read']);
