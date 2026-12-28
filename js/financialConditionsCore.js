@@ -154,6 +154,24 @@ export function fciBoard(series = {}, { errors = {} } = {}) {
 }
 
 /** BIS WS_EER daily CSV (FREQ,EER_TYPE,EER_BASKET,REF_AREA,...,TIME_PERIOD,OBS_VALUE,...) -> { REF_AREA: [{date, value}] } ascending; NaN rows skipped. */
+/**
+ * The same series from the BIS BULK file (data.bis.org/static/bulk/WS_EER_csv_flat.zip, another BIS server, about 300 MB unzipped), for when the API is down
+ * (2026-12-28: the API answered 503 all evening and the FX part of every region's index was missing). buf = the unzipped CSV as a Buffer: it is scanned in place for
+ * the daily nominal broad rows, never turned into one string. -> { US: [{ date, value }], XM: [...], ... } ascending, the same shape as parseBisEerDaily.
+ */
+export function parseBisEerDailyBulk(buf, { areas = ['US', 'XM', 'GB', 'JP'], from = '0000-00-00' } = {}) {
+  const out = {}, mark = Buffer.from(',D: Daily,N: Nominal,B: Broad'), want = new Set(areas);
+  if (!buf?.length) return out;
+  for (let p = buf.indexOf(mark); p >= 0; p = buf.indexOf(mark, p + 1)) {
+    const e = buf.indexOf(10, p), end = e < 0 ? buf.length : e;
+    const tail = buf.toString('utf8', p + mark.length, Math.min(end, p + mark.length + 160));   // " (64 economies),US: United States,2026-12-21,105.31,,..."
+    const m = /^[^,]*,([A-Z0-9]{2}): [^,]*,(\d{4}-\d{2}-\d{2}),([-0-9.]+)/.exec(tail);
+    if (m && want.has(m[1]) && m[2] >= from) { const v = parseFloat(m[3]); if (Number.isFinite(v)) (out[m[1]] ??= []).push({ date: m[2], value: v }); }
+    p = end;
+  }
+  for (const k of Object.keys(out)) out[k].sort((a, b) => (a.date < b.date ? -1 : 1));
+  return out;
+}
 export function parseBisEerDaily(csv) {
   const lines = String(csv ?? '').split(/\r?\n/).filter(Boolean); if (!lines.length) return {};
   const head = lines[0].split(','), ia = head.indexOf('REF_AREA'), it = head.indexOf('TIME_PERIOD'), iv = head.indexOf('OBS_VALUE');

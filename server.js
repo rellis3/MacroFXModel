@@ -9561,7 +9561,7 @@ _mbRoute('/api/tot-board', 'totboard', 12, _totBoardBuild);
 // GET /api/fci-board: financial conditions for the US, the euro area, the UK and Japan (js/financialConditionsCore.js). Cached 6 h.
 let _fciBisLast = null;   // { at, by }: the last good BIS effective-exchange-rate pull of this process
 const _fciBoardBuild = async () => {   // named (2026-12-07): the macro-regime core reads it in process
-  const FCI = await import('./js/financialConditionsCore.js'), errors = {}, series = {};
+  const FCI = await import('./js/financialConditionsCore.js'), errors = {}, notes = {}, series = {};
   const safe = async (k, f) => { try { const v = await f(); if (v) series[k] = v; } catch (e) { errors[k] = e.message; } };
   const fredIds = [...new Set(Object.values(FCI.FCI_REGIONS).flatMap(r => Object.values(r.parts).filter(p => p?.src === 'fred').flatMap(p => p.ids ?? [p.id])))];
   const oandaIds = [...new Set(Object.values(FCI.FCI_REGIONS).flatMap(r => Object.values(r.parts).filter(p => p?.src === 'oanda').map(p => p.id)))];
@@ -9576,8 +9576,12 @@ const _fciBoardBuild = async () => {   // named (2026-12-07): the macro-regime c
       // The BIS answers 503 for hours at a time (site review 2026-12-28: the FX column read "did not load" on all four regions, and each region's index was quietly
       // averaged over one part fewer). The last good pull of this process stands in, named as such; the board's own one-week staleness rule still drops an old copy.
       let by;
+      // the API first; then the BIS bulk file (another BIS server, the same series); then this process's last good pull
       try { by = FCI.parseBisEerDaily(await _gbText(_osUrls.bis('WS_EER', 'D.N.B.US+XM+GB+JP', `startPeriod=${start}&format=csv`), 90_000)); if (Object.keys(by).length) _fciBisLast = { at: Date.now(), by }; }
-      catch (e) { if (!_fciBisLast) throw e; by = _fciBisLast.by; errors.BIS = `${e.message}; showing the pull of ${new Date(_fciBisLast.at).toISOString().slice(0, 16).replace('T', ' ')} UTC`; }
+      catch (e) {
+        try { by = FCI.parseBisEerDailyBulk(_zipReadEntry(await _osFetch(_GB_EER_BULK, { as: 'buffer', timeoutMs: 120_000, label: 'BIS bulk HTTP' }), /\.csv$/i).data, { from: start }); if (!Object.keys(by).length) throw new Error('no daily rows in the bulk file'); _fciBisLast = { at: Date.now(), by }; notes.BIS = `the BIS API was down (${e.message}); read from the BIS bulk file instead`; }
+        catch (e2) { if (!_fciBisLast) throw new Error(`${e.message}; bulk file: ${e2.message}`); by = _fciBisLast.by; errors.BIS = `${e.message}; showing the pull of ${new Date(_fciBisLast.at).toISOString().slice(0, 16).replace('T', ' ')} UTC`; }
+      }
       for (const [k, v] of Object.entries(by)) series[k] = v;
       return null;
     }),
@@ -9592,7 +9596,7 @@ const _fciBoardBuild = async () => {   // named (2026-12-07): the macro-regime c
   for (const k of Object.keys(series)) series[k] = (series[k] ?? []).filter(p => p.date >= from);
   const board = FCI.fciBoard(series, { errors });
   // a board built while a source was down is kept for 15 minutes, not 6 hours, so it mends itself when the source comes back
-  return { ok: board.regions.some(r => r.ok), fetchedAt: new Date().toISOString(), partial: Object.keys(errors).length > 0, ...board };
+  return { ok: board.regions.some(r => r.ok), fetchedAt: new Date().toISOString(), partial: Object.keys(errors).length > 0, notes, ...board };
 };
 _mbRoute('/api/fci-board', 'fciboard', 6, _fciBoardBuild);
 // GET /api/taylor-board: a Taylor rule per bank against its policy rate and the futures 12 months out (js/taylorRuleCore.js). KV and memory

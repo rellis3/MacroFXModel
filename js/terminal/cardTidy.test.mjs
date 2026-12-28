@@ -96,3 +96,11 @@ test('tidyText drops source citations in brackets and names pivots and bands', (
   assert.match(tidyText('the 1.31 pivot_s; 1.0942 vol_band; 1.11 (round_big)'), /1\.31 pivot; 1\.0942 volatility band; 1\.11 \(big round number\)/);
   assert.equal(tidyText('the Fed (a hike priced) holds'), 'the Fed (a hike priced) holds');
 });
+
+test('tidyText keeps the data pack\'s names off the page: field names in words, a bracket of nothing but names dropped (site review 2026-12-28)', () => {
+  assert.equal(tidyText('Fed statement was hawkish (hawkishScore 0.75, 12-0 vote to hike)'), 'Fed statement was hawkish (tone score 0.75, 12-0 vote to hike)');
+  assert.equal(tidyText('EUR -19.2bp (gap -183.3bp) per the board (global-yields gapMove20d)'), 'EUR -19.2bp (gap -183.3bp) per the board');
+  assert.match(tidyText("credit_funding's read and global_market/global-read agree (risk-off)"), /^the credit and funding analyst's read and the global-market analyst's agree \(risk-off\)$/);
+  assert.doesNotMatch(tidyText('staleWhy shows ageH 798.8 and someOtherField 2'), /staleWhy|ageH|someOtherField/);
+  assert.equal(tidyText('iPhone sales and GDPNow at 0.8%'), 'iPhone sales and GDPNow at 0.8%', 'ordinary words with capitals are left alone');
+});

@@ -287,7 +287,7 @@ export function firstLine(text, max = 190, whole = false) {
 export function slimHtml(m, { market = '', summary = '', note = '', stanceFn = null } = {}) {
   if (!m) return '';
   const st = stanceFn ? stanceFn(m.net) : { word: m.net > 0 ? 'Tailwind' : m.net < 0 ? 'Headwind' : 'Neutral', cls: m.net > 0 ? 'up' : m.net < 0 ? 'dn' : 'flat' };
-  const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${esc(firstLine(p.claim, 520, true))}<i class="fl-by"> · ${esc(p.by)}</i></span></li>`;
+  const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${esc((globalThis.deskTidy ?? (t => t))(firstLine(p.claim, 520, true)))}<i class="fl-by"> · ${esc(p.by)}</i></span></li>`;
   return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl"><span class="hd-chip ${esc(st.cls)}">${esc(st.word)}</span> ${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>`
     + `<div class="fl-cols"><div><span class="fl-colh up">Strongest tailwinds</span><ul>${m.tailwinds.map(p => li(p, 'up', 'Tailwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div>`
     + `<div><span class="fl-colh dn">Strongest headwinds</span><ul>${m.headwinds.map(p => li(p, 'dn', 'Headwind')).join('') || '<li class="fl-none">None this morning.</li>'}</ul></div></div>`

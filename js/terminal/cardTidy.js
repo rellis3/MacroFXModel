@@ -31,17 +31,32 @@ const TERMS = [
   [/\bevent-impact-map\b/g, 'the event-impact map'], [/\bevent-day\b/g, 'the event-day list'], [/\bvrp\b/g, 'variance risk premium'],
   [/\bpivot_s\b/g, 'pivot'], [/\bvol_band\b/g, 'volatility band'], [/\bround_big\b/g, 'big round number'],
   [/\bOI null\b/g, 'no open interest'], [/\bn=0\b/g, 'no readings'], [/\brows empty\b/g, 'nothing recorded'],
+  // site review 2026-12-28: the analysts' notes carried the data pack's own names onto the page ("hawkishScore 0.75", "global-yields gapMove20d", "credit_funding's")
+  [/\bhawkishScore\b/g, 'tone score'], [/\bgapMove20d\b/g, 'the 20-day move in the 2-year gap'], [/\bgapChg20d\b/g, '20-day gap change'],
+  [/\bgapC(1|5|20)\b/g, 'the $1-day gap change'], [/\bgapDate\b/g, 'gap date'], [/\bpolicyAsOf\b/g, 'policy rate date'], [/\bnextBp\b/g, 'priced for the next meeting'],
+  [/\bageH\b/g, 'hours old'], [/\bperSigma\b/g, 'per usual day'], [/\bpctToFlip\b/g, 'distance to the flip'], [/\brangeUsed\b/g, 'range used'], [/\bhl_vs_med\b/g, 'range against its median'],
+  [/\bccy_strengthen\b/g, 'the currency to strengthen'], [/\bccy_weaken\b/g, 'the currency to weaken'], [/\bccySide\b/g, 'currency side'], [/\bccyPct\b/g, 'currency share'],
+  [/\bstaleWhy\b/g, 'why it is stale'], [/\bctg state null\b/g, 'no curve state'], [/\bgammaState\b/g, 'gamma state'], [/\bvolTerm\b/g, 'vol term structure'],
+  [/\b(rates_cb)(?:'s)?\b/g, "the rates and central-bank analyst's"], [/\b(yields_curve)(?:'s)?\b/g, "the yields analyst's"], [/\b(global_market\/global-read|global_market)(?:'s)?\b/g, "the global-market analyst's"],
+  [/\b(macro_economy)(?:'s)?\b/g, "the economy analyst's"], [/\b(cot_positioning)(?:'s)?\b/g, "the positioning analyst's"], [/\b(credit_funding)(?:'s)?\b/g, "the credit and funding analyst's"],
+  [/\b(vol_iv)(?:'s)?\b/g, "the volatility analyst's"], [/\b(events_news)(?:'s)?\b/g, "the events analyst's"], [/\b(options_oi)(?:'s)?\b/g, "the options analyst's"], [/\b(evidence_memory)(?:'s)?\b/g, "the evidence analyst's"],
+  [/\bcard-σ\b/g, 'usual-day units'],
 ];
+// a bracket that holds nothing but feed or field names ("(global-yields gapMove20d)", "(trade-decision/state:EURUSD)") is a citation, not prose: it is dropped.
+// It must hold at least one name no ordinary word looks like (a slash, or a capital inside a lower-case word), so "(risk-off)" stays.
+const NAME = /^[a-z][A-Za-z0-9]*(?:[-_/:.][A-Za-z0-9]+)*$/, ODD = /\/|[a-z][A-Z]/;   // an underscore alone is not enough: "(round_big)" is a level kind the list above puts into words
+const dropCites = t => t.replace(/\s*\(([^()]{1,80})\)/g, (m0, inner) => { const ws = inner.trim().split(/[\s,]+/).filter(Boolean); return ws.length && ws.every(w => NAME.test(w)) && ws.some(w => ODD.test(w)) ? '' : m0; });
 const DATE_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 /** The data pack's field names and raw timestamps in words. Leaves ordinary prose alone. */
-export function tidyText(s) {
-  let t = String(s ?? '');
+export function tidyText(s) {   // also on globalThis.deskTidy for the classic scripts (set at the foot of this file)
+  let t = dropCites(String(s ?? ''));
   for (const [re, w] of TERMS) t = t.replace(re, w);
   t = t.replace(/\b(1[5-9]\d{11})\b/g, (_, ms) => DATE_FMT.format(new Date(Number(ms))))   // epoch ms
     .replace(/\b(1[5-9]\d{8})\b(?!\.\d)/g, (m0, sec) => (/^\d{10}$/.test(sec) ? DATE_FMT.format(new Date(Number(sec) * 1000)) : m0))   // epoch s
     .replace(/\basOf\s*\(?\s*/g, 'as of ')
     .replace(/\s*\((?=[^()]*\b[a-z][a-z0-9-]*\/[a-z][^()]*\))[^()]*\)/g, '')   // a source citation in brackets, "(trade-decision/state:EURUSD, options oi)": the Sources line names them
-    .replace(/\b([a-z]+)_([a-z]+)\b/g, '$1 $2');   // any other snake_case name
+    .replace(/\b([a-z]+)_([a-z]+)\b/g, '$1 $2')   // any other snake_case name
+    .replace(/\b[a-z]{2,}(?:[A-Z][a-z0-9]+)+\b/g, w => w.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase());   // any other camelCase field name, in words
   return t.replace(/\(\s*as of ([^)]+)\)/g, '(as of $1)');
 }
 
@@ -220,3 +235,6 @@ export const CSS = `.ct-strip{position:sticky;top:calc(var(--top-h, 0px) + 6px);
 .ct-bar b{text-align:right}
 .ct-bul{margin:4px 0 0;padding-left:18px}
 .ct-bul li{margin:2px 0}`;
+
+// the page script and the call-of-record module (classic scripts) print desk text too: one tidy for all of them
+try { globalThis.deskTidy = tidyText; } catch { /* no global object */ }

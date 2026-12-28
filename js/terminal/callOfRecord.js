@@ -190,12 +190,13 @@
     var since = card.callMoved ? ' <span class="muted" data-call-moved="true">The call has changed since this morning\'s commentary, so what it said about the earlier call is left out.</span>' : '';
     if (!card.commentary) return '<div class="cor-com" data-commentary="none" style="margin:6px 0 2px;font-size:12.5px">' + head + (since || ' <span class="muted">' + NO_COMMENTARY + '</span>') + '</div>';
     var ag = card.agrees === true ? '<span class="chip" data-agrees="true" title="' + esc(card.agreeWhy) + '">evidence for</span>' : card.agrees === false ? '<span class="chip gold" data-agrees="false" title="' + esc(card.agreeWhy) + '">evidence against</span>' : '';
-    var ex = opts.full ? card.explains : firstSentence(card.explains);
+    var tidy = function (t) { return typeof globalThis !== 'undefined' && typeof globalThis.deskTidy === 'function' ? globalThis.deskTidy(t) : t; };   // the data pack's field names never reach the page
+    var ex = tidy(opts.full ? card.explains : firstSentence(card.explains));
     return '<div class="cor-com" data-commentary="yes" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5">' + head + ' ' + ag + since +
       (ex ? '<div class="cor-ex">' + esc(ex) + '</div>' : '') +
-      (card.agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : 'Strongest evidence for') + ':</b> ' + esc(card.agreeWhy) + '</div>' : '') +
-      (card.wouldChange ? '<div class="muted"><b>What would change it:</b> ' + esc(card.wouldChange) + '</div>' : '') +
-      (card.timing ? '<div class="muted"><b>Timing:</b> ' + esc(card.timing) + '</div>' : '') + '</div>';
+      (card.agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : 'Strongest evidence for') + ':</b> ' + esc(tidy(card.agreeWhy)) + '</div>' : '') +
+      (card.wouldChange ? '<div class="muted"><b>What would change it:</b> ' + esc(tidy(card.wouldChange)) + '</div>' : '') +
+      (card.timing ? '<div class="muted"><b>Timing:</b> ' + esc(tidy(card.timing)) + '</div>' : '') + '</div>';
   }
 
   /**
