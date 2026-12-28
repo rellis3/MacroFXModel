@@ -58,6 +58,8 @@ export function mountFlow({ doc = document, win = window } = {}) {
 
   // ── F7 at a glance ──
   let glanceBusy = false, glanceTries = 0, G = null;   // G: the last glance drawn ({ host, input, extra }), repainted in place when the live layer reads
+  // the header chip's words changed (the Data status counts landed): the At a glance line repeats them, so it is painted again
+  win.addEventListener?.('datastatus', () => { if (!G?.host?.isConnected) return; G.input.dqText = doc.getElementById('dqchip')?.textContent ?? G.input.dqText; G.host.innerHTML = glanceHtml(buildGlance({ ...G.input, ws: page().E?.['world-stress'] ?? G.input.ws, ...G.extra })); });
   async function drawGlance() {
     const sec = doc.getElementById('overview');
     if (!sec || glanceBusy || sec.querySelector('.fl-glance')) return;

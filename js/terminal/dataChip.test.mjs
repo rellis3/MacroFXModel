@@ -25,3 +25,11 @@ test('stale feeds inside the pack count are amber, a hold is red, an unanswered 
   assert.equal(dataChipState({ dq: pack, quality: { ok: false } }).cls, 'gold');
   assert.equal(dataChipState({}).text, 'data \u2013');
 });
+
+test('one answer: once the Data status counts are in, the chip says them (and only them); the colour is still the worst of the three reads', async () => {
+  const { statusText } = await import('./dataChip.js');
+  assert.equal(statusText({ counts: { ours: 2, publisher: 5, ended: 3, late: 20 } }), 'data \u00b7 2 to fix \u00b7 5 waiting on a publisher \u00b7 3 ended at the source');
+  assert.equal(statusText({ counts: { ours: 0, publisher: 0, ended: 0 } }), 'data \u00b7 all on time'); assert.equal(statusText(null), null);
+  const s = dataChipState({ dq: { ok: true, decision: 'run', health: { usable: 134, total: 140 } }, quality: { ok: true, datasets: { oi: { status: 'fail', issues: [{ why: 'thin' }] } }, engines: {} }, status: { counts: { ours: 1, publisher: 0, ended: 0 } } });
+  assert.equal(s.text, 'data \u00b7 1 to fix'); assert.equal(s.cls, 'dn'); assert.match(s.title, /Click for the Data status page/);
+});

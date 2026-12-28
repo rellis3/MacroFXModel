@@ -121,7 +121,8 @@ export function unusualOf(rank, expected = null) {
 export function freshness(run, dqText = '', now = Date.now()) {
   const parts = [];
   if (run?.date) parts.push(`desk run ${run.date}`);
-  const t = String(dqText ?? '').trim(); if (t) parts.push(t.replace(/^data\s*/i, 'feeds '));
+  // the chip's words are the Data status page's counts once they are in ("data · 2 to fix · 5 waiting on a publisher"): passed on as they are; the older "DATA 129/134" reads "feeds 129/134"
+  const t = String(dqText ?? '').trim(); if (t) parts.push(/^data\s*\u00b7/i.test(t) ? t.replace(/^data\s*\u00b7\s*/i, 'data: ') : t.replace(/^data\s*/i, 'feeds '));
   if (run?.finishedAt) { const m = Math.round((now - Date.parse(run.finishedAt)) / 60000); if (fin(m) && m >= 0) parts.push(m < 90 ? `book ${m}m old` : `book ${Math.round(m / 60)}h old`); }
   return parts.join(' · ') || null;
 }

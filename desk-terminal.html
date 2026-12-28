@@ -101,6 +101,8 @@ button{font:inherit}
 .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .card{background:linear-gradient(180deg,var(--bg2),var(--bg1));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
 .card.click{cursor:pointer;transition:border-color .15s,transform .15s}
+.pfold{margin-top:6px}.pfold>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 2px;border-top:1px solid var(--line2)}.pfold>summary::-webkit-details-marker{display:none}.pfold>summary h2{margin:0}.pfold>summary::after{content:'▸';color:var(--tx3);margin-left:auto}.pfold[open]>summary::after{content:'▾'}
+.acall{margin-top:10px;border-top:1px solid var(--line2);padding-top:8px;cursor:default}.acall>summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}.acall>summary::-webkit-details-marker{display:none}.acall>summary::after{content:'▸';color:var(--tx3);margin-left:auto}.acall[open]>summary::after{content:'▾'}.acall[open]>summary{margin-bottom:8px}
 /* a card whose plan hit its invalidation today: dimmed and labelled, so it does not read as a live call (review 2026-11-27: AUDJPY, GOLD) */
 html.tf-open .card.tw-dead{opacity:.55;filter:saturate(.35)}html.tf-open .card.tw-dead:hover,html.tf-open .card.tw-dead:focus-visible{opacity:.9}
 html:not(.tf-open) .card.tw-dead>.ch::after{display:none}   /* the plan's state is the trade layer: shown only with "Levels & trade plan" open (js/terminal/biasLead.js) */
@@ -1074,7 +1076,8 @@ ${(() => {
   // (2026-11-29: ~200 'FEED · KV · LIVE' chips filled the panel). The full list lives under the DATA pill.
   const all = a.alerting ?? [], feeds = all.filter(x => String(x.key).startsWith('feed:')), rest = all.filter(x => !String(x.key).startsWith('feed:'));
   const stopped = feeds.filter(x => x.state === 'stopped'), chips = rest.map(x => `<span class="chip gold" title="since ${esc(lt(Date.parse(x.since)))}">${esc(keyTxt(x.key))} · ${esc(STATE[x.state] ?? x.state)}</span>`);
-  if (stopped.length) chips.push(`<span class="chip gold" title="${esc(stopped.map(x => String(x.key).slice(5)).join(', '))}: see the DATA pill">Data feeds · ${stopped.length} stopped</span>`);
+  // one answer on data health (owner yes, 2026-12-28): the count lives on the Data status page and in the header chip; this chip only says some feeds are behind and opens that page
+  if (stopped.length) chips.push(`<span class="chip gold" role="button" style="cursor:pointer" onclick="document.querySelector('#tabs [data-t=&quot;datastatus&quot;]')?.click()" title="${esc(stopped.map(x => String(x.key).slice(5)).join(', '))}">Data feeds behind · open Data status</span>`);
   return chips.length ? `<div class="drv">${chips.join(' ')}</div>` : '';
 })()}
 ${(a.log ?? []).length ? `<table style="margin-top:6px"><tbody>${a.log.slice(0, 8).map(e => `<tr><td class="mono muted" style="width:96px">${esc(lt(Date.parse(e.at)))}</td><td>${e.text}${e.send ? '' : ` <span class="muted" style="font-size:11px">${heldTxt(e)}</span>`}</td></tr>`).join('')}</tbody></table>` : '<p class="muted" style="font-size:12px">No state changes yet: the first check records a baseline silently.</p>'}
@@ -1091,7 +1094,9 @@ function jobsReadHtml(j) {
 function enrichCal() {
   const el = slot('cal', 'xc'); if (!el || !E) return;
   const er = E['earnings-reported']?.ok ? sf('panel.cal.earnreported', `<div class="sec"><h2>Earnings reported</h2><span class="lbl">the big companies that have just printed: EPS against the consensus · biggest first</span></div><div class="card">${globalThis.ttEarningsReportedHtml?.(E['earnings-reported']) ?? ''}</div>`) : '';
-  const rx = er + jobsReadHtml(E['jobs-read']) + (globalThis.ttReactionsHtml?.(E['release-reactions']) ?? '');   // earnings reported, then "Expectations vs reality" (js/terminal/reactionPanel.js)
+  const rx0 = er + jobsReadHtml(E['jobs-read']) + (globalThis.ttReactionsHtml?.(E['release-reactions']) ?? '');   // earnings reported, then "Expectations vs reality" (js/terminal/reactionPanel.js)
+  // folded to one line (2026-12-28): these look back at what has printed; the day's read is the list above. Opened once, it stays open across re-draws.
+  const rx = rx0 ? `<details class="pfold" data-k="after"${el.querySelector('details.pfold[data-k="after"]')?.open ? ' open' : ''}><summary><h2>After the print</h2><span class="lbl">earnings reported · expectations against reality · how each release ran</span></summary>${rx0}</details>` : '';
   const r = E['release-surprises']; if (!r?.ok || !(r.log ?? []).length) { el.innerHTML = rx; return; }
   el.innerHTML = `<div class="sec"><h2>Live surprises</h2><span class="lbl">high-impact prints, read as soon as the free feed posts the actual (often 25-30 minutes after the print; each row says when): actual against consensus, the core surprise z, and the playbook${r.muted ? ' · telegram muted' : ''}</span></div>${sf('panel.cal.surprisestrip', globalThis.ttSurpriseStripHtml?.(r.log) ?? '')}<div class="card scroll"><table><thead><tr><th>Time</th><th></th><th>Release</th><th class="n">Actual</th><th class="n">Cons.</th><th class="n">Surprise</th><th class="n">z</th><th>Playbook</th></tr></thead><tbody>${r.log.slice(0, 12).map(x => { const s = x.surprise ?? {}, m = x.playbook?.markets?.[0];
     const cr = globalThis.deskCalRow(x.country, x.event, x.ms), z = cr ? cr.z : null;   // the one surprise z (core, through the calendar row); a print older than the calendar shows none
@@ -1559,7 +1564,10 @@ globalThis.deskBookAt = () => D.run?.finishedAt ?? null; globalThis.deskCardOf =
 globalThis.deskAsOf = () => ({ book: D.run?.finishedAt ?? null, upd: Object.fromEntries(Object.entries(D.upd?.slots ?? {}).map(([k, v]) => [k, v?.at ?? null])), cot: D.cot?.reportDate ?? null });
 let assetFilter = 'all';
 // the order of the cards: the desk call's strength (the morning view) or the biggest move today (the live view, re-sorted as reads land)
-let assetSort = (() => { try { return localStorage.getItem('deskAssetSort') === 'move' ? 'move' : 'desk'; } catch { return 'desk'; } })();
+// one screen first (owner yes, 2026-12-28: the grid was about 17,000 px tall): the first nine cards in the chosen order, the rest behind one button. A group filter or the
+// favourites list shows what it holds; the choice lasts while the page is open.
+const ASSET_FIRST = 9; let assetShowAll = false;
+let assetSort = (() => { try { return localStorage.getItem('deskAssetSort') === 'desk' ? 'desk' : 'move'; } catch { return 'move'; } })();   // what is moving first (owner yes, 2026-12-28); a viewer who chose "The call" keeps it
 const moveKey = n => { const m = globalThis.liveLayer?.move?.(n); return m ? Math.abs(Number.isFinite(m.nowU) ? m.nowU : (m.chgPct ?? 0) / 0.5) : -1; };   // no unit: 0.5% counts as about 1u
 // the numbers in a plan's text with thousands separators kept whole ("4,066-4,070" is 4066 and 4070): the same rule as js/tradeWatch.js priceNums
 const priceNums = s => (String(s ?? '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -1616,14 +1624,22 @@ const lonHm = iso => { const t = Date.parse(iso ?? ''); return Number.isFinite(t
 // beside the call: "changed" when the bias system's read of the market changed in the last few sessions, "stale" when its data is old (both in words, no hover needed)
 const updChip = n => { const k = callOf(n); return k ? `${k.changed ? '<span class="chip gold" title="The bias system\'s read of this market changed in the last few sessions (its bias, its price trend or volatility state, or a break alarm)">changed</span>' : ''}${k.stale ? `<span class="chip gold" title="${esc(k.staleWhy ?? 'old data')}">stale</span>` : ''}` : ''; };
 globalThis.deskUpdChip = updChip;
+const _acallOpen = new Set();   // the markets whose call line is open: kept across the grid's re-draws (it re-sorts as live prices land)
 function assetCard(n, c, full = false) {
-  return `<div class="${full ? '' : 'card click'}" ${full ? '' : `tabindex="0" data-inst="${esc(n)}"`}><div class="ch"><span class="chip">${esc(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${esc(n)}</span><span class="r">${full ? '' : (globalThis.assetFav?.starHtml(n, nice(n)) ?? '')}${gradeChip(c)}${full ? '<button class="x" aria-label="Close">✕</button>' : ''}</span></div>
+  const callHead = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" title="The market's one call: the kept bias system (swing book and asset bias, /api/core/bias-call). The desk run explains it below; it does not set it.">The call</span>${rateChipC(c)}${readHtml(c)}${updChip(n)}${keptScoreHtml(c)}</div>`;
+  const srcHtml = sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : '';
+  const callWhy = `${callLinesHtml(c, full)}${globalThis.releaseImpactHtml?.(D.impact?.[n], { full }) ?? ''}\n${commentaryHtml(c, full)}\n${srcHtml}`;
+  return `<div class="${full ? '' : 'card click'}" ${full ? '' : `tabindex="0" data-inst="${esc(n)}"`}><div class="ch"><span class="chip">${esc(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${esc(n)}</span><span class="r">${full ? '' : (globalThis.assetFav?.starHtml(n, nice(n)) ?? '')}${full ? gradeChip(c) : ''}${full ? '<button class="x" aria-label="Close">✕</button>' : ''}</span></div>
 <h3 style="margin:0 0 8px;font-size:${full ? 22 : 17}px">Analysis of ${esc(nice(n))}</h3>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" title="The market's one call: the kept bias system (swing book and asset bias, /api/core/bias-call). The desk run explains it below; it does not set it.">The call</span>${rateChipC(c)}${readHtml(c)}${updChip(n)}${keptScoreHtml(c)}</div>
-${callLinesHtml(c, full)}${globalThis.releaseImpactHtml?.(D.impact?.[n], { full }) ?? ''}
-${commentaryHtml(c, full)}
-${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
-<div class="lv" data-lv-asset="${esc(n)}"></div><div class="lv" data-sr-asset="${esc(n)}"></div><div data-cof="${esc(n)}"${full ? ' data-cof-full' : ''}></div>${full ? `${c.levels ? '' : noLevels()}<div class="tfp-host" id="achart-tf"></div><div class="achart" id="achart"></div>` : (c.levels ? ladder(c, n) : noLevels()) + (globalThis.newsLatestLine?.(D.news, n, c.rating) ?? '') + planFold(n, c)}
+${full ? `${callHead}
+${callWhy}
+<div class="lv" data-lv-asset="${esc(n)}"></div><div class="lv" data-sr-asset="${esc(n)}"></div><div data-cof="${esc(n)}" data-cof-full></div>${c.levels ? '' : noLevels()}<div class="tfp-host" id="achart-tf"></div><div class="achart" id="achart"></div>`
+  // the card on the Assets grid (owner yes, 2026-12-28): the MARKET first (live price, today's move, where it sits in the day's range, the latest headline, the next
+  // release), and the call as ONE line that opens in place with everything it held before (why, the layers, the desk commentary, the plan). Nothing is dropped.
+  : `<div class="lv" data-lv-asset="${esc(n)}"></div><div class="lv" data-sr-asset="${esc(n)}"></div>${c.levels ? ladder(c, n) : noLevels()}${globalThis.newsLatestLine?.(D.news, n, c.rating) ?? ''}${globalThis.releaseImpactHtml?.(D.impact?.[n], { full }) ?? ''}
+<details class="acall"${_acallOpen.has(n) ? ' open' : ''} onclick="event.stopPropagation()"><summary title="The market's one call, with its evidence grade. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${rateChipC(c)}${gradeChip(c)}${updChip(n)}<span class="muted" style="font-size:12px">why and plan</span></summary>
+${callHead}${callLinesHtml(c, full)}${commentaryHtml(c, full)}${srcHtml}<div data-cof="${esc(n)}"></div>${planFold(n, c)}
+<a href="#" class="muted" style="font-size:12px" onclick="event.preventDefault();document.querySelector('#tabsMerged button[data-g=&quot;record&quot;]')?.click()">All calls and their record →</a></details>`}
 ${full ? `${deskView(n)}${globalThis.analyseBoxHtml?.(n) ?? ''}${globalThis.whatDrivesHtml?.(n) ?? ''}${planFold(n, c, true)}<p class="muted">The ladder is today's forecast range (p50, p75, p90 each side of the open); with "Levels &amp; trade plan" open it also marks the entry zone (purple) and the invalidation where the plan names them. ${esc(KEPT_NOTE)} The chip beside the call is its evidence grade: a validated rule firing on the call's side, or an untested lean with no measured edge.</p>` : `<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted">Read full analysis →</span>${/LONG|SHORT/.test(c.rating ?? '') ? `<button class="btn" type="button" data-analyse="${esc(n)}" style="padding:3px 10px" title="A deep read of this market against its own drivers, on DeepSeek (about a cent)">✦ Analyse</button>` : ''}</div>`}</div>`;
 }
 function deskView(n) {
@@ -1636,8 +1652,10 @@ function assets() {
   const inGroup = Object.entries(D.cards).filter(([n]) => assetFilter === 'all' || groupOf(n) === assetFilter);
   const entries = AF ? AF.filter(inGroup, D.cards) : inGroup;
   const keepOpen = $('assets').querySelector('.fav-tools')?.open;
-  $('assets').innerHTML = `<div data-cs-sum></div><div data-lv-speeds></div><div class="filters">${[['all', 'All'], ...Object.entries(GROUPS)].map(([k, l]) => `<button aria-pressed="${k === assetFilter}" data-g="${k}">${l}</button>`).join('')}${AF?.pillHtml(D.cards) ?? ''}<span class="lgl" style="margin-left:8px">Sort</span>${[['desk', 'The call'], ['move', 'Moving today']].map(([k, l]) => `<button aria-pressed="${k === assetSort}" data-asort="${k}" title="${k === 'move' ? 'Biggest move since the open first (in u), re-sorted as live prices land' : 'Validated rules first, then untested leans, then no view; inside each, the larger bias-system score first'}">${l}</button>`).join('')}</div>${AF?.toolsHtml() ?? ''}
-<div class="grid g3">${(rk => entries.sort((a, b) => (assetSort === 'move' ? moveKey(b[0]) - moveKey(a[0]) : 0) || (rk[a[0]] ?? 999) - (rk[b[0]] ?? 999)))(Object.fromEntries((globalThis.callOfRecord?.rankCards(D.cards) ?? []).map(([k], i) => [k, i]))).map(([n, c]) => assetCard(n, c)).join('') || (AF?.on(D.cards) ? AF.emptyHtml(GROUPS[assetFilter]) : '<div class="card muted">No cards.</div>')}</div>`;
+  if ($('assets').querySelector('.acall')) { _acallOpen.clear(); $('assets').querySelectorAll('.acall[open]').forEach(d => _acallOpen.add(d.closest('[data-inst]')?.dataset.inst)); }
+  $('assets').innerHTML = `<div data-cs-sum></div><div data-lv-speeds></div><div class="filters">${[['all', 'All'], ...Object.entries(GROUPS)].map(([k, l]) => `<button aria-pressed="${k === assetFilter}" data-g="${k}">${l}</button>`).join('')}${AF?.pillHtml(D.cards) ?? ''}<span class="lgl" style="margin-left:8px">Sort</span>${[['move', 'Moving today'], ['desk', 'The call']].map(([k, l]) => `<button aria-pressed="${k === assetSort}" data-asort="${k}" title="${k === 'move' ? 'Biggest move since the open first (in u), re-sorted as live prices land' : 'Validated rules first, then untested leans, then no view; inside each, the larger bias-system score first'}">${l}</button>`).join('')}</div>${AF?.toolsHtml() ?? ''}
+<div class="grid g3">${(rk => entries.sort((a, b) => (assetSort === 'move' ? moveKey(b[0]) - moveKey(a[0]) : 0) || (rk[a[0]] ?? 999) - (rk[b[0]] ?? 999)))(Object.fromEntries((globalThis.callOfRecord?.rankCards(D.cards) ?? []).map(([k], i) => [k, i]))).slice(0, assetShowAll || AF?.on(D.cards) ? Infinity : ASSET_FIRST).map(([n, c]) => assetCard(n, c)).join('') || (AF?.on(D.cards) ? AF.emptyHtml(GROUPS[assetFilter]) : '<div class="card muted">No cards.</div>')}</div>${entries.length > ASSET_FIRST && !AF?.on(D.cards) ? `<div style="text-align:center;margin:14px 0"><button class="btn" type="button" data-ashow>${assetShowAll ? `Show the first ${ASSET_FIRST} only` : `Show all ${entries.length} markets`}</button></div>` : ''}`;
+  $('assets').querySelector('[data-ashow]')?.addEventListener('click', () => { assetShowAll = !assetShowAll; assets(); });
   $('assets').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { assetFilter = b.dataset.g; assets(); });
   $('assets').querySelectorAll('[data-asort]').forEach(b => b.onclick = () => { assetSort = b.dataset.asort; try { localStorage.setItem('deskAssetSort', assetSort); } catch { /* fine */ } assets(); });
   wire($('assets'));
@@ -1808,7 +1826,11 @@ function calendar() {
   const by = (list, f) => { const o = {}; for (const e of list) (o[f(e)] ||= []).push(e); return o; };
   const day = e => new Date(e.ms).toLocaleDateString('en-GB', { timeZone: LONDON, weekday: 'long', day: 'numeric', month: 'short' }), monday = e => { const d = new Date(e.ms); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return 'Week of ' + d.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }); };
   const table = (h, es, withDay) => `<div class="sec"><h2>${esc(h)}</h2></div><div class="card scroll"><table><tbody>${es.map(e => (withDay ? line(e).replace('</td>', ` <div class="muted" style="font-size:11px">${esc(new Date(e.ms).toLocaleDateString('en-GB', { timeZone: LONDON, weekday: 'short', day: 'numeric', month: 'short' }))}</div></td>`) : line(e))).join('')}</tbody></table></div>`;
-  $('cal').innerHTML = Object.entries(by(ev.filter(e => e.ms < week), day)).map(([h, es]) => table(h, es, false)).join('') + Object.entries(by(ev.filter(e => e.ms >= week), monday)).map(([h, es]) => table(h, es, true)).join('')
+  // one screen first (owner yes, 2026-12-28: the tab was about 15,500 px tall): the first two days listed are open, every later day and week is one line with its
+  // count that opens in place. Nothing is dropped; a fold someone opened stays open across re-draws.
+  const openNow = new Set([...$('cal').querySelectorAll('details.pfold[open]')].map(d => d.dataset.k));
+  const fold = (h, es, withDay) => `<details class="pfold" data-k="${esc(h)}"${openNow.has(h) ? ' open' : ''}><summary><h2>${esc(h)}</h2><span class="lbl">${es.length} event${es.length === 1 ? '' : 's'}${(n => (n ? ` · ${n} high impact` : ''))(es.filter(e => (e.tier ?? (/high/i.test(e.impact) ? 1 : 3)) === 1).length)}</span></summary>${table(h, es, withDay).replace(/^<div class="sec"><h2>[^<]*<\/h2><\/div>/, '')}</details>`;
+  $('cal').innerHTML = Object.entries(by(ev.filter(e => e.ms < week), day)).map(([h, es], i) => (i < 2 ? table(h, es, false) : fold(h, es, false))).join('') + Object.entries(by(ev.filter(e => e.ms >= week), monday)).map(([h, es]) => fold(h, es, true)).join('')
     || (globalThis.loadFail.failed(D.calErr) ? globalThis.loadFail.html('The calendar', D.calErr) : '<div class="card muted">Nothing is on the calendar for the days ahead.</div>');
 }
 

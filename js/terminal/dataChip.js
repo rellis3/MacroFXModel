@@ -7,6 +7,8 @@
 //   the laptop         a failing data job or IB Gateway down = red, no report or a warning = amber        (/api/core/laptop-jobs)
 // The text says what is wrong in counts; the tooltip names the first few. Green means all three are clean, nothing less.
 
+import { dataStatus } from './dataStatusView.js';
+
 const RANK = { up: 0, gold: 1, dn: 2 };
 const worst = (...c) => c.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'up');
 const fin = Number.isFinite;
@@ -18,8 +20,18 @@ function tally(map) {
   return out;
 }
 
-/** PURE. dq = /api/desk-quality (the pack), quality = /api/core/quality, jobs = /api/core/laptop-jobs. Returns { cls, text, title }. */
-export function dataChipState({ dq = null, quality = null, jobs = null } = {}) {
+/**
+ * ONE ANSWER to "is the data all right?" (owner yes, 2026-12-28): the Data status page's own counts. Today used to show three (the pack's "134/140", "core 3 failing"
+ * and the alerts' "12 feeds stopped"), each right for what it counted and together no answer. status = dataStatus()'s result, or null while it loads.
+ */
+export function statusText(status) {
+  const c = status?.counts; if (!c) return null;
+  const bits = [c.ours ? `${c.ours} to fix` : '', c.publisher ? `${c.publisher} waiting on a publisher` : '', c.ended ? `${c.ended} ended at the source` : ''].filter(Boolean);
+  return `data \u00b7 ${bits.length ? bits.join(' \u00b7 ') : 'all on time'}`;
+}
+
+/** PURE. dq = /api/desk-quality (the pack), quality = /api/core/quality, jobs = /api/core/laptop-jobs, status = the Data status counts. Returns { cls, text, title }. */
+export function dataChipState({ dq = null, quality = null, jobs = null, status = null } = {}) {
   const lines = []; let cls = 'up'; const bits = [];
   if (dq?.ok) {
     const h = dq.health ?? {}, usable = h.usable ?? h.ok, stale = fin(h.stale) ? h.stale : null;
@@ -44,21 +56,30 @@ export function dataChipState({ dq = null, quality = null, jobs = null } = {}) {
     for (const j of (jobs.data?.jobs ?? []).filter(j => j.status === 'fail').slice(0, 5)) lines.push(`FAIL laptop job ${j.name ?? j.id ?? ''}${j.why ? `: ${j.why}` : ''}`);
     if (jobs.stale) lines.push(`Laptop: ${jobs.staleWhy ?? 'no report'}.`);
   }
-  return { cls, text: bits.join(' \u00b7 '), title: lines.length ? lines.join('\n') : 'Morning pack, core health and laptop jobs are all clean.' };
+  const one = statusText(status);   // the colour stays the worst of the three reads; the words are the Data status page's counts once they are in
+  return { cls, text: one ?? bits.join(' \u00b7 '), title: `${lines.length ? lines.join('\n') : 'Morning pack, core health and laptop jobs are all clean.'}${one ? '\nClick for the Data status page: what has stopped, what is late, and who has to act.' : ''}` };
 }
 
 /** Wire it: the page keeps the pack read in globalThis.__dq and calls paintDataChip() on each render; this re-reads the two live checks every 5 minutes. */
 export function mountDataChip({ doc = globalThis.document, win = globalThis, everyMs = 5 * 60_000 } = {}) {
   if (!doc || !win?.fetch) return;
-  const live = { quality: null, jobs: null };
+  const live = { quality: null, jobs: null, status: null };
   const get = async u => { try { const r = await win.fetch(u, { cache: 'no-store' }); return r.ok ? await r.json() : { ok: false }; } catch { return { ok: false }; } };
   const paint = () => {
     const el = doc.getElementById('dqchip'); if (!el) return;
-    const s = dataChipState({ dq: win.__dq ?? null, quality: live.quality, jobs: live.jobs });
+    const s = dataChipState({ dq: win.__dq ?? null, quality: live.quality, jobs: live.jobs, status: live.status });
     el.className = `chip ${s.cls}`; el.textContent = s.text; el.title = s.title;
+    if (live.status && !el.dataset.go) { el.dataset.go = '1'; el.style.cursor = 'pointer'; el.setAttribute('role', 'button'); el.addEventListener('click', () => doc.querySelector('#tabs [data-t="datastatus"]')?.click()); }
+    if (win.__dataStatusText !== s.text) { win.__dataStatusText = s.text; try { win.dispatchEvent?.(new win.CustomEvent('datastatus')); } catch { /* a test window without events */ } }   // the At a glance line repeats these words
   };
   win.paintDataChip = paint;
-  const read = async () => { [live.quality, live.jobs] = await Promise.all([get('/api/core/quality'), get('/api/core/laptop-jobs')]); paint(); };
+  const read = async () => {
+    const [quality, jobs, health, board] = await Promise.all(['/api/core/quality', '/api/core/laptop-jobs', '/api/data-health', '/api/macro-engines-board'].map(get));
+    live.quality = quality; live.jobs = jobs;
+    // the Data status tab is the owner's: only a session that can open it gets its counts as the chip's words
+    live.status = doc.querySelector('#tabs [data-t="datastatus"]:not([hidden])') && quality?.ok && health?.rows ? dataStatus({ health, quality, board }) : null;
+    paint();
+  };
   read(); win.setInterval(read, everyMs);
 }
 
