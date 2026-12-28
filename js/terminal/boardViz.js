@@ -124,8 +124,8 @@ ${fin(r.pct2) ? `<line x1="${f1(x(r.pct2))}" x2="${f1(x(r.pct2))}" y1="${y - 8}"
 }
 
 /** The scale figure for a line chart: decimals from the size of the range, so 4.46 to 5.21 keeps two and 19,800 to 20,300 keeps none. */
-export function scaleNum(v, range, unit = '') {
-  const dp = range >= 100 ? 0 : range >= 10 ? 1 : 2, n = Math.abs(v) >= 10000 ? Math.round(v).toLocaleString('en-GB') : v.toFixed(dp);
+export function scaleNum(v, range, unit = '', whole = false) {
+  const dp = whole || range >= 100 ? 0 : range >= 10 ? 1 : 2, n = Math.abs(v) >= 10000 ? Math.round(v).toLocaleString('en-GB') : v.toFixed(dp);
   return `${n}${unit}`;
 }
 
@@ -139,7 +139,7 @@ export function glowLine(vals, { w = 300, h = 76, tone = 'var(--pur2)', zeroLine
   const v = (vals ?? []).filter(fin).map(Number); if (v.length < 3) return '';
   let lo = lo0 ?? Math.min(...v), hi = hi0 ?? Math.max(...v); if (zeroLine) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); } if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
   const dates = scale && (from || to), fs = fs0 ?? (w > 320 ? 8.5 : 7.5);   // in viewBox units: a chart drawn narrower than its viewBox passes a larger fs
-  const vmax = Math.max(...v), vmin = Math.min(...v), flat = vmax - vmin < 1e-9, hiT = scale ? scaleNum(vmax, flat ? 1 : vmax - vmin, unit) : '', loT = scale && !flat ? scaleNum(vmin, vmax - vmin, unit) : '';
+  const vmax = Math.max(...v), vmin = Math.min(...v), flat = vmax - vmin < 1e-9, whole = v.every(Number.isInteger), hiT = scale ? scaleNum(vmax, flat ? 1 : vmax - vmin, unit, whole) : '', loT = scale && !flat ? scaleNum(vmin, vmax - vmin, unit, whole) : '';   // a series of whole numbers (basis points) keeps no decimals
   // the figures sit in a gutter left of the line (an axis), never over it: its width is the longer figure's
   const G = scale ? Math.ceil(Math.max(hiT.length, loT.length) * fs * 0.62) + 5 : 0, L = 4 + G;
   const T = 6, B = dates ? 6 + fs + 3 : 6, x = i => (i / (v.length - 1)) * (w - L - 4) + L, y = a => T + (1 - (a - lo) / (hi - lo)) * (h - T - B);

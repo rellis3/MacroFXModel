@@ -25,6 +25,7 @@ export const ENGINES = {
   'xccy-basis': E('/api/xccy-basis', 1, 'Cross-currency basis', 72),
   'tic-holders': E('/api/tic-holders', 1, 'US Treasury holders by country (TIC major foreign holders: latest month and the change over twelve; holdings by custody location, not flows)', 24 * 80, false),
   'em-gauges': E('/api/em-gauges', 1, 'EM carry gauges', 48),
+  'china-em': E('/api/china-em', 1, 'China and emerging markets board (policy rates, China 10-year, inflation, exports, EM credit spreads)', 24 * 10, false),
   'credit-board': E('/api/credit-board', 1, 'Credit board (HY, IG, CCC spreads)', 48),
   'credit-cycle': E('/api/credit-cycle', 1, 'Credit cycle (BIS credit gaps and debt service ratios)', 24 * 290, false),
   'liquidity-board': E('/api/liquidity-board', 1, 'Liquidity board', 168, false),

@@ -101,6 +101,7 @@ import { FAMILIES as MACRO_FAMILIES } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
 import * as MMV from './macroModelsView.js';
+import './chinaEmView.js';   // the China and emerging markets card under the Overview's EM gauges (sets globalThis.chinaEmHtml)
 import { plumbingChainHtml, PLUMBING_CSS, headlineWordsHtml } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
 const el = id => document.getElementById(id);

@@ -168,8 +168,9 @@ test('line charts carry a scale: the highest and lowest value with their unit in
   const { glowLine, scaleNum } = await import('./boardViz.js');
   const texts = s => (s.match(/<text[^>]*>[^<]*<\/text>/g) ?? []).map(t => t.replace(/<[^>]+>/g, ''));
   assert.deepEqual(texts(glowLine([4.46, 4.9, 5.21, 5.04], { unit: '%', from: 'Dec 25', to: '24 Dec' })), ['5.21%', '4.46%', 'Dec 25', '24 Dec']);
-  assert.deepEqual(texts(glowLine([142, 184, 158], { unit: 'bp' })), ['184.0bp', '142.0bp']);
-  assert.deepEqual(texts(glowLine([2, 2, 2])), ['2.00'], 'a flat series has one figure');
+  assert.deepEqual(texts(glowLine([142, 184, 158], { unit: 'bp' })), ['184bp', '142bp'], 'whole numbers keep no decimals');
+  assert.deepEqual(texts(glowLine([14.2, 18.4, 15.8])), ['18.40', '14.20']);
+  assert.deepEqual(texts(glowLine([2.5, 2.5, 2.5])), ['2.50'], 'a flat series has one figure');
   assert.deepEqual(texts(glowLine([1, 2, 3], { h: 40 })), [], 'a strip too short for figures stays a bare line');
   assert.deepEqual(texts(glowLine([1, 2, 3], { scale: false })), []);
   // the figures are right-aligned in the gutter and the line starts to the right of them

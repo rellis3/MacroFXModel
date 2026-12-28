@@ -339,6 +339,7 @@ import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv 
 import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
 import { worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay, lastGood as _wrLastGood, bisSeries as _wrSeries, WORLD_RATES_BULK_URL as _WR_BULK, WORLD_RATES_KV as _WR_KV } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
+import { buildChinaEm as _cemBuild, OECD_FILES as _CEM_OECD, FRED_SPREADS as _CEM_FRED } from './js/chinaEm.js';
 import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
 import { updateHist as _osHist, skewBoard as _osBoard } from './js/optionsSkew.js';
@@ -9208,6 +9209,29 @@ app.get('/api/em-gauges', async (_req, res) => {
       _emCache = { at: Date.now(), data: { ok: Object.keys(by).length > 0, fetchedAt: new Date().toISOString(), errors, ..._emBuild(by) } };
     }
     res.json(_emCache.data);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// China and emerging markets board (owner yes 2026-12-28; js/chinaEm.js): the macro behind the EM gauges. China's policy rate, 10-year, inflation, exports and
+// business confidence; EM policy rates, inflation and the two EM credit spreads. OECD and FRED files through the shared doors, the two boards we already hold
+// read from their own routes. Cached 6 h (monthly and daily-close series); a source that fails leaves its figures empty and is named in `errors`.
+let _cemCache = { at: 0, data: null };
+async function _buildChinaEm() {
+  const errors = {}, q = 'startPeriod=2015-01&dimensionAtObservation=AllDimensions&format=csvfile', o = { timeoutMs: 90_000, headers: { 'User-Agent': 'stats-reader/1.0' }, maxAgeMs: 30 * 60e3 };
+  const get = async (name, fn) => { try { return await fn(); } catch (e) { errors[name] = String(e.message).slice(0, 200); return null; } };
+  const own = async path => { const r = await _dpFetchFeed({ path, timeoutMs: 60_000 }); if (!r.json?.ok) throw new Error(r.error ?? r.json?.error ?? 'no answer'); return r.json; };
+  const [keiCsv, cpiCsv, corp, hy, wr, em] = await Promise.all([
+    get('OECD key indicators', () => _osFetch(_osUrls.oecd(_CEM_OECD.kei, q), o)), get('OECD prices', () => _osFetch(_osUrls.oecd(_CEM_OECD.cpi, q), o)),
+    get('EM corporate spread', () => _fredCsv(_CEM_FRED.corp.id)), get('EM high-yield spread', () => _fredCsv(_CEM_FRED.hy.id)),
+    get('policy rates', () => own('world-rates')), get('EM currencies', () => own('em-gauges'))]);
+  return { ..._cemBuild({ keiCsv, cpiCsv, corp, hy, wr, em, errors, now: Date.now() }), generatedAt: new Date().toISOString() };
+}
+app.get('/api/china-em', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_cemCache.data || Date.now() - _cemCache.at > 6 * 3600e3 || (req.query.refresh === '1' && Date.now() - _cemCache.at > 10 * 60e3)) {
+      const d = await _buildChinaEm(); if (d.ok || !_cemCache.data) _cemCache = { at: d.ok ? Date.now() : 0, data: d };
+    }
+    res.json(_cemCache.data);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // ── §9ag: the world-impact boards: global yields, credit, liquidity, cross-currency basis, term premium, World stress ──

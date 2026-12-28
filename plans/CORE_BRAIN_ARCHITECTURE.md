@@ -266,6 +266,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `xccy-basis` | 1 | Cross-currency basis | /api/xccy-basis |
 | `tic-holders` | 1 | US Treasury holders by country (TIC, monthly; holdings by custody location, not flows): the Money Globe's "Who funds America" mode | /api/tic-holders |
 | `em-gauges` | 1 | EM carry gauges | /api/em-gauges |
+| `china-em` | 1 | China and emerging markets board (2026-12-28: policy rates, China 10-year, inflation, exports, EM credit spreads) | /api/china-em |
 | `credit-board` | 1 | Credit board (HY, IG, CCC spreads) | /api/credit-board |
 | `credit-cycle` | 1 | Credit cycle (BIS credit gaps and debt service ratios) | /api/credit-cycle |
 | `liquidity-board` | 1 | Liquidity board | /api/liquidity-board |
