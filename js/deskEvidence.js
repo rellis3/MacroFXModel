@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'yield-spread-stop-width', domain: 'execution', verdict: 'underpowered', date: '2026-12-28', doc: 'forge/YIELD_SPREAD_STOP_WIDTH_PREREG.md', also: ['analysis/output/yield-spread-stop-width/RESULTS.md'],
+    claim: 'On the yield-spread z-score trades (six USD pairs, enter at |z| 2, leave at |z| 1.5 or 20 weekdays), a stop wider than 0.6 of daily sigma gives a better net return per trade',
+    result: 'UNDERPOWERED, 0 of 4 widths pass. 167 trades in 110 entry months, 2005-04 to 2026-08, hourly mids, rates dated when published, net of 0.02%. Width minus 0.6 sigma, % a trade: 1 sigma +0.130 [-0.013, +0.299] (Holm p 0.32), 2 sigma +0.055 [-0.134, +0.274], 3 sigma -0.041 [-0.280, +0.238], 4 sigma -0.077 [-0.355, +0.251]; MDE 0.22 to 0.50 vs bar 0.10. No width nets above zero: 0.6 sigma -0.027 [-0.190, +0.169], 1 sigma +0.103 [-0.107, +0.344] (88th percentile of shifted-date controls, needed 95th; reversed directions also made +0.084), no stop -0.007 [-0.351, +0.364]. Stopped out: 88% at 0.6 sigma, 74% at 1, 57% at 2, 28% at 4. Post-hoc: with foreign rates 3 days later the 1 sigma gain falls to +0.007; on 684 trades with prints entering on publication day every width is within 0.04 of 0.6 sigma. The registered slow-foreign check left 10 trades and says nothing.',
+    use: 'Do not say a wider (or tighter) stop improves the yield-spread trades, and do not quote 1 sigma as the best width. What may be said: width changes the shape, not a measurable average; tight stops lose small and often, wide stops win about half the time with larger losses. The Signal Journal keeps its 0.6 sigma stop. Reopen with first-release dates for the foreign rates.',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF'],
+  },
+  {
     id: 'swing-lines-timeframes-sr', domain: 'price', verdict: 'null', date: '2026-12-28', doc: 'forge/SWING_LINES_TIMEFRAMES_PREREG.md', also: ['analysis/output/swing-lines-timeframes/RESULTS.md'],
     claim: 'Horizontal support and resistance drawn walk forward at confirmed swing highs and lows on 5-minute, 15-minute, 30-minute, 1-hour or 4-hour candles turns price, bounces it, or holds it from the other side after a break, more than the same line moved up or down',
     result: 'Null, pre-registered, 15 of 15 cells, all powered. 34 markets, 2016-10 to 2026-12-22, 7.2 million lines, followed on 1-minute highs and lows. Bounce 0.10 day moves back before 0.10 through, real minus made-up lines, 5m / 15m / 30m / 1h / 4h: +1.32 / +0.49 / -0.16 / -0.72 / -1.78pp, against +1.07 / +0.82 / +0.71 / +0.61 / +0.53pp on coin-toss charts and a bar 2pp above that. Turn ratios 1.084 to 1.034 against a 1.11 bar (coin toss 1.06). Flip after a break: at most +0.11pp over the coin toss. On 1h and 4h price goes THROUGH swing highs and lows more often than chance; gold 4h first touches bounce 36.9% (coin toss 47.5%), but 25% of them jump 0.10 through inside one minute and only 53.9% go further from that minute\'s close, before costs.',
@@ -7277,6 +7284,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'yield-spread-stop-width': { n: '110 entry months (167 trades)', note: 'MDE 0.22 to 0.50% a trade by width vs bar 0.10; underpowered by design' },
   'swing-lines-timeframes-sr': { n: '122 calendar months (2,140,964 / 1,062,556 / 592,658 / 343,349 / 89,181 first touches)', note: 'MDE 0.28 / 0.31 / 0.37 / 0.43 / 0.79pp on the bounce vs 2pp; 0.01 to 0.045 on the turn ratio vs about +0.05' },
   'swing-lines-timeframes-trend': { n: '122 calendar months (1,007,682 / 541,374 / 314,590 / 181,177 / 52,964 first touches)', note: 'MDE 0.34 / 0.37 / 0.38 / 0.45 / 1.00pp on the bounce vs 2pp; 0.02 to 0.037 on the turn ratio (5m to 1h) vs +0.06 to +0.08' },
   'swing-lines-timeframes-trend-4h-turn': { n: '122 calendar months (35,808 runs)', note: 'MDE 0.066 on the turn ratio vs the +0.054 the bar asks for' },

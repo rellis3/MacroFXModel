@@ -97,3 +97,10 @@ Whether the entry signal works; the journal's own forecast sigma; targets or tra
 - **Underpowered:** the journal keeps its stop unless the owner prefers otherwise on practical grounds; no width is called better.
 
 ## Amendments
+
+### A1: 2026-12-28, POST-HOC (results seen)
+Two descriptive checks, neither can promote a width.
+1. **Foreign prints 3 to 16 days later than assumed.** The registered 16-day check left 10 trades and carries no information, so
+   gate 5 is not evidence for any width. The independent audit found that most entries are triggered by the foreign print itself.
+2. **Prints enter the window on their publication day**, not back-dated to the start of the month as the live plan does. This gives
+   about four times as many trades from the same rule, and asks the stop question on them.
