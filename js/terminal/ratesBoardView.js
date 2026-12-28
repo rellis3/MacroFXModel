@@ -19,12 +19,12 @@ const STALE_DAYS = 4;   // a long weekend plus a day: past this a daily print is
 export function curveSvg(curve, esc = defEsc) {
   const lines = [['now', curve?.now, 'var(--tx)', '', 2.2], ['a week ago', curve?.w1, 'var(--pur2)', '5 3', 1.6], ['a month ago', curve?.m1, 'var(--tx3)', '2 3', 1.4]].filter(l => l[1]?.pts?.length);
   if (!lines.length || !curve?.now) return '';
-  const ks = curve.now.pts.map(p => p.k), W = 460, H = 180, L = 34, R = 14, T = 12, B = 26;
+  const ks = curve.now.pts.map(p => p.k), W = 460, H = 180, L = 38, R = 14, T = 12, B = 26;
   const vals = lines.flatMap(l => l[1].pts.map(p => p.v));
   let lo = Math.min(...vals), hi = Math.max(...vals); const pad = Math.max(0.05, (hi - lo) * 0.18); lo -= pad; hi += pad;
   const x = k => L + (ks.indexOf(k) / Math.max(1, ks.length - 1)) * (W - L - R), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const ticks = [0, 1, 2, 3].map(i => lo + (hi - lo) * (i / 3));
-  const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 5}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}</text>`).join('');
+  const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 5}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}%</text>`).join('');
   const xl = ks.map(k => `<text x="${x(k).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${esc(k.toUpperCase())}</text>`).join('');
   const paths = [...lines].reverse().map(([n, c, col, dash, w]) => {
     const pts = c.pts.filter(p => ks.includes(p.k));

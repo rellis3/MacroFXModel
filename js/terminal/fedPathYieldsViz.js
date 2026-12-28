@@ -59,7 +59,7 @@ export function pathRibbonSvg(res, zq, { maxMeetings = 6 } = {}) {
   const pad = (hi - lo) * 0.18; lo -= pad; hi += pad;
   const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const pts = s => s.v.map((v, i) => [xs(i), y(v)]);
-  const grid = [0, 1, 2].map(k => { const v = lo + (hi - lo) * (k / 2); return `<line x1="${L}" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${f(y(v) + 3.5)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}</text>`; }).join('');
+  const grid = [0, 1, 2].map(k => { const v = lo + (hi - lo) * (k / 2); return `<line x1="${L}" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${f(y(v) + 3.5)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}%</text>`; }).join('');
   const xl = [`<text x="${f(xs(0))}" y="${H - 14}" text-anchor="middle" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${esc(dlab(asOf))}</text>`, ...now.map((m, i) => `<text x="${f(xs(i + 1))}" y="${H - 14}" text-anchor="middle" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${esc(dlab(m.meeting))}</text>`)].join('');
   const main = lines[0], ref = lines.find(s => s.win === 5) ?? lines[1] ?? null;
   const fan = ref ? `<path class="fpy-fan" d="${smooth(pts(main))}L${pts(ref).slice().reverse().map(p => `${f(p[0])},${f(p[1])}`).join('L')}Z" fill="url(#fpy-fan)"><title>gap between now and ${esc(ref.label)}</title></path>` : '';
@@ -91,7 +91,7 @@ export function curveSvg(board, { idp = 'fpyc' } = {}) {
   const pad = (hi - lo) * 0.2; lo -= pad; hi += pad;
   const x = i => L + (i / (tn.length - 1)) * (W - L - R), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const P = v => v.map((a, i) => [x(i), y(a)]);
-  const grid = [0, 1, 2].map(k => { const v = lo + (hi - lo) * (k / 2); return `<line x1="${L}" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${f(y(v) + 3.5)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}</text>`; }).join('');
+  const grid = [0, 1, 2].map(k => { const v = lo + (hi - lo) * (k / 2); return `<line x1="${L}" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${f(y(v) + 3.5)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}%</text>`; }).join('');
   const xl = tn.map((t, i) => `<text x="${f(x(i))}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="var(--tx3)" font-family="var(--mono)">${esc(String(t.k).toUpperCase())}</text>`).join('');
   const nowP = P(now);
   const g = ghosts.map(gh => { const gp = P(gh.v); return `<g class="fpy-gh fpy-gh-${gh.win}"><path d="${smooth(nowP)}L${gp.slice().reverse().map(p => `${f(p[0])},${f(p[1])}`).join('L')}Z" fill="url(#fpy-fan)"/><path d="${smooth(gp)}" fill="none" stroke="var(--pur2)" stroke-width="1.9" stroke-dasharray="5 4"><title>the curve ${esc(gh.label)} ago</title></path>${tn.map((t, i) => { const d = (now[i] - gh.v[i]) * 100; return `<text x="${f(x(i))}" y="${f(y(now[i]) - 12)}" text-anchor="middle" font-size="10" fill="var(--tx2)" font-family="var(--mono)">${bp(d)}</text>`; }).join('')}</g>`; }).join('');

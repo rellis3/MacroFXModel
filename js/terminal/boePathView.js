@@ -63,7 +63,7 @@ export function ribbonSvg(doc, { idp = 'boe' } = {}) {
   const pad = (hi - lo) * 0.18; lo -= pad; hi += pad;
   const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const pts = v => v.map((a, i) => [xs(i), y(a)]);
-  const grid = [0, 1, 2].map(k => { const v = lo + (hi - lo) * (k / 2); return `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${f1(y(v) + 3.5)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}</text>`; }).join('');
+  const grid = [0, 1, 2].map(k => { const v = lo + (hi - lo) * (k / 2); return `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${f1(y(v) + 3.5)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}%</text>`; }).join('');
   const xl = [`<text x="${f1(xs(0))}" y="${H - 14}" text-anchor="middle" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${defEsc(dayWord(doc.asOf))}</text>`, ...rows.map((r, i) => `<text x="${f1(xs(i + 1))}" y="${H - 14}" text-anchor="middle" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${defEsc(dayWord(r.date))}</text>`)].join('');
   const gh = ghosts.map(g => `<path d="${smooth(pts(g.v))}" fill="none" stroke="${g.color}" stroke-width="${g.sw}" stroke-dasharray="${g.dash}" opacity=".9"><title>${defEsc(g.label)}</title></path>`).join('');
   const P = pts(now), d = smooth(P);

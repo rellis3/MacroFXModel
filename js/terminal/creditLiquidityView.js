@@ -56,7 +56,7 @@ function spreadCard(cl) {
     s.pct20y != null ? { label: 'Baa − 10Y, 20 years', value: `${s.bp}bp`, pct: s.pct20y } : null,
     s.quality?.pct5y != null ? { label: 'Quality slope, 5 years', value: `${s.quality.bp}bp`, pct: s.quality.pct5y, pct2: s.quality.pct20y } : null,
   ].filter(Boolean), { w: 520 });
-  const line = glowLine(s.spark, { w: 300, h: 64, tone: 'var(--gold)', label: 'Baa minus 10-year Treasury, one year' });
+  const line = glowLine(s.spark, { w: 300, h: 64, tone: 'var(--gold)', label: 'Baa minus 10-year Treasury, one year', unit: 'bp' });
   return `<div class="card"><div class="ch"><span class="lbl">Baa over the 10-year Treasury</span><span class="r muted">${dailyChip('daily data')} ${esc2(s.asOf)}</span></div>
 <div class="bv-big"><span class="mono">${s.bp}bp</span><span class="mono ${s.chg20d > 0 ? 'dn' : s.chg20d < 0 ? 'up' : ''}">${s.chg20d != null ? `${sg(s.chg20d, 0)}bp / 20d` : ''}</span><span class="mono muted">${s.chg5d != null ? `${sg(s.chg5d, 0)}bp / 5d` : ''}</span></div>
 ${rails}${line ? `<div class="bv-cap">One year, weekly</div>${line}` : ''}

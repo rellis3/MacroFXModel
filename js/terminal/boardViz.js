@@ -123,20 +123,40 @@ ${fin(r.pct2) ? `<line x1="${f1(x(r.pct2))}" x2="${f1(x(r.pct2))}" y1="${y - 8}"
 <text x="${f1(x(0))}" y="${H - 4}" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">lowest in its window</text><text x="${f1(x(100))}" y="${H - 4}" text-anchor="end" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">highest</text></svg>`;
 }
 
-/** A series as a line with glow, a faint area wash and an emphasised last point. pts = numbers (even steps) or [x,y]. Optional bands [{from,to,tone}]. */
-export function glowLine(vals, { w = 300, h = 76, tone = 'var(--pur2)', zeroLine = false, lo: lo0 = null, hi: hi0 = null, label = '' } = {}) {
+/** The scale figure for a line chart: decimals from the size of the range, so 4.46 to 5.21 keeps two and 19,800 to 20,300 keeps none. */
+export function scaleNum(v, range, unit = '') {
+  const dp = range >= 100 ? 0 : range >= 10 ? 1 : 2, n = Math.abs(v) >= 10000 ? Math.round(v).toLocaleString('en-GB') : v.toFixed(dp);
+  return `${n}${unit}`;
+}
+
+/**
+ * A series as a line with glow, a faint area wash and an emphasised last point. vals = numbers (even steps).
+ * The scale (site review 2026-12-27, "charts need units and axes"): the highest and lowest value of the SERIES are written in a gutter left of the line, each beside a faint
+ * rule at its height, so the line can be read as a level and not only as a shape. unit is the suffix ('%', 'bp', ' pts'); from / to are the first and last
+ * dates, written under the line when given. scale: false draws the bare line (a tile too small to carry figures). fs is the figure size in viewBox units.
+ */
+export function glowLine(vals, { w = 300, h = 76, tone = 'var(--pur2)', zeroLine = false, lo: lo0 = null, hi: hi0 = null, label = '', unit = '', scale = h >= 44, from = '', to = '', fs: fs0 = null } = {}) {
   const v = (vals ?? []).filter(fin).map(Number); if (v.length < 3) return '';
   let lo = lo0 ?? Math.min(...v), hi = hi0 ?? Math.max(...v); if (zeroLine) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); } if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
-  const T = 6, B = 6, x = i => (i / (v.length - 1)) * (w - 8) + 4, y = a => T + (1 - (a - lo) / (hi - lo)) * (h - T - B);
+  const dates = scale && (from || to), fs = fs0 ?? (w > 320 ? 8.5 : 7.5);   // in viewBox units: a chart drawn narrower than its viewBox passes a larger fs
+  const vmax = Math.max(...v), vmin = Math.min(...v), flat = vmax - vmin < 1e-9, hiT = scale ? scaleNum(vmax, flat ? 1 : vmax - vmin, unit) : '', loT = scale && !flat ? scaleNum(vmin, vmax - vmin, unit) : '';
+  // the figures sit in a gutter left of the line (an axis), never over it: its width is the longer figure's
+  const G = scale ? Math.ceil(Math.max(hiT.length, loT.length) * fs * 0.62) + 5 : 0, L = 4 + G;
+  const T = 6, B = dates ? 6 + fs + 3 : 6, x = i => (i / (v.length - 1)) * (w - L - 4) + L, y = a => T + (1 - (a - lo) / (hi - lo)) * (h - T - B);
+  const tx = (xx, yy, t, anchor = 'start') => `<text x="${f1(xx)}" y="${f1(yy)}" text-anchor="${anchor}" font-size="${fs}" fill="var(--tx3)" font-family="var(--mono)">${esc(t)}</text>`;
+  const rule = a => `<line x1="${L}" x2="${w - 4}" y1="${f1(y(a))}" y2="${f1(y(a))}" stroke="var(--line2)" stroke-width=".6" opacity=".55"/>`;
+  const ly = a => clamp(y(a) + fs * 0.35, fs, h - B);   // a figure is centred on its own level, kept inside the picture
+  const scaleSvg = !scale ? '' : (flat ? tx(G, ly(vmax), hiT, 'end') : `${rule(vmax)}${rule(vmin)}${tx(G, ly(vmax), hiT, 'end')}${tx(G, Math.max(ly(vmin), ly(vmax) + fs + 1), loT, 'end')}`)
+    + (dates ? `${from ? tx(L, h - 2, from) : ''}${to ? tx(w - 4, h - 2, to, 'end') : ''}` : '');
   const pts = v.map((a, i) => [x(i), y(a)]), line = smoothPath(pts), id = uid('bvl');
   const zy = zeroLine ? y(0) : null;
   return `<svg class="bv-svg" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(label)}"><defs><filter id="${id}" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter>
 <linearGradient id="${id}g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${tone};stop-opacity:.22"/><stop offset="1" style="stop-color:${tone};stop-opacity:0"/></linearGradient></defs>
-${zy != null ? `<line x1="4" x2="${w - 4}" y1="${f1(zy)}" y2="${f1(zy)}" stroke="var(--line2)" stroke-dasharray="3 3"/>` : ''}
+${zy != null ? `<line x1="${L}" x2="${w - 4}" y1="${f1(zy)}" y2="${f1(zy)}" stroke="var(--line2)" stroke-dasharray="3 3"/>` : ''}
 <path d="${line}L${f1(pts[pts.length - 1][0])},${h - B}L${f1(pts[0][0])},${h - B}Z" fill="url(#${id}g)" class="bv-fade"/>
 <path d="${line}" fill="none" stroke="${tone}" stroke-width="3.4" opacity=".5" filter="url(#${id})" class="bv-sweep" pathLength="1"/>
 <path d="${line}" fill="none" stroke="${tone}" stroke-width="1.7" class="bv-sweep" pathLength="1"/>
-<circle cx="${f1(pts[pts.length - 1][0])}" cy="${f1(pts[pts.length - 1][1])}" r="3.6" fill="${tone}" stroke="var(--bg1)" stroke-width="1.5" class="bv-fade"/></svg>`;
+<circle cx="${f1(pts[pts.length - 1][0])}" cy="${f1(pts[pts.length - 1][1])}" r="3.6" fill="${tone}" stroke="var(--bg1)" stroke-width="1.5" class="bv-fade"/>${scaleSvg}</svg>`;
 }
 
 /** A row of cells, one per item. cells = [{ tone ('up'|'dn'|'gold'|'pur'|'flat'|null), title }]. */

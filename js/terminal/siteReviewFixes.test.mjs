@@ -163,3 +163,21 @@ test('country table: one unit per column, each figure dated, a stand-in or a non
   assert.match(h, /not annualised/); assert.match(h, /Q3 26/); assert.doesNotMatch(h, /Germany/); assert.match(h, /title="not held">–/);
   assert.equal(countryTableHtml({}), '');
 });
+
+test('line charts carry a scale: the highest and lowest value with their unit in a left gutter, dates under the line when given', async () => {
+  const { glowLine, scaleNum } = await import('./boardViz.js');
+  const texts = s => (s.match(/<text[^>]*>[^<]*<\/text>/g) ?? []).map(t => t.replace(/<[^>]+>/g, ''));
+  assert.deepEqual(texts(glowLine([4.46, 4.9, 5.21, 5.04], { unit: '%', from: 'Dec 25', to: '24 Dec' })), ['5.21%', '4.46%', 'Dec 25', '24 Dec']);
+  assert.deepEqual(texts(glowLine([142, 184, 158], { unit: 'bp' })), ['184.0bp', '142.0bp']);
+  assert.deepEqual(texts(glowLine([2, 2, 2])), ['2.00'], 'a flat series has one figure');
+  assert.deepEqual(texts(glowLine([1, 2, 3], { h: 40 })), [], 'a strip too short for figures stays a bare line');
+  assert.deepEqual(texts(glowLine([1, 2, 3], { scale: false })), []);
+  // the figures are right-aligned in the gutter and the line starts to the right of them
+  const g = glowLine([4.46, 4.9, 5.21, 5.04], { unit: '%' }), gx = +/<text x="([\d.]+)"/.exec(g)[1], startX = +/ d="M([\d.]+),/.exec(g)[1];
+  assert.ok(startX > gx, `line starts at ${startX}, figures end at ${gx}`);
+  assert.deepEqual([scaleNum(20259.8, 400), scaleNum(125.88, 3.1), scaleNum(399.8, 250, ' pts'), scaleNum(63.5, 11.8)], ['20,260', '125.88', '400 pts', '63.5']);
+});
+
+test('yield and policy-rate charts label their axis in percent', () => {
+  for (const f of ['ratesBoardView.js', 'boePathView.js', 'fedPathYieldsViz.js']) assert.match(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'), /\$\{v\.toFixed\(2\)\}%<\/text>/, f);
+});

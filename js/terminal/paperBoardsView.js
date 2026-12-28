@@ -76,7 +76,7 @@ export function jgbCard(rx) {
 ${light(L.vol.on, 'High-vol state', `${ordinal(L.vol.pct ?? '–')} percentile`, `20-day realised vol of the 10y, ${fin(L.vol.realisedBp) ? L.vol.realisedBp.toFixed(1) : '–'}bp a day; on from the 80th`)}
 <div class="pb-lightbox"><i class="pb-light type" aria-hidden="true"></i><div><b>Where on the curve</b><div class="mono">${esc(typeTxt)}</div><div class="muted" style="font-size:11px">2y ${sg(j.changesBp['2Y'], 1)}bp · 10y ${sg(j.changesBp['10Y'], 1)}bp · 30y ${sg(j.changesBp['30Y'], 1)}bp over ${j.window} sessions</div></div></div></div>
 <div class="bv-chips" style="margin-top:8px">${tenors}</div></div>
-<div class="card"><div class="ch"><span class="lbl">The 10y over the last year</span><span class="r muted">2s30s ${sg(slope.bp, 0)}bp${fin(slope.pct5y) ? ` · ${ordinal(Math.round(slope.pct5y))} percentile` : ''}</span></div>${glowLine(j.spark10y, { w: 360, h: 120, tone: 'var(--gold)', label: 'JGB 10-year yield over the last year' })}
+<div class="card"><div class="ch"><span class="lbl">The 10y over the last year</span><span class="r muted">2s30s ${sg(slope.bp, 0)}bp${fin(slope.pct5y) ? ` · ${ordinal(Math.round(slope.pct5y))} percentile` : ''}</span></div>${glowLine(j.spark10y, { w: 360, h: 120, tone: 'var(--gold)', label: 'JGB 10-year yield over the last year', unit: '%' })}
 <p class="muted bv-note">The lights state conditions; they are not a view on the yen. A short-end shock in a high-vol state is the case the research links to spillover into yen crosses, and that link has not been tested on the ranges this desk measures.${rx.jgb.fileTenors && !rx.jgb.fileTenors.includes('40Y') ? ' The source file carries no 40-year column.' : ''}</p></div></div>`;
   return wrap('panel.macro.jgb', 'Japan: the JGB shock card', '2, 10, 20, 30 and 40 year yields from the Ministry of Finance file · conditions only, never a direction', body, untestedChip('Nothing in the Evidence Book tests a JGB shock against yen-cross ranges.'));
 }
@@ -85,7 +85,7 @@ ${light(L.vol.on, 'High-vol state', `${ordinal(L.vol.pct ?? '–')} percentile`,
 export function inflationCard(rx) {
   const I = rx?.inflation; if (!I || (!I.fwd5y5y && !I.corePce)) return missing('panel.macro.inflation', '5y5y and core PCE', rx?.errors?.chapters ?? 'Inflation series not loaded yet.');
   const f = I.fwd5y5y, p = I.corePce;
-  const big = (label, v, sub, spark, tone) => `<div class="card"><div class="ch"><span class="lbl">${esc(label)}</span></div><div class="pb-big mono">${v}</div><div class="muted" style="font-size:11.5px">${sub}</div>${spark ? glowLine(spark, { w: 300, h: 70, tone, label }) : ''}</div>`;
+  const big = (label, v, sub, spark, tone) => `<div class="card"><div class="ch"><span class="lbl">${esc(label)}</span></div><div class="pb-big mono">${v}</div><div class="muted" style="font-size:11.5px">${sub}</div>${spark ? glowLine(spark, { w: 300, h: 70, tone, label, unit: '%' }) : ''}</div>`;
   const cards = [
     f ? big('5y5y forward breakeven', `${f.value.toFixed(2)}%`, `${fin(f.pct5y) ? `${ordinal(Math.round(f.pct5y))} percentile of five years · ` : ''}${sg(f.chg20, 2)} over 20 days, ${sg(f.chg60, 2)} over 60 · as of ${esc(f.asOf)}`, f.spark, 'var(--pur2)') : '',
     p ? big('Core PCE inflation, year on year', `${p.yoy.toFixed(2)}%`, `3-month annualised ${p.ann3m.toFixed(2)}% · a year ago ${fin(p.yoy12ago) ? p.yoy12ago.toFixed(2) + '%' : '–'} · as of ${esc(p.asOf)}`, p.spark, 'var(--gold)') : '',

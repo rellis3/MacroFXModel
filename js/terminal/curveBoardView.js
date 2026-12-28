@@ -32,7 +32,7 @@ function memoryCard(cb) {
   const TONE = { inverted: 'dn', flat: 'gold', upward: 'up' };
   const strip = stateStrip(m.weeks.map((w, i) => ({ tone: TONE[w], title: `week ${i + 1} of ${m.weeks.length}: 2s10s ${w}` })), { cell: 4, gap: 1 });
   const lines = ['2s10s', '2s30s', '10s30s'].map(k => cb.slopes.find(s => s.k === k)).filter(Boolean)
-    .map(s => `<div><div class="bv-cap">${esc(s.label)} · three years, weekly</div>${glowLine(s.weeks, { w: 300, h: 56, zeroLine: true, tone: s.k === '2s10s' ? 'var(--gold)' : 'var(--pur2)', label: `${s.label} over three years` })}</div>`).join('');
+    .map(s => `<div><div class="bv-cap">${esc(s.label)} · three years, weekly</div>${glowLine(s.weeks, { w: 300, h: 56, zeroLine: true, tone: s.k === '2s10s' ? 'var(--gold)' : 'var(--pur2)', label: `${s.label} over three years`, unit: 'bp', fs: 11 })}</div>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">The curve's memory</span><span class="r muted">three years, one cell a week</span></div>
 ${strip}<div class="bv-legend"><span><i class="bv-dot" style="background:var(--dn)"></i>inverted ${m.tally[0].n}</span><span><i class="bv-dot" style="background:var(--gold)"></i>flat, under 50bp ${m.tally[1].n}</span><span><i class="bv-dot" style="background:var(--up)"></i>upward ${m.tally[2].n}</span></div>
 <div class="bv-g3" style="margin-top:8px">${lines}</div></div>`;
