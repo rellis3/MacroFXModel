@@ -1,9 +1,9 @@
 {
  "slug": "fed-corridor-iorb-srf-discount-window",
- "hash": "d48f08a2",
+ "hash": "70ecfa75",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1196.023,
+ "duration": 1223.053,
  "steps": [
   {
    "start": 2.6,
@@ -1636,336 +1636,336 @@
     ],
     [
      970.358,
-     974.71,
-     "It's drawn on about a third of sessions, mostly because it's the cheapest cash."
+     976.097,
+     "Tiny test operations show up on many days, and at month-end it can simply be the cheapest cash."
     ],
     [
-     974.99,
-     982.265,
+     976.377,
+     983.651,
      "And forgetting the calendar: a jump on the 15th or at a quarter-end is almost always tax, settlement or balance-sheet dressing."
     ]
    ],
-   "end": 982.265
+   "end": 983.651
   },
   {
-   "start": 983.015,
+   "start": 984.401,
    "sents": [
     [
-     983.015,
-     984.977,
+     984.401,
+     986.364,
      "Treating the ceiling as hard."
     ],
     [
-     985.257,
-     988.884,
+     986.644,
+     990.271,
      "SOFR can print a few basis points above the SRF rate."
     ],
     [
-     989.164,
-     995.841,
+     990.551,
+     997.228,
      "And lumping the two doors together: they may charge the same rate, but they serve different users and send very different signals."
     ]
    ],
-   "end": 995.841
+   "end": 997.228
   },
   {
-   "start": 996.591,
+   "start": 997.978,
    "sents": [
     [
-     996.591,
-     998.405,
-     "And over-reading the null."
+     997.978,
+     1000.133,
+     "And over-reading a quiet week."
     ],
     [
-     998.685,
-     1003.57,
-     "Calmer markets after SRF use don't prove the backstop works in a crisis."
+     1000.413,
+     1005.085,
+     "A quiet week after SRF use doesn't prove the backstop works in a crisis."
     ],
     [
-     1003.85,
-     1007.391,
-     "There's no 2008-style crisis in the sample."
+     1005.365,
+     1008.949,
+     "There's no 2008-style crisis in the record."
     ]
    ],
-   "end": 1007.391
+   "end": 1008.949
   },
   {
-   "start": 1008.691,
+   "start": 1010.249,
    "sents": [
     [
-     1008.691,
-     1010.227,
+     1010.249,
+     1011.785,
      "What our tests found."
     ],
     [
-     1010.507,
-     1013.473,
+     1012.065,
+     1015.03,
      "You met this study in the research pipeline class."
     ],
     [
-     1013.753,
-     1019.363,
+     1015.31,
+     1020.921,
      "The folk claim: SOFR above the floor, or a drawn SRF, warns of wider, rougher markets."
     ]
    ],
-   "end": 1019.363
+   "end": 1020.921
   },
   {
-   "start": 1020.113,
+   "start": 1021.671,
    "sents": [
     [
-     1020.113,
-     1031.228,
-     "The desk tested it on 2,123 SOFR sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days."
+     1021.671,
+     1032.081,
+     "The desk tested it on 2,096 SOFR sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days."
     ],
     [
-     1031.508,
-     1033.94,
-     "The ledger banks it as nothing found."
+     1032.361,
+     1036.671,
+     "After a code audit and a re-run, the ledger banks it as too small to tell."
     ]
    ],
-   "end": 1033.94
+   "end": 1036.671
   },
   {
-   "start": 1034.69,
+   "start": 1037.421,
    "sents": [
     [
-     1034.69,
-     1040.002,
-     "SOFR above the floor, with month-end removed, left just 15 episodes, too few to test."
+     1037.421,
+     1042.029,
+     "SOFR above the floor, with month-end removed, gave 37 episodes."
     ],
     [
-     1040.282,
-     1044.314,
-     "And 12 of those 15 fell on the 14th–18th of a month."
+     1042.309,
+     1055.557,
+     "None of the three markets ran wider afterwards: the S&P 500 read minus 0.128 of an average daily range, with a plausible span of minus 0.451 to plus 0.215."
     ],
     [
-     1044.594,
-     1047.495,
-     "Removing month-end didn't remove the calendar."
+     1055.837,
+     1059.357,
+     "But the test can't rule out the small widening it was looking for."
     ],
     [
-     1047.775,
-     1049.93,
-     "It revealed the mid-month chain."
+     1059.637,
+     1065.205,
+     "And 15 of the 37 fell on the 14th–18th of a month, the mid-month chain."
     ]
    ],
-   "end": 1049.93
+   "end": 1065.205
   },
   {
-   "start": 1050.68,
+   "start": 1065.955,
    "sents": [
     [
-     1050.68,
-     1056.419,
-     "A drawn SRF gave 21 episodes, and the result went against the desk's own prior."
+     1065.955,
+     1069.539,
+     "A drawn SRF is where the desk's first run went wrong."
     ],
     [
-     1056.699,
-     1067.899,
-     "The S&P 500's range was narrower afterwards, by 0.561 of an average daily range, with a plausible span of 0.181 to 0.984."
+     1069.819,
+     1074.171,
+     "It counted tiny test operations as draws, and a code audit caught it."
     ],
     [
-     1068.179,
-     1069.757,
-     "Calmer, not wider."
+     1074.451,
+     1082.195,
+     "Counting only take-up of a billion dollars or more, the re-run found 11 episodes, all since September 2024."
     ],
     [
-     1070.037,
-     1072.299,
-     "The euro and yen were both null."
+     1082.475,
+     1086.357,
+     "That's under the floor of 20 set in advance, so it can't be judged."
     ]
    ],
-   "end": 1072.299
+   "end": 1086.357
   },
   {
-   "start": 1073.049,
+   "start": 1087.107,
    "sents": [
     [
-     1073.049,
-     1082.755,
-     "And the SRF is drawn on 667 of 2,123 sessions, 31%: routine plumbing, not a stress marker."
+     1087.107,
+     1098.99,
+     "Real draws of a billion dollars or more came on 35 of 1,265 sessions since the facility opened, 2.8%: rare, with six of the 11 episodes at month-end."
     ],
     [
-     1083.035,
-     1087.643,
+     1099.27,
+     1103.878,
      "A related study found the biggest SOFR spikes are mostly month-end plumbing too."
     ]
    ],
-   "end": 1087.643
+   "end": 1103.878
   },
   {
-   "start": 1088.943,
+   "start": 1105.178,
    "sents": [
     [
-     1088.943,
-     1090.821,
+     1105.178,
+     1107.055,
      "Last self-test question."
     ],
     [
-     1091.101,
-     1093.831,
-     "Markets were calmer after SRF draws."
+     1107.335,
+     1110.493,
+     "Our tests found just 11 real SRF draws."
     ],
     [
-     1094.111,
-     1096.735,
-     "Why can't you conclude that the backstop works?"
+     1110.773,
+     1115.445,
+     "Why can't 11 draws settle whether SRF use warns of rougher markets?"
     ],
     [
-     1097.015,
-     1098.637,
+     1115.725,
+     1117.346,
      "Pause and decide."
     ]
    ],
-   "end": 1098.637,
+   "end": 1117.346,
    "ask": {
-    "q": "Ranges were narrower after SRF draws. Why can't you conclude \"the backstop works\"?",
-    "at": 1098.637,
+    "q": "Our tests found 11 real SRF draws. Why can't 11 settle whether SRF use warns of rougher markets?",
+    "at": 1117.346,
     "wait": 8.0
    }
   },
   {
-   "start": 1107.387,
+   "start": 1126.096,
    "sents": [
     [
-     1107.387,
-     1113.531,
-     "Because the SRF is drawn on nearly a third of sessions, SRF days are mostly ordinary days."
+     1126.096,
+     1130.917,
+     "Because 11 is under the floor of 20 the desk set before looking at any result."
     ],
     [
-     1113.811,
-     1117.437,
+     1131.197,
+     1139.645,
+     "All 11 fall in the 19 months from September 2024, six of them at month-end, so they can't be told apart from the calendar."
+    ],
+    [
+     1139.925,
+     1143.552,
      "And the sample has no 2008-style crisis in it."
-    ],
-    [
-     1117.717,
-     1120.683,
-     "Nothing shows what would have happened without the facility."
     ]
    ],
-   "end": 1120.683
+   "end": 1143.552
   },
   {
-   "start": 1121.433,
+   "start": 1144.302,
    "sents": [
     [
-     1121.433,
-     1126.275,
-     "What it does do is knock out the instinct that SRF use warns of rougher markets."
+     1144.302,
+     1150.297,
+     "What the desk's first run seemed to show is withdrawn, because it counted tiny test operations as draws."
     ],
     [
-     1126.555,
-     1129.201,
-     "It fits the arbitrage, not collapse reading."
+     1150.577,
+     1155.931,
+     "So our tests don't say SRF use is followed by calmer markets, or by rougher ones."
     ],
     [
-     1129.481,
-     1131.529,
-     "And these are range results."
+     1156.211,
+     1158.174,
+     "And these are range tests."
     ],
     [
-     1131.809,
-     1134.603,
+     1158.454,
+     1161.249,
      "They say nothing about which way markets move."
     ]
    ],
-   "end": 1134.603
+   "end": 1161.249
   },
   {
-   "start": 1135.353,
+   "start": 1161.999,
    "sents": [
     [
-     1135.353,
-     1140.623,
+     1161.999,
+     1167.268,
      "The open question is whether funding stress matters when no facility is there to cap it."
     ],
     [
-     1140.903,
-     1145.447,
+     1167.548,
+     1172.092,
      "That's September 2019's world, and it hasn't been tested here."
     ],
     [
-     1145.727,
-     1147.604,
+     1172.372,
+     1174.249,
      "Description, not advice."
     ]
    ],
-   "end": 1147.604
+   "end": 1174.249
   },
   {
-   "start": 1148.904,
+   "start": 1175.549,
    "sents": [
     [
-     1148.904,
-     1150.12,
+     1175.549,
+     1176.765,
      "Let's recap."
     ],
     [
-     1150.4,
-     1158.72,
+     1177.045,
+     1185.365,
      "The Fed steers overnight rates with standing offers: a floor, IORB for banks and the ON RRP for funds, and a ceiling, the SRF."
     ]
    ],
-   "end": 1158.72
+   "end": 1185.365
   },
   {
-   "start": 1159.47,
+   "start": 1186.115,
    "sents": [
     [
-     1159.47,
-     1161.475,
+     1186.115,
+     1188.121,
      "Each wall is an arbitrage."
     ],
     [
-     1161.755,
-     1167.793,
+     1188.401,
+     1194.438,
      "Nobody lends below what the Fed pays them, and nobody with access borrows above what the Fed charges."
     ],
     [
-     1168.073,
-     1170.995,
+     1194.718,
+     1197.641,
      "Mid-month jumps are the calendar, not a crisis."
     ]
    ],
-   "end": 1170.995
+   "end": 1197.641
   },
   {
-   "start": 1171.745,
+   "start": 1198.391,
    "sents": [
     [
-     1171.745,
-     1173.601,
+     1198.391,
+     1200.247,
      "Two doors, two meanings."
     ],
     [
-     1173.881,
-     1181.924,
+     1200.527,
+     1208.569,
      "The SRF is the routine price cap; the discount window is the emergency door, used in size in March 2023."
     ],
     [
-     1182.204,
-     1186.236,
-     "On our data, SRF use came with calmer markets, not rougher."
+     1208.849,
+     1213.265,
+     "On our data, there are too few real SRF draws to tell what follows one."
     ]
    ],
-   "end": 1186.236
+   "end": 1213.265
   },
   {
-   "start": 1186.986,
+   "start": 1214.015,
    "sents": [
     [
-     1186.986,
-     1191.914,
+     1214.015,
+     1218.943,
      "The full lesson has the scarcity slider, the practice rounds and the full test numbers."
     ],
     [
-     1192.194,
-     1193.623,
+     1219.223,
+     1220.653,
      "Thanks for watching."
     ]
    ],
-   "end": 1193.623
+   "end": 1220.653
   }
  ]
 }

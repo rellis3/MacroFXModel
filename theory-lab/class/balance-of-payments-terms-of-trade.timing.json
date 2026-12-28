@@ -1,9 +1,9 @@
 {
  "slug": "balance-of-payments-terms-of-trade",
- "hash": "8976f750",
+ "hash": "b0ad9836",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 525.482,
+ "duration": 525.525,
  "steps": [
   {
    "start": 2.6,
@@ -374,516 +374,516 @@
     ],
     [
      194.793,
-     202.217,
-     "In 2024 its deficit was 1.13 trillion dollars, and it owed the world a net 26 trillion."
+     202.26,
+     "In 2025 its deficit was 1.18 trillion dollars, and it owed the world a net 22 trillion."
     ],
     [
-     202.497,
-     206.188,
+     202.54,
+     206.231,
      "But the world wants dollars, so it borrows cheaply in its own money."
     ],
     [
-     206.468,
-     208.921,
+     206.511,
+     208.964,
      "That is called the exorbitant privilege."
     ]
    ],
-   "end": 208.921
+   "end": 208.964
   },
   {
-   "start": 209.671,
+   "start": 209.714,
    "sents": [
     [
-     209.671,
-     214.087,
+     209.714,
+     214.13,
      "A small country that borrows short-term in someone else's currency has it hard."
     ],
     [
-     214.367,
-     217.781,
+     214.41,
+     217.823,
      "If the lenders stop, the deficit has to close at once."
     ],
     [
-     218.061,
-     221.175,
+     218.103,
+     221.218,
      "Imports collapse, and usually the currency does too."
     ],
     [
-     221.455,
-     223.802,
+     221.498,
+     223.845,
      "Economists call that a sudden stop."
     ]
    ],
-   "end": 223.802
+   "end": 223.845
   },
   {
-   "start": 224.552,
+   "start": 224.595,
    "sents": [
     [
-     224.552,
-     226.451,
+     224.595,
+     226.493,
      "So the kind of money matters."
     ],
     [
-     226.731,
-     228.8,
+     226.773,
+     228.843,
      "A factory is slow to leave."
     ],
     [
-     229.08,
-     231.235,
+     229.123,
+     231.277,
      "A bank loan can leave in a week."
     ]
    ],
-   "end": 231.235
+   "end": 231.277
   },
   {
-   "start": 231.985,
+   "start": 232.027,
    "sents": [
     [
-     231.985,
-     236.23,
+     232.027,
+     236.273,
      "The trap is the sentence: it has a deficit, so its currency will fall."
     ],
     [
-     236.51,
-     239.155,
+     236.553,
+     239.198,
      "A deficit makes a currency vulnerable."
     ],
     [
-     239.435,
-     241.718,
+     239.478,
+     241.761,
      "It does not tell you when, or whether."
     ]
    ],
-   "end": 241.718
+   "end": 241.761
   },
   {
-   "start": 243.018,
+   "start": 243.061,
    "sents": [
     [
-     243.018,
-     244.895,
+     243.061,
+     244.938,
      "Now the second idea."
     ],
     [
-     245.175,
-     251.298,
+     245.218,
+     251.341,
      "The terms of trade are the price of what a country sells, divided by the price of what it buys, times a hundred."
     ]
    ],
-   "end": 251.298
+   "end": 251.341
   },
   {
-   "start": 252.048,
+   "start": 252.091,
    "sents": [
     [
-     252.048,
-     256.4,
+     252.091,
+     256.443,
      "If the index rises, each thing the country exports buys more imports."
     ],
     [
-     256.68,
-     259.752,
+     256.723,
+     259.795,
      "If it falls, the whole country has taken a pay cut."
     ]
    ],
-   "end": 259.752
+   "end": 259.795
   },
   {
-   "start": 260.502,
+   "start": 260.545,
    "sents": [
     [
-     260.502,
-     261.59,
+     260.545,
+     261.633,
      "Try one."
     ],
     [
-     261.87,
-     267.651,
+     261.913,
+     267.694,
      "Last year export prices stood at 120 and import prices at 105."
     ],
     [
-     267.931,
-     274.203,
+     267.974,
+     274.246,
      "120 divided by 105, times a hundred, is about 114."
     ]
    ],
-   "end": 274.203
+   "end": 274.246
   },
   {
-   "start": 274.953,
+   "start": 274.996,
    "sents": [
     [
-     274.953,
-     280.479,
+     274.996,
+     280.521,
      "This year export prices fall to 90, and import prices rise to 108."
     ],
     [
-     280.759,
-     282.743,
+     280.801,
+     282.785,
      "What are the terms of trade now?"
     ],
     [
-     283.023,
-     284.708,
+     283.065,
+     284.751,
      "Pause and work it out."
     ]
    ],
-   "end": 284.708,
+   "end": 284.751,
    "ask": {
     "q": "Export prices fall to 90 and import prices rise to 108. What are the terms of trade now?",
-    "at": 284.708,
+    "at": 284.751,
     "wait": 8.0
    }
   },
   {
-   "start": 293.458,
+   "start": 293.501,
    "sents": [
     [
-     293.458,
-     298.023,
+     293.501,
+     298.066,
      "90 divided by 108, times a hundred, is about 83."
     ],
     [
-     298.303,
-     303.231,
+     298.346,
+     303.274,
      "From 114 down to 83 is a fall of 27 percent."
     ]
    ],
-   "end": 303.231
+   "end": 303.274
   },
   {
-   "start": 303.981,
+   "start": 304.024,
    "sents": [
     [
-     303.981,
-     305.859,
+     304.024,
+     305.901,
      "Nothing extra was shipped."
     ],
     [
-     306.139,
-     310.661,
+     306.181,
+     310.704,
      "Only the prices moved, and the country's export income dropped by a quarter."
     ]
    ],
-   "end": 310.661
+   "end": 310.704
   },
   {
-   "start": 311.961,
+   "start": 312.004,
    "sents": [
     [
-     311.961,
-     317.508,
+     312.004,
+     317.551,
      "When one or two raw materials dominate a country's exports, a world price sets its terms of trade."
     ],
     [
-     317.788,
-     322.503,
+     317.831,
+     322.545,
      "Think of Australia and iron ore, Canada and Norway and oil, New Zealand and dairy."
     ]
    ],
-   "end": 322.503
+   "end": 322.545
   },
   {
-   "start": 323.253,
+   "start": 323.295,
    "sents": [
     [
-     323.253,
-     327.263,
+     323.295,
+     327.306,
      "Two economists, Chen and Rogoff, tested this in 2003."
     ],
     [
-     327.543,
-     334.285,
+     327.586,
+     334.327,
      "For Australia and New Zealand, commodity prices had a strong and stable link to the currency's value after inflation."
     ],
     [
-     334.565,
-     336.762,
+     334.607,
+     336.805,
      "For Canada the link was weaker."
     ]
    ],
-   "end": 336.762
+   "end": 336.805
   },
   {
-   "start": 337.512,
+   "start": 337.555,
    "sents": [
     [
-     337.512,
-     339.923,
+     337.555,
+     339.965,
      "There is a cost, called Dutch disease."
     ],
     [
-     340.203,
-     346.304,
+     340.245,
+     346.347,
      "A resource boom pushes the currency up, and that makes every other exporter in the country less competitive."
     ],
     [
-     346.584,
-     348.995,
+     346.627,
+     349.037,
      "Factories shrink while the mines grow."
     ]
    ],
-   "end": 348.995
+   "end": 349.037
   },
   {
-   "start": 349.745,
+   "start": 349.787,
    "sents": [
     [
-     349.745,
-     355.313,
+     349.787,
+     355.355,
      "The name comes from the Netherlands, after it found natural gas in 1959."
     ]
    ],
-   "end": 355.313
+   "end": 355.355
   },
   {
-   "start": 356.613,
+   "start": 356.655,
    "sents": [
     [
-     356.613,
-     362.586,
+     356.655,
+     362.629,
      "In June 2014 a barrel of Brent crude oil cost 115 dollars."
     ],
     [
-     362.866,
-     366.663,
+     362.909,
+     366.706,
      "By January 2015 it cost 45."
     ],
     [
-     366.943,
-     369.333,
+     366.986,
+     369.375,
      "That is a fall of 61 percent."
     ]
    ],
-   "end": 369.333
+   "end": 369.375
   },
   {
-   "start": 370.083,
+   "start": 370.125,
    "sents": [
     [
-     370.083,
-     374.264,
+     370.125,
+     374.307,
      "For oil exporters that was a pay cut, and their central banks answered."
     ],
     [
-     374.544,
-     377.211,
+     374.587,
+     377.253,
      "Norway cut its interest rate in December."
     ],
     [
-     377.491,
-     381.373,
+     377.533,
+     381.416,
      "Russia raised its rate to 17 percent to stop money leaving."
     ]
    ],
-   "end": 381.373
+   "end": 381.416
   },
   {
-   "start": 382.123,
+   "start": 382.166,
    "sents": [
     [
-     382.123,
-     389.163,
+     382.166,
+     389.206,
      "On the 21st of January 2015 the Bank of Canada cut its rate, which almost nobody expected."
     ],
     [
-     389.443,
-     393.774,
+     389.486,
+     393.817,
      "The Canadian dollar fell more than 2 percent against the US dollar that day."
     ]
    ],
-   "end": 393.774
+   "end": 393.817
   },
   {
-   "start": 394.524,
+   "start": 394.567,
    "sents": [
     [
-     394.524,
-     402.012,
+     394.567,
+     402.055,
      "Over the seven months the Canadian dollar lost about 15 percent against the US dollar, and the Norwegian krone 21 percent."
     ]
    ],
-   "end": 402.012
+   "end": 402.055
   },
   {
-   "start": 402.762,
+   "start": 402.805,
    "sents": [
     [
-     402.762,
-     404.298,
+     402.805,
+     404.341,
      "Here is the catch."
     ],
     [
-     404.578,
-     410.423,
+     404.621,
+     410.466,
      "Over the same months the euro lost 17 percent against the dollar, and the euro area buys its oil."
     ],
     [
-     410.703,
-     412.175,
+     410.746,
+     412.218,
      "What does that tell you?"
     ],
     [
-     412.455,
-     413.799,
+     412.498,
+     413.842,
      "Pause and think."
     ]
    ],
-   "end": 413.799,
+   "end": 413.842,
    "ask": {
     "q": "The euro, an oil importer, fell 17% against the dollar over the same months. What does that tell you about the Canadian dollar's 15%?",
-    "at": 413.799,
+    "at": 413.842,
     "wait": 8.0
    }
   },
   {
-   "start": 422.549,
+   "start": 422.592,
    "sents": [
     [
-     422.549,
-     425.067,
+     422.592,
+     425.109,
      "The dollar was rising against everything."
     ],
     [
-     425.347,
-     428.461,
+     425.389,
+     428.504,
      "So most of Canada's fall cannot be pinned on oil."
     ],
     [
-     428.741,
-     434.032,
+     428.784,
+     434.075,
      "The oil effect is in the gap between currencies, like the krone falling further than the euro."
     ]
    ],
-   "end": 434.032
+   "end": 434.075
   },
   {
-   "start": 435.332,
+   "start": 435.375,
    "sents": [
     [
-     435.332,
-     437.572,
+     435.375,
+     437.615,
      "That catch is the general rule."
     ],
     [
-     437.852,
-     444.444,
+     437.895,
+     444.487,
      "In 1983 two economists, Meese and Rogoff, tested the best exchange rate models of their day."
     ],
     [
-     444.724,
-     449.972,
+     444.767,
+     450.015,
      "Out to a year ahead, none of them beat the simplest forecast of all: the rate stays where it is."
     ]
    ],
-   "end": 449.972
+   "end": 450.015
   },
   {
-   "start": 450.722,
+   "start": 450.765,
    "sents": [
     [
-     450.722,
-     454.05,
+     450.765,
+     454.093,
      "The evidence for these forces is at longer horizons."
     ],
     [
-     454.33,
-     463.375,
+     454.373,
+     463.418,
      "In 2007 Gourinchas and Rey found that America's external imbalances did help predict the dollar, from a quarter ahead out to several years."
     ]
    ],
-   "end": 463.375
+   "end": 463.418
   },
   {
-   "start": 464.125,
+   "start": 464.168,
    "sents": [
     [
-     464.125,
-     468.264,
+     464.168,
+     468.307,
      "Our own test of this came out underpowered, which means too small to tell."
     ],
     [
-     468.544,
-     479.253,
+     468.587,
+     479.296,
      "Adding oil explained more of the Canadian dollar's same-day moves on unseen days, by 3.8 points against a bar of 2.0, with a range from 1.2 to 6.3."
     ],
     [
-     479.533,
-     487.725,
+     479.576,
+     487.768,
      "But the gain was 6.5 in 2017 to 2021, and only 0.4 since 2022."
     ]
    ],
-   "end": 487.725
+   "end": 487.768
   },
   {
-   "start": 488.475,
+   "start": 488.518,
    "sents": [
     [
-     488.475,
-     490.31,
+     488.518,
+     490.353,
      "So how do people use it?"
     ],
     [
-     490.59,
-     494.494,
+     490.633,
+     494.537,
      "As a map of which currencies are vulnerable when confidence turns."
     ],
     [
-     494.774,
-     497.142,
+     494.817,
+     497.185,
      "As a slow input to fair value."
     ],
     [
-     497.422,
-     500.387,
+     497.465,
+     500.43,
      "And through the central bank, which is the fast channel."
     ]
    ],
-   "end": 500.387
+   "end": 500.43
   },
   {
-   "start": 501.137,
+   "start": 501.18,
    "sents": [
     [
-     501.137,
-     502.183,
+     501.18,
+     502.225,
      "Recap."
     ],
     [
-     502.463,
-     507.369,
+     502.505,
+     507.412,
      "The balance of payments always sums to zero, so a deficit is financed, not paid."
     ],
     [
-     507.649,
-     510.871,
+     507.692,
+     510.913,
      "What matters is who finances it, and at what price."
     ]
    ],
-   "end": 510.871
+   "end": 510.913
   },
   {
-   "start": 511.621,
+   "start": 511.663,
    "sents": [
     [
-     511.621,
-     517.359,
+     511.663,
+     517.402,
      "The terms of trade are export prices over import prices, and a fall is a national pay cut."
     ],
     [
-     517.639,
-     519.559,
+     517.682,
+     519.602,
      "None of it times a trade."
     ],
     [
-     519.839,
-     523.082,
+     519.882,
+     523.125,
      "Next comes real yields: the price that lenders ask."
     ]
    ],
-   "end": 523.082
+   "end": 523.125
   }
  ]
 }

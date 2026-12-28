@@ -477,8 +477,8 @@
      ]
     },
     {
-     "say": "It is on one side of 88% of all currency trades. Central banks keep most of their savings in it.",
-     "speak": "It is on one side of 88 percent of all currency trades. Central banks keep most of their savings in it.",
+     "say": "It is on one side of 89% of all currency trades. Central banks keep most of their savings in it.",
+     "speak": "It is on one side of 89 percent of all currency trades. Central banks keep most of their savings in it.",
      "do": [
       {
        "box": "b1",
@@ -486,10 +486,10 @@
        "y": 230,
        "w": 340,
        "h": 80,
-       "text": "88% of currency trades",
+       "text": "89% of currency trades",
        "size": 22,
        "tone": "blue",
-       "sub": "BIS survey, April 2022"
+       "sub": "BIS survey, April 2025"
       }
      ]
     },

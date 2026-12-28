@@ -1,9 +1,9 @@
 {
  "slug": "qe-qt-balance-sheet",
- "hash": "bc50b3b0",
+ "hash": "dc54f050",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1251.386,
+ "duration": 1269.69,
  "steps": [
   {
    "start": 2.6,
@@ -1630,295 +1630,295 @@
     ],
     [
      1039.964,
-     1045.127,
-     "On this desk it has meant the calendar, month-end and mid-month, far more often than stress."
+     1045.873,
+     "On this desk it has not come before a wider week, though the test is too small to rule a small widening out."
     ],
     [
-     1045.407,
-     1046.644,
+     1046.153,
+     1047.391,
      "That's next."
     ]
    ],
-   "end": 1046.644
+   "end": 1047.391
   },
   {
-   "start": 1047.944,
+   "start": 1048.691,
    "sents": [
     [
-     1047.944,
-     1049.523,
+     1048.691,
+     1050.269,
      "Now the honest part."
     ],
     [
-     1049.803,
-     1056.459,
+     1050.549,
+     1057.205,
      "The central folk claim, QE pushes long yields down and QT pushes them up, has not been tested on this desk."
     ]
    ],
-   "end": 1056.459
+   "end": 1057.205
   },
   {
-   "start": 1057.209,
+   "start": 1057.955,
    "sents": [
     [
-     1057.209,
-     1059.107,
+     1057.955,
+     1059.854,
      "Both series are on hand."
     ],
     [
-     1059.387,
-     1069.585,
+     1060.134,
+     1070.331,
      "The planned test takes every balance-sheet announcement since November 2008 and compares the two-day move in the 10-year with Fed meeting days that had no balance-sheet news."
     ]
    ],
-   "end": 1069.585
+   "end": 1070.331
   },
   {
-   "start": 1070.335,
+   "start": 1071.081,
    "sents": [
     [
-     1070.335,
-     1074.196,
+     1071.081,
+     1074.943,
      "With fewer than 20 events, it would be banked as too small to tell."
     ],
     [
-     1074.476,
-     1078.849,
+     1075.223,
+     1079.596,
      "Until it runs, the yield channels in this class are explained, not measured."
     ],
     [
-     1079.129,
-     1082.201,
+     1079.876,
+     1082.948,
      "No number from this desk supports or rejects them."
     ]
    ],
-   "end": 1082.201
+   "end": 1082.948
   },
   {
-   "start": 1082.951,
+   "start": 1083.698,
    "sents": [
     [
-     1082.951,
-     1091.122,
+     1083.698,
+     1091.869,
      "Academic event studies of the 2008 and 2009 announcements found sizeable falls in long yields on the day."
     ],
     [
-     1091.402,
-     1095.903,
+     1092.149,
+     1096.65,
      "But the channels are debated, and later rounds are generally found to matter less."
     ],
     [
-     1096.183,
-     1098.445,
+     1096.93,
+     1099.191,
      "None of this is a desk result."
     ]
    ],
-   "end": 1098.445
+   "end": 1099.191
   },
   {
-   "start": 1099.745,
+   "start": 1100.491,
    "sents": [
     [
-     1099.745,
-     1104.673,
+     1100.491,
+     1105.419,
      "What the desk has tested is the other end of the chain: the plumbing that QT drains."
     ],
     [
-     1104.953,
-     1112.931,
-     "The funding-stress test looked at 2,123 SOFR sessions, from 2018 to 2026."
+     1105.699,
+     1113.166,
+     "The funding-stress test looked at 2,096 SOFR sessions, from 2018 to 2026."
     ],
     [
-     1113.211,
-     1115.003,
-     "Result: nothing found."
+     1113.446,
+     1115.387,
+     "Result: too small to tell."
     ]
    ],
-   "end": 1115.003
+   "end": 1115.387
   },
   {
-   "start": 1115.753,
+   "start": 1116.137,
    "sents": [
     [
-     1115.753,
-     1124.457,
-     "SOFR at least 3 basis points over the floor, away from month-end, happened just 15 times, too few to test against the pre-set minimum of 20."
+     1116.137,
+     1130.601,
+     "SOFR at least 3 basis points over the floor, away from month-end, happened 37 times in our tests, and the next five sessions were not wider than a matched control: the S&P 500 read minus 0.128 of an average daily range."
     ],
     [
-     1124.737,
-     1131.841,
-     "And 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates, like September 2019."
+     1130.881,
+     1138.519,
+     "And 15 of the 37 fell on the 14th to the 18th of a month: tax and settlement dates, like September 2019."
     ]
    ],
-   "end": 1131.841
+   "end": 1138.519
   },
   {
-   "start": 1132.591,
+   "start": 1139.269,
    "sents": [
     [
-     1132.591,
-     1144.218,
-     "When the Standing Repo Facility was drawn, the S&P 500 was calmer over the next five sessions than a matched control, not wilder: about 0.56 of an average daily range narrower."
+     1139.269,
+     1152.901,
+     "The Standing Repo Facility has taken a real draw, 1 billion dollars or more, on only 35 of 1,265 sessions since it opened in July 2021, which the desk counts as 11 episodes."
     ],
     [
-     1144.498,
-     1146.61,
-     "Direction was null throughout."
+     1153.181,
+     1157.085,
+     "That is under the pre-set minimum of 20, so it cannot be judged."
     ],
     [
-     1146.89,
-     1152.223,
-     "And the facility is drawn on 31% of sessions, so using it is routine plumbing."
+     1157.365,
+     1163.829,
+     "An earlier version of this desk test counted tiny test operations as draws, and its numbers are withdrawn."
     ]
    ],
-   "end": 1152.223
+   "end": 1163.829
   },
   {
-   "start": 1152.973,
+   "start": 1164.579,
    "sents": [
     [
-     1152.973,
-     1158.797,
-     "That calmer reading is not proof the backstop works; the sample has no crisis before 2018."
+     1164.579,
+     1172.237,
+     "So the desk cannot say a draw is followed by a wider week or a quieter one; the sample also has no crisis before 2018."
     ],
     [
-     1159.077,
-     1169.275,
+     1172.517,
+     1182.715,
      "A related check, repo-stress-range, found 26 episodes of SOFR's 99th percentile 10 basis points over the floor, and the next week wasn't measurably wider."
     ],
     [
-     1169.555,
-     1171.645,
+     1182.995,
+     1185.085,
      "Month-end plumbing, not stress."
     ]
    ],
-   "end": 1171.645
+   "end": 1185.085
   },
   {
-   "start": 1172.395,
+   "start": 1185.835,
    "sents": [
     [
-     1172.395,
-     1174.358,
+     1185.835,
+     1187.798,
      "Last question from the lesson."
     ],
     [
-     1174.638,
-     1181.934,
+     1188.078,
+     1195.374,
      "A colleague says SOFR printed 4 basis points over the floor mid-month and the repo facility was drawn, so risk-off is coming."
     ],
     [
-     1182.214,
-     1184.241,
+     1195.654,
+     1197.681,
      "What does the desk evidence say?"
     ],
     [
-     1184.521,
-     1186.142,
+     1197.961,
+     1199.582,
      "Pause and decide."
     ]
    ],
-   "end": 1186.142,
+   "end": 1199.582,
    "ask": {
     "q": "SOFR 4bp over the floor mid-month and the SRF drawn: is risk-off coming?",
-    "at": 1186.142,
+    "at": 1199.582,
     "wait": 6.0
    }
   },
   {
-   "start": 1192.892,
+   "start": 1206.332,
    "sents": [
     [
-     1192.892,
-     1194.3,
-     "Calendar plumbing."
+     1206.332,
+     1208.807,
+     "The desk evidence doesn't back that call."
     ],
     [
-     1194.58,
-     1202.687,
-     "Mid-month prints cluster on tax and settlement dates, the facility is drawn on nearly a third of sessions, and markets were calmer after a draw."
+     1209.087,
+     1218.964,
+     "In our tests, a repo rate a little over the floor away from month-end did not come before a wider week, and the facility has had only 11 real draws, too few to judge."
     ],
     [
-     1202.967,
-     1206.188,
-     "Unless something else is going on, that's the honest read."
+     1219.244,
+     1224.172,
+     "No desk evidence for risk-off from this alone, and none against: that's the honest read."
     ]
    ],
-   "end": 1206.188
+   "end": 1224.172
   },
   {
-   "start": 1207.488,
+   "start": 1225.472,
    "sents": [
     [
-     1207.488,
-     1209.28,
+     1225.472,
+     1227.264,
      "Three ideas to keep."
     ],
     [
-     1209.56,
-     1211.373,
+     1227.544,
+     1229.357,
      "One: QE is a swap."
     ],
     [
-     1211.653,
-     1217.285,
+     1229.637,
+     1235.269,
      "The Fed's securities and the banks' reserves rise by the same amount, and nobody's wealth goes up."
     ]
    ],
-   "end": 1217.285
+   "end": 1235.269
   },
   {
-   "start": 1218.035,
+   "start": 1236.019,
    "sents": [
     [
-     1218.035,
-     1219.55,
+     1236.019,
+     1237.534,
      "Two: three channels."
     ],
     [
-     1219.83,
-     1226.166,
+     1237.814,
+     1244.15,
      "Portfolio balance on the term premium, signalling on the expected path, liquidity on market functioning."
     ]
    ],
-   "end": 1226.166
+   "end": 1244.15
   },
   {
-   "start": 1226.916,
+   "start": 1244.9,
    "sents": [
     [
-     1226.916,
-     1230.116,
+     1244.9,
+     1248.1,
      "Three: QT is capped runoff, and it drains reserves."
     ],
     [
-     1230.396,
-     1236.753,
+     1248.38,
+     1254.737,
      "The line between ample and scarce is invisible until it's crossed, as in September 2019."
     ]
    ],
-   "end": 1236.753
+   "end": 1254.737
   },
   {
-   "start": 1237.503,
+   "start": 1255.487,
    "sents": [
     [
-     1237.503,
-     1243.135,
-     "From the desk: QE and yields is untested here, and funding stress found nothing but the calendar."
+     1255.487,
+     1261.439,
+     "From the desk: QE and yields is untested here, and the funding stress test is too small to tell."
     ],
     [
-     1243.415,
-     1247.277,
+     1261.719,
+     1265.581,
      "The full lesson has the interactive balance sheets and practice sums."
     ],
     [
-     1247.557,
-     1248.986,
+     1265.861,
+     1267.29,
      "Thanks for watching."
     ]
    ],
-   "end": 1248.986
+   "end": 1267.29
   }
  ]
 }

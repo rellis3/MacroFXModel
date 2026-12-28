@@ -1,9 +1,9 @@
 {
  "slug": "leverage-margin-order-types",
- "hash": "689b67fd",
+ "hash": "5a62c911",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 454.898,
+ "duration": 456.306,
  "steps": [
   {
    "start": 2.6,
@@ -568,232 +568,232 @@
    "sents": [
     [
      317.121,
-     320.364,
-     "For three years the rate sat just above 1.20."
+     320.684,
+     "For more than three years the rate sat just above 1.20."
     ],
     [
-     320.644,
-     326.404,
+     320.964,
+     326.724,
      "Buying there with high leverage, and a stop just underneath, looked like a trade with a small, known loss."
     ]
    ],
-   "end": 326.404
+   "end": 326.724
   },
   {
-   "start": 327.154,
+   "start": 327.474,
    "sents": [
     [
-     327.154,
-     335.026,
+     327.474,
+     335.346,
      "At half past ten in the morning, Central European Time, on the 15th of January 2015, the bank dropped the floor without warning."
     ],
     [
-     335.306,
-     340.511,
+     335.626,
+     340.831,
      "Within minutes the rate was below 1.00, with brief prints reported near 0.85."
     ],
     [
-     340.791,
-     342.839,
+     341.111,
+     343.159,
      "It ended the day close to 1.00."
     ]
    ],
-   "end": 342.839
+   "end": 343.159
   },
   {
-   "start": 343.589,
+   "start": 343.909,
    "sents": [
     [
-     343.589,
-     345.979,
+     343.909,
+     346.299,
      "There were almost no prices in between."
     ],
     [
-     346.259,
-     349.395,
+     346.579,
+     349.715,
      "So those stops did not fill just under 1.20."
     ],
     [
-     349.675,
-     351.403,
+     349.995,
+     351.723,
      "They filled far below."
     ],
     [
-     351.683,
-     355.011,
+     352.003,
+     355.331,
      "A planned loss of 20 pips could become 2,000."
     ]
    ],
-   "end": 355.011
+   "end": 355.331
   },
   {
-   "start": 355.761,
+   "start": 356.081,
    "sents": [
     [
-     355.761,
-     362.758,
+     356.081,
+     363.078,
      "One large broker, F X C M, said its clients ended the day owing it about $225 million."
     ],
     [
-     363.038,
-     366.985,
+     363.358,
+     367.305,
      "Another, Alpari U K, announced the next day that it was insolvent."
     ]
    ],
-   "end": 366.985
+   "end": 367.305
   },
   {
-   "start": 368.285,
+   "start": 368.605,
    "sents": [
     [
-     368.285,
-     370.311,
+     368.605,
+     370.631,
      "So how big should a trade be?"
     ],
     [
-     370.591,
-     372.853,
+     370.911,
+     373.173,
      "Not as big as the broker allows."
     ],
     [
-     373.133,
-     378.722,
+     373.453,
+     379.042,
      "A position is too big when one ordinary loss takes a share of your account that you cannot shrug off."
     ]
    ],
-   "end": 378.722
+   "end": 379.042
   },
   {
-   "start": 379.472,
+   "start": 379.792,
    "sents": [
     [
-     379.472,
-     380.517,
+     379.792,
+     380.837,
      "Measure it."
     ],
     [
-     380.797,
-     385.939,
+     381.117,
+     386.259,
      "Take the distance to your stop in pips, times the value of a pip, times the number of lots."
     ],
     [
-     386.219,
-     388.203,
+     386.539,
+     388.523,
      "Then divide by your account."
     ]
    ],
-   "end": 388.203
+   "end": 388.523
   },
   {
-   "start": 388.953,
+   "start": 389.273,
    "sents": [
     [
-     388.953,
-     392.643,
+     389.273,
+     392.963,
      "One lot with a 50 pip stop risks 50 times $10."
     ],
     [
-     392.923,
-     398.193,
+     393.243,
+     398.513,
      "That is $500, or 10 percent of a $5,000 account, on one trade."
     ],
     [
-     398.473,
-     401.907,
-     "Four losers in a row would cost about a third of the account."
+     398.793,
+     403.315,
+     "Four losers in a row at 10 percent each would cost about a third of the account."
     ]
    ],
-   "end": 401.907
+   "end": 403.315
   },
   {
-   "start": 402.657,
+   "start": 404.065,
    "sents": [
     [
-     402.657,
-     405.751,
+     404.065,
+     407.159,
      "A common habit is to risk 1 percent or less."
     ],
     [
-     406.031,
-     409.295,
+     407.439,
+     410.703,
      "Here that is $50, which is a tenth of a lot."
     ],
     [
-     409.575,
-     414.908,
+     410.983,
+     416.316,
      "It is a habit, not a law, and the next lesson shows how to choose the stop and the size together."
     ]
    ],
-   "end": 414.908
+   "end": 416.316
   },
   {
-   "start": 416.208,
+   "start": 417.616,
    "sents": [
     [
-     416.208,
-     417.765,
+     417.616,
+     419.173,
      "Let's pull it together."
     ],
     [
-     418.045,
-     424.381,
+     419.453,
+     425.789,
      "Leverage is your position divided by your money, and one divided by it is the move that takes your account."
     ]
    ],
-   "end": 424.381
+   "end": 425.789
   },
   {
-   "start": 425.131,
+   "start": 426.539,
    "sents": [
     [
-     425.131,
-     428.993,
+     426.539,
+     430.401,
      "Margin is a deposit, not a fee, and not the most you can lose."
     ],
     [
-     429.273,
-     434.947,
+     430.681,
+     436.355,
      "The margin level is equity divided by margin, and at the stop-out level the broker closes you."
     ]
    ],
-   "end": 434.947
+   "end": 436.355
   },
   {
-   "start": 435.697,
+   "start": 437.105,
    "sents": [
     [
-     435.697,
-     438.044,
+     437.105,
+     439.452,
      "A stop is a trigger, not a price."
     ],
     [
-     438.324,
-     441.631,
+     439.732,
+     443.039,
      "When the market jumps, it fills at whatever comes next."
     ]
    ],
-   "end": 441.631
+   "end": 443.039
   },
   {
-   "start": 442.381,
+   "start": 443.789,
    "sents": [
     [
-     442.381,
-     446.455,
+     443.789,
+     447.863,
      "So choose your size from what you can afford to lose if the stop fails."
     ],
     [
-     446.735,
-     449.466,
+     448.143,
+     450.874,
      "None of this makes a trade more likely to win."
     ],
     [
-     449.746,
-     452.498,
+     451.154,
+     453.906,
      "It decides whether you are still there for the next one."
     ]
    ],
-   "end": 452.498
+   "end": 453.906
   }
  ]
 }

@@ -23,7 +23,7 @@ CFG = dict(w=600, h=740, intro='Why the dollar can rise when things go well and 
          series('sb', 's', SM[6:14], 'amber', ms=900)),
     step('On the right, the US is growing faster than everyone else and paying higher interest. Money comes in, and the dollar is strong again. Strong at both ends: a smile.',
          series('sc', 's', SM[13:], 'green', ms=900)),
-    step('March 2020 was the left side. From 9 to 20 March shares fell about 16%, the Australian dollar about 12% and even gold about 12%. The dollar index rose about 8%.',
+    step('March 2020 was the left side. From 9 to 20 March shares fell about 16%, the Australian dollar about 12% and even gold about 12% by 19 March. The dollar index rose about 8%.',
          chart('b', (20, 432, 560, 210), 'March 2020, % change (approx.)', [0.4, 4.6], [-22, 14], [[0, '0']], [], zero=True, pl=36, pr=16),
          dict(bars='bb', chart='b', data=[[1, 8, '+8', 'green'], [2, -16, '−16', 'red'], [3, -12, '−12', 'red'], [4, -12, '−12', 'red']], bw=54, ms=1200),
          cnote('n1', 'b', [1, -4], 'dollar', 'green'), cnote('n2', 'b', [2, 4], 'S&P 500', 'red'),

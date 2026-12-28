@@ -1,9 +1,9 @@
 {
  "slug": "risk-on-risk-off-dollar-smile",
- "hash": "cac68b22",
+ "hash": "74dce3ff",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 477.323,
+ "duration": 477.387,
  "steps": [
   {
    "start": 2.6,
@@ -441,449 +441,449 @@
    "sents": [
     [
      225.547,
-     229.259,
-     "It is on one side of 88% of all currency trades."
+     229.323,
+     "It is on one side of 89% of all currency trades."
     ],
     [
-     229.539,
-     232.313,
+     229.603,
+     232.377,
      "Central banks keep most of their savings in it."
     ]
    ],
-   "end": 232.313
+   "end": 232.377
   },
   {
-   "start": 233.063,
+   "start": 233.127,
    "sents": [
     [
-     233.063,
-     236.54,
+     233.127,
+     236.604,
      "And companies and banks far from America borrow in dollars."
     ],
     [
-     236.82,
-     239.7,
+     236.884,
+     239.764,
      "They have to find dollars to repay those loans."
     ]
    ],
-   "end": 239.7
+   "end": 239.764
   },
   {
-   "start": 240.45,
+   "start": 240.514,
    "sents": [
     [
-     240.45,
-     243.031,
+     240.514,
+     243.095,
      "In a real crisis, lenders pull back."
     ],
     [
-     243.311,
-     247.791,
+     243.375,
+     247.855,
      "Borrowers outside America can't print dollars, so they buy them at any price."
     ],
     [
-     248.071,
-     252.765,
+     248.135,
+     252.829,
      "That is a dollar shortage, and it pushes the dollar up when things are at their worst."
     ]
    ],
-   "end": 252.765
+   "end": 252.829
   },
   {
-   "start": 254.065,
+   "start": 254.129,
    "sents": [
     [
-     254.065,
-     256.689,
+     254.129,
+     256.753,
      "Put that together and you get a famous picture."
     ],
     [
-     256.969,
-     262.473,
+     257.033,
+     262.537,
      "A currency strategist called Stephen Jen drew it at Morgan Stanley in the early 2000s."
     ]
    ],
-   "end": 262.473
+   "end": 262.537
   },
   {
-   "start": 263.223,
+   "start": 263.287,
    "sents": [
     [
-     263.223,
-     265.42,
+     263.287,
+     265.484,
      "On the left is global stress."
     ],
     [
-     265.7,
-     268.537,
+     265.764,
+     268.601,
      "Everyone needs dollars, so the dollar is strong."
     ]
    ],
-   "end": 268.537
+   "end": 268.601
   },
   {
-   "start": 269.287,
+   "start": 269.351,
    "sents": [
     [
-     269.287,
-     272.167,
+     269.351,
+     272.231,
      "In the middle the world is calm and growing together."
     ],
     [
-     272.447,
-     276.778,
+     272.511,
+     276.842,
      "Nobody needs a shelter, and money goes looking for better returns elsewhere."
     ],
     [
-     277.058,
-     278.679,
+     277.122,
+     278.743,
      "The dollar is weak."
     ]
    ],
-   "end": 278.679
+   "end": 278.743
   },
   {
-   "start": 279.429,
+   "start": 279.493,
    "sents": [
     [
-     279.429,
-     282.864,
+     279.493,
+     282.928,
      "On the right, America is growing faster than everyone else."
     ],
     [
-     283.144,
-     287.283,
+     283.208,
+     287.347,
      "Money flows in to buy American assets, so the dollar is strong again."
     ]
    ],
-   "end": 287.283
+   "end": 287.347
   },
   {
-   "start": 288.033,
+   "start": 288.097,
    "sents": [
     [
-     288.033,
-     289.419,
+     288.097,
+     289.483,
      "Up, down, up."
     ],
     [
-     289.699,
-     291.001,
+     289.763,
+     291.065,
      "It's a smile."
     ],
     [
-     291.281,
-     294.225,
+     291.345,
+     294.289,
      "And notice that only the left side is risk-off."
     ],
     [
-     294.505,
-     297.449,
+     294.569,
+     297.513,
      "On the right the dollar is strong and the mood is good."
     ],
     [
-     297.729,
-     301.035,
+     297.793,
+     301.099,
      "So a rising dollar does not, on its own, mean risk-off."
     ]
    ],
-   "end": 301.035
+   "end": 301.099
   },
   {
-   "start": 302.335,
+   "start": 302.399,
    "sents": [
     [
-     302.335,
-     303.978,
+     302.399,
+     304.042,
      "This really happened."
     ],
     [
-     304.258,
-     309.762,
+     304.322,
+     309.826,
      "In March 2020 the pandemic and a collapse in the oil price hit markets together."
     ]
    ],
-   "end": 309.762
+   "end": 309.826
   },
   {
-   "start": 310.512,
+   "start": 310.576,
    "sents": [
     [
-     310.512,
-     315.227,
+     310.576,
+     315.291,
      "On Monday the ninth of March, American shares fell more than 7% in a day."
     ],
     [
-     315.507,
-     318.749,
+     315.571,
+     318.813,
      "At first it was ordinary risk-off, and the yen jumped."
     ]
    ],
-   "end": 318.749
+   "end": 318.813
   },
   {
-   "start": 319.499,
+   "start": 319.563,
    "sents": [
     [
-     319.499,
-     321.953,
+     319.563,
+     322.017,
      "Then it turned into a scramble for cash."
     ],
     [
-     322.233,
-     325.113,
+     322.297,
+     325.177,
      "Companies and funds everywhere needed dollars."
     ],
     [
-     325.393,
-     329.105,
+     325.457,
+     329.169,
      "They sold whatever they could to get them, even gold and yen."
     ]
    ],
-   "end": 329.105
+   "end": 329.169
   },
   {
-   "start": 329.855,
+   "start": 329.919,
    "sents": [
     [
-     329.855,
-     334.697,
+     329.919,
+     334.761,
      "Here is the dollar index, which measures the dollar against six major currencies."
     ],
     [
-     334.977,
-     340.225,
+     335.041,
+     340.289,
      "It went from about 95 on the ninth of March to nearly 103 on the twentieth."
     ],
     [
-     340.505,
-     345.519,
+     340.569,
+     345.583,
      "That is about 8% in nine trading days, a huge move for a major currency."
     ]
    ],
-   "end": 345.519
+   "end": 345.583
   },
   {
-   "start": 346.269,
+   "start": 346.333,
    "sents": [
     [
-     346.269,
-     347.549,
+     346.333,
+     347.613,
      "What stopped it?"
     ],
     [
-     347.829,
-     354.442,
+     347.893,
+     354.506,
      "The American central bank, the Federal Reserve, lent dollars to other central banks through arrangements called swap lines."
     ],
     [
-     354.722,
-     358.775,
+     354.786,
+     358.839,
      "It widened them on the nineteenth of March, and the dollar peaked the next day."
     ]
    ],
-   "end": 358.775
+   "end": 358.839
   },
   {
-   "start": 359.525,
+   "start": 359.589,
    "sents": [
     [
-     359.525,
-     361.765,
+     359.589,
+     361.829,
      "The cure was a supply of dollars."
     ],
     [
-     362.045,
-     364.755,
+     362.109,
+     364.819,
      "That tells you the cause was a shortage of them."
     ],
     [
-     365.035,
-     367.339,
+     365.099,
+     367.403,
      "This was the left side of the smile."
     ]
    ],
-   "end": 367.339
+   "end": 367.403
   },
   {
-   "start": 368.639,
+   "start": 368.703,
    "sents": [
     [
-     368.639,
-     370.217,
+     368.703,
+     370.281,
      "Now the honest part."
     ],
     [
-     370.497,
-     374.103,
+     370.561,
+     374.167,
      "The smile is a tendency, and it has failed in plain sight."
     ]
    ],
-   "end": 374.103
+   "end": 374.167
   },
   {
-   "start": 374.853,
+   "start": 374.917,
    "sents": [
     [
-     374.853,
-     382.575,
+     374.917,
+     382.639,
      "On the second of April 2025, after the market closed, the American government announced broad taxes on imports."
     ],
     [
-     382.855,
-     387.101,
+     382.919,
+     387.165,
      "Over the next two days American shares fell about 10.5%."
     ],
     [
-     387.381,
-     389.877,
+     387.445,
+     389.941,
      "By the smile, which way should the dollar go?"
     ]
    ],
-   "end": 389.877,
+   "end": 389.941,
    "ask": {
     "q": "Shares fall about 10.5% in two days. By the dollar smile, should the dollar rise or fall?",
-    "at": 389.877,
+    "at": 389.941,
     "wait": 6.0
    }
   },
   {
-   "start": 396.627,
+   "start": 396.691,
    "sents": [
     [
-     396.627,
-     398.163,
+     396.691,
+     398.227,
      "The smile says up."
     ],
     [
-     398.443,
-     399.445,
+     398.507,
+     399.509,
      "It fell."
     ],
     [
-     399.725,
-     406.147,
+     399.789,
+     406.211,
      "The dollar index went from about 104 on the second of April to about 98 by the twenty-first."
     ]
    ],
-   "end": 406.147
+   "end": 406.211
   },
   {
-   "start": 406.897,
+   "start": 406.961,
    "sents": [
     [
-     406.897,
-     410.822,
+     406.961,
+     410.886,
      "The Swiss franc and the yen rose, so they still behaved as havens."
     ],
     [
-     411.102,
-     412.51,
+     411.166,
+     412.574,
      "The dollar didn't."
     ],
     [
-     412.79,
-     418.081,
+     412.854,
+     418.145,
      "One reading is that the worry was about America itself, so its currency wasn't the shelter."
     ]
    ],
-   "end": 418.081
+   "end": 418.145
   },
   {
-   "start": 418.831,
+   "start": 418.895,
    "sents": [
     [
-     418.831,
-     422.543,
+     418.895,
+     422.607,
      "So the label risk-off didn't tell you which way the dollar would go."
     ],
     [
-     422.823,
-     426.129,
+     422.887,
+     426.193,
      "A description of today is not a forecast of tomorrow."
     ]
    ],
-   "end": 426.129
+   "end": 426.193
   },
   {
-   "start": 427.429,
+   "start": 427.493,
    "sents": [
     [
-     427.429,
-     428.645,
+     427.493,
+     428.709,
      "Let's recap."
     ],
     [
-     428.925,
-     435.475,
+     428.989,
+     435.539,
      "Risk-on and risk-off are names for days when markets move together: risky assets on one team, havens on the other."
     ]
    ],
-   "end": 435.475
+   "end": 435.539
   },
   {
-   "start": 436.225,
+   "start": 436.289,
    "sents": [
     [
-     436.225,
-     440.79,
+     436.289,
+     440.854,
      "The yen and the franc rise because carry trades are closed and money comes home."
     ],
     [
-     441.07,
-     445.358,
+     441.134,
+     445.422,
      "A 10% fall cancels two and a half years of a 4% carry."
     ]
    ],
-   "end": 445.358
+   "end": 445.422
   },
   {
-   "start": 446.108,
+   "start": 446.172,
    "sents": [
     [
-     446.108,
-     452.892,
+     446.172,
+     452.956,
      "The world borrows in dollars, so the dollar is strong in global stress and when America outperforms, and weak in between."
     ],
     [
-     453.172,
-     455.049,
+     453.236,
+     455.113,
      "That is the dollar smile."
     ]
    ],
-   "end": 455.049
+   "end": 455.113
   },
   {
-   "start": 455.799,
+   "start": 455.863,
    "sents": [
     [
-     455.799,
-     458.487,
+     455.863,
+     458.551,
      "And the label is a description, not a signal."
     ],
     [
-     458.767,
-     465.765,
+     458.831,
+     465.829,
      "Use it to see which of your positions are really one bet, and to notice the day a market stops behaving as the label says."
     ]
    ],
-   "end": 465.765
+   "end": 465.829
   },
   {
-   "start": 466.515,
+   "start": 466.579,
    "sents": [
     [
-     466.515,
-     473.213,
+     466.579,
+     473.277,
      "The full lesson has the interactive smile, a carry calculator and a drill on April 2025."
     ],
     [
-     473.493,
-     474.923,
+     473.557,
+     474.987,
      "Thanks for watching."
     ]
    ],
-   "end": 474.923
+   "end": 474.987
   }
  ]
 }

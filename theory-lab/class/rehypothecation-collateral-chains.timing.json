@@ -1,9 +1,9 @@
 {
  "slug": "rehypothecation-collateral-chains",
- "hash": "9ef37cd8",
+ "hash": "963b24db",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1167.399,
+ "duration": 1168.039,
  "steps": [
   {
    "start": 2.6,
@@ -1636,143 +1636,143 @@
     ],
     [
      1071.916,
-     1078.359,
-     "And SOFR above the Fed's floor, or its standing repo facility being used, found nothing for wider markets."
+     1078.999,
+     "And SOFR above the Fed's floor, or its standing repo facility being used, was too small to tell for wider markets."
     ]
    ],
-   "end": 1078.359
+   "end": 1078.999
   },
   {
-   "start": 1079.109,
+   "start": 1079.749,
    "sents": [
     [
-     1079.109,
-     1083.866,
+     1079.749,
+     1084.506,
      "And the ledger's own note says the funding links in a chain are described, not tested."
     ],
     [
-     1084.146,
-     1087.239,
+     1084.786,
+     1087.879,
      "None of the desk's data samples a broker failure."
     ]
    ],
-   "end": 1087.239
+   "end": 1087.879
   },
   {
-   "start": 1087.989,
+   "start": 1088.629,
    "sents": [
     [
-     1087.989,
-     1094.027,
+     1088.629,
+     1094.667,
      "A fair test would fix the failures in advance: Bear Stearns, Lehman, MF Global and Credit Suisse."
     ],
     [
-     1094.307,
-     1103.373,
+     1094.947,
+     1104.013,
      "It would compare the 20 sessions before each with random windows from the same years, and pass only above the 95th percentile on at least three of the four."
     ]
    ],
-   "end": 1103.373
+   "end": 1104.013
   },
   {
-   "start": 1104.123,
+   "start": 1104.763,
    "sents": [
     [
-     1104.123,
-     1109.457,
+     1104.763,
+     1110.097,
      "With only four failures, that test is underpowered from the start: too few cases to tell."
     ],
     [
-     1109.737,
-     1111.977,
+     1110.377,
+     1112.617,
      "Which is itself the honest answer."
     ],
     [
-     1112.257,
-     1114.134,
+     1112.897,
+     1114.774,
      "Description, not advice."
     ]
    ],
-   "end": 1114.134
+   "end": 1114.774
   },
   {
-   "start": 1115.434,
+   "start": 1116.074,
    "sents": [
     [
-     1115.434,
-     1116.65,
+     1116.074,
+     1117.29,
      "Let's recap."
     ],
     [
-     1116.93,
-     1124.887,
+     1117.57,
+     1125.527,
      "Rehypothecation is a broker re-using a client's collateral, re-pledging it or lending it out, instead of just holding it segregated."
     ],
     [
-     1125.167,
-     1127.706,
+     1125.807,
+     1128.346,
      "It's ordinary and legal, within limits."
     ]
    ],
-   "end": 1127.706
+   "end": 1128.346
   },
   {
-   "start": 1128.456,
+   "start": 1129.096,
    "sents": [
     [
-     1128.456,
-     1130.717,
+     1129.096,
+     1131.357,
      "The limits depend on the rulebook."
     ],
     [
-     1130.997,
-     1138.763,
+     1131.637,
+     1139.403,
      "The US caps re-use at roughly 140% of what the customer owes; Lehman's London arm had no equivalent cap."
     ],
     [
-     1139.043,
-     1144.76,
+     1139.683,
+     1145.4,
      "And MF Global showed that even segregated money is only as safe as the books in a run."
     ]
    ],
-   "end": 1144.76
+   "end": 1145.4
   },
   {
-   "start": 1145.51,
+   "start": 1146.15,
    "sents": [
     [
-     1145.51,
-     1147.899,
+     1146.15,
+     1148.539,
      "And chains stack claims, not assets."
     ],
     [
-     1148.179,
-     1151.315,
+     1148.819,
+     1151.955,
      "Stacked exposure is V times n minus 1."
     ],
     [
-     1151.595,
-     1157.803,
+     1152.235,
+     1158.443,
      "Ten million dollars through four parties backs 30 million of claims, and a break in the middle runs both ways."
     ]
    ],
-   "end": 1157.803
+   "end": 1158.443
   },
   {
-   "start": 1158.553,
+   "start": 1159.193,
    "sents": [
     [
-     1158.553,
-     1163.289,
+     1159.193,
+     1163.929,
      "The full lesson has the chain calculator, the practice rounds, and the further reading."
     ],
     [
-     1163.569,
-     1164.999,
+     1164.209,
+     1165.639,
      "Thanks for watching."
     ]
    ],
-   "end": 1164.999
+   "end": 1165.639
   }
  ]
 }

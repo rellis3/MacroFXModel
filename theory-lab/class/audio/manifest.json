@@ -80,10 +80,10 @@
    "timing": "9f078619"
   },
   "balance-of-payments-terms-of-trade": {
-   "bytes": 3097627,
-   "sha256": "35b9329851d45437d41c5a740a276300c5436d330876daa8b17c2325bc73340e",
-   "md5": "48585276d00547a84fd3154ab8486888",
-   "timing": "8976f750"
+   "bytes": 3098396,
+   "sha256": "e585e56058d6adbba510a24f835b33abc96c5b35b7ee38b40e638e9a620cfa71",
+   "md5": "ae5024213a8dd63e61f6cdc4dac9334c",
+   "timing": "b0ad9836"
   },
   "bayesian-conjugate-priors": {
    "bytes": 6984592,
@@ -128,10 +128,10 @@
    "timing": "42453b7e"
   },
   "central-bank-policy": {
-   "bytes": 7118781,
-   "sha256": "ce33ef423b70b464ba5469b135582e44236060c877239a6cb05dc50719212e49",
-   "md5": "819e31efa26d3079ca840e5140a7764c",
-   "timing": "97cc3d78"
+   "bytes": 7140393,
+   "sha256": "8167c70891b7e632b3f0ad69a49dca8b0dcc212501ff2a2f22cf7aaf8573ce6b",
+   "md5": "805e28d15707ed7f8524658b991542bd",
+   "timing": "e43822d7"
   },
   "change-point-detection": {
    "bytes": 6729469,
@@ -158,10 +158,10 @@
    "timing": "9b1208f7"
   },
   "collateral-margin-repo-markets": {
-   "bytes": 7216881,
-   "sha256": "0803ddfaef36e483271835e90438e91edc571de39b40d2ec3529b698a57b6388",
-   "md5": "e84eb72f8c2d1bc21dae27e4ec203b5d",
-   "timing": "d552f195"
+   "bytes": 7234402,
+   "sha256": "b15f4bc6bc2f84885489275896825a28d4388e9c1a5dcae84cc67911bdf33480",
+   "md5": "8b7e6b6ba00ac0f4072667079f051210",
+   "timing": "6cfd2b8f"
   },
   "convex-optimization": {
    "bytes": 7028125,
@@ -200,10 +200,10 @@
    "timing": "c20da7af"
   },
   "cross-currency-basis": {
-   "bytes": 3053384,
-   "sha256": "3452d0f2a3eac6780d83c40c93196ccc121ceac00b7c9f5bf2d6735b42875388",
-   "md5": "96ac5a0596197ecc328e487fc6c7341f",
-   "timing": "51a9ba67"
+   "bytes": 3038107,
+   "sha256": "287eb2b8ee03088cfd0e51ede955615f5ed27796d99f157d1c6b249842001f1d",
+   "md5": "c14ac8dbbeeb0c55a94eaceab028f29e",
+   "timing": "8528ce42"
   },
   "dark-pools-off-exchange-trading": {
    "bytes": 5493771,
@@ -272,10 +272,10 @@
    "timing": "8e269f74"
   },
   "emh": {
-   "bytes": 6545040,
-   "sha256": "573323f085a004c4493b34cfb99e8871766d307b4210b0f3e25a242c6543f958",
-   "md5": "837eefb9c5fa6fb217283ef49583d204",
-   "timing": "6fcae89e"
+   "bytes": 6574825,
+   "sha256": "336c8c73c3baea89b13eaaa6a27dcb97cc5e66c11fd40c726b3a1f1941d3d8b2",
+   "md5": "836d1a704258090e7e00db3e0f55fb15",
+   "timing": "61067d47"
   },
   "entropy-kl-mutual-information": {
    "bytes": 6905707,
@@ -314,10 +314,10 @@
    "timing": "fa2acdf0"
   },
   "fed-corridor-iorb-srf-discount-window": {
-   "bytes": 7225382,
-   "sha256": "e58f4f9fd619d95428c14469e71e4f7bde9d0f225124dc52a79677b736e7074f",
-   "md5": "3ecd31b0ac76c35ad69b8ba9d5729ee1",
-   "timing": "d48f08a2"
+   "bytes": 7396489,
+   "sha256": "f7a0946fbcf36861f00cd717aede07a45355a42bfbccf5c316eab21aef042d93",
+   "md5": "55b7bc31c14dc190b4f46a8aeb3061ab",
+   "timing": "70ecfa75"
   },
   "fft-option-pricing-carr-madan": {
    "bytes": 6890518,
@@ -680,10 +680,10 @@
    "timing": "86b73605"
   },
   "investor-mood-forced-selling": {
-   "bytes": 7024820,
-   "sha256": "4fb7c443ac9e991a29716ac876dcb57f5bdd253fdbded589efc05fa2866aa606",
-   "md5": "d05771da674cf0c1db20107128030af6",
-   "timing": "d806f579"
+   "bytes": 7050421,
+   "sha256": "be57e3ae4b8b1bec9f34c0c4ea6ef7c469a2115594107f961eb518036af03f70",
+   "md5": "ff45da9ecac197f44d1f0c2f926289e0",
+   "timing": "efe9c6f3"
   },
   "ito-lemma": {
    "bytes": 2512758,
@@ -710,10 +710,10 @@
    "timing": "84052b0a"
   },
   "leverage-margin-order-types": {
-   "bytes": 2780550,
-   "sha256": "68ec6404f646585b362562a9a6466166b39d896765f3416c3722a55a33a5c3de",
-   "md5": "11b42c0d9e3651c671c491fc28dbfd81",
-   "timing": "689b67fd"
+   "bytes": 2788823,
+   "sha256": "2140803f0beada2905942b2a13818d6666f7bca1989aae0e337154170b18f36b",
+   "md5": "a427d1fafa1662419d92593f62849dc8",
+   "timing": "5a62c911"
   },
   "limit-order-books": {
    "bytes": 6742146,
@@ -920,10 +920,10 @@
    "timing": "8132f19f"
   },
   "positioning-cot-report": {
-   "bytes": 2908659,
-   "sha256": "8fadc0d97e44606a6500c43d4d572077f1ebbfbe0439b82505ecb8ec73bcd187",
-   "md5": "69860664503915d4b86a89db9260e196",
-   "timing": "5ed6257f"
+   "bytes": 2934516,
+   "sha256": "94613a9b894ead84cda4c023075314491d64357c9b9e73a3a5641de6e4713137",
+   "md5": "285b4f33236c8da8a419764f41bf01bd",
+   "timing": "104664c5"
   },
   "primer-correlation-regression": {
    "bytes": 7586678,
@@ -950,10 +950,10 @@
    "timing": "6813408e"
   },
   "process-vs-outcome-decision-journals": {
-   "bytes": 7046765,
-   "sha256": "bc1156c483f8fc041b5bf05b7d6804bf689a452c255aeb98c3370c2e9a8e9b18",
-   "md5": "e43f922352945c92e4b1184edfd3b57d",
-   "timing": "6cd99fac"
+   "bytes": 7102077,
+   "sha256": "fe05a0ae2044588c6f14f596bf0003c1b995e749f6677b76f8758274bd667e6d",
+   "md5": "add8529829e3c89c0e4cebacc08ff5ae",
+   "timing": "53ed49b8"
   },
   "purchasing-power-parity": {
    "bytes": 7280774,
@@ -968,10 +968,10 @@
    "timing": "9389b11f"
   },
   "qe-qt-balance-sheet": {
-   "bytes": 7509075,
-   "sha256": "6bf3e143c9ac6c7c7576a53f1f714206b5e69be48dc795ba1f2dd69bcf4e1ab2",
-   "md5": "ccebee8d1bad7ed0101c3fd20a33fb9e",
-   "timing": "bc50b3b0"
+   "bytes": 7642606,
+   "sha256": "f86687e939366f0c7f32a5443e7c02b1ed5e91e457b1a3f716fd15cced4596ca",
+   "md5": "eed6bc57dea40ae14b7b10024a51b71e",
+   "timing": "dc54f050"
   },
   "quantile-regression": {
    "bytes": 6987897,
@@ -986,10 +986,10 @@
    "timing": "689d72f9"
   },
   "reading-macro-research": {
-   "bytes": 5851839,
-   "sha256": "86e7f7216555dc1b30bc1bc4d44cd391757d85001cde13f6ce4d7be1ca849200",
-   "md5": "d5bfebd26be66c27aed446c1b053ba4b",
-   "timing": "305e9563"
+   "bytes": 5878138,
+   "sha256": "8f3a01e37c0b6ac646fe5f518bd9f44326ad16935f5a46791b6cc1537b6d18e6",
+   "md5": "09e4dd7073f38435478a9848be0b7655",
+   "timing": "4bb8d100"
   },
   "real-yields-term-premium": {
    "bytes": 3314861,
@@ -1022,22 +1022,22 @@
    "timing": "50dac127"
   },
   "rehypothecation-collateral-chains": {
-   "bytes": 6948927,
-   "sha256": "46982f81ebd76880a9f856b31da0493c4461c651b158f24d7fa82a07d86f251b",
-   "md5": "b9b3207d93a7de071a73987bd61c690f",
-   "timing": "9ef37cd8"
+   "bytes": 6953122,
+   "sha256": "aae777d63937f6596508c1d271a3daafb9025f7368fe7338b59ee86dadb66db7",
+   "md5": "ed927ec41dc45701b81591b8b396fd5a",
+   "timing": "963b24db"
   },
   "research-pipeline-hypothesis-to-backtest": {
-   "bytes": 6833869,
-   "sha256": "999a967db87a4be6514ff3f60e8c4f4b82196149bd3c118d8919edb643a8f17b",
-   "md5": "b6bde0d3d291124cb63f8dbaec315b0a",
-   "timing": "77505357"
+   "bytes": 6902812,
+   "sha256": "7c72513ab82b9bccb15aa572f371be1d265ab7ebea2b712cf4ee28ca6b741239",
+   "md5": "fa35fd79b6e371e5893ac5f58d25a6fd",
+   "timing": "5f5bbca5"
   },
   "risk-on-risk-off-dollar-smile": {
-   "bytes": 2827255,
-   "sha256": "6bfddd498b2e9acb87dc461c708c45a87cbba3e072749792f24f520b127b3806",
-   "md5": "9aa8ebce8d73bbde896691075b5fee7d",
-   "timing": "cac68b22"
+   "bytes": 2831212,
+   "sha256": "8a72170f954aa43c7ed68ba81bac29f6a218dd6e27a9f4b5462e32c9e1b142c4",
+   "md5": "568eb7446e1166daeeb57864c4f98de0",
+   "timing": "74dce3ff"
   },
   "risk-parity-erc": {
    "bytes": 6249708,
@@ -1070,10 +1070,10 @@
    "timing": "4d89c7d6"
   },
   "shadow-banking-repo-chain": {
-   "bytes": 3846088,
-   "sha256": "51b44411d89635ca8d68f66388e590e6aebb8a630466d3ba5c89080bdbdc735f",
-   "md5": "6773074ace3b3ba5eb21042222c5bef2",
-   "timing": "02de559e"
+   "bytes": 3869008,
+   "sha256": "ab54335efb69dfe8d175760a87e50ad611ed2782ce76aa04c2bd889a73414128",
+   "md5": "0c5cfa279e5f15d904cac15159475b3f",
+   "timing": "f5bbaf6c"
   },
   "sharpe-family-deflated": {
    "bytes": 7472932,
@@ -1118,10 +1118,10 @@
    "timing": "534a0df2"
   },
   "swap-curves-ois": {
-   "bytes": 6943178,
-   "sha256": "1569ac20d081a31e17243bad01c13353ea6eeca317b893fef333c5b97a6dbc10",
-   "md5": "0c2a97495b2a2b026194f5813af48c09",
-   "timing": "7f74f920"
+   "bytes": 6958572,
+   "sha256": "06cda6770ede0ec7fefcc49238885d2489d4f88da7b36cd47d83bc779deb1112",
+   "md5": "d7bb2cef83d90284d2b9a525fffa2e75",
+   "timing": "83cb7d8a"
   },
   "systemic-risk-networks": {
    "bytes": 6392282,

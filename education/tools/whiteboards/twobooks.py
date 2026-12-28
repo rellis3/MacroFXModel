@@ -11,7 +11,7 @@ CFG = dict(w=600, h=730, intro='A country spends more than it earns. Someone alw
     step('This year it paid out 70 billion more than it earned. That is a current account deficit of 70.',
          dict(hide='s1'),
          box('ca', 170, 30, 260, 62, 'current account', 'red', sub='−70', size=20)),
-    step('Nobody ships goods for nothing. Foreigners took something in return: shares, bonds, factories and loans, 67 in all. With 1 from capital transfers and 2 of measuring errors, it comes to exactly 70.',
+    step('Nobody ships goods for nothing. Foreigners took shares, bonds, factories and loans worth 64, and the central bank sold 3 of its foreign currency: 67 in all. With 1 from capital transfers and 2 of measuring errors, it comes to exactly 70.',
          chart('b', (20, 130, 560, 200), 'Where the 70 came from (billions)', [0.4, 4.6], [-112, 108], [[0, '0']], [], zero=True, pl=36, pr=16),
          dict(bars='bb', chart='b', data=[[1, -70, '−70', 'red'], [2, 67, '+67', 'green'], [3, 1, '+1', 'green'], [4, 2, '+2', 'amber']], bw=56, ms=1200),
          cnote('l1', 'b', [1, 22], 'deficit', 'red'), cnote('l2', 'b', [2, -24], 'assets sold', 'green'),

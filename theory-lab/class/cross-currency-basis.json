@@ -16,7 +16,7 @@
    "h": 450,
    "steps": [
     {
-     "say": "Most of the world's trade and cross-border lending is done in dollars. But most of the world's savings are in other currencies.",
+     "say": "About half of the world's trade and cross-border lending is done in dollars. But most of the world's savings are in other currencies.",
      "do": [
       {
        "note": "t",

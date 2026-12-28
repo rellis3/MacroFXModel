@@ -6,7 +6,7 @@ theory-lab/audio/manifest.json with, per lesson, the text hash and each line's s
 highlight the line being spoken. Lessons whose dialogue text is unchanged are skipped, so the script is
 resumable and re-running it after editing one dialogue re-renders only that lesson.
 
-Setup (once):  pip install kokoro-onnx soundfile ; ffmpeg must be on PATH
+Setup (once):  pip install kokoro-onnx soundfile imageio-ffmpeg
   curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
   curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 Run:           python3 education/tools/build_audio.py --models DIR [slug …]
@@ -19,6 +19,14 @@ LESSONS = os.path.join(ROOT, 'theory-lab', 'lessons')
 OUT = os.path.join(ROOT, 'theory-lab', 'audio')
 VOICES = {'Trader': 'bm_george', 'Quant': 'bf_emma'}   # British male / British female
 GAP = 0.35                                               # seconds of silence between lines
+
+
+def ffmpeg():
+    """ffmpeg on PATH if there is one, else the copy bundled with imageio-ffmpeg (as build_class.py uses)."""
+    import shutil
+    if shutil.which('ffmpeg'): return 'ffmpeg'
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
 
 
 def dialogue(path):
@@ -64,7 +72,7 @@ def main():
             t += len(audio) / sr + GAP
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp: wav = tmp.name
         sf.write(wav, np.concatenate(parts), sr)
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-ac', '1', '-c:a', 'aac', '-b:a', '32k',
+        subprocess.run([ffmpeg(), '-y', '-loglevel', 'error', '-i', wav, '-ac', '1', '-c:a', 'aac', '-b:a', '32k',
                         '-movflags', '+faststart', dst], check=True)
         os.remove(wav)
         man[slug] = {'hash': k, 'seconds': round(t, 1), 'starts': starts, 'voices': VOICES}

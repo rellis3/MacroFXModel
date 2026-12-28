@@ -1,9 +1,9 @@
 {
  "slug": "collateral-margin-repo-markets",
- "hash": "d552f195",
+ "hash": "6cfd2b8f",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1208.427,
+ "duration": 1211.755,
  "steps": [
   {
    "start": 2.6,
@@ -1794,179 +1794,179 @@
     ],
     [
      1082.741,
-     1090.357,
-     "We tested that on 2,123 SOFR sessions, from 2018 to 2026."
+     1089.717,
+     "We tested that on 2,096 SOFR sessions, from 2018 to 2026."
     ]
    ],
-   "end": 1090.357
+   "end": 1089.717
   },
   {
-   "start": 1091.107,
+   "start": 1090.467,
    "sents": [
     [
-     1091.107,
-     1097.251,
-     "SOFR at least 3bp over the Fed floor, away from month-end, gave only 15 episodes."
+     1090.467,
+     1096.526,
+     "SOFR at least 3bp over the Fed floor, away from month-end, gave 37 episodes."
     ],
     [
-     1097.531,
-     1099.089,
-     "Too few to test."
+     1096.806,
+     1098.214,
+     "Enough to test."
     ],
     [
-     1099.369,
-     1105.065,
-     "And 12 of those 15 fell on the 14th–18th of a month: the mid-month tax chain again."
+     1098.494,
+     1104.638,
+     "And 15 of those 37 fell on the 14th–18th of a month: the mid-month tax chain again."
     ]
    ],
-   "end": 1105.065
+   "end": 1104.638
   },
   {
-   "start": 1105.815,
+   "start": 1105.388,
    "sents": [
     [
-     1105.815,
-     1110.401,
-     "Days when the Standing Repo Facility was drawn gave 21 episodes."
+     1105.388,
+     1116.332,
+     "After those 37 episodes, the S&P 500's range over the next five sessions came out at minus 0.128 of an average daily range against control."
     ],
     [
-     1110.681,
-     1122.649,
-     "The S&P 500's range afterwards was narrower than control by 0.561 of an average daily range, with a plausible span of 0.181 to 0.984."
+     1116.612,
+     1122.351,
+     "The plausible span runs from minus 0.451 to plus 0.215."
     ],
     [
-     1122.929,
-     1124.508,
-     "Calmer, not wider."
+     1122.631,
+     1123.804,
+     "Not wider."
     ],
     [
-     1124.788,
-     1128.521,
-     "The euro and yen showed nothing, and no direction was found."
+     1124.084,
+     1128.159,
+     "But our test was looking for plus 0.10, and it can't rule that out."
     ]
    ],
-   "end": 1128.521
+   "end": 1128.159
   },
   {
-   "start": 1129.271,
+   "start": 1128.909,
    "sents": [
     [
-     1129.271,
-     1136.887,
-     "And that facility is drawn on 667 of the 2,123 sessions, 31%."
+     1128.909,
+     1140.237,
+     "Real draws on the Standing Repo Facility, $1bn or more, came on just 35 of 1,265 sessions since it opened in July 2021."
     ],
     [
-     1137.167,
-     1139.919,
-     "That's routine plumbing, not a stress marker."
+     1140.517,
+     1143.823,
+     "That makes 11 episodes, under our floor of 20."
     ],
     [
-     1140.199,
-     1145.703,
-     "The calmer result is not proof the backstop works, either: those days are mostly ordinary days."
+     1144.103,
+     1148.199,
+     "So that half of the test can't be judged: there are too few real draws."
     ]
    ],
-   "end": 1145.703
+   "end": 1148.199
   },
   {
-   "start": 1146.453,
+   "start": 1148.949,
    "sents": [
     [
-     1146.453,
-     1148.715,
-     "So the verdict is: nothing found."
+     1148.949,
+     1151.317,
+     "So the verdict is: too small to tell."
     ],
     [
-     1148.995,
-     1152.365,
-     "The overnight rate was not a stress warning on our data."
+     1151.597,
+     1155.693,
+     "The overnight rate has not been shown to be a stress warning on our data."
     ],
     [
-     1152.645,
-     1160.987,
+     1155.973,
+     1164.315,
      "March 2020's stress ran through margins and Treasury prices, and a test on the overnight rate alone isn't built to see that."
     ],
     [
-     1161.267,
-     1163.144,
+     1164.595,
+     1166.472,
      "Description, not advice."
     ]
    ],
-   "end": 1163.144
+   "end": 1166.472
   },
   {
-   "start": 1164.444,
+   "start": 1167.772,
    "sents": [
     [
-     1164.444,
-     1165.66,
+     1167.772,
+     1168.988,
      "Let's recap."
     ],
     [
-     1165.94,
-     1170.313,
+     1169.268,
+     1173.641,
      "Initial margin is a forward-looking cushion, sized by SPAN or SIMM."
     ],
     [
-     1170.593,
-     1174.54,
+     1173.921,
+     1177.868,
      "Variation margin settles what already moved, usually daily."
     ]
    ],
-   "end": 1174.54
+   "end": 1177.868
   },
   {
-   "start": 1175.29,
+   "start": 1178.618,
    "sents": [
     [
-     1175.29,
-     1180.09,
+     1178.618,
+     1183.418,
      "A haircut counts collateral below market value, for price risk and selling time."
     ],
     [
-     1180.37,
-     1184.914,
+     1183.698,
+     1188.242,
      "$100 at a 5% haircut counts as $95."
     ],
     [
-     1185.194,
-     1189.269,
+     1188.522,
+     1192.597,
      "And haircuts rise with volatility, right when you can least afford it."
     ]
    ],
-   "end": 1189.269
+   "end": 1192.597
   },
   {
-   "start": 1190.019,
+   "start": 1193.347,
    "sents": [
     [
-     1190.019,
-     1193.091,
+     1193.347,
+     1196.419,
      "Repo is a secured loan dressed as two sales."
     ],
     [
-     1193.371,
-     1197.403,
+     1196.699,
+     1200.731,
      "The price gap is the interest, and SOFR is measured from those trades."
     ]
    ],
-   "end": 1197.403
+   "end": 1200.731
   },
   {
-   "start": 1198.153,
+   "start": 1201.481,
    "sents": [
     [
-     1198.153,
-     1204.318,
+     1201.481,
+     1207.646,
      "The full lesson has the repo calculator, the practice rounds and the March 2020 sources."
     ],
     [
-     1204.598,
-     1206.027,
+     1207.926,
+     1209.355,
      "Thanks for watching."
     ]
    ],
-   "end": 1206.027
+   "end": 1209.355
   }
  ]
 }

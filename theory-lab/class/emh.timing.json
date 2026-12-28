@@ -1,9 +1,9 @@
 {
  "slug": "emh",
- "hash": "6fcae89e",
+ "hash": "61067d47",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1081.94,
+ "duration": 1086.313,
  "steps": [
   {
    "start": 2.6,
@@ -1716,165 +1716,165 @@
     ],
     [
      980.733,
-     982.205,
-     "Neither held up."
+     982.376,
+     "Neither gave a trade."
     ]
    ],
-   "end": 982.205
+   "end": 982.376
   },
   {
-   "start": 982.955,
+   "start": 983.126,
    "sents": [
     [
-     982.955,
-     987.755,
+     983.126,
+     987.926,
      "First: does what yields did into a data release tell you which way the release pushes price?"
     ],
     [
-     988.035,
-     993.518,
+     988.206,
+     993.689,
      "A nearest-neighbour model using that lead-up state hit 49.3% of the time."
     ]
    ],
-   "end": 993.518
+   "end": 993.689
   },
   {
-   "start": 994.268,
+   "start": 994.439,
    "sents": [
     [
-     994.268,
-     999.068,
+     994.439,
+     999.239,
      "A placebo, with the state shuffled at random, scored 51.5%."
     ],
     [
-     999.348,
-     1002.441,
+     999.519,
+     1002.612,
      "Using the lead-up made the guess worse than ignoring it."
     ],
     [
-     1002.721,
-     1005.281,
+     1002.892,
+     1005.452,
      "A second registered test failed too."
     ]
    ],
-   "end": 1005.281
+   "end": 1005.452
   },
   {
-   "start": 1006.031,
+   "start": 1006.202,
    "sents": [
     [
-     1006.031,
-     1010.639,
+     1006.202,
+     1010.81,
      "Second: does a Fed decision the market has already repriced move less on the day?"
     ],
     [
-     1010.919,
-     1020.391,
-     "Across 85 decision days, the day's range was about 1.3 ATR, a measure of a typical day's range, whether little or a lot had been repriced."
+     1011.09,
+     1020.114,
+     "Across 84 decision days, the day's range was about 1.3 ATR, a measure of a typical day's range, against about 1 the day before."
     ]
    ],
-   "end": 1020.391
+   "end": 1020.114
   },
   {
-   "start": 1021.141,
+   "start": 1020.864,
    "sents": [
     [
-     1021.141,
-     1027.541,
-     "The differences ran from minus 0.11 to plus 0.07, and every interval crossed zero."
+     1020.864,
+     1029.248,
+     "Heavy repricing against light, the differences ran from minus 0.13 to plus 0.07, and every interval crossed zero."
     ],
     [
-     1027.821,
-     1030.872,
-     "Nothing found, which is not the same as proven false."
+     1029.528,
+     1032.621,
+     "Too small to tell, which is not the same as nothing there."
     ]
    ],
-   "end": 1030.872
+   "end": 1032.621
   },
   {
-   "start": 1031.622,
+   "start": 1033.371,
    "sents": [
     [
-     1031.622,
-     1037.339,
-     "So, read through this lesson, these results fit the efficient-markets view, and give you nothing to trade."
+     1033.371,
+     1040.454,
+     "So, read through this lesson, the direction result fits the efficient-markets view, and neither test gives you anything to trade."
     ],
     [
-     1037.619,
-     1042.654,
-     "The prior repricing didn't make the day smaller, and it didn't say which way the day would go."
+     1040.734,
+     1047.027,
+     "The prior repricing didn't say which way the day would go, and whether it makes the day smaller is too small to tell."
     ]
    ],
-   "end": 1042.654
+   "end": 1047.027
   },
   {
-   "start": 1043.954,
+   "start": 1048.327,
    "sents": [
     [
-     1043.954,
-     1045.17,
+     1048.327,
+     1049.543,
      "Let's recap."
     ],
     [
-     1045.45,
-     1047.327,
+     1049.823,
+     1051.701,
      "Efficiency is the null."
     ],
     [
-     1047.607,
-     1052.983,
+     1051.981,
+     1057.357,
      "Your best guess for tomorrow's price is today's, so yesterday's return shouldn't predict today's."
     ]
    ],
-   "end": 1052.983
+   "end": 1057.357
   },
   {
-   "start": 1053.733,
+   "start": 1058.107,
    "sents": [
     [
-     1053.733,
-     1056.827,
+     1058.107,
+     1061.2,
      "Noise has a size, one over the square root of n."
     ],
     [
-     1057.107,
-     1061.949,
+     1061.48,
+     1066.323,
      "A small autocorrelation is noise, and a big one is only where research starts."
     ]
    ],
-   "end": 1061.949
+   "end": 1066.323
   },
   {
-   "start": 1062.699,
+   "start": 1067.073,
    "sents": [
     [
-     1062.699,
-     1066.603,
+     1067.073,
+     1070.977,
      "And every test is joint: efficiency plus your model of normal."
     ],
     [
-     1066.883,
-     1072.494,
+     1071.257,
+     1076.867,
      "Free lunches get eaten, as the published predictors showed, but getting paid for real risk is allowed."
     ]
    ],
-   "end": 1072.494
+   "end": 1076.867
   },
   {
-   "start": 1073.244,
+   "start": 1077.617,
    "sents": [
     [
-     1073.244,
-     1077.831,
+     1077.617,
+     1082.204,
      "The full lesson has a live significance calculator and three practice rounds."
     ],
     [
-     1078.111,
-     1079.54,
+     1082.484,
+     1083.913,
      "Thanks for watching."
     ]
    ],
-   "end": 1079.54
+   "end": 1083.913
   }
  ]
 }

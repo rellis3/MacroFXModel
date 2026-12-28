@@ -430,8 +430,8 @@
      ]
     },
     {
-     "say": "The United States has it easy. In 2024 its deficit was 1.13 trillion dollars, and it owed the world a net 26 trillion. But the world wants dollars, so it borrows cheaply in its own money. That is called the exorbitant privilege.",
-     "speak": "The United States has it easy. In 2024 its deficit was one point one three trillion dollars, and it owed the world a net twenty-six trillion. But the world wants dollars, so it borrows cheaply in its own money. That is called the exorbitant privilege.",
+     "say": "The United States has it easy. In 2025 its deficit was 1.18 trillion dollars, and it owed the world a net 22 trillion. But the world wants dollars, so it borrows cheaply in its own money. That is called the exorbitant privilege.",
+     "speak": "The United States has it easy. In 2025 its deficit was one point one eight trillion dollars, and it owed the world a net twenty-two trillion. But the world wants dollars, so it borrows cheaply in its own money. That is called the exorbitant privilege.",
      "do": [
       {
        "box": "us",
@@ -442,7 +442,7 @@
        "text": "The exorbitant privilege",
        "size": 22,
        "tone": "green",
-       "sub": "US 2024: deficit $1.13trn\nnet owed $26trn"
+       "sub": "US 2025: deficit $1.18trn\nnet owed $22trn"
       }
      ]
     },

@@ -1,9 +1,9 @@
 {
  "slug": "investor-mood-forced-selling",
- "hash": "d806f579",
+ "hash": "efe9c6f3",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1163.012,
+ "duration": 1167.748,
  "steps": [
   {
    "start": 2.6,
@@ -1635,312 +1635,312 @@
     ],
     [
      975.375,
-     976.741,
-     "Nothing found."
+     976.89,
+     "Too small to tell."
     ],
     [
-     977.021,
-     985.447,
-     "The Fed's Standing Repo Facility is drawn on 31% of sessions, so it's routine plumbing, and markets were calmer afterwards, not wider."
+     977.17,
+     987.069,
+     "Real draws on the Fed's Standing Repo Facility, a billion dollars or more, came on under 3% of sessions and gave only 11 episodes, under the floor of 20."
     ],
     [
-     985.727,
-     989.311,
-     "That sample has no 2008-style crisis in it."
+     987.349,
+     994.047,
+     "An earlier finding of a calmer market afterwards counted tiny test operations and was withdrawn on the re-run."
     ]
    ],
-   "end": 989.311
+   "end": 994.047
   },
   {
-   "start": 990.061,
+   "start": 994.797,
    "sents": [
     [
-     990.061,
-     992.472,
+     994.797,
+     997.208,
      "And the rally's leader leading the decline?"
     ],
     [
-     992.752,
-     994.245,
+     997.488,
+     998.981,
      "Not tested here."
     ],
     [
-     994.525,
-     1003.656,
+     999.261,
+     1008.392,
      "A fair test must control for beta, how much a sector moves with the market, because the leader is usually the high-beta sector that falls more in any sell-off."
     ]
    ],
-   "end": 1003.656
+   "end": 1008.392
   },
   {
-   "start": 1004.406,
+   "start": 1009.142,
    "sents": [
     [
-     1004.406,
-     1006.731,
+     1009.142,
+     1011.467,
      "None of these proves an idea false."
     ],
     [
-     1007.011,
-     1009.742,
+     1011.747,
+     1014.478,
      "They're what the data here can and can't show."
     ]
    ],
-   "end": 1009.742
+   "end": 1014.478
   },
   {
-   "start": 1011.042,
+   "start": 1015.778,
    "sents": [
     [
-     1011.042,
-     1013.303,
+     1015.778,
+     1018.039,
      "So how do practitioners use this?"
     ],
     [
-     1013.583,
-     1017.978,
+     1018.319,
+     1022.714,
      "First, label the move: fear, optimism, uncertainty or systematic."
     ],
     [
-     1018.258,
-     1022.119,
+     1022.994,
+     1026.855,
      "Forced flows stop when the forcing stops, not when the news improves."
     ]
    ],
-   "end": 1022.119
+   "end": 1026.855
   },
   {
-   "start": 1022.869,
+   "start": 1027.605,
    "sents": [
     [
-     1022.869,
-     1025.088,
+     1027.605,
+     1029.824,
      "Second, watch what falls together."
     ],
     [
-     1025.368,
-     1032.664,
+     1030.104,
+     1037.4,
      "Havens falling with risk assets, winners falling hardest, unrelated assets moving as one: the fingerprints of a shared seller."
     ]
    ],
-   "end": 1032.664
+   "end": 1037.4
   },
   {
-   "start": 1033.414,
+   "start": 1038.15,
    "sents": [
     [
-     1033.414,
-     1035.27,
+     1038.15,
+     1040.006,
      "Third, size for range."
     ],
     [
-     1035.55,
-     1042.867,
+     1040.286,
+     1047.603,
      "Book depth thins exactly when you need it, so risk managers cut size and widen stops, and execution algorithms slow down."
     ]
    ],
-   "end": 1042.867
+   "end": 1047.603
   },
   {
-   "start": 1043.617,
+   "start": 1048.353,
    "sents": [
     [
-     1043.617,
-     1045.58,
+     1048.353,
+     1050.316,
      "Fourth, know who has no limit."
     ],
     [
-     1045.86,
-     1051.257,
+     1050.596,
+     1055.993,
      "Spirals end when a buyer without a balance-sheet constraint appears, usually a central bank."
     ],
     [
-     1051.537,
-     1054.929,
+     1056.273,
+     1059.665,
      "Knowing whether that buyer exists is half the analysis."
     ]
    ],
-   "end": 1054.929
+   "end": 1059.665
   },
   {
-   "start": 1055.679,
+   "start": 1060.415,
    "sents": [
     [
-     1055.679,
-     1060.159,
+     1060.415,
+     1064.895,
      "On this site, the board measures size and direction, not whether a move was forced."
     ],
     [
-     1060.439,
-     1067.565,
+     1065.175,
+     1072.301,
      "Bond volatility is a disclosed gap, and margin data is only quarterly, so any test here works from the price fingerprint."
     ]
    ],
-   "end": 1067.565
+   "end": 1072.301
   },
   {
-   "start": 1068.865,
+   "start": 1073.601,
    "sents": [
     [
-     1068.865,
-     1070.571,
+     1073.601,
+     1075.307,
      "Four common pitfalls."
     ],
     [
-     1070.851,
-     1073.39,
+     1075.587,
+     1078.126,
      "One: reading the last price as the price."
     ],
     [
-     1073.67,
-     1076.166,
+     1078.406,
+     1080.902,
      "It's the price for the last small trade."
     ],
     [
-     1076.446,
-     1078.686,
+     1081.182,
+     1083.422,
      "Ask what size stands behind it."
     ]
    ],
-   "end": 1078.686
+   "end": 1083.422
   },
   {
-   "start": 1079.436,
+   "start": 1084.172,
    "sents": [
     [
-     1079.436,
-     1081.633,
+     1084.172,
+     1086.369,
      "Two: calling every sell-off forced."
     ],
     [
-     1081.913,
-     1086.244,
+     1086.649,
+     1090.98,
      "Most falls are people changing their minds, so the label needs evidence."
     ]
    ],
-   "end": 1086.244
+   "end": 1090.98
   },
   {
-   "start": 1086.994,
+   "start": 1091.73,
    "sents": [
     [
-     1086.994,
-     1089.81,
+     1091.73,
+     1094.546,
      "Three: treating visible positioning as the fuel."
     ],
     [
-     1090.09,
-     1096.639,
+     1094.826,
+     1101.375,
      "The big forced sellers, like swaps at prime brokers or volatility-target funds, rarely show up on a free feed."
     ]
    ],
-   "end": 1096.639
+   "end": 1101.375
   },
   {
-   "start": 1097.389,
+   "start": 1102.125,
    "sents": [
     [
-     1097.389,
-     1099.949,
+     1102.125,
+     1104.685,
      "Four, the big one: assuming the reversal."
     ],
     [
-     1100.229,
-     1105.221,
+     1104.965,
+     1109.957,
      "Forced selling always reverses, so buy the liquidation, sounds like the obvious trade."
     ]
    ],
-   "end": 1105.221
+   "end": 1109.957
   },
   {
-   "start": 1105.971,
+   "start": 1110.707,
    "sents": [
     [
-     1105.971,
-     1111.859,
+     1110.707,
+     1116.595,
      "But the evidence here supports a wider week after an all-down session, and nothing about which way it goes."
     ],
     [
-     1112.139,
-     1117.835,
+     1116.875,
+     1122.571,
      "The reversal in March 2020 needed a central bank with an unlimited balance sheet."
     ],
     [
-     1118.115,
-     1119.886,
+     1122.851,
+     1124.622,
      "You don't get to assume one."
     ]
    ],
-   "end": 1119.886
+   "end": 1124.622
   },
   {
-   "start": 1121.186,
+   "start": 1125.922,
    "sents": [
     [
-     1121.186,
-     1122.402,
+     1125.922,
+     1127.138,
      "Let's recap."
     ],
     [
-     1122.682,
-     1125.583,
+     1127.418,
+     1130.319,
      "A quote is a meeting point for a small size."
     ],
     [
-     1125.863,
-     1130.962,
+     1130.599,
+     1135.698,
      "A big order walks the book, and forced selling makes the order big just as the book is thin."
     ]
    ],
-   "end": 1130.962
+   "end": 1135.698
   },
   {
-   "start": 1131.712,
+   "start": 1136.448,
    "sents": [
     [
-     1131.712,
-     1137.451,
+     1136.448,
+     1142.187,
      "Margin calls, Value-at-Risk limits and volatility targets make selling forced, with no floor."
     ],
     [
-     1137.731,
-     1142.573,
+     1142.467,
+     1147.309,
      "At 5 times leverage, a 10 percent fall forces a 44 percent sale."
     ]
    ],
-   "end": 1142.573
+   "end": 1147.309
   },
   {
-   "start": 1143.323,
+   "start": 1148.059,
    "sents": [
     [
-     1143.323,
-     1147.931,
+     1148.059,
+     1152.667,
      "Forced sellers sell what they can, not what they want, so correlations go to one."
     ],
     [
-     1148.211,
-     1153.033,
+     1152.947,
+     1157.769,
      "And on this desk's evidence, an all-down day means a wider week, not a direction."
     ]
    ],
-   "end": 1153.033
+   "end": 1157.769
   },
   {
-   "start": 1153.783,
+   "start": 1158.519,
    "sents": [
     [
-     1153.783,
-     1158.903,
+     1158.519,
+     1163.639,
      "The full lesson has the order-book simulator, the Archegos drill and the full self-test."
     ],
     [
-     1159.183,
-     1160.612,
+     1163.919,
+     1165.348,
      "Thanks for watching."
     ]
    ],
-   "end": 1160.612
+   "end": 1165.348
   }
  ]
 }

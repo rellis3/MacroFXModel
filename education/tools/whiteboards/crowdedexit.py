@@ -2,9 +2,9 @@ from ._wb import *
 
 # ── A crowded yen short (positioning-cot-report) ─────────────────────────────
 # Legacy futures-only report: 2 July 2024 long 36,714, short 220,937, net -184,223; 13 August net +23,104.
-CFG = dict(w=600, h=720, intro='Counting who already holds a trade: what the weekly report shows, and what it cannot tell you. Press play, or step through.', steps=[
-    step('Every week the US futures regulator counts who holds what. It takes the photograph on Tuesday and publishes it on Friday afternoon, so it is already three days old.',
-         icon('ck', 'clock', 20, 14, 0.75, 'amber', 'Tuesday'), icon('sc', 'scroll', 160, 14, 0.75, 'blue', 'Friday'),
+CFG = dict(w=600, h=720, intro='Counting who already holds a trade: what the positions report shows, and what it cannot tell you. Press play, or step through.', steps=[
+    step('Twice a week the US futures regulator counts who holds what. Monday\'s photograph comes out on Wednesday afternoon and Wednesday\'s on Friday afternoon, so it is already two days old.',
+         icon('ck', 'clock', 20, 14, 0.75, 'amber', 'Mon, Wed'), icon('sc', 'scroll', 160, 14, 0.75, 'blue', 'Wed, Fri'),
          arrow('ck', 'sc')),
     step('On 2 July 2024 speculators in the yen held 36,714 contracts betting it would rise, and 220,937 betting it would fall.',
          chart('b', (300, 14, 280, 200), 'Contracts, thousands', [0.4, 2.6], [0, 285], [[100, '100'], [200, '200']], [[1, 'yen up'], [2, 'yen down']], pl=48),

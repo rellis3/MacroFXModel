@@ -1,9 +1,9 @@
 {
  "slug": "research-pipeline-hypothesis-to-backtest",
- "hash": "77505357",
+ "hash": "5f5bbca5",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1152.408,
+ "duration": 1159.045,
  "steps": [
   {
    "start": 2.6,
@@ -1411,536 +1411,541 @@
    "sents": [
     [
      815.659,
-     816.769,
-     "The result."
+     817.067,
+     "The first result."
     ],
     [
-     817.049,
-     818.905,
-     "21 episodes."
+     817.347,
+     822.723,
+     "The S and P's next-five-session range came out narrower than a matched control, not wider."
     ],
     [
-     819.185,
-     831.643,
-     "The S and P's next-five-session range came out 0.561 of an average daily range lower than a matched control, with an interval from minus 0.984 to minus 0.181."
+     823.003,
+     825.691,
+     "That was the opposite of the written prior."
     ],
     [
-     831.923,
-     834.483,
-     "Negative in both halves of the sample."
+     825.971,
+     830.153,
+     "The desk reported it plainly, as a null against its own expectation."
     ],
     [
-     834.763,
-     836.342,
-     "Calmer, not wider."
+     830.433,
+     833.035,
+     "Nobody got to rewrite the prior afterwards."
     ]
    ],
-   "end": 836.342
+   "end": 833.035
   },
   {
-   "start": 837.092,
+   "start": 833.785,
    "sents": [
     [
-     837.092,
-     844.345,
-     "And the facility was drawn on 667 of 2,123 sessions, 31 percent of them."
+     833.785,
+     839.716,
+     "Then a code audit found the desk's facility series was counting tiny test operations as draws."
     ],
     [
-     844.625,
-     846.78,
-     "Routine plumbing, not an alarm."
+     839.996,
+     843.857,
+     "So that result was about test operations, and it was withdrawn."
     ],
     [
-     847.06,
-     851.284,
-     "The prior lost, and it was banked as a null against the written expectation."
+     844.137,
+     850.132,
+     "Re-run on real draws, our test has 11 episodes against a floor of 20: too small to tell."
     ]
    ],
-   "end": 851.284
+   "end": 850.132
   },
   {
-   "start": 852.584,
+   "start": 851.432,
    "sents": [
     [
-     852.584,
-     854.952,
+     851.432,
+     853.8,
      "Here's where the textbook version breaks."
     ],
     [
-     855.232,
-     858.965,
+     854.08,
+     857.813,
      "Stage five guards against a null being dressed up as promising."
     ],
     [
-     859.245,
-     861.763,
+     858.093,
+     860.611,
      "This time the danger ran the other way."
     ]
    ],
-   "end": 861.763
+   "end": 860.611
   },
   {
-   "start": 862.513,
+   "start": 861.361,
    "sents": [
     [
-     862.513,
-     866.822,
-     "The result was clean, clear of zero, but on the side nobody predicted."
+     861.361,
+     866.31,
+     "The desk's first result was clean, clear of zero, but on the side nobody predicted."
     ],
     [
-     867.102,
-     870.942,
-     "A drawn facility means a calmer week would make a neat new signal."
+     866.59,
+     868.745,
+     "It would have made a neat new signal."
     ],
     [
-     871.222,
-     873.291,
+     869.025,
+     871.094,
      "That's the more tempting failure."
     ]
    ],
-   "end": 873.291
+   "end": 871.094
   },
   {
-   "start": 874.041,
+   "start": 871.844,
    "sents": [
     [
-     874.041,
-     878.095,
+     871.844,
+     875.897,
      "The desk's answer: a surprise is a new hypothesis, not a finding."
     ],
     [
-     878.375,
-     882.812,
-     "The calm is reported as measured, and not as evidence the backstop works."
+     876.177,
+     879.057,
+     "It was reported as measured, and not promoted."
     ],
     [
-     883.092,
-     887.807,
-     "Facility days are mostly ordinary days, and the sample has no crisis in it."
-    ],
-    [
-     888.087,
-     890.924,
+     879.337,
+     882.175,
      "Trading it would need its own pre-registration."
-    ]
-   ],
-   "end": 890.924
-  },
-  {
-   "start": 891.674,
-   "sents": [
-    [
-     891.674,
-     893.722,
-     "The rest of the prior missed too."
     ],
     [
-     894.002,
-     902.002,
-     "The other setup, headline funding above the floor away from month-end, gave just 15 episodes, against a pre-registered floor of 20."
-    ],
-    [
-     902.282,
-     907.509,
-     "So it was untestable, and 12 of the 15 fell on the 14th to the 18th of a month."
+     882.455,
+     886.913,
+     "And the audit showed why that caution mattered: the desk's test itself was wrong."
     ]
    ],
-   "end": 907.509
+   "end": 886.913
   },
   {
-   "start": 908.809,
+   "start": 887.663,
    "sents": [
     [
-     908.809,
-     911.902,
+     887.663,
+     889.498,
+     "So there's a second lesson."
+    ],
+    [
+     889.778,
+     894.493,
+     "Pre-registration kept the desk's record honest, but it did not make the test right."
+    ],
+    [
+     894.773,
+     897.397,
+     "The audit of the code and data did that."
+    ],
+    [
+     897.677,
+     906.615,
+     "It also fixed our other setup, funding above the floor away from month-end: 37 episodes, not 15, and no market ran wider than its control."
+    ]
+   ],
+   "end": 906.615
+  },
+  {
+   "start": 907.915,
+   "sents": [
+    [
+     907.915,
+     911.009,
      "Serious research groups do this under other names."
     ],
     [
-     912.182,
-     917.643,
+     911.289,
+     916.75,
      "A research diary, or trial log, that records every variation tried, not just the winners."
     ]
    ],
-   "end": 917.643
+   "end": 916.75
   },
   {
-   "start": 918.393,
+   "start": 917.5,
    "sents": [
     [
-     918.393,
-     924.388,
+     917.5,
+     923.495,
      "A hard wall between a development dataset and a validation dataset that development never touches."
     ],
     [
-     924.668,
-     929.66,
+     923.775,
+     928.767,
      "And a sign-off where the pre-registered criteria are checked before any money is committed."
     ]
    ],
-   "end": 929.66
+   "end": 928.767
   },
   {
-   "start": 930.41,
+   "start": 929.517,
    "sents": [
     [
-     930.41,
-     933.333,
+     929.517,
+     932.439,
      "Here's the self-test question that goes deepest."
     ],
     [
-     933.613,
-     939.607,
+     932.719,
+     938.714,
      "Why isn't a correct out-of-sample test enough, if the hypothesis was found by searching the same data?"
     ],
     [
-     939.887,
-     941.231,
+     938.994,
+     940.338,
      "Pause and think."
     ]
    ],
-   "end": 941.231,
+   "end": 940.338,
    "ask": {
     "q": "Why isn't a correct out-of-sample test enough if the hypothesis was found by searching the same data?",
-    "at": 941.231,
+    "at": 940.338,
     "wait": 8.0
    }
   },
   {
-   "start": 949.981,
+   "start": 949.088,
    "sents": [
     [
-     949.981,
-     954.824,
+     949.088,
+     953.931,
      "Because the out-of-sample test only guards against overfitting during validation."
     ],
     [
-     955.104,
-     957.941,
+     954.211,
+     957.048,
      "It says nothing about where the idea came from."
     ],
     [
-     958.221,
-     965.624,
+     957.328,
+     964.731,
      "If the rule was picked because it looked good on that data, the leak happened upstream, at stage one, and nothing at stage four can undo it."
     ]
    ],
-   "end": 965.624
+   "end": 964.731
   },
   {
-   "start": 966.924,
+   "start": 966.031,
    "sents": [
     [
-     966.924,
-     970.337,
+     966.031,
+     969.444,
      "The lesson lists six places a pipeline quietly breaks."
     ],
     [
-     970.617,
-     974.884,
+     969.724,
+     973.991,
      "One: inventing a mechanism afterwards to fit a pattern you already found."
     ],
     [
-     975.164,
-     978.321,
+     974.271,
+     977.428,
      "That's the pattern search wearing a mechanism's clothes."
     ]
    ],
-   "end": 978.321
+   "end": 977.428
   },
   {
-   "start": 979.071,
+   "start": 978.178,
    "sents": [
     [
-     979.071,
-     985.13,
+     978.178,
+     984.237,
      "Two: skipping the zero-parameter baseline, so you can't tell how much is mechanism and how much is tuning."
     ]
    ],
-   "end": 985.13
+   "end": 984.237
   },
   {
-   "start": 985.88,
+   "start": 984.987,
    "sents": [
     [
-     985.88,
-     987.949,
+     984.987,
+     987.056,
      "Three: undercounting trials."
     ],
     [
-     988.229,
-     991.984,
+     987.336,
+     991.091,
      "Nudging a threshold by feel and rerunning is still a trial."
     ],
     [
-     992.264,
-     997.128,
+     991.371,
+     996.235,
      "Four: setting the pass bar after seeing the result, which is just moving the goalposts."
     ]
    ],
-   "end": 997.128
+   "end": 996.235
   },
   {
-   "start": 997.878,
+   "start": 996.985,
    "sents": [
     [
-     997.878,
-     1003.147,
+     996.985,
+     1002.254,
      "Five: a disappointing result sends you back to search for a better variant on the same data."
     ],
     [
-     1003.427,
-     1004.899,
+     1002.534,
+     1004.006,
      "That's the red loop."
     ],
     [
-     1005.179,
-     1010.619,
+     1004.286,
+     1009.726,
      "Six: reporting only the out-of-sample number, without the trial count, the baseline or the bar."
     ]
    ],
-   "end": 1010.619
+   "end": 1009.726
   },
   {
-   "start": 1011.919,
+   "start": 1011.026,
    "sents": [
     [
-     1011.919,
-     1014.607,
+     1011.026,
+     1013.714,
      "One last scenario, an illustrative one."
     ],
     [
-     1014.887,
-     1016.893,
+     1013.994,
+     1015.999,
      "You followed every stage."
     ],
     [
-     1017.173,
-     1020.949,
+     1016.279,
+     1020.055,
      "The bar was a Sharpe above 0.30 on at least 30 trades."
     ],
     [
-     1021.229,
-     1024.663,
+     1020.335,
+     1023.77,
      "It comes back at 0.27 on 31 trades."
     ]
    ],
-   "end": 1024.663
+   "end": 1023.77
   },
   {
-   "start": 1025.413,
+   "start": 1024.52,
    "sents": [
     [
-     1025.413,
-     1032.88,
+     1024.52,
+     1031.987,
      "A colleague says 0.27 is respectable, and suggests adding a volatility filter and rerunning on the same holdout."
     ],
     [
-     1033.16,
-     1034.867,
+     1032.267,
+     1033.973,
      "You have four choices."
     ]
    ],
-   "end": 1034.867
+   "end": 1033.973
   },
   {
-   "start": 1035.617,
+   "start": 1034.723,
    "sents": [
     [
-     1035.617,
-     1037.878,
+     1034.723,
+     1036.985,
      "Which one keeps the pipeline honest?"
     ],
     [
-     1038.158,
-     1039.673,
+     1037.265,
+     1038.779,
      "Pause and choose."
     ]
    ],
-   "end": 1039.673,
+   "end": 1038.779,
    "ask": {
     "q": "A: call it supported. B: add the filter and rerun on the same holdout. C: bank it as a null, log the filter as trial 4 for fresh data. D: bank the null but don't write it up. Which?",
-    "at": 1039.673,
+    "at": 1038.779,
     "wait": 8.0
    }
   },
   {
-   "start": 1048.423,
+   "start": 1047.529,
    "sents": [
     [
-     1048.423,
-     1049.212,
+     1047.529,
+     1048.319,
      "C."
     ],
     [
-     1049.492,
-     1051.391,
+     1048.599,
+     1050.497,
      "A moves the goalposts."
     ],
     [
-     1051.671,
-     1055.98,
+     1050.777,
+     1055.087,
      "B uses the holdout to choose the rule, so it's no longer out of sample."
     ],
     [
-     1056.26,
-     1057.732,
+     1055.367,
+     1056.839,
      "That's the red loop."
     ]
    ],
-   "end": 1057.732
+   "end": 1056.839
   },
   {
-   "start": 1058.482,
+   "start": 1057.589,
    "sents": [
     [
-     1058.482,
-     1060.274,
+     1057.589,
+     1059.381,
      "D is honest but hidden."
     ],
     [
-     1060.554,
-     1066.719,
+     1059.661,
+     1065.826,
      "An unrecorded null is a hidden trial, so the next person to test a similar idea undercounts N."
     ],
     [
-     1066.999,
-     1073.549,
+     1066.106,
+     1072.655,
      "C keeps the null visible, and treats the filter as a new idea, counted, on data the holdout never touched."
     ]
    ],
-   "end": 1073.549
+   "end": 1072.655
   },
   {
-   "start": 1074.849,
+   "start": 1073.955,
    "sents": [
     [
-     1074.849,
-     1076.385,
+     1073.955,
+     1075.491,
      "What our tests found."
     ],
     [
-     1076.665,
-     1080.59,
+     1075.771,
+     1079.697,
      "This lesson is a method, not a signal, so there's no edge to report."
     ],
     [
-     1080.87,
-     1086.971,
-     "The one desk test it cites is the funding-stress study, and the evidence book still banks it as nothing found."
+     1079.977,
+     1087.123,
+     "The one desk test it cites is the funding-stress study, and after its re-run the evidence book banks it as too small to tell."
     ]
    ],
-   "end": 1086.971
+   "end": 1087.123
   },
   {
-   "start": 1087.721,
+   "start": 1087.873,
    "sents": [
     [
-     1087.721,
-     1089.663,
+     1087.873,
+     1089.815,
      "So the plain reading is this."
     ],
     [
-     1089.943,
-     1093.313,
-     "Don't read funding above the Fed's floor as a stress signal."
+     1090.095,
+     1097.583,
+     "Funding a little above the Fed's floor, away from month-end, did not come before a wider week on 37 episodes in our tests."
     ],
     [
-     1093.593,
-     1099.353,
-     "And don't claim a drawn facility warns of a wider market: the one clear interval points the other way."
+     1097.863,
+     1104.519,
+     "And don't claim a drawn facility is followed by a wider market, or a calmer one: there are too few real draws to tell."
     ]
    ],
-   "end": 1099.353
+   "end": 1104.519
   },
   {
-   "start": 1100.103,
+   "start": 1105.269,
    "sents": [
     [
-     1100.103,
-     1103.154,
-     "The calm isn't evidence the backstop works either."
+     1105.269,
+     1110.154,
+     "The desk's first result is withdrawn, so it says nothing about whether the backstop works."
     ],
     [
-     1103.434,
-     1109.109,
-     "And the open question remains: whether funding stress matters when the facility isn't there to cap it."
+     1110.434,
+     1114.359,
+     "And the open question remains: what a real draw is followed by."
     ],
     [
-     1109.389,
-     1111.287,
-     "That hasn't been tested here."
+     1114.639,
+     1117.925,
+     "The desk will reopen it at 20 or more real draws."
     ]
    ],
-   "end": 1111.287
+   "end": 1117.925
   },
   {
-   "start": 1112.587,
+   "start": 1119.225,
    "sents": [
     [
-     1112.587,
-     1113.803,
+     1119.225,
+     1120.441,
      "Let's recap."
     ],
     [
-     1114.083,
-     1118.585,
+     1120.721,
+     1125.222,
      "First: write the mechanism and the plainest test down before the data can answer."
     ],
     [
-     1118.865,
-     1122.385,
+     1125.502,
+     1129.022,
      "The zero-parameter baseline is your honest reference point."
     ]
    ],
-   "end": 1122.385
+   "end": 1129.022
   },
   {
-   "start": 1123.135,
+   "start": 1129.772,
    "sents": [
     [
-     1123.135,
-     1127.913,
+     1129.772,
+     1134.551,
      "Second: add parameters one at a time, and count every try, kept or discarded."
     ],
     [
-     1128.193,
-     1131.777,
+     1134.831,
+     1138.415,
      "That count, N, is what the multiple-testing correction needs."
     ]
    ],
-   "end": 1131.777
+   "end": 1138.415
   },
   {
-   "start": 1132.527,
+   "start": 1139.165,
    "sents": [
     [
-     1132.527,
-     1138.33,
+     1139.165,
+     1144.967,
      "Third: write the pass bar before the out-of-sample test, then test on untouched data with real costs."
     ],
     [
-     1138.61,
-     1142.322,
+     1145.247,
+     1148.959,
      "The order is the safeguard, and it's what lets a null stay a null."
     ]
    ],
-   "end": 1142.322
+   "end": 1148.959
   },
   {
-   "start": 1143.072,
+   "start": 1149.709,
    "sents": [
     [
-     1143.072,
-     1148.299,
+     1149.709,
+     1154.936,
      "The full lesson has the pipeline diagram, the practice rounds and the funding-stress details."
     ],
     [
-     1148.579,
-     1150.008,
+     1155.216,
+     1156.645,
      "Thanks for watching."
     ]
    ],
-   "end": 1150.008
+   "end": 1156.645
   }
  ]
 }

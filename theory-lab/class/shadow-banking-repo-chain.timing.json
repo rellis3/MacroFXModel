@@ -1,9 +1,9 @@
 {
  "slug": "shadow-banking-repo-chain",
- "hash": "02de559e",
+ "hash": "f5bbaf6c",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 673.512,
+ "duration": 677.736,
  "steps": [
   {
    "start": 2.6,
@@ -966,209 +966,209 @@
    "sents": [
     [
      544.635,
-     553.68,
-     "When our own desk tested it, SOFR above the floor away from month-end left just 15 episodes, and 12 of them fell on the 14th to the 18th of a month."
+     555.131,
+     "When our own desk tested it, SOFR above the floor away from month-end gave 37 episodes, 15 of them on the 14th to the 18th of a month, and the week after was no wider."
     ]
    ],
-   "end": 553.68
+   "end": 555.131
   },
   {
-   "start": 554.43,
+   "start": 555.881,
    "sents": [
     [
-     554.43,
-     561.427,
-     "And the Standing Repo Facility was drawn on 31% of sessions, so its use is routine plumbing, not an alarm."
+     555.881,
+     564.691,
+     "And real draws on the Standing Repo Facility, a billion dollars or more, came on 2.8% of sessions: 11 episodes, six of them at month-end."
     ],
     [
-     561.707,
-     564.417,
-     "Markets were, if anything, calmer afterwards."
+     564.971,
+     568.641,
+     "That is too few for our desk to tell what markets do afterwards."
     ]
    ],
-   "end": 564.417
+   "end": 568.641
   },
   {
-   "start": 565.167,
+   "start": 569.391,
    "sents": [
     [
-     565.167,
-     572.143,
+     569.391,
+     576.367,
      "So the trader-educator's early-warning idea needs a filter: a spike the calendar explains is plumbing, not a warning."
     ]
    ],
-   "end": 572.143
+   "end": 576.367
   },
   {
-   "start": 573.443,
+   "start": 577.667,
    "sents": [
     [
-     573.443,
-     582.936,
+     577.667,
+     587.16,
      "What hasn't been tested here is the version that might separate the two: the gap between SOFR's 99th percentile and its median, after stripping out the calendar dates."
     ]
    ],
-   "end": 582.936
+   "end": 587.16
   },
   {
-   "start": 583.686,
+   "start": 587.91,
    "sents": [
     [
-     583.686,
-     595.078,
+     587.91,
+     599.302,
      "A fair test would need at least 20 such episodes, and would compare credit spreads, bond volatility and market ranges over the next 5, 20 and 60 sessions against a calendar-matched control."
     ]
    ],
-   "end": 595.078
+   "end": 599.302
   },
   {
-   "start": 595.828,
+   "start": 600.052,
    "sents": [
     [
-     595.828,
-     603.7,
+     600.052,
+     607.924,
      "The hedge-fund leverage measures we have, Cayman borrowing and CFTC futures positions, came back too small to tell as forecasts."
     ],
     [
-     603.98,
-     606.625,
+     608.204,
+     610.849,
      "They describe the leverage; they don't time it."
     ]
    ],
-   "end": 606.625
+   "end": 610.849
   },
   {
-   "start": 607.925,
+   "start": 612.149,
    "sents": [
     [
-     607.925,
-     611.104,
+     612.149,
+     615.328,
      "So here's how a practitioner reads a repo headline."
     ],
     [
-     611.384,
-     612.899,
+     615.608,
+     617.123,
      "First, the calendar."
     ],
     [
-     613.179,
-     615.013,
+     617.403,
+     619.237,
      "Was it one of those days?"
     ]
    ],
-   "end": 615.013
+   "end": 619.237
   },
   {
-   "start": 615.763,
+   "start": 619.987,
    "sents": [
     [
-     615.763,
-     617.534,
+     619.987,
+     621.758,
      "Second, the distribution."
     ],
     [
-     617.814,
-     621.441,
+     622.038,
+     625.665,
      "Did everything shift, or did the top end detach from the median?"
     ]
    ],
-   "end": 621.441
+   "end": 625.665
   },
   {
-   "start": 622.191,
+   "start": 626.415,
    "sents": [
     [
-     622.191,
-     623.727,
+     626.415,
+     627.951,
      "Third, persistence."
     ],
     [
-     624.007,
-     626.183,
+     628.231,
+     630.407,
      "Did it stay after the date passed?"
     ]
    ],
-   "end": 626.183
+   "end": 630.407
   },
   {
-   "start": 626.933,
+   "start": 631.157,
    "sents": [
     [
-     626.933,
-     628.554,
+     631.157,
+     632.778,
      "Fourth, the non-banks."
     ],
     [
-     628.834,
-     632.909,
+     633.058,
+     637.133,
      "How big are leveraged funds' Treasury positions, and are haircuts moving?"
     ]
    ],
-   "end": 632.909,
+   "end": 637.133,
    "ask": {
     "q": "SOFR jumps on the last day of a quarter. What do you check first?",
-    "at": 632.909,
+    "at": 637.133,
     "wait": 8.0
    }
   },
   {
-   "start": 642.209,
+   "start": 646.433,
    "sents": [
     [
-     642.209,
-     643.425,
+     646.433,
+     647.649,
      "Let's recap."
     ],
     [
-     643.705,
-     649.721,
+     647.929,
+     653.945,
      "Shadow banking is a bank's job done outside banks: borrowing short and holding long, with no safety nets."
     ]
    ],
-   "end": 649.721
+   "end": 653.945
   },
   {
-   "start": 650.471,
+   "start": 654.695,
    "sents": [
     [
-     650.471,
-     657.596,
+     654.695,
+     661.82,
      "GC is the price of cash, a special is the price of one bond, and SOFR measures GC with published percentiles."
     ]
    ],
-   "end": 657.596
+   "end": 661.82
   },
   {
-   "start": 658.346,
+   "start": 662.57,
    "sents": [
     [
-     658.346,
-     660.351,
+     662.57,
+     664.575,
      "The haircut is the leverage."
     ],
     [
-     660.631,
-     663.789,
+     664.855,
+     668.013,
      "Double it and the book halves, whatever the fund's size."
     ]
    ],
-   "end": 663.789
+   "end": 668.013
   },
   {
-   "start": 664.539,
+   "start": 668.763,
    "sents": [
     [
-     664.539,
-     668.059,
+     668.763,
+     672.283,
      "And reserves alone mislead, but most spikes are the calendar."
     ],
     [
-     668.339,
-     671.112,
+     672.563,
+     675.336,
      "Check the date, then ask where the leverage sits."
     ]
    ],
-   "end": 671.112
+   "end": 675.336
   }
  ]
 }

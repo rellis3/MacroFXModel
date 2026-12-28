@@ -20,13 +20,15 @@
   var LABEL = { validated: 'Desk test: held up', null: 'Desk test: nothing found', context: 'Desk data: base rate', underpowered: 'Desk test: too small to tell' };
   var SCOPE = 'What this means: this desk tested the trading claim on its own data, instruments and period and found nothing usable. That is not a verdict on the theory above, and the test itself may be what is off.';
   var VARIANTS0 = ['null', 'underpowered'];
-  // Every "nothing found" box, live or authored, carries the same scope line.
+  // Too small to tell is not "nothing found": the test could not have seen the effect either way.
+  var SCOPE_SMALL = 'What this means: this desk tested the trading claim on its own data, instruments and period, and there was too little data to settle it either way. It neither supports the claim nor rules it out.';
+  // Every "nothing found" or "too small to tell" box, live or authored, carries its scope line.
   function addScope(box) {
     if (box.querySelector('.tl-verdict-scope')) return;
     var tag = box.querySelector('.tl-verdict-tag, .sl-stamp-tag');
     var body = tag ? tag.nextElementSibling : null;
     if (!body) return;
-    var p = document.createElement('div'); p.className = 'tl-verdict-scope'; p.textContent = SCOPE;
+    var p = document.createElement('div'); p.className = 'tl-verdict-scope'; p.textContent = box.classList.contains('underpowered') ? SCOPE_SMALL : SCOPE;
     body.appendChild(p);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.tl-verdict, .sl-stamp'), function (b) {

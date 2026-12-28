@@ -1,9 +1,9 @@
 {
  "slug": "process-vs-outcome-decision-journals",
- "hash": "6cd99fac",
+ "hash": "53ed49b8",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1171.687,
+ "duration": 1180.605,
  "steps": [
   {
    "start": 2.6,
@@ -1722,401 +1722,401 @@
    "sents": [
     [
      924.519,
-     926.674,
-     "The result came back the other way."
+     926.951,
+     "The first result came back the other way."
     ],
     [
-     926.954,
-     928.533,
-     "Calmer, not wider."
+     927.231,
+     929.237,
+     "It was reported as measured."
     ]
    ],
-   "end": 928.533
+   "end": 929.237
   },
   {
-   "start": 929.283,
+   "start": 929.987,
    "sents": [
     [
-     929.283,
-     934.424,
-     "Without the written prior, it would be easy to say afterwards that this was expected all along."
+     929.987,
+     934.083,
+     "The dated paper left no room to say this was expected all along."
     ],
     [
-     934.704,
-     939.803,
-     "With it, the record is plain: the expectation lost, and the null was reported as measured."
+     934.363,
+     941.36,
+     "Then a code audit found the test had counted tiny test operations as real draws, and the re-run is too small to tell."
     ],
     [
-     940.083,
-     943.432,
-     "Hindsight bias, beaten by a dated piece of paper."
+     941.64,
+     947.613,
+     "So neither the prior nor the surprise stands: the paper keeps the record honest, and the audit checks the test."
     ]
    ],
-   "end": 943.432
+   "end": 947.613
   },
   {
-   "start": 944.732,
+   "start": 948.913,
    "sents": [
     [
-     944.732,
-     947.164,
+     948.913,
+     951.345,
      "So what has the desk actually measured?"
     ],
     [
-     947.444,
-     949.833,
+     951.625,
+     954.015,
      "Three things, from its evidence ledger."
     ]
    ],
-   "end": 949.833
+   "end": 954.015
   },
   {
-   "start": 950.583,
+   "start": 954.765,
    "sents": [
     [
-     950.583,
-     952.354,
-     "First, the funding test."
+     954.765,
+     958.093,
+     "First, the funding test, re-run after a code audit."
     ],
     [
-     952.634,
-     963.663,
-     "Over 21 episodes, the S&P 500's range over the next five sessions was 0.561 ATR smaller than a control, ATR being a normal day's range."
+     958.373,
+     964.965,
+     "Real draws of a billion dollars or more gave only 11 episodes, under the floor of 20 set in advance."
     ],
     [
-     963.943,
-     965.863,
-     "Nothing found for the warning."
+     965.245,
+     966.759,
+     "Too small to tell."
     ],
     [
-     966.143,
-     971.05,
-     "The facility is drawn on 31% of sessions: routine plumbing, not stress."
+     967.039,
+     979.967,
+     "On 37 episodes of the SOFR funding rate sitting over its floor, the S&P 500's next-week range was 0.128 ATR smaller than a control, ATR being a normal day's range: not wider."
     ]
    ],
-   "end": 971.05
+   "end": 979.967
   },
   {
-   "start": 971.8,
+   "start": 980.717,
    "sents": [
     [
-     971.8,
-     976.707,
+     980.717,
+     985.624,
      "Second, the base-rate trap: does a confirmed turn in short-term rates lead the Nasdaq?"
     ],
     [
-     976.987,
-     980.997,
+     985.904,
+     989.915,
      "Over 2,010 events, nothing found, in a well-powered test."
     ],
     [
-     981.277,
-     989.128,
+     990.195,
+     998.045,
      "A confirmed rates low was followed by an up-move 54.1% of the time, and the base rate was 54.1%."
     ]
    ],
-   "end": 989.128
+   "end": 998.045
   },
   {
-   "start": 989.878,
+   "start": 998.795,
    "sents": [
     [
-     989.878,
-     992.054,
+     998.795,
+     1000.971,
      "Third, hindsight in machines."
     ],
     [
-     992.334,
-     998.563,
+     1001.251,
+     1007.481,
      "A backtest is a decision journal written by a program, and it can cheat like memory does, by seeing the outcome."
     ],
     [
-     998.843,
-     1006.523,
+     1007.761,
+     1015.441,
      "One Fibonacci-level system showed an 85.7% backtest win rate, against 39.6% live."
     ]
    ],
-   "end": 1006.523
+   "end": 1015.441
   },
   {
-   "start": 1007.273,
+   "start": 1016.191,
    "sents": [
     [
-     1007.273,
-     1012.201,
+     1016.191,
+     1021.119,
      "And one thing is not tested here: that keeping a decision journal makes you a better trader."
     ],
     [
-     1012.481,
-     1018.028,
+     1021.399,
+     1026.945,
      "The case for a journal rests on what it prevents, hindsight and resulting, not on a measured return."
     ]
    ],
-   "end": 1018.028
+   "end": 1026.945
   },
   {
-   "start": 1019.328,
+   "start": 1028.245,
    "sents": [
     [
-     1019.328,
-     1021.525,
+     1028.245,
+     1030.443,
      "How do professionals use all this?"
     ],
     [
-     1021.805,
-     1027.395,
+     1030.723,
+     1036.312,
      "Research teams pre-register: they write the hypothesis, the test and the pass bar before running it."
     ],
     [
-     1027.675,
-     1030.512,
+     1036.592,
+     1039.429,
      "It's the institutional version of a journal."
     ]
    ],
-   "end": 1030.512
+   "end": 1039.429
   },
   {
-   "start": 1031.262,
+   "start": 1040.179,
    "sents": [
     [
-     1031.262,
-     1037.47,
+     1040.179,
+     1046.387,
      "Process reviews ask whether the plan was followed, and was right given what was known, before asking about money."
     ],
     [
-     1037.75,
-     1041.526,
+     1046.667,
+     1050.443,
      "Winners get reviewed too, because that's where lucky mistakes hide."
     ]
    ],
-   "end": 1041.526
+   "end": 1050.443
   },
   {
-   "start": 1042.276,
+   "start": 1051.193,
    "sents": [
     [
-     1042.276,
-     1048.399,
+     1051.193,
+     1057.316,
      "Pre-mortems run before a big position goes live, and the reasons become stop rules, not excuses."
     ]
    ],
-   "end": 1048.399
+   "end": 1057.316
   },
   {
-   "start": 1049.149,
+   "start": 1058.066,
    "sents": [
     [
-     1049.149,
-     1053.671,
+     1058.066,
+     1062.589,
      "And Brier scores turn, I'm usually right, into a number that can be checked."
     ]
    ],
-   "end": 1053.671
+   "end": 1062.589
   },
   {
-   "start": 1054.421,
+   "start": 1063.339,
    "sents": [
     [
-     1054.421,
-     1059.392,
+     1063.339,
+     1068.309,
      "On this desk, the journal is its pre-registration template and its evidence ledger."
     ],
     [
-     1059.672,
-     1065.709,
+     1068.589,
+     1074.627,
      "The expectation is committed before the test runs, and every verdict lands in the ledger, nulls included."
     ]
    ],
-   "end": 1065.709
+   "end": 1074.627
   },
   {
-   "start": 1067.009,
+   "start": 1075.927,
    "sents": [
     [
-     1067.009,
-     1068.993,
+     1075.927,
+     1077.911,
      "Five ways this goes wrong."
     ],
     [
-     1069.273,
-     1071.556,
+     1078.191,
+     1080.473,
      "One: writing the entry afterwards."
     ],
     [
-     1071.836,
-     1075.783,
+     1080.753,
+     1084.7,
      "A journal filled in after the result is a hindsight generator."
     ],
     [
-     1076.063,
-     1078.687,
+     1084.98,
+     1087.604,
      "If it isn't written before, it doesn't count."
     ]
    ],
-   "end": 1078.687
+   "end": 1087.604
   },
   {
-   "start": 1079.437,
+   "start": 1088.354,
    "sents": [
     [
-     1079.437,
-     1081.357,
+     1088.354,
+     1090.274,
      "Two: vague expectations."
     ],
     [
-     1081.637,
-     1084.069,
+     1090.554,
+     1092.986,
      "The euro should do well can't be scored."
     ],
     [
-     1084.349,
-     1087.335,
+     1093.266,
+     1096.253,
      "Name the level, the horizon and the probability."
     ]
    ],
-   "end": 1087.335
+   "end": 1096.253
   },
   {
-   "start": 1088.085,
+   "start": 1097.003,
    "sents": [
     [
-     1088.085,
-     1090.859,
+     1097.003,
+     1099.776,
      "Three: using process to excuse everything."
     ],
     [
-     1091.139,
-     1095.768,
+     1100.056,
+     1104.685,
      "Over many trades, results are exactly how you test whether the process is good."
     ],
     [
-     1096.048,
-     1098.117,
+     1104.965,
+     1107.035,
      "Just don't judge it on a handful."
     ]
    ],
-   "end": 1098.117
+   "end": 1107.035
   },
   {
-   "start": 1098.867,
+   "start": 1107.785,
    "sents": [
     [
-     1098.867,
-     1100.702,
+     1107.785,
+     1109.619,
      "Four: skipping the base rate."
     ],
     [
-     1100.982,
-     1108.257,
+     1109.899,
+     1117.174,
      "A 54% hit rate means nothing until you know the market does the same thing 54% of the time anyway."
     ]
    ],
-   "end": 1108.257
+   "end": 1117.174
   },
   {
-   "start": 1109.007,
+   "start": 1117.924,
    "sents": [
     [
-     1109.007,
-     1111.268,
+     1117.924,
+     1120.185,
      "And five: only reviewing losers."
     ],
     [
-     1111.548,
-     1116.647,
+     1120.465,
+     1125.564,
      "The bad decision that won never gets reviewed, unless you look at winners with the same care."
     ]
    ],
-   "end": 1116.647
+   "end": 1125.564
   },
   {
-   "start": 1117.947,
+   "start": 1126.864,
    "sents": [
     [
-     1117.947,
-     1119.163,
+     1126.864,
+     1128.08,
      "Let's recap."
     ],
     [
-     1119.443,
-     1122.429,
+     1128.36,
+     1131.347,
      "Decision quality and outcome are different axes."
     ],
     [
-     1122.709,
-     1126.955,
+     1131.627,
+     1135.872,
      "Grade them separately, and watch for the dangerous box: the lucky mistake."
     ]
    ],
-   "end": 1126.955
+   "end": 1135.872
   },
   {
-   "start": 1127.705,
+   "start": 1136.622,
    "sents": [
     [
-     1127.705,
-     1129.945,
+     1136.622,
+     1138.862,
      "One result is weak evidence."
     ],
     [
-     1130.225,
-     1136.625,
+     1139.142,
+     1145.542,
      "At 55% against 45%, one win moves you from 50% to 55%."
     ],
     [
-     1136.905,
-     1141.769,
+     1145.822,
+     1150.686,
      "It takes about 150 trades on average to reach 95%."
     ],
     [
-     1142.049,
-     1144.011,
+     1150.966,
+     1152.929,
      "And always check the base rate."
     ]
    ],
-   "end": 1144.011
+   "end": 1152.929
   },
   {
-   "start": 1144.761,
+   "start": 1153.679,
    "sents": [
     [
-     1144.761,
-     1147.428,
+     1153.679,
+     1156.345,
      "Hindsight edits memory, so write first."
     ],
     [
-     1147.708,
-     1152.209,
+     1156.625,
+     1161.127,
      "Expectation, reasons, base rate, confidence, and what would change your mind."
     ],
     [
-     1152.489,
-     1155.647,
+     1161.407,
+     1164.564,
      "Add a pre-mortem before, and a Brier score after."
     ]
    ],
-   "end": 1155.647
+   "end": 1164.564
   },
   {
-   "start": 1156.397,
+   "start": 1165.314,
    "sents": [
     [
-     1156.397,
-     1162.285,
+     1165.314,
+     1171.202,
      "The full lesson has a journal you can fill in and seal, a live Bayes calculator, and practice rounds."
     ],
     [
-     1162.565,
-     1167.578,
+     1171.482,
+     1176.495,
      "Grade the decision, not the result, and write your reasons down before the market answers."
     ],
     [
-     1167.858,
-     1169.287,
+     1176.775,
+     1178.205,
      "Thanks for watching."
     ]
    ],
-   "end": 1169.287
+   "end": 1178.205
   }
  ]
 }

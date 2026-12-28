@@ -3,7 +3,7 @@
  "title": "Positioning and the COT report, from scratch",
  "lesson": "lessons/positioning-cot-report.html",
  "minutes": 8,
- "blurb": "Who already holds what, how to read the weekly Commitments of Traders report as three numbers, what it cannot tell you, and the huge yen short of July 2024 that became a long in six weeks.",
+ "blurb": "Who already holds what, how to read the twice-weekly Commitments of Traders report as three numbers, what it cannot tell you, and the huge yen short of July 2024 that became a long in six weeks.",
  "sources": [
   "lessons/positioning-cot-report.html"
  ],
@@ -182,7 +182,7 @@
      ]
     },
     {
-     "say": "That hits the next layer of traders, and round it goes. The selling is caused by the price move itself, which is why crowded trades unwind so fast.",
+     "say": "That hits the next layer of traders, and round it goes. The forced trading is caused by the price move itself, which is why crowded trades unwind so fast.",
      "do": [
       {
        "arrow": [
@@ -207,7 +207,7 @@
    ]
   },
   {
-   "title": "The report: Tuesday's photo, Friday's post",
+   "title": "The report: a photo, posted two days later",
    "w": 800,
    "h": 450,
    "steps": [
@@ -236,7 +236,7 @@
      ]
     },
     {
-     "say": "A future is a standard contract to buy or sell something later, traded on an exchange. Large traders' positions are filed with the regulator every day, and once a week it adds them up by type of trader.",
+     "say": "A future is a standard contract to buy or sell something later, traded on an exchange. Large traders' positions are filed with the regulator every day, and twice a week it adds them up by type of trader.",
      "do": [
       {
        "note": "f",
@@ -250,15 +250,15 @@
        "note": "f2",
        "x": 590,
        "y": 125,
-       "text": "totals published weekly",
+       "text": "totals published twice a week",
        "size": 20,
        "anchor": "middle"
       }
      ]
     },
     {
-     "say": "Here is the catch. Positions are counted at the close on Tuesday and published on Friday at 3:30 pm Eastern time. So the report is three days old the moment you read it.",
-     "speak": "Here is the catch. Positions are counted at the close on Tuesday and published on Friday at half past three in the afternoon, Eastern time. So the report is three days old the moment you read it.",
+     "say": "Here is the catch. Positions are counted at the close on Monday and published on Wednesday, then counted on Wednesday and published on Friday, both at 3:30 pm Eastern time. So the report is two days old the moment you read it.",
+     "speak": "Here is the catch. Positions are counted at the close on Monday and published on Wednesday, then counted on Wednesday and published on Friday, both at half past three in the afternoon, Eastern time. So the report is two days old the moment you read it.",
      "do": [
       {
        "box": "tu",
@@ -266,7 +266,7 @@
        "y": 250,
        "w": 200,
        "h": 80,
-       "text": "Tuesday close",
+       "text": "Mon or Wed close",
        "sub": "counted",
        "tone": "blue",
        "size": 21
@@ -277,8 +277,8 @@
        "y": 250,
        "w": 200,
        "h": 80,
-       "text": "Friday 3:30 pm",
-       "sub": "published",
+       "text": "Wed or Fri",
+       "sub": "published 3:30 pm",
        "tone": "amber",
        "size": 21
       },
@@ -287,7 +287,7 @@
         "tu",
         "fr"
        ],
-       "label": "3 days",
+       "label": "2 days",
        "tone": "red"
       }
      ]
@@ -683,8 +683,8 @@
    "h": 450,
    "steps": [
     {
-     "say": "Now the limits, and they are big. First, size. That yen short was worth about 14 billion dollars. The whole currency market traded about 9.6 trillion dollars a day in 2025, mostly directly between banks and their clients, where this report cannot see.",
-     "speak": "Now the limits, and they are big. First, size. That yen short was worth about fourteen billion dollars. The whole currency market traded about nine point six trillion dollars a day in twenty twenty-five, mostly directly between banks and their clients, where this report cannot see.",
+     "say": "Now the limits, and they are big. First, size. That yen short was worth about 14 billion dollars. The whole currency market traded about 9.5 trillion dollars a day in 2025, mostly directly between banks and their clients, where this report cannot see.",
+     "speak": "Now the limits, and they are big. First, size. That yen short was worth about fourteen billion dollars. The whole currency market traded about nine point five trillion dollars a day in twenty twenty-five, mostly directly between banks and their clients, where this report cannot see.",
      "do": [
       {
        "box": "a",
@@ -703,8 +703,8 @@
        "y": 40,
        "w": 340,
        "h": 90,
-       "text": "currency market, per day (2022)",
-       "sub": "about $9.6 trillion",
+       "text": "currency market, per day (April 2025)",
+       "sub": "about $9.5 trillion",
        "tone": "blue",
        "size": 21
       }
@@ -721,7 +721,7 @@
        "y": 170,
        "s": 0.9,
        "tone": "amber",
-       "label": "3 days late"
+       "label": "2 days late"
       }
      ]
     },
@@ -1009,7 +1009,7 @@
      ]
     },
     {
-     "say": "Let's recap. Positioning is who already holds what. The report shows Tuesday's futures positions on Friday. Three numbers read it: the net position, its share of open interest, and how unusual it is against a window you fix first.",
+     "say": "Let's recap. Positioning is who already holds what. The report shows futures positions two days late, twice a week. Three numbers read it: the net position, its share of open interest, and how unusual it is against a window you fix first.",
      "do": [
       {
        "box": "c",

@@ -1,9 +1,9 @@
 {
  "slug": "reading-macro-research",
- "hash": "305e9563",
+ "hash": "4bb8d100",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1002.547,
+ "duration": 1006.515,
  "steps": [
   {
    "start": 2.6,
@@ -1519,291 +1519,291 @@
     ],
     [
      839.644,
-     842.737,
-     "SOFR above the floor is the calendar, not stress."
+     842.375,
+     "SOFR above the floor as a sign of stress."
     ],
     [
-     843.017,
-     851.252,
-     "With month-ends taken out, only fifteen episodes were left, and twelve of the fifteen fell on the 14th to the 18th of a month, the tax dates."
+     842.655,
+     850.377,
+     "With month-ends taken out, thirty-seven episodes were left, and fifteen of them fell on the 14th to the 18th of a month, the tax dates."
     ],
     [
-     851.532,
-     852.897,
-     "Nothing found."
+     850.657,
+     856.865,
+     "Six of the eleven real draws on the repo facility were at month-end, and the test is too small to tell."
     ]
    ],
-   "end": 852.897
+   "end": 856.865
   },
   {
-   "start": 853.647,
+   "start": 857.615,
    "sents": [
     [
-     853.647,
-     854.607,
+     857.615,
+     858.575,
      "Two."
     ],
     [
-     854.887,
-     858.663,
+     858.855,
+     862.631,
      "The 99th-percentile SOFR spike is month-end plumbing."
     ],
     [
-     858.943,
-     863.125,
+     862.911,
+     867.093,
      "Over 26 episodes, the following days were no wilder than normal."
     ],
     [
-     863.405,
-     865.623,
+     867.373,
+     869.591,
      "That is a base rate, not a signal."
     ]
    ],
-   "end": 865.623
+   "end": 869.591
   },
   {
-   "start": 866.373,
+   "start": 870.341,
    "sents": [
     [
-     866.373,
-     867.227,
+     870.341,
+     871.195,
      "Three."
     ],
     [
-     867.507,
-     874.12,
+     871.475,
+     878.088,
      "A thinner reverse repo buffer goes with bigger quarter-end spikes, but 33 quarter-ends are too few to confirm it."
     ],
     [
-     874.4,
-     881.995,
+     878.368,
+     885.963,
      "The correlation was minus 0.32, and its range runs from minus 0.65 to plus 0.07."
     ],
     [
-     882.275,
-     883.789,
+     886.243,
+     887.757,
      "Too small to tell."
     ]
    ],
-   "end": 883.789
+   "end": 887.757
   },
   {
-   "start": 884.539,
+   "start": 888.507,
    "sents": [
     [
-     884.539,
-     892.966,
+     888.507,
+     896.934,
      "So we wrote a dated prediction down instead: about 15 basis points over the recent norm at 31 December 2026."
     ],
     [
-     893.246,
-     895.401,
+     897.214,
+     899.369,
      "Whatever prints, it gets scored."
     ]
    ],
-   "end": 895.401
+   "end": 899.369
   },
   {
-   "start": 896.701,
+   "start": 900.669,
    "sents": [
     [
-     896.701,
-     899.239,
+     900.669,
+     903.207,
      "Here is the routine as a checklist."
     ],
     [
-     899.519,
-     904.789,
+     903.487,
+     908.757,
      "For every headline number, name the boring benchmark and see how much the number beats it by."
     ]
    ],
-   "end": 904.789
+   "end": 908.757
   },
   {
-   "start": 905.539,
+   "start": 909.507,
    "sents": [
     [
-     905.539,
-     909.037,
+     909.507,
+     913.005,
      "Count the independent points, then apply two over root n."
     ]
    ],
-   "end": 909.037
+   "end": 913.005
   },
   {
-   "start": 909.787,
+   "start": 913.755,
    "sents": [
     [
-     909.787,
-     914.779,
+     913.755,
+     918.747,
      "Put every funding window on a calendar: month-ends, quarter-ends, tax dates, holidays."
     ]
    ],
-   "end": 914.779
+   "end": 918.747
   },
   {
-   "start": 915.529,
+   "start": 919.497,
    "sents": [
     [
-     915.529,
-     919.753,
+     919.497,
+     923.721,
      "Ask what a premium's residual could contain before accepting its name."
     ]
    ],
-   "end": 919.753
+   "end": 923.721
   },
   {
-   "start": 920.503,
+   "start": 924.471,
    "sents": [
     [
-     920.503,
-     923.042,
+     924.471,
+     927.01,
      "Then write down what you think, with a date."
     ],
     [
-     923.322,
-     925.498,
+     927.29,
+     929.466,
      "Funding is scarce can't be checked."
     ],
     [
-     925.778,
-     929.938,
+     929.746,
+     933.906,
      "SOFR more than 15 basis points over its norm at quarter-end can."
     ],
     [
-     930.218,
-     934.058,
+     934.186,
+     938.026,
      "A dated forecast is the one claim the market will grade for you."
     ]
    ],
-   "end": 934.058
+   "end": 938.026
   },
   {
-   "start": 935.358,
+   "start": 939.326,
    "sents": [
     [
-     935.358,
-     937.918,
+     939.326,
+     941.886,
      "Five ways checking a page goes wrong."
     ],
     [
-     938.198,
-     940.267,
+     942.166,
+     944.235,
      "Trusting a levels correlation."
     ],
     [
-     940.547,
-     943.491,
+     944.515,
+     947.459,
      "Counting overlapping points as independent."
     ]
    ],
-   "end": 943.491
+   "end": 947.459
   },
   {
-   "start": 944.241,
+   "start": 948.209,
    "sents": [
     [
-     944.241,
-     947.292,
+     948.209,
+     951.26,
      "Comparing a month-end with a quiet mid-month day."
     ],
     [
-     947.572,
-     950.175,
+     951.54,
+     954.143,
      "Taking a premium's name as its cause."
     ]
    ],
-   "end": 950.175
+   "end": 954.143
   },
   {
-   "start": 950.925,
+   "start": 954.893,
    "sents": [
     [
-     950.925,
-     953.591,
+     954.893,
+     957.559,
      "And the last one: swinging to the page is wrong."
     ],
     [
-     953.871,
-     956.837,
+     957.839,
+     960.805,
      "A weak number isn't evidence against the idea."
     ],
     [
-     957.117,
-     959.207,
+     961.085,
+     963.175,
      "It just isn't evidence for it."
     ],
     [
-     959.487,
-     962.623,
+     963.455,
+     966.591,
      "The fix is a better test, or a dated prediction."
     ]
    ],
-   "end": 962.623
+   "end": 966.591
   },
   {
-   "start": 963.923,
+   "start": 967.891,
    "sents": [
     [
-     963.923,
-     965.139,
+     967.891,
+     969.107,
      "Let's recap."
     ],
     [
-     965.419,
-     970.411,
+     969.387,
+     974.379,
      "Two questions check most pages: compared with what, and how many independent points?"
     ]
    ],
-   "end": 970.411
+   "end": 974.379
   },
   {
-   "start": 971.161,
+   "start": 975.129,
    "sents": [
     [
-     971.161,
-     973.231,
+     975.129,
+     977.199,
      "Trending levels always agree."
     ],
     [
-     973.511,
-     982.257,
+     977.479,
+     986.225,
      "Benchmark against time and test the changes: 0.89 on levels was 0.86 against time and 0.16 on the changes."
     ],
     [
-     982.537,
-     986.271,
+     986.505,
+     990.239,
      "And chance gives you correlations up to about two over root n."
     ]
    ],
-   "end": 986.271
+   "end": 990.239
   },
   {
-   "start": 987.021,
+   "start": 990.989,
    "sents": [
     [
-     987.021,
-     993.613,
+     990.989,
+     997.581,
      "Funding readings need their own calendar slot as a baseline, and a premium over a model is the model's leftover."
     ]
    ],
-   "end": 993.613
+   "end": 997.581
   },
   {
-   "start": 994.363,
+   "start": 998.331,
    "sents": [
     [
-     994.363,
-     998.437,
+     998.331,
+     1002.405,
      "The full lesson has the interactive charts, both stories and the drill."
     ],
     [
-     998.717,
-     1000.147,
+     1002.685,
+     1004.115,
      "Thanks for watching."
     ]
    ],
-   "end": 1000.147
+   "end": 1004.115
   }
  ]
 }

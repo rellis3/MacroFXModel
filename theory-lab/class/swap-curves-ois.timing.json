@@ -1,9 +1,9 @@
 {
  "slug": "swap-curves-ois",
- "hash": "7f74f920",
+ "hash": "83cb7d8a",
  "voice": "bm_daniel",
  "speed": 0.96,
- "duration": 1146.041,
+ "duration": 1147.897,
  "steps": [
   {
    "start": 2.6,
@@ -1589,132 +1589,132 @@
    "sents": [
     [
      1037.826,
-     1046.274,
-     "The test used 2,123 SOFR sessions, from April 2018 to September 2026."
+     1045.165,
+     "The test used 2,096 SOFR sessions, from April 2018 to August 2026."
     ],
     [
-     1046.554,
-     1052.549,
-     "SOFR at least 3 basis points over the floor, with month-end excluded, left just 15 episodes."
+     1045.445,
+     1051.589,
+     "SOFR at least 3 basis points over the floor, with month-end excluded, gave 37 episodes."
     ],
     [
-     1052.829,
-     1060.935,
-     "That is below the pre-registered floor of 20, and 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates."
+     1051.869,
+     1066.439,
+     "Over the next five sessions the S&P range was not wider than the control, at −0.128 A T R, where A T R is a normal day's range, and 15 of the 37 fell on the 14th to the 18th of a month: tax and settlement dates."
     ]
    ],
-   "end": 1060.935
+   "end": 1066.439
   },
   {
-   "start": 1061.685,
+   "start": 1067.189,
    "sents": [
     [
-     1061.685,
-     1064.587,
-     "A drawn facility gave 21 episodes."
+     1067.189,
+     1070.325,
+     "A drawn facility gave only 11 episodes."
     ],
     [
-     1064.867,
-     1074.659,
-     "Over the next five sessions, the S&P range was calmer than the control, not wider: −0.561 A T R, where A T R is a normal day's range."
+     1070.605,
+     1081.037,
+     "A real draw, $1bn or more, came on just 35 of the 1,265 sessions since the facility opened in July 2021."
     ],
     [
-     1074.939,
-     1085.349,
-     "And the facility is drawn on 667 of the 2,123 sessions, 31%, so a draw is routine plumbing, not a stress marker."
+     1081.317,
+     1086.501,
+     "That is below the pre-registered floor of 20, so this half of the test cannot be judged."
     ]
    ],
-   "end": 1085.349
+   "end": 1086.501
   },
   {
-   "start": 1086.099,
+   "start": 1087.251,
    "sents": [
     [
-     1086.099,
-     1088.041,
-     "So the desk test found nothing."
+     1087.251,
+     1089.726,
+     "So the desk test is too small to tell."
     ],
     [
-     1088.321,
-     1095.382,
-     "Treat SOFR over the floor as calendar plumbing, not a signal, and that calmer reading is not proof the backstop works either."
+     1090.006,
+     1096.619,
+     "SOFR over the floor did not come before a wider week, but the test cannot rule out the small widening it was looking for."
     ],
     [
-     1095.662,
-     1100.995,
+     1096.899,
+     1102.233,
      "What was not tested is a 2008-style bank credit spread like LIBOR-OIS."
     ],
     [
-     1101.275,
-     1106.481,
+     1102.513,
+     1107.718,
      "The sample starts in 2018, and holds no banking crisis of that kind."
     ]
    ],
-   "end": 1106.481
+   "end": 1107.718
   },
   {
-   "start": 1107.781,
+   "start": 1109.018,
    "sents": [
     [
-     1107.781,
-     1108.997,
+     1109.018,
+     1110.234,
      "Let's recap."
     ],
     [
-     1109.277,
-     1112.861,
+     1110.514,
+     1114.098,
      "A swap trades fixed for floating on a notional that never moves."
     ],
     [
-     1113.141,
-     1118.133,
+     1114.378,
+     1119.37,
      "Its fair fixed rate, the par rate, is the one that makes both legs worth the same today."
     ]
    ],
-   "end": 1118.133
+   "end": 1119.37
   },
   {
-   "start": 1118.883,
+   "start": 1120.12,
    "sents": [
     [
-     1118.883,
-     1126.819,
+     1120.12,
+     1128.056,
      "Since 2008, collateralised trades are discounted at OIS, the rate the collateral earns, because LIBOR carried bank credit risk."
     ]
    ],
-   "end": 1126.819
+   "end": 1128.056
   },
   {
-   "start": 1127.569,
+   "start": 1128.806,
    "sents": [
     [
-     1127.569,
-     1133.329,
+     1128.806,
+     1134.566,
      "And one curve became two: OIS discounts, a separate curve forecasts what the floating leg pays."
     ],
     [
-     1133.609,
-     1137.065,
-     "Our desk test of the SOFR-era stress gauge found nothing."
+     1134.846,
+     1138.921,
+     "Our desk test of the SOFR-era stress gauge was too small to tell."
     ]
    ],
-   "end": 1137.065
+   "end": 1138.921
   },
   {
-   "start": 1137.815,
+   "start": 1139.671,
    "sents": [
     [
-     1137.815,
-     1141.932,
+     1139.671,
+     1143.788,
      "The full lesson has a live swap calculator and three practice rounds."
     ],
     [
-     1142.212,
-     1143.641,
+     1144.068,
+     1145.497,
      "Thanks for watching."
     ]
    ],
-   "end": 1143.641
+   "end": 1145.497
   }
  ]
 }
