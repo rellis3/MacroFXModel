@@ -58,9 +58,9 @@ const eqText = e => (e && fin(e.u) ? `equities ${sg(e.u)}u today` : '');
 export function riskLead({ risk = null, flags = null, ws = null, tape = null, deskWord = null } = {}) {
   const r = risk?.data ? compactRisk(risk) : risk;
   const key = r?.direction ?? null, comps = [];
-  const al = flags?.ok !== false && flags?.level ? { level: flags.level, active: flags.active, available: flags.available, asOf: (flags.flags ?? []).map(f => f.asOf).filter(Boolean).sort().at(-1) ?? null, on: (flags.flags ?? []).filter(f => f.on === true).map(f => f.label) } : r?.alarm ?? null;
+  const al = flags?.ok !== false && flags?.level ? { level: flags.level, active: flags.active, available: flags.available, total: flags.total ?? (flags.flags ?? []).length, asOf: (flags.flags ?? []).map(f => f.asOf).filter(Boolean).sort().at(-1) ?? null, on: (flags.flags ?? []).filter(f => f.on === true).map(f => f.label) } : r?.alarm ?? null;
   if (al?.level) comps.push({ id: 'flags', name: `daily stress flags${al.asOf ? ` (closes of ${day(al.asOf) ?? dmy(al.asOf)})` : ''}`, word: alarmWord(al.level), level: al.level === 'RISK_OFF' ? 'stress' : al.level === 'CAUTION' ? 'watch' : 'ok',
-    detail: `${al.active ?? 0} of ${al.available ?? 0} on${al.on?.length ? `: ${al.on.join(', ')}` : ''}; one-sided alarms, so calm means no alarm, not risk-on`, date: al.asOf ?? null });
+    detail: `${al.active ?? 0} of ${al.available ?? 0} on${al.total > al.available ? ` (${al.total - al.available} of ${al.total} could not be read)` : ''}${al.on?.length ? `: ${al.on.join(', ')}` : ''}; one-sided alarms, so calm means no alarm, not risk-on`, date: al.asOf ?? null });
   if (ws?.ok !== false && Array.isArray(ws?.tiles) && ws.tiles.length) {
     const n = ws.tiles.length, red = ws.tiles.filter(t => t.level === 'stress'), amb = ws.tiles.filter(t => t.level === 'watch');
     comps.push({ id: 'world', name: `world stress tiles (${n} areas)`, word: String(ws.overall ?? ''), level: ws.overall === 'stress' ? 'stress' : ws.overall === 'watch' ? 'watch' : 'ok',

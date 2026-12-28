@@ -83,7 +83,7 @@ function table(doc, esc) {
     const w = Math.max(2, Math.min(100, Math.round(r.pMove * 100)));
     const dl = k => (fin(r.ticks?.[k]) ? `${bp((r.levelPct - r.ticks[k]) * 100)}` : '–');
     const word = r.dir === 'hold' ? 'hold' : r.multi ? `${r.steps} steps` : `${r.dir} ${Math.round(r.pMove * 100)}%`;
-    return `<tr><td class="mono">${esc(dayWord(r.date))}</td><td class="n mono muted">${r.daysAway}d</td><td class="n mono ${cls}">${bp(r.stepBp)}</td>
+    return `<tr><td class="mono">${esc(dayWord(r.date))}</td><td class="n mono muted" title="Days from today. The path itself is measured from the curve date">${Math.max(0, r.daysAway - (doc.curveAgeDays ?? 0))}d</td><td class="n mono ${cls}">${bp(r.stepBp)}</td>
 <td class="n mono" style="min-width:150px"><span style="display:inline-block;height:8px;width:${w * 0.9}px;background:var(${r.dir === 'cut' ? '--dn' : '--up'});opacity:.55;border-radius:2px;vertical-align:middle;margin-right:6px"></span>${esc(word)}</td>
 <td class="n mono">${pct2(r.levelPct)}</td><td class="n mono muted">${dl('d1')}</td><td class="n mono muted">${dl('w1')}</td><td class="n mono muted">${dl('m1')}</td></tr>`;
   }).join('');

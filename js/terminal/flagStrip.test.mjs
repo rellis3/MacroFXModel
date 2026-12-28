@@ -78,7 +78,7 @@ test('the Overview card: a quiet record is one line and six dots, with no ribbon
   // one flag on at the end: that flag gets a ribbon, the other five are dots under a "never on" line
   const one = quiet.map((p, i) => i >= 25 ? { ...p, d: { risk: { flags: { ...p.d.risk.flags, hy_speed: [1, -20] } } } } : p);
   const co = compactHtml(C.model(one, { flagEvidence: FLAG_EVIDENCE, evidence }));
-  assert.equal((co.match(/class="rfs-mini"/g) ?? []).length, 1); assert.equal((co.match(/class="rfs-dotitem"/g) ?? []).length, 5); assert.match(co, /Since 14 Nov, 1 of the 6 risk flags has been on at some point/); assert.match(co, /on now: \d of the 6 risk flags/); assert.match(co, /Never on since 14 Nov/);
+  assert.equal((co.match(/class="rfs-mini"/g) ?? []).length, 1); assert.equal((co.match(/class="rfs-dotitem"/g) ?? []).length, 5); assert.match(co, /Since 14 Nov, 1 of the 6 risk flags has been on at some point/); assert.match(co, /on now: \d of the \d readable risk flags/); assert.match(co, /Never on since 14 Nov/);
   assert.doesNotMatch(cq + co, /\b(bullish|bearish|buy|sell|signal)\b/i);
 });
 

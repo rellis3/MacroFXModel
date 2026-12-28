@@ -66,7 +66,7 @@ export function compactHtml(m) {
   const ribbons = everOn.map(r => `<div class="rfs-mini"><span class="rfs-ml">${esc(r.label)}</span>${ribbonSvg(r, m, { h: 10, id: `rfsm${++uid}` })}<span class="rfs-mn ${r.sum.now === 1 ? 'on' : ''}">${r.sum.now === 1 ? 'ON' : r.sum.now === 0 ? 'off' : 'n/a'}</span></div>`).join('');
   const dots = `<div class="rfs-dots">${(everOn.length ? quiet : m.rows).map(dotHtml).join('')}</div>`;
   const quietNote = everOn.length && quiet.length ? `<div class="rfs-note muted">Never on since ${esc(since)}:</div>` : '';
-  return `<div class="card rfs-compact" data-rfs-compact data-noexport data-surface="panel.risk.strip"><div class="ch"><span class="lbl">Risk flags over time</span><span class="r muted">${(() => { const rd = m.rows.filter(r => r.sum.now !== null).length, un = m.rows.length - rd; return `on now: ${m.nowOn} of the ${m.rows.length} risk flags${un ? ` (${un} could not be read)` : ''}`; })()}</span></div><p class="rfs-sum">${esc(summary)}.</p>${ribbons}${quietNote}${dots}</div>`;
+  return `<div class="card rfs-compact" data-rfs-compact data-noexport data-surface="panel.risk.strip"><div class="ch"><span class="lbl">Risk flags over time</span><span class="r muted">${(() => { const rd = m.rows.filter(r => r.sum.now !== null).length, un = m.rows.length - rd; return `on now: ${m.nowOn} of the ${rd} readable risk flags${un ? ` (${m.rows.length} flags, ${un} could not be read)` : ''}`; })()}</span></div><p class="rfs-sum">${esc(summary)}.</p>${ribbons}${quietNote}${dots}</div>`;
 }
 
 /** The Overview card when the record could not be read: it says so, it does not vanish. */
