@@ -183,7 +183,8 @@ export function chooseStep(rangeMs, requestedMin, max = 800) {
 export const FULL_FEEDS = [
   'desk-score/record', 'desk-update', 'desk-quality', 'macro-scorecard', 'rate-diff', 'real-yield', 'cot-state', 'oanda-book/history', 'gpr', 'events', 'trade-watch', 'desk-weekly',
   'policy-rates', 'cb-expectations', 'desk-dayfc', 'pair-select',
-  'risk-flags', 'em-gauges', 'china-em', 'core/econ-levels', 'world-rates',   // china-em (about 6 KB) and the core's economic levels (about 18 KB) from 2026-12-28: OECD and office series revise under them 'fed-path', 'funding-read?spark=0', 'nowcast', 'labor-market', 'bank-credit', 'wider-market', 'chain-extra', 'hedging-summary', 'cot-extremes', 'global-yields',
+  'china-em', 'core/econ-levels',   // the China/EM board (about 6 KB) and the core's economic levels (about 18 KB), from 2026-12-28: OECD and office series revise under them
+  'risk-flags', 'em-gauges', 'world-rates', 'fed-path', 'funding-read?spark=0', 'nowcast', 'labor-market', 'bank-credit', 'wider-market', 'chain-extra', 'hedging-summary', 'cot-extremes', 'global-yields',
   'credit-board', 'credit-cycle', 'liquidity-board', 'term-premium', 'xccy-basis', 'world-stress',
   'fair-value', 'leading-indicators', 'commodity-fx', 'carry-vol', 'copper-gold', 'session-heat', 'options-skew', 'speech-drift', 'desk-alerts', 'release-surprises', 'jobs-read',
   'cb-board', 'macro-engines-board', 'rates-board', 'credit-liquidity', 'curve-board', 'regime-board', 'releases-board', 'vol-board', 'vol-clock', 'ccy-strength', 'desk-watch',
