@@ -1,15 +1,16 @@
 // Exploratory impact check (owner yes 2026-12-27): the range-line bot's confluence gate with and without fibs counted.
-// Its own analyser, policy freeze and held-position exit, per market. node scripts/fib_gate_ab.mjs PAIR...  -> one JSON line per market.
+// Its own analyser, policy freeze and held-position exit, per market. node scripts/fib-gate-ab/run.mjs PAIR...  -> one JSON line per market.
 import { recordsForPair, runHeldPosition } from '../../js/rangeLineAnalyser.js';
 import { extractTouches, buildPolicy, pnlHeld, costForPair, DEFAULT_SLIP_PCT } from '../../js/perLineStrategy.js';
 import { loadM1ForPairLocal } from '../../js/localM1Loader.js';
 import { pipSize as pipSizeOf } from '../../js/instrumentRegistry.js';
 const IDX = ['nq', 'spx500', 'de30', 'us30', 'us2000'];
 const NOFIB = ['pivots', 'prior_hilo', 'volume_profile', 'swing_sr', 'round_number', 'vwap'];
-for (const pair of process.argv.slice(2)) {
+const NEAR = process.argv.includes('--near');   // --near: every touch is the first whose bar opens on the near side, so no impossible fill and no lost later touch
+for (const pair of process.argv.slice(2).filter(x => x !== '--near')) {
   const packed = await loadM1ForPairLocal(pair), ac = pair === 'gold' ? 'commodity' : IDX.includes(pair) ? 'index' : 'fx';
   let pip = 0; try { pip = pipSizeOf(pair) || 0; } catch {}
-  const run = conf => extractTouches(recordsForPair(packed, ac, { sources: ['asia', 'monday'], boundaryHour: 'Europe/London', asiaHrs: 6, pip, confluence: { enabled: true, ...conf } }), { conditions: [] });
+  const run = conf => extractTouches(recordsForPair(packed, ac, { sources: ['asia', 'monday'], boundaryHour: 'Europe/London', asiaHrs: 6, pip, nearSideOnly: NEAR, confluence: { enabled: true, ...conf } }), { conditions: [] });
   const A = run({ countFibs: true }), B = run({ sources: NOFIB, fib15: false });
   if (A.length !== B.length || A.some((t, i) => t.cell !== B[i].cell || t.date !== B[i].date)) throw new Error('touch lists differ ' + pair);
   const ds = A.map(t => t.date).sort(), split = ds[Math.floor(ds.length * .6)];

@@ -11,3 +11,4 @@ ladder-calibration,2026-11-28,validated,reopened-audit-rerun,"amendment fixed a 
 vmc-nq-cipher-volatility,2026-11-28,context,reopened-audit-rerun,"absorbed by price + calendar features (own follow-ups)"
 funding-stress,2026-12-27,underpowered,funding-stress-rerun,"real facility take-up (RPONTTLD since 2021-07-28, >= $1bn) and start-based de-clustering: 11 real-draw episodes, under the floor of 20; the 31% usage and calmer-after-a-draw readings withdrawn"
 priced-in,2026-12-27,underpowered,priced-in-rerun,"lead-up t-21..t-1: no interval rules out the claimed -0.10 ATR; registered alignment control failed on 3 of 4 (reaction runs into the next daily bar)"
+range-ladder-placebo-confirm,2026-12-28,null,range-line-fillable,"lines price had already passed no longer count as touches: +0.58 pp vs a 1.0 bar; the original rule reads +2.69 pp on random prices"

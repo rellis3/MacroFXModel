@@ -173,7 +173,7 @@ export function walkChandelierExit(bars, touchIdx, n, L, dirUp, protectStop, run
 // resolved against the SAME intraday path (this session's bars). Emits line
 // records in perLineStrategy's shape.
 export function analyseRangeWindow({ open, bars }, ladders, ctx = {}) {
-  const { sigma = 0, tf = null, pip = 0, confLevels = null, confTolFrac = 0.1, confMode = 'session', countFibs = false } = ctx;
+  const { sigma = 0, tf = null, pip = 0, confLevels = null, confTolFrac = 0.1, confMode = 'session', countFibs = false, nearSideOnly = false } = ctx;
   const n = bars.length;
   if (n < 2) return [];
   const closePx = bars[n - 1].close;
@@ -200,6 +200,9 @@ export function analyseRangeWindow({ open, bars }, ladders, ctx = {}) {
       for (let k = 0; k < n; k++) {
         if (bars[k].time < validFrom) continue;            // level not yet known
         const hit = side === 'up' ? bars[k].high >= L : bars[k].low <= L;
+        // Off by default (owner to decide): without it a line price had ALREADY passed counts as touched and is filled at the line, a price nobody could get
+        // (analysis/output/range-line-fillable). On: wait for the first bar that opens on the near side and touches.
+        if (hit && nearSideOnly && (side === 'up' ? bars[k].open > L * (1 + 1e-6) : bars[k].open < L * (1 - 1e-6))) continue;
         if (hit) { touchIdx = k; ftt = bars[k].time ?? null; break; }
       }
       if (touchIdx < 0) continue;                          // never touched (post-formation) → not a trade
@@ -431,7 +434,7 @@ export function runRangeLineAnalyser(sessions, assetClass = 'fx', opts = {}) {
         naked: confNaked, nakedLookback: confNakedLookback, nakedBufferPips: confNakedBufferPips });
     }
 
-    const lines = analyseRangeWindow({ open, bars }, ladders, { sigma, tf, pip: opts.pip ?? 0, confLevels, confTolFrac, confMode, countFibs: !!conf.countFibs });
+    const lines = analyseRangeWindow({ open, bars }, ladders, { sigma, tf, pip: opts.pip ?? 0, confLevels, confTolFrac, confMode, countFibs: !!conf.countFibs, nearSideOnly: !!opts.nearSideOnly });
     if (lines.length) records.push({ date, open: +open.toFixed(6), realized: { close: +bars[bars.length - 1].close.toFixed(6) }, lines });
   }
   return records;

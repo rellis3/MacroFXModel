@@ -1,0 +1,13 @@
+{
+ "id": "range-line-fillable",
+ "ledger": {
+  "range-ladder-placebo-confirm": [
+   "null"
+  ]
+ },
+ "verdict": "NULL",
+ "edges": "edges.json",
+ "edgesRandomPath": "edges_coin.json",
+ "edgesRandomPathOriginalRule": "edges_raw_coin.json",
+ "book": "bot_book.jsonl"
+}

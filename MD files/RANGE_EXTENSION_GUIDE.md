@@ -1,5 +1,9 @@
 # Range-Extension Strategy — Build Guide & Honesty Log
 
+> **2026-12-28: the numbers in this guide do not stand.** There was a fifth fault. The backtest counts a line price had ALREADY passed when the range became known, and fills it at the line, a price
+> nobody could get (27 to 51% of its trades). With the correct touch rule the book makes −0.008% a trade after costs instead of +0.130%, 2 of 19 markets positive. With the bot's own exit it is −0.004%
+> (6 of 19 positive), and +0.015% before costs. `analysis/output/range-line-fillable/RESULTS.md`
+
 > How we built the **Range-Line Strategy** (Asia/Monday range-extension levels),
 > the **four "lies"** that made an unbelievable backtest look unbelievable, how we
 > found and removed each one, and what's actually left underneath (a real, modest,

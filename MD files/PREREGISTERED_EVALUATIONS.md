@@ -70,6 +70,8 @@ the clock instead.
 
 ## 4. Range-line bot — confluence gate (pending owner decision)
 
+> 2026-12-28: "the OOS-best book" rested on fills nobody could get. With fillable trades the gate-on book is no better than gate-off, and both lose after costs. `analysis/output/range-line-fillable/RESULTS.md`
+
 - If run as A/B (recommended): gate-off (today's live) vs gate-on
   (`confluence_min: 2`, the OOS-best book) as separate identities.
 - **Gate wins if:** gated net expectancy > ungated by ≥ the round-trip cost

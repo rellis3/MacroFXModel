@@ -4,22 +4,22 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-27.
+Generated 2026-12-28.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **903** |
-| validated | 218 |
-| null | 384 |
-| underpowered | 301 |
+| claims tested (validated + null + underpowered) | **906** |
+| validated | 217 |
+| null | 387 |
+| underpowered | 302 |
 | context (base rates, descriptions: not counted as tests) | 128 |
 | pre-registrations with no banked verdict (below) | 35 |
 
-**What the count says (Lesson 02 §05).** If none of the 903 claims were real, tests at the usual 5% size would still pass
-about **45.2** of them by luck. 218 passed, so most passes are unlikely to be luck alone, but
-**roughly 45 of the 218 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 906 claims were real, tests at the usual 5% size would still pass
+about **45.3** of them by luck. 217 passed, so most passes are unlikely to be luck alone, but
+**roughly 45 of the 217 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -301,7 +301,6 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-20 | gamma-regime-trades-fx | positioning | null | forge/GAMMA_REGIME_TRADES_FX_PREREG.md |
 | 2026-10-20 | nbfi-rates-vol | volatility | underpowered | forge/NBFI_RATES_VOL_PREREG.md |
 | 2026-10-20 | range-edge-limit-fade | execution | null | forge/RANGE_EDGE_LIMIT_FADE_PREREG.md |
-| 2026-10-20 | range-ladder-placebo-confirm | price | validated | forge/RANGE_LADDER_PLACEBO_CONFIRM_PREREG.md |
 | 2026-10-20 | rule-a-late-entry | price | null | forge/RULE_A_LATE_ENTRY_PREREG.md |
 | 2026-10-20 | spread-episodes-eurusd | macro | null | forge/SPREAD_EPISODES_PREREG.md |
 | 2026-10-20 | spread-episodes-nq | macro | null | forge/SPREAD_EPISODES_PREREG.md |
@@ -1058,6 +1057,10 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-27 | priced-in | events | underpowered | forge/PRICED_IN_RERUN_PREREG.md |
 | 2026-12-27 | swing-retrace-timeframes-candle | price | null | forge/SWING_RETRACE_TIMEFRAMES_PREREG.md |
 | 2026-12-27 | swing-retrace-timeframes-size03 | price | null | forge/SWING_RETRACE_TIMEFRAMES_PREREG.md |
+| 2026-12-28 | range-ladder-placebo-confirm | price | null | forge/RANGE_LADDER_PLACEBO_CONFIRM_PREREG.md |
+| 2026-12-28 | swing-lines-timeframes-sr | price | null | forge/SWING_LINES_TIMEFRAMES_PREREG.md |
+| 2026-12-28 | swing-lines-timeframes-trend | price | null | forge/SWING_LINES_TIMEFRAMES_PREREG.md |
+| 2026-12-28 | swing-lines-timeframes-trend-4h-turn | price | underpowered | forge/SWING_LINES_TIMEFRAMES_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

@@ -23,6 +23,27 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'swing-lines-timeframes-sr', domain: 'price', verdict: 'null', date: '2026-12-28', doc: 'forge/SWING_LINES_TIMEFRAMES_PREREG.md', also: ['analysis/output/swing-lines-timeframes/RESULTS.md'],
+    claim: 'Horizontal support and resistance drawn walk forward at confirmed swing highs and lows on 5-minute, 15-minute, 30-minute, 1-hour or 4-hour candles turns price, bounces it, or holds it from the other side after a break, more than the same line moved up or down',
+    result: 'Null, pre-registered, 15 of 15 cells, all powered. 34 markets, 2016-10 to 2026-12-22, 7.2 million lines, followed on 1-minute highs and lows. Bounce 0.10 day moves back before 0.10 through, real minus made-up lines, 5m / 15m / 30m / 1h / 4h: +1.32 / +0.49 / -0.16 / -0.72 / -1.78pp, against +1.07 / +0.82 / +0.71 / +0.61 / +0.53pp on coin-toss charts and a bar 2pp above that. Turn ratios 1.084 to 1.034 against a 1.11 bar (coin toss 1.06). Flip after a break: at most +0.11pp over the coin toss. On 1h and 4h price goes THROUGH swing highs and lows more often than chance; gold 4h first touches bounce 36.9% (coin toss 47.5%), but 25% of them jump 0.10 through inside one minute and only 53.9% go further from that minute\'s close, before costs.',
+    use: 'Do not call a swing high or low support or resistance that is likely to hold, on any chart timeframe. It may be drawn as a reference line. That price tends to run through 1h and 4h swing points is a description, not a trade: no stop, fill or cost was tested.',
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'DE30', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'GOLD', 'NQ', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'SPX500', 'UK100', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'USDJPY'],
+  },
+  {
+    id: 'swing-lines-timeframes-trend', domain: 'price', verdict: 'null', date: '2026-12-28', doc: 'forge/SWING_LINES_TIMEFRAMES_PREREG.md', also: ['analysis/output/swing-lines-timeframes/RESULTS.md'],
+    claim: 'Trend lines drawn walk forward through confirmed swing highs (falling) or swing lows (rising) on 5-minute to 4-hour candles turn price, bounce it, or hold it from the other side after a break, more than parallel lines beside them',
+    result: 'Null, pre-registered, 14 of 14 powered cells (the fifteenth, turns at 4h lines, is banked as underpowered). 34 markets, 2016-10 to 2026-12-22, 3.9 million lines. Bounce, real minus made-up lines, 5m / 15m / 30m / 1h / 4h: +0.69 / +0.52 / +0.32 / +0.24 / +0.49pp, against +0.40 / +0.25 / +0.21 / +0.14 / +0.09pp on coin-toss charts and a bar 2pp above that. Turn ratios 5m to 1h 1.059 to 1.066 against a 1.11 to 1.12 bar (coin toss 1.04 to 1.05). Break and retest: within 0.5pp of the coin toss everywhere. More swings on the line did not help.',
+    use: 'Do not score a trend line, or a break and retest of one, as evidence for a trade. It may be drawn. Not tested: lines a trader picks by judgement, channels, patterns.',
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'DE30', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'GOLD', 'NQ', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'SPX500', 'UK100', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'USDJPY'],
+  },
+  {
+    id: 'swing-lines-timeframes-trend-4h-turn', domain: 'price', verdict: 'underpowered', date: '2026-12-28', doc: 'forge/SWING_LINES_TIMEFRAMES_PREREG.md', also: ['analysis/output/swing-lines-timeframes/RESULTS.md'],
+    claim: 'Price turns at trend lines drawn on 4-hour candles more often than just beside them',
+    result: 'Underpowered, pre-registered. 35,808 runs, 34 markets, 2016-10 to 2026-12-22. Turn ratio 1.053 [1.020, 1.086] against a 1.11 bar, coin-toss charts 1.057. The estimate is below the coin toss, but the smallest effect the test could find (0.066) is larger than the one the bar asks for (0.054).',
+    use: 'No claim either way about turns at 4-hour trend lines. The bounce and break-and-retest tests on the same lines are null.',
+    instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'DE30', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'GOLD', 'NQ', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'SPX500', 'UK100', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'USDJPY'],
+  },
+  {
     id: 'oi-hedge-bot', domain: 'positioning', verdict: 'null', date: '2026-12-27', doc: 'forge/OI_HEDGE_BOT_PREREG.md', also: ['analysis/output/oi-hedge-bot/RESULTS.md'],
     claim: 'A bot trading the textbook dealer-hedging playbook at our option levels (sell a close below the gamma flip, sell a put-wall break in negative gamma, fade the walls in positive gamma, fade moves away from the biggest strike expiring today) makes money after costs, and more than the same bot at shifted lines',
     result: 'NULL, 0 of 5 gates. 358 trades on 813 market-days, 88 dates, 11 markets, own nightly captures 2026-08-21 to 2026-12-24, bid/ask fills, stop first in a two-way bar: -0.144 R a trade [-0.258, -0.033], 40.5% winners, halves -0.261 / -0.038, spread twice -0.276. Same bot at lines moved 0.25 to 1 expected move: -0.108 R (2,279 trades); real minus shifted -0.037 [-0.151, +0.078]. Levels borrowed from other days: -0.158. By type: wall fade -0.09 (45), flip break -0.20 (56), put-wall break -0.22 (90), pin -0.10 (167); currencies -0.17, gold -0.40, indices -0.01. Without the volatility flag -0.110 (694). Design MDE 0.20 R; NULL because the interval lies below the +0.10 bar. Bug audit: no lookahead, six code faults fixed and re-run (first run -0.133, n 355).',
@@ -2233,15 +2254,16 @@ export const DESK_EVIDENCE = [
     instruments: ['GOLD', 'AUDJPY', 'AUDUSD', 'NZDJPY', 'NZDUSD', 'USDJPY', 'CADJPY', 'EURJPY', 'GBPJPY', 'EURAUD', 'EURUSD', 'GBPUSD', 'USDCHF', 'USDCAD', 'NQ', 'SPX500', 'DE30', 'US30', 'US2000'],
     claim: 'At the Asia/Monday range-ladder lines the range-line book trades, the race next-line-in vs next-line-out resolves differently from the same ladder shifted to the wrong price',
     result: '2,745 sessions 2016-2026, 19 instruments, 515k real touches vs 2.07M placebo: real lines revert +0.91 pp more [+0.82, +1.01], under the 2-pp bar; only A_1 passes its line gate (+3.07 pp). The registered placebo-vs-placebo control failed (-0.09 pp [-0.16, -0.02]), so by the prereg there is no verdict.',
-    use: 'The ladder lines are places, not signals: the race at a line is close to a coin flip at real and shifted ladders alike, with at most a ~3-point reversion tilt at the Asia range edges. Nothing here supports a per-line edge in the range-line book; reopen only as a confirmation prereg on the edge lines with forward sessions.',
+    use: 'The ladder lines are places, not signals: the race at a line is close to a coin flip at real and shifted ladders alike, and the ~3-point reversion tilt it showed at the Asia range edges came from counting lines price had already passed (range-ladder-placebo-confirm, re-run 2026-12-28). Nothing here supports a per-line edge in the range-line book; reopen only as a confirmation prereg on the edge lines with forward sessions.',
   },
   {
-    id: 'range-ladder-placebo-confirm', domain: 'price', verdict: 'validated', date: '2026-10-20', doc: 'forge/RANGE_LADDER_PLACEBO_CONFIRM_PREREG.md',
-    also: ['analysis/output/range-ladder-placebo-confirm/RESULTS.md'],
+    id: 'range-ladder-placebo-confirm', domain: 'price', verdict: 'null', date: '2026-12-28', doc: 'forge/RANGE_LADDER_PLACEBO_CONFIRM_PREREG.md',
+    also: ['analysis/output/range-line-fillable/RESULTS.md', 'analysis/output/range-ladder-placebo-confirm/RESULTS.md'],
+    deflated: { from: 'validated', date: '2026-12-28', why: 'the test counted lines price had already passed as touches, 33% of shifted ones against 19% of real ones; on random prices the same test also reads +2.69pp' },
     instruments: ['AUDCAD', 'AUDCHF', 'AUDNZD', 'CADCHF', 'CHFJPY', 'EURCAD', 'EURCHF', 'EURGBP', 'EURNZD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPNZD', 'NZDCAD', 'UK100'],
     claim: 'On instruments the first placebo test never loaded, the four range-edge lines (Asia and Monday low/high) see the race next-line-in vs next-line-out revert more often than the same ladder shifted to the wrong price',
-    result: '15 instruments, 2,745 sessions 2016-2026, 98k edge touches vs 8 placebo ladders: pooled +2.92 pp [+2.68, +3.19], MDE 0.37 vs a 1.0 pp bar, halves +2.70 / +3.12; each line passes under Holm (A_0 +3.61, A_1 +3.22, M_0 +1.76, M_1 +2.17); placebo control +0.01 pp, clean; 15/15 instruments and every year positive. Extension lines +0.26 pp.',
-    use: 'The range edges are a real location; the rest of the ladder is not. The effect is relative: Asia-edge races revert ~51.7% vs ~48.3% at a shifted ladder, a coin flip before costs, so it is context (the usual push-through is cancelled at the edges), not a fade signal (see range-edge-limit-fade).',
+    result: 'RE-RUN 2026-12-28 (range-line-fillable; only touches whose minute opens on the near side count). NULL. 15 instruments, 2,745 sessions 2016-2026, 89,309 edge touches vs 8 shifted ladders: pooled +0.58 pp [+0.30, +0.87], MDE 0.42 vs a 1.0 pp bar, halves +0.43 / +0.71. Asia low +0.77, Asia high +0.33 (null); Monday low +0.43, Monday high +0.87 (underpowered). Random-price control +0.12 pp [-0.13, +0.37]. The +2.92 pp banked 2026-10-20 came from the method: the original rule reads +2.69 pp on random prices.',
+    use: 'Do not call the Asia or Monday high and low a real location, support or resistance. The race at them is a coin flip (51.7% vs 51.1% at a shifted ladder), before costs. Draw them as reference lines only.',
   },
   {
     id: 'day-recon-approach-path', domain: 'price', verdict: 'underpowered', date: '2026-10-29', doc: 'forge/DAY_RECON_APPROACH_PATH_PREREG.md',
@@ -7255,6 +7277,9 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'swing-lines-timeframes-sr': { n: '122 calendar months (2,140,964 / 1,062,556 / 592,658 / 343,349 / 89,181 first touches)', note: 'MDE 0.28 / 0.31 / 0.37 / 0.43 / 0.79pp on the bounce vs 2pp; 0.01 to 0.045 on the turn ratio vs about +0.05' },
+  'swing-lines-timeframes-trend': { n: '122 calendar months (1,007,682 / 541,374 / 314,590 / 181,177 / 52,964 first touches)', note: 'MDE 0.34 / 0.37 / 0.38 / 0.45 / 1.00pp on the bounce vs 2pp; 0.02 to 0.037 on the turn ratio (5m to 1h) vs +0.06 to +0.08' },
+  'swing-lines-timeframes-trend-4h-turn': { n: '122 calendar months (35,808 runs)', note: 'MDE 0.066 on the turn ratio vs the +0.054 the bar asks for' },
   'oi-hedge-bot': { n: '358 trades on 88 dates (dates are the independent unit; 813 market-days)', note: 'MDE 0.20 R vs bar 0.10 R; interval top -0.033' },
   'swing-retrace-timeframes-candle': { n: '122 calendar months (2,134,327 / 947,509 / 511,163 / 266,831 / 74,938 legs)', note: 'MDE 0.01 / 0.02 / 0.03 / 0.04 / 0.09 on the turn ratio vs +0.21; 0.2 / 0.2 / 0.3 / 0.5 / 1.1pp on the bounce vs 2pp' },
   'swing-retrace-timeframes-size03': { n: '122 calendar months (4,271,415 pullbacks)', note: 'MDE 0.007 on the turn ratio vs +0.13; 0.05pp on the bounce vs 2pp' },
@@ -7725,7 +7750,7 @@ const POWER = {
   'orderflow-lead': { n: '189 sessions, 14,302 five-minute bars, NQ, 2025-11 to 2026-08 (5-session block bootstrap)', note: 'MDE 0.037 (h5) and 0.042 (h15) vs bar 0.05; intervals [-0.027, +0.020] and [-0.025, +0.029] exclude it -- a real null' },
   'rule-a-late-entry':       { n: '823 trades, 11 instruments, 2020-08 to 2026-08 (4-week block bootstrap)', note: 'MDE about 0.16R; interval [-0.26, +0.06] excludes it -- a real null' },
   'range-ladder-placebo':    { n: '2,745 session dates (21-session block bootstrap), 19 instruments', note: 'P1 MDE 0.14 pp vs a 2.0 pp bar; unjudgeable because the registered placebo control failed (-0.09 pp [-0.16, -0.02])' },
-  'range-ladder-placebo-confirm': { n: '2,745 session dates (21-session block bootstrap), 15 instruments', note: 'pooled MDE 0.37 pp vs a 1.0 pp bar; per-line MDE 0.69-0.89 pp' },
+  'range-ladder-placebo-confirm': { n: '2,745 session dates (21-session block bootstrap), 15 instruments', note: '2026-12-28 re-run: pooled MDE 0.42 pp vs a 1.0 pp bar; Asia lines 0.68-0.74, Monday lines 1.12-1.15 pp' },
   'day-recon-approach-path': { n: '1,537 dates (point-in-time era; paired day bootstrap), 12,304 first touches (about 2,600 fixed and 1,450 projected per instrument)', note: 'MDE about 7pp (fixed) / 9pp (projected) at the forecast levels; forecast-minus-placebo interval half-widths 4-8pp per instrument, about 3pp pooled' },
   'day-recon-approach-path-market': { n: '1,537 dates (point-in-time era), 12,304 first touches', note: 'same model as day-recon-approach-path; effects 5.6-11.6pp, replicated in sign in 2016-20' },
   'day-recon-path-book-behaviour': { n: '78 cells; point-in-time 2020-08 to 2026-08: 1,504-1,568 fixed p50, 759-797 fixed p75, 778-883 projected p50, 387-429 projected p75 forecast touches per instrument, plus four phantom ladders; paired date bootstrap B=2000', note: 'delta-share 95% bounds within +-3.2pp at fixed p50, +-5.7 fixed p75, +-5.9 projected p50, +-10.1 projected p75' },

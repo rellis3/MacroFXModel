@@ -5828,6 +5828,76 @@
    ]
   },
   {
+   "id": "range-line-fillable",
+   "programme": "Levels",
+   "column": "done",
+   "verdict": "null",
+   "title": "Range-line backtest and Asia/Monday edges, without impossible fills",
+   "theory": "Asia and Monday range lines are worth trading, and the range edges are a real location.",
+   "why": "Found while checking the fib count: the backtest traded lines price had already passed, at a price nobody could get.",
+   "objective": "What is left once those fills are removed?",
+   "steps": [
+    {
+     "t": "Range-line book rechecked on 19 markets",
+     "done": true
+    },
+    {
+     "t": "Range-edge study re-run on 15 markets, with a random-price control",
+     "done": true
+    },
+    {
+     "t": "Bug audit and bank",
+     "done": true
+    }
+   ],
+   "outcome": "Nothing tradeable is left. The book goes from +0.13% to -0.008% a trade after costs, and 17 of 19 markets lose. The Asia and Monday edges, banked as validated in October, drop from +2.9 to +0.6 points, under the bar; the old test gave +2.7 on random prices too. The bot is switched off, so no money was at risk.",
+   "next": "Correct the backtest's fill rule, then recheck the other pages that use it",
+   "decision": "Correct the fill rule in the range-line backtest?",
+   "log": [
+    {
+     "date": "2026-12-28",
+     "t": "Audited and banked: validated entry withdrawn"
+    }
+   ]
+  },
+  {
+   "id": "swing-lines-timeframes",
+   "programme": "Levels",
+   "column": "done",
+   "verdict": "null",
+   "title": "Support/resistance and trend lines from 5-minute to 4-hour candle swings",
+   "theory": "Price bounces at swing highs and lows, and at trend lines drawn through them.",
+   "why": "Owner 27 Dec: test support/resistance and trend lines the same way as fibs. Several bots give them weight and nobody had tested it.",
+   "objective": "On 34 markets, 2016 to 2026, walk forward: does price turn at, bounce from, or hold (after a break) these lines more than the same line moved up or down?",
+   "steps": [
+    {
+     "t": "Pass marks registered before any outcome",
+     "done": true
+    },
+    {
+     "t": "Run on 34 markets",
+     "done": true
+    },
+    {
+     "t": "Bug audit and bank",
+     "done": true
+    }
+   ],
+   "outcome": "Did not work. 11 million lines, 6 million touches. No line on any timeframe bounces price 2 points more often than chance; most are within half a point. On 1-hour and 4-hour charts price goes through swing highs and lows more often than chance, most of all on gold, but much of that happens inside a single minute and what is left is smaller than the spread. No trade was tested.",
+   "next": "",
+   "decision": "Should swing support/resistance also stop counting in the confluence rating?",
+   "log": [
+    {
+     "date": "2026-12-28",
+     "t": "Registered (86f8e268c), then run"
+    },
+    {
+     "date": "2026-12-28",
+     "t": "Audit clean, banked: 29 null, 1 underpowered"
+    }
+   ]
+  },
+  {
    "id": "swing-retrace-timeframes",
    "programme": "Levels",
    "column": "done",
@@ -5893,7 +5963,7 @@
    ],
    "outcome": "Did not work. 34 markets, ten years, 2 million pullbacks. Pullbacks turn at fibs as often as at the depths beside them, wicks included. The engine's clustered fib levels get no extra bounce and mark turns about 2% more than shifted copies (bar was 10%), part of it an artefact. How the move got there adds almost nothing. No trade was tested. 24 Dec: 0.13% of the pulls had a wrong high or low; corrected and rerun, same answer. Check the pulls by eye on swing-pulls.html.",
    "next": "",
-   "decision": "Stop counting swing fibs (daily and 15-minute) in the confluence rating, still drawn? The range-line bot gate needs rechecking first.",
+   "decision": "Decided yes 2026-12-27: swing fibs are drawn, not counted.",
    "log": [
     {
      "date": "2026-12-23",

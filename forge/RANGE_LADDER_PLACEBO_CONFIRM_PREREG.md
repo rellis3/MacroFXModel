@@ -112,7 +112,10 @@ Anything that sizes or gates a live position needs |t| ≥ 3.
 
 ## Amendments
 
-(none)
+### Amendment, 2026-12-28, POST-HOC (results seen)
+
+A touch counts only if its minute opens on the near side of the line; the first such touch is used. Lines already passed when known had been counted, 33% of shifted touches against 19% of real ones.
+This demotes the study from VALIDATED to NULL (`analysis/output/range-line-fillable/RESULTS.md`).
 
 ## RESULTS
 

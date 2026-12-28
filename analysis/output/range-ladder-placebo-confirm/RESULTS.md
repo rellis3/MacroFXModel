@@ -4,6 +4,8 @@ Prereg: `forge/RANGE_LADDER_PLACEBO_CONFIRM_PREREG.md` (committed in `7097eaf5`,
 20261020, B = 2000, 21-session date blocks, K = 8 placebo ladders. Branch `main`. Ledger id:
 `range-ladder-placebo-confirm`. Full tables: `RESULTS_TABLES.md`; numbers: `results.json`.
 
+> **Withdrawn 2026-12-28.** The test counted lines price had already passed. Corrected: +0.58 pp, NULL. See `analysis/output/range-line-fillable/RESULTS.md`. The text below is the original.
+
 ## Verdict: VALIDATED
 
 On 15 instruments `range-ladder-placebo` never loaded (14 FX crosses + UK100, 2,745 session dates 2016–2026), the four

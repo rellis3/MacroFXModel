@@ -80,7 +80,8 @@ DEFAULT_CFG = {
     "confluence_min": 2,           # structural-confluence entry gate (OOS-validated "trade
                                     # only stronger levels"). 0 = OFF (trade every level);
                                     # 1 = confluent (>=1 source); 2 = strong (>=2 sources,
-                                    # the best OOS book — the default). Needs the dashboard's
+                                    # the default; the backtest behind it is withdrawn,
+                                    # analysis/output/range-line-fillable). Needs the dashboard's
                                     # range_line_confluence artifact; if it's missing/stale the
                                     # gate has no sources so every level ranks 0 and NO trades
                                     # are taken until it reloads (see the loop's confluence

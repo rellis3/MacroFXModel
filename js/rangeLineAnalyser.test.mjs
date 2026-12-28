@@ -171,6 +171,12 @@ const ungated = analyseRangeWindow({ open: 1.10, bars: synth },
   [{ low: 1.10, high: 1.11, levels: lvls }], { tf: null });
 ok('A_0.5 present without the gate (control)', ungated.some(l => l.name === 'A_0.5'));
 
+console.log('[nearSideOnly — a line already passed is not a touch until price comes back]');
+{ const bars = [1.1120, 1.1115, 1.1090, 1.1095, 1.1105].map((px, k) => ({ time: t0 + k * 60, open: px, high: px + 0.0006, low: px - 0.0001, close: px }));
+  const lad = { low: 1.10, high: 1.11, levels: [...lvls, { label: 'A_1.5', level: 1.115 }] }, at = nearSideOnly => analyseRangeWindow({ open: 1.1120, bars }, [lad], { tf: null, nearSideOnly }).find(l => l.name === 'A_1');
+  ok('default: counted on the first bar, above the line', at(false).firstTouchTime === t0);
+  ok('on: counted on the bar that opens below it and touches', at(true).firstTouchTime === t0 + 3 * 60, String((at(true)?.firstTouchTime ?? 0) - t0)); }
+
 console.log('[full book through the proven per-line engine]');
 const book = runRangeLineBook(
   { eurusd: packed, gbpusd: makePacked(60, 1.2500, 3) },

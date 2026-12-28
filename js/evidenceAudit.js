@@ -338,7 +338,7 @@ export const EVIDENCE_AUDIT = {
   "range-book-eurusd-reach-event": {"status":"stands","audit":"PLAUSIBLE","banked":"validated","date":"2026-12-11"},
   "range-edge-limit-fade": {"status":"stands","audit":"CONFIRMED","banked":"null"},
   "range-ladder-placebo": {"status":"reopened","audit":"DESIGN","banked":"underpowered"},
-  "range-ladder-placebo-confirm": {"status":"stands","audit":"ROBUST","banked":"validated"},
+  "range-ladder-placebo-confirm": {"status":"resolved","audit":"ROBUST","banked":"validated","resolved":"2026-12-28","rebanked":"null","by":"range-line-fillable"},
   "rate-curve-structure": {"status":"stands","audit":"CONFIRMED","banked":"null"},
   "rate-diff-nq-leadlag": {"status":"stands","audit":"CONFIRMED","banked":"null"},
   "rate-diff-xsmom": {"status":"stands","audit":"CONFIRMED","banked":"null"},
