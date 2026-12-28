@@ -9265,7 +9265,29 @@ async function _mbGlobalYields() {
   const board = _mbYields(raw, fx);
   return { ok: board.rows.some(r => r.y2 != null), fetchedAt: new Date().toISOString(), errors, ...board };
 }
-_mbRoute('/api/global-yields', 'yields', 4, _mbGlobalYields);
+// ONE ANSWER (site review 2026-12-28): the board's 2y level, its gap to the US and the gap's 20-day move are the core rates-read dataset's (js/core/ratesRead.js: the gap on
+// dates both legs hold, 20 common prints), laid over the board at every request and outside its 4-hour cache. Until then the board's own copy read 3.03% on the 23rd
+// beside the core's 3.02% on the 24th, and its 20-day gap move (20 local prints, the US leg carried forward) read EUR -24.9bp where the core read -18.7bp, which is the
+// figure the desk run quoted against the Rates overnight card. Same units and sign as before (percent; bp, local minus US). The board's own figures stay when the core has none.
+function _mbYieldsOnCore(board, rr) {
+  const ccys = rr?.data?.ccys; if (!board?.rows || !ccys) return board;
+  const rows = board.rows.map(r => {
+    const c = ccys[r.ccy]; if (!c) return r;
+    const o = { ...r };
+    if (Number.isFinite(c.y2?.level)) { o.y2 = c.y2.level; o.y2AsOf = c.y2.date ?? null; }
+    if (c.gap?.ok && Number.isFinite(c.gap.bp)) {
+      const g = c.gap.chg?.d20;
+      o.gapToUs = c.gap.bp; o.gapAsOf = c.gap.date ?? null;
+      if (g && Number.isFinite(g.bp)) { o.gapChg20d = g.bp; o.gapMove20d = Math.abs(g.bp) < 1 ? `2y gap to the US little changed, ${g.fromDate} to ${g.toDate} (${g.bp}bp)` : `2y gap to the US moved ${Math.abs(g.bp)}bp in ${g.bp < 0 ? 'USD' : r.ccy}'s favour, ${g.fromDate} to ${g.toDate} (${r.ccy} 2y ${g.bp < 0 ? 'fell' : 'rose'} relative to the US 2y; gapChg20d ${g.bp > 0 ? '+' : ''}${g.bp})`; }
+    }
+    return o;
+  });
+  return { ...board, rows, y2Source: 'core rates-read' };
+}
+app.get('/api/global-yields', async (_req, res) => {
+  try { res.set('Cache-Control', 'no-store'); const [board, rr] = await Promise.all([_mbCached('yields', 4, _mbGlobalYields), _coreRatesReadStore().catch(() => null)]); res.json(_mbYieldsOnCore(board, rr)); }
+  catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
 // GET /api/global-yields/series: the DATED 2y and 10y series behind that board (the same cached pull, the last ~400 prints per leg: US FRED, DE Bundesbank,
 // UK 10y, JP MoF, CA BoC, AU RBA; every 2y leg from the core y2 store since 2026-12-03), (the Chart tab's yield-spread overlay that read it was removed 2026-12-17; the route stays on the core). No fetch of its own.
 app.get('/api/global-yields/series', async (_req, res) => {
