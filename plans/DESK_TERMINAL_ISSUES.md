@@ -412,7 +412,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-216 | Markets > River > Levels box result | The Levels box was tested on EURUSD only. | CHECK | - | LATER |
 | B04-217 | Markets > River > From 07:00 | The "most typical" session differs between Live and From 07:00 (`2025-05-26` vs `2019-07-04`), which makes "the line" look arbitrary. | MISLEADING | FREE | LATER |
 | B04-218 | Markets > River > From 07:00 | There is no one sentence scoring the day so far ("inside the 50% band all morning"). | MISSING | FREE | LATER |
-| B04-219 | Markets > River > Book; Pair (NQ) | Book lists `LONG NAS100` as an open swing-book trade while the Nasdaq Pair page says `FLAT / NO CALL` and that the call is the swing book and asset bias; a reader cannot tell whether the desk is long Nasdaq. | CONTRADICTION | FREE | LATER |
+| B04-219 | Markets > River > Book; Pair (NQ) | Book lists `LONG NAS100` as an open swing-book trade while the Nasdaq Pair page says `FLAT / NO CALL` and that the call is the swing book and asset bias; a reader cannot tell whether the desk is long Nasdaq. | CONTRADICTION | FREE | FIXED |
 | B04-220 | Markets > River > Book | Names differ from the rest of the terminal: `NAS100`, `US500`, `DE40` here; `NQ`, `SPX500`, `DE30` on Pair and Chart. | WORDING | FREE | LATER |
 | B04-221 | Markets > River > Book | `effective 1520` exceeds the `1,451 shared past sessions` it is drawn from. | WRONG | FREE | LATER |
 | B04-222 | Markets > River > Book | The view ignores the market picker (same on EURUSD and Gold) and the bar does not signal it. | MISLEADING | FREE | LATER |
@@ -420,7 +420,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-224 | Markets > River > Book | It is a portfolio view on the wrong tab; it belongs with Correlations & hedges or the Record / book pages, linked from here. | MOVE | FREE | LATER |
 | B04-225 | Markets > River > Book | Six trades are hidden behind `+ 6 more` with no fold to open them. | MISSING | FREE | LATER |
 | B04-226 | Markets > River > Book | Each trade's entry, stop and R so far are not shown. | MISSING | FREE | LATER |
-| B04-227 | Markets > River > Book | The title does not say whose book this is (the published swing book). | MISSING | FREE | LATER |
+| B04-227 | Markets > River > Book | The title does not say whose book this is (the published swing book). | MISSING | FREE | FIXED |
 | B04-228 | Markets > River > Scorecard | It shows a repo path (`forge/MULTIVERSE_ENGINE_PREREG.md`) and `prereg Q5`. | WORDING | FREE | LATER |
 | B04-229 | Markets > River > Scorecard | The Q2 tile title overlaps a `100%` bar label. | LAYOUT | FREE | LATER |
 | B04-230 | Markets > River > Scorecard | Charts have no axis titles beyond end labels. | MISSING | FREE | LATER |
@@ -485,8 +485,8 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-045 | Markets > Correlations & hedges > Regimes | The EUR/USD-trend note calls it `the old page's regime`. | WORDING | FREE | FIXED |
 | B05-046 | Markets > Correlations & hedges > Admin (folded) | `5 years of OANDA H4 bars` contradicts the header's `780 days` and the Regimes note (three years). | CONTRADICTION | FREE | FIXED |
 | B05-047 | Markets > Correlations & hedges > Admin (folded) | `worker thread` is machine wording. | WORDING | FREE | FIXED |
-| B05-048 | Markets > Insight > Board pills and intro | Twelve equal pills wrap to two rows in build order, not morning order; group them as Today / Themes / Background. | LAYOUT | FREE | OPEN |
-| B05-049 | Markets > Insight > Board pills and intro | Nothing says which boards changed since yesterday (no "N hot" count on a pill, no "since yesterday" marker on any board). | MISSING | FREE | OPEN |
+| B05-048 | Markets > Insight > Board pills and intro | Twelve equal pills wrap to two rows in build order, not morning order; group them as Today / Themes / Background. | LAYOUT | FREE | FIXED |
+| B05-049 | Markets > Insight > Board pills and intro | Nothing says which boards changed since yesterday (no "N hot" count on a pill, no "since yesterday" marker on any board). | MISSING | FREE | LATER |
 | B05-050 | Markets > Insight > Unusual now > Head, chance line and sky map | `9 of 257 readings are hot` against 8 hot series (`2 separate stories, not 8`) is right but takes a second read. | WORDING | FREE | FIXED |
 | B05-051 | Markets > Insight > Unusual now > Head, chance line and sky map | The sky strip of 77 cells has no labels and reads as decoration until hovered. | LAYOUT | FREE | LABELLED |
 | B05-052 | Markets > Insight > Unusual now > Head, chance line and sky map | The two stories are not named as headlines above the list ("implied vol collapsed", "long yields at six-year highs"). | MISSING | FREE | FIXED |
@@ -559,17 +559,17 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-119 | Markets > Insight > Risk flags > The lights over time | `0 of 5 readable` and `3 of the six` in one sentence. | WORDING | FREE | FIXED |
 | B05-120 | Markets > Insight > Risk flags > The lights over time | The VIX-level ribbon is red to about 30 Nov, while VIX 15.43 after a −35.1% 20-day move puts the 27 Nov close near 23.8, under the 25 trigger; not confirmed (the ribbon is hourly), worth one check. | CHECK | FREE | NOT A FAULT |
 | B05-121 | Markets > Insight > Risk flags > The lights over time | The S&P or VIX line is not drawn faintly behind the ribbons. | MISSING | FREE | LATER |
-| B05-122 | Markets > Insight > Bank credit > Heat strips | Called "heat strips" but they are line charts. | WORDING | FREE | OPEN |
-| B05-123 | Markets > Insight > Bank credit > Heat strips | No strip has y-axis figures. | MISSING | FREE | OPEN |
-| B05-124 | Markets > Insight > Bank credit > Heat strips | There are two CSV buttons in the header. | LAYOUT | FREE | OPEN |
-| B05-125 | Markets > Insight > Bank credit | It is background (latest quarter 2026-Q2); put it last in the row or move it to Macro > Credit. | MOVE | FREE | OPEN |
-| B05-126 | Markets > Insight > Economies | Four tiles print two answers for one quantity: EUR inflation `3.6%… (the official print for the same month was 3.7%)`; GBP growth `+0.74%… (the official print was +0.6%)`; CHF `1.5%… (official 1.4%)`; NZD growth `+0.60%… (official +0.3%)`. | CONTRADICTION | FREE | OPEN |
-| B05-127 | Markets > Insight > Economies | The headline sentence uses the non-official figure: `lowest in CHF (1.5%)` (official 1.4%). | WRONG | FREE | OPEN |
-| B05-128 | Markets > Insight > Economies | "EUR" unemployment is Germany's `6.6%` (and growth is Germany's) though the site now holds euro-area labour. | WRONG | FREE | OPEN |
-| B05-129 | Markets > Insight > Economies | NZD has no bank-statement chip. | MISSING | FREE | LABELLED |
-| B05-130 | Markets > Insight > Economies | The bracketed apologies make four of the eight tiles text walls. | LAYOUT | FREE | OPEN |
-| B05-131 | Markets > Insight > Economies; Macro > Economy | It duplicates Macro > Economy and admits it; show the official figures or become a pointer. | MOVE | FREE | OPEN |
-| B05-132 | Markets > Insight > Economies | The change since the last print is not shown (arrows are level against target, not trend). | MISSING | FREE | OPEN |
+| B05-122 | Markets > Insight > Bank credit > Heat strips | Called "heat strips" but they are line charts. | WORDING | FREE | FIXED |
+| B05-123 | Markets > Insight > Bank credit > Heat strips | No strip has y-axis figures. | MISSING | FREE | FIXED |
+| B05-124 | Markets > Insight > Bank credit > Heat strips | There are two CSV buttons in the header. | LAYOUT | FREE | FIXED |
+| B05-125 | Markets > Insight > Bank credit | It is background (latest quarter 2026-Q2); put it last in the row or move it to Macro > Credit. | MOVE | FREE | LATER |
+| B05-126 | Markets > Insight > Economies | Four tiles print two answers for one quantity: EUR inflation `3.6%… (the official print for the same month was 3.7%)`; GBP growth `+0.74%… (the official print was +0.6%)`; CHF `1.5%… (official 1.4%)`; NZD growth `+0.60%… (official +0.3%)`. | CONTRADICTION | FREE | FIXED |
+| B05-127 | Markets > Insight > Economies | The headline sentence uses the non-official figure: `lowest in CHF (1.5%)` (official 1.4%). | WRONG | FREE | FIXED |
+| B05-128 | Markets > Insight > Economies | "EUR" unemployment is Germany's `6.6%` (and growth is Germany's) though the site now holds euro-area labour. | WRONG | FREE | FIXED |
+| B05-129 | Markets > Insight > Economies | NZD has no bank-statement chip. | MISSING | FREE | LATER |
+| B05-130 | Markets > Insight > Economies | The bracketed apologies make four of the eight tiles text walls. | LAYOUT | FREE | FIXED |
+| B05-131 | Markets > Insight > Economies; Macro > Economy | It duplicates Macro > Economy and admits it; show the official figures or become a pointer. | MOVE | FREE | LATER |
+| B05-132 | Markets > Insight > Economies | The change since the last print is not shown (arrows are level against target, not trend). | MISSING | FREE | LATER |
 | B05-133 | Markets > Insight > Spreads & ratios > Head and Stories now | The 2-year yield gaps against the US (the FX driver) are absent because the data holds only US yields; free to add (ECB, BoE, MoF daily curves). | MISSING | FREE | LATER |
 | B05-134 | Markets > Insight > Spreads & ratios > Ladder | Curve words contradict: `10-year minus fed funds +90bp it is flat`, but `10-year minus 3-month +70bp it is steep` and `30-year minus 10-year +40bp it is steep` (and +57bp "flat"); there is no one threshold table. | CONTRADICTION | FREE | FIXED |
 | B05-135 | Markets > Insight > Spreads & ratios > Ladder | `AUD/JPY… investors are running to the haven. Today +0.4%` at the 84th percentile with the header on risk-on. | WRONG | FREE | FIXED |
@@ -594,25 +594,25 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-154 | Markets > Insight > Spreads & ratios > Two folds | Breadth (share of members above the 200-day) is named as missing: member-level breadth needs a paid feed or heavy collection. | MISSING | PAID LATER | LATER |
 | B05-155 | Markets > Insight > Spreads & ratios > Two folds | Cross-currency basis history is missing: a few pounds a month via IBKR would give it. | MISSING | PAID LATER | LATER |
 | B05-156 | Markets > Insight > Spreads & ratios > Two folds | Other pairs that cannot be drawn: HYG / LQD, IWM / SPY, KRE / SPY, EEM / SPY, US v Bund / JGB / gilt 10-year. | MISSING | FREE | LATER |
-| B05-157 | Markets > Insight > Evidence week | 13,163 px of four-column text: 138 cards on a Markets tab. | LAYOUT | FREE | OPEN |
-| B05-158 | Markets > Insight > Evidence week | Titles are code names: `RANGE-LADDER-PLACEBO-CONFIRM`, `SWING-LINES-TIMEFRAMES-SR`, `YIELD-GAP-SHOCK-BIDASK`. | WORDING | FREE | OPEN |
-| B05-159 | Markets > Insight > Evidence week | Verdict chips break mid-word: `UNDERPOWE / RED`. | LAYOUT | FREE | OPEN |
-| B05-160 | Markets > Insight > Evidence week | Card bodies are jargon: `MDE 0.42`, `Holm p 0.32`, `F5-h3`, `G1`. | WORDING | FREE | OPEN |
-| B05-161 | Markets > Insight > Evidence week | It belongs on Record, not Markets; keep the headline and the two validated cards on Insight. | MOVE | FREE | OPEN |
-| B05-162 | Markets > Insight > Evidence week | It does not lead with VALIDATED or fold the nulls by theme ("11 tests of chart lines: nothing found"). | LAYOUT | FREE | OPEN |
-| B05-163 | Markets > Insight > Evidence week | Only the headline and about 24 of the 138 cards were read one by one by the reviewer. | CHECK | - | OPEN |
-| B05-164 | Markets > Insight > Momentum > Ladder | "50 sessions" counts each series' own stored closes, which differ in length, so `S&P 500 17th −3.1%` (from 16 Oct) and SPY `−4.3%` (from 15 Oct): the same index reads two ways on one board; from the same date the S&P figure is −4.1%. | WRONG | FREE | OPEN |
-| B05-165 | Markets > Insight > Momentum > Ladder | Every CFD-sourced series (indices, FX, metals) is on a different calendar from the ETF and share series. | WRONG | FREE | OPEN |
-| B05-166 | Markets > Insight > Momentum > Ladder | The third figure on each row (`↗ 71st`) has no label and the columns have no heads; the hover says it is the change in the 50-session move over 20 sessions. | MISSING | FREE | OPEN |
-| B05-167 | Markets > Insight > Momentum; Unusual now; Cross-asset | The ladder overlaps Unusual (20-day moves) and Cross-asset. | MOVE | - | OPEN |
-| B05-168 | Markets > Insight > Momentum > Open row | The chart stops at 1,050 px with blank space to the right. | LAYOUT | FREE | OPEN |
-| B05-169 | Markets > Insight > Momentum > Stalled and turning | `Accelerating hardest: Platinum −15%, 24th → 7th` reads as a contradiction (it fell in rank and is called accelerating). | MISLEADING | FREE | OPEN |
-| B05-170 | Markets > Insight > Momentum > Stalled and turning; Ladder | The ladder calls the group `STALLED FALL`, this view `Stalled laggards`: two names for one list. | WORDING | FREE | OPEN |
-| B05-171 | Markets > Insight > Momentum > What the educator says (fold) | Internal wording: `an educator in the informational lane (source clip not located in the stored notes)`. | WORDING | FREE | OPEN |
-| B05-172 | Markets > Insight > Momentum > What the educator says (fold) | Jargon: `Holm p 0.32`, `rotated-flag placebo`, `MDE 0.031`. | WORDING | FREE | OPEN |
-| B05-173 | Markets > Insight > Momentum > What the educator says (fold) | There is no plain sentence on top ("tested on 30 markets over 13 years: a stall after a run did not predict a fall"). | MISSING | FREE | OPEN |
-| B05-174 | Markets > Insight (whole tab) | Order: Unusual now, Cross-asset, Risk flags, Level engine, Spreads & ratios, Gold, Momentum, Sector rotation, then Economies, Bank credit, Evidence week marked as background. | LAYOUT | FREE | OPEN |
-| B05-175 | Markets > Correlations & hedges, Insight | Several states were read as text only, not pictured (Matrix 6 of 9 states, Factors 6 of 9, Level engine EOD and three markets, ladder rows beyond the first screens); "Play the trail", exports and the replay's play button were not pressed. | CHECK | - | OPEN |
+| B05-157 | Markets > Insight > Evidence week | 13,163 px of four-column text: 138 cards on a Markets tab. | LAYOUT | FREE | FIXED |
+| B05-158 | Markets > Insight > Evidence week | Titles are code names: `RANGE-LADDER-PLACEBO-CONFIRM`, `SWING-LINES-TIMEFRAMES-SR`, `YIELD-GAP-SHOCK-BIDASK`. | WORDING | FREE | FIXED |
+| B05-159 | Markets > Insight > Evidence week | Verdict chips break mid-word: `UNDERPOWE / RED`. | LAYOUT | FREE | FIXED |
+| B05-160 | Markets > Insight > Evidence week | Card bodies are jargon: `MDE 0.42`, `Holm p 0.32`, `F5-h3`, `G1`. | WORDING | FREE | FIXED |
+| B05-161 | Markets > Insight > Evidence week | It belongs on Record, not Markets; keep the headline and the two validated cards on Insight. | MOVE | FREE | LATER |
+| B05-162 | Markets > Insight > Evidence week | It does not lead with VALIDATED or fold the nulls by theme ("11 tests of chart lines: nothing found"). | LAYOUT | FREE | FIXED |
+| B05-163 | Markets > Insight > Evidence week | Only the headline and about 24 of the 138 cards were read one by one by the reviewer. | CHECK | - | LATER |
+| B05-164 | Markets > Insight > Momentum > Ladder | "50 sessions" counts each series' own stored closes, which differ in length, so `S&P 500 17th −3.1%` (from 16 Oct) and SPY `−4.3%` (from 15 Oct): the same index reads two ways on one board; from the same date the S&P figure is −4.1%. | WRONG | FREE | FIXED |
+| B05-165 | Markets > Insight > Momentum > Ladder | Every CFD-sourced series (indices, FX, metals) is on a different calendar from the ETF and share series. | WRONG | FREE | FIXED |
+| B05-166 | Markets > Insight > Momentum > Ladder | The third figure on each row (`↗ 71st`) has no label and the columns have no heads; the hover says it is the change in the 50-session move over 20 sessions. | MISSING | FREE | FIXED |
+| B05-167 | Markets > Insight > Momentum; Unusual now; Cross-asset | The ladder overlaps Unusual (20-day moves) and Cross-asset. | MOVE | - | LATER |
+| B05-168 | Markets > Insight > Momentum > Open row | The chart stops at 1,050 px with blank space to the right. | LAYOUT | FREE | FIXED |
+| B05-169 | Markets > Insight > Momentum > Stalled and turning | `Accelerating hardest: Platinum −15%, 24th → 7th` reads as a contradiction (it fell in rank and is called accelerating). | MISLEADING | FREE | FIXED |
+| B05-170 | Markets > Insight > Momentum > Stalled and turning; Ladder | The ladder calls the group `STALLED FALL`, this view `Stalled laggards`: two names for one list. | WORDING | FREE | FIXED |
+| B05-171 | Markets > Insight > Momentum > What the educator says (fold) | Internal wording: `an educator in the informational lane (source clip not located in the stored notes)`. | WORDING | FREE | FIXED |
+| B05-172 | Markets > Insight > Momentum > What the educator says (fold) | Jargon: `Holm p 0.32`, `rotated-flag placebo`, `MDE 0.031`. | WORDING | FREE | FIXED |
+| B05-173 | Markets > Insight > Momentum > What the educator says (fold) | There is no plain sentence on top ("tested on 30 markets over 13 years: a stall after a run did not predict a fall"). | MISSING | FREE | FIXED |
+| B05-174 | Markets > Insight (whole tab) | Order: Unusual now, Cross-asset, Risk flags, Level engine, Spreads & ratios, Gold, Momentum, Sector rotation, then Economies, Bank credit, Evidence week marked as background. | LAYOUT | FREE | FIXED |
+| B05-175 | Markets > Correlations & hedges, Insight | Several states were read as text only, not pictured (Matrix 6 of 9 states, Factors 6 of 9, Level engine EOD and three markets, ladder rows beyond the first screens); "Play the trail", exports and the replay's play button were not pressed. | CHECK | - | LATER |
 
 ## fr06 Currencies, Macro > Economy
 
@@ -1202,13 +1202,13 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-305 | Macro > Markets & FX > Option walls in expected moves | Last card on an 18,900 px page and repeats the Options tab; keep a compact version and link. | MOVE | FREE | FIXED |
 | C07-306 | fr07 summary > trader's path | No dollar panel: the dollar appears as a chain leg, as "led by the dollar", as seven "FALLING" chips in a closed fold and as "DOLLAR SOFT"; add a panel with level, 1/5/20-session moves, driver and trend signs. | MISSING | FREE | LATER |
 | C07-307 | fr07 summary > trader's path | A reader finishes 18,900 px with no short "what matters this morning" list (what changed since yesterday, tested conditions on today or next session, three markets nearest their expected range, next event with its time); the tested items are not gathered in one place. | MISSING | FREE | LATER |
-| C07-308 | fr07 summary > faults | Charts across both sections have no date axis (the SKEW fold is the only exception). | LAYOUT | FREE | OPEN |
-| C07-309 | fr07 summary > faults | Empty card space from equal-height rows across the slice (Equity indices and Correlation of the majors about 500 px each, Seven lenses 460 px, Liquidity conditions 280 px, forecaster's vol 200 px, Global bank credit, Baa). | LAYOUT | FREE | OPEN |
-| C07-310 | fr07 summary > faults | No single source per shared number (VIX, SKEW, HY percentile, S&P 20-day change, TGA, RRP percentile) and no single end date per multi-row table or "old" tag on rows behind. | MISSING | FREE | OPEN |
+| C07-308 | fr07 summary > faults | Charts across both sections have no date axis (the SKEW fold is the only exception). | LAYOUT | FREE | FIXED |
+| C07-309 | fr07 summary > faults | Empty card space from equal-height rows across the slice (Equity indices and Correlation of the majors about 500 px each, Seven lenses 460 px, Liquidity conditions 280 px, forecaster's vol 200 px, Global bank credit, Baa). | LAYOUT | FREE | FIXED |
+| C07-310 | fr07 summary > faults | No single source per shared number (VIX, SKEW, HY percentile, S&P 20-day change, TGA, RRP percentile) and no single end date per multi-row table or "old" tag on rows behind. | MISSING | FREE | FIXED |
 | C07-311 | fr07 summary > reorganisation | Markets & FX order: state card, live layer, tested conditions, Signal or noise, fear complex, one togetherness block, carry, one commodity block; fold the reference blocks (analogues, Seven lenses, quadrant, Quiet or active, fair values, year-in-each-reading, who-is-moving-whom, policy uncertainty with geopolitical risk, SKEW break, trend basket, walls). | MOVE | FREE | FIXED |
 | C07-312 | fr07 summary > reorganisation | Credit & liquidity order: headline word with the "measures disagree" sentence, financial conditions, plumbing read with Dollar plumbing and Fed liquidity as detail folds, credit spreads then Stress index and Baa merged, dollar basis; fold the four reference cards. | MOVE | FREE | FIXED |
 | C07-313 | fr07 summary > reorganisation | The World stress strip repeats the risk flags, credit, funding and Fed liquidity tiles; the central-bank row repeats the Rates tab. | MOVE | FREE | NOT A FAULT |
-| C07-314 | fr07 summary > coverage | Not done by the reviewer: sparkline points unchecked; several data feeds (financial conditions, live layer, fair value, carry, commodity FX, copper/gold, terms of trade) not compared line by line; phone layout not viewed. | CHECK | - | OPEN |
+| C07-314 | fr07 summary > coverage | Not done by the reviewer: sparkline points unchecked; several data feeds (financial conditions, live layer, fair value, carry, commodity FX, copper/gold, terms of trade) not compared line by line; phone layout not viewed. | CHECK | - | LATER |
 
 
 ## fr08 Rates & central banks, Curve & yields
@@ -1845,7 +1845,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-243 | fr10 summary > trader's path | Nothing in the slice goes as far as a trade (entry, level, size, what would invalidate it); the Silver card's "a close above 43.70" comes closest. | MISSING | FREE | LATER |
 | C10-244 | fr10 summary > faults | The live server was redeployed at 11:39 UTC during the review, so morning and afternoon readings come from two server builds. | CHECK | - | NOT A FAULT |
 | C10-245 | fr10 summary > reorganisation | Today's book, Risk state, Currency strength, Releases ahead and Risk warnings appear on Today, on Record > Calls and in Workspace. | MOVE | FREE | LATER |
-| C10-246 | fr10 summary > coverage | Not reached by the reviewer: Helix Live on air; buttons that send or change something; most Calendar country filters and drills; 101 of 119 Info map folds; Replay markets other than EUR/USD; hidden parts of clipped Workspace panels. | CHECK | - | OPEN |
+| C10-246 | fr10 summary > coverage | Not reached by the reviewer: Helix Live on air; buttons that send or change something; most Calendar country filters and drills; 101 of 119 Info map folds; Replay markets other than EUR/USD; hidden parts of clipped Workspace panels. | CHECK | - | LATER |
 
 
 ## Cross-tab contradictions touching these slices
