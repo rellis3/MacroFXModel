@@ -1747,6 +1747,8 @@ function ccyFlags(c) {
 // the wire card was drawn before the module's tidied read existed (globalThis.newsTidyAll): draw it again once
 globalThis.repaintWireCard = () => { try { if (!D?.news) return; document.querySelectorAll('[data-surface="panel.ov.wire"]').forEach(x => { x.innerHTML = wireCard(D.news); wire(x); }); } catch (e) { console.warn('wire card', e); } };
 addEventListener('terminalmodule', () => globalThis.repaintWireCard());
+// the map drawn before the module arrived carries three stand-in layer pills: give it the full row once (seen 2026-12-29 whenever the data came back first)
+addEventListener('terminalmodule', () => { try { const box = $('herolayers'); if (!box || box.querySelector('[data-surface]') || !globalThis.ttMapLayers) return; let was = null; try { was = localStorage.getItem('deskTerminalLayer'); } catch { /* private window */ } if (was && layerAllowed(was) && (was !== 'bias' || D.run?.ok)) HLAYER = was; box.innerHTML = globalThis.ttMapLayers.pillsHtml(HLAYER, { owner: !!D.run?.ok }); mountHero(); } catch (e) { console.warn('map layers', e); } });
 
 // ── CURRENCIES ──
 function ccyDrivers(c) {
