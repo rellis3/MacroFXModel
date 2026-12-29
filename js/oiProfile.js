@@ -17,6 +17,7 @@ import { gexLadder } from './gexLadder.js';
 import { levelExpectation } from './levelExpectation.js';
 import { RIPPLE_BUCKETS } from './rippleBook.js';
 import { bsVega } from './greekLayers.js';
+import { bsGamma } from './gammaGreeks.js';
 
 const LABEL = { call_wall: 'CALL WALL', put_wall: 'PUT WALL', gamma_peak: 'GAMMA PEAK', zero_gamma: 'ZERO GAMMA', gex_flip: 'GEX FLIP', max_pain: 'MAX PAIN',
   vanna_flip: 'VANNA FLIP', charm_flip: 'CHARM FLIP', oi_volume: 'VOLUME', exp_hi: 'EXP MOVE ↑', exp_lo: 'EXP MOVE ↓', short_gamma_node: 'SHORT-GAMMA NODE', long_gamma_node: 'LONG-GAMMA NODE' };
@@ -30,7 +31,14 @@ const sum = a => a.reduce((x, y) => x + y, 0);
  * opts: { sym, legs?, mult?, flat?  (override oiBookLegs — tests / callers that already have the book),
  *         hedge?  (hedgingScenario(...) result: zero gamma, curves, regime),
  *         reach?  (price => { p: 0..1, eta: minutes|null } | null),
- *         bins?   (target number of price bins across ±windowRm, default 70), windowRm? (default 3.2) }
+ *         bins?   (target number of price bins across ±windowRm, default 70), windowRm? (default 3.2),
+ *         oneBook? (2026-12-29, the TradingView paste only) every line's flip and Break/Reject word comes from the book that is DRAWN, and the charm and vanna
+ *                  flips are the re-priced ones. Without it the build is exactly what it was, because the forward records (oi-gamma-peak-pin, the OI hedging plan)
+ *                  and the research replays call this function and must not change under them. What oneBook changes, and why:
+ *                    the paste's bars and walls are the strongest-DTE book, but `flip` and its line were the PRIMARY single expiry's, and each line's
+ *                    Break/Reject word was read off that primary expiry's crossings. On EUR/USD 2026-12-29 the bars were the 8-45 day book and the flip
+ *                    1.1058 belonged to the 10-day expiry alone, 390 pips away. `regime` and `zg` stay on the 0-3 day hedging map (the gamma-peak read is
+ *                    registered on that regime) and the paste now names that book beside them (regbook, zgbook). }
  */
 export function buildOiProfile(inst, opts = {}) {
   const book = opts.legs ? { legs: opts.legs, spot: inst?.spot, mult: opts.mult ?? 1, flat: opts.flat ?? 0.2 } : oiBookLegs(inst);
@@ -109,12 +117,30 @@ export function buildOiProfile(inst, opts = {}) {
     }
   }
   const zg = (opts.hedge?.zeroGamma || []).slice().sort((a, b) => Math.abs(a.price - spot) - Math.abs(b.price - spot))[0];
+  // oneBook: the drawn book's own net gamma, re-priced at any price (each leg at its own time and vol, as the bars are), and where it changes sign
+  const oneBook = !!opts.oneBook;
+  const bookGammaAt = P => { let t = 0; for (const l of strong.legs) { const T = (Number.isFinite(l.dte) ? Math.max(1, l.dte) : 14) / 365, sg = l.sigma > 0 ? l.sigma : flat;
+    for (let i = 0; i < l.strikes.length; i++) { const g = bsGamma(P, l.strikes[i], T, sg); if (g != null) t += g * ((l.calls[i] || 0) - (l.puts[i] || 0)) * mult * P; } } return t; };
+  let bookFlips = null;
+  if (oneBook) {
+    const lo0 = spot * 0.75, hi0 = spot * 1.25, N = 400; bookFlips = [];
+    let pv = { S: lo0, v: bookGammaAt(lo0) };
+    for (let j = 1; j <= N; j++) { const S = lo0 + (hi0 - lo0) * j / N, v = bookGammaAt(S);
+      if (pv.v !== 0 && v !== 0 && Math.sign(v) !== Math.sign(pv.v)) bookFlips.push({ price: pv.S + (S - pv.S) * Math.abs(pv.v) / (Math.abs(pv.v) + Math.abs(v)), dir: pv.v > 0 ? 'long->short' : 'short->long' });
+      pv = { S, v }; }
+    // no crossing in reach: one sign everywhere. A far marker carries that sign so the band is known, not guessed.
+    if (!bookFlips.length) { const sg0 = bookGammaAt(spot); if (sg0 !== 0) bookFlips.push({ price: hi0 * 4, dir: sg0 > 0 ? 'long->short' : 'short->long', marker: true }); }
+  }
+  const realFlips = (bookFlips || []).filter(f => !f.marker);
+  const bookFlip = realFlips.length ? realFlips.reduce((m, f) => (Math.abs(f.price - spot) < Math.abs(m.price - spot) ? f : m)).price : null;
+  const flipPx = oneBook ? bookFlip : inst?.gexFlip;
   if (zg) add('zero_gamma', zg.price, 0.9);
-  else if (Number.isFinite(inst?.gexFlip)) add('gex_flip', inst.gexFlip, 0.8);
-  if (zg && Number.isFinite(inst?.gexFlip) && Math.abs(inst.gexFlip - zg.price) > 0.1 * rm) add('gex_flip', inst.gexFlip, 0.5);
+  else if (Number.isFinite(flipPx)) add('gex_flip', flipPx, 0.8);
+  if (zg && Number.isFinite(flipPx) && Math.abs(flipPx - zg.price) > 0.1 * rm) add('gex_flip', flipPx, 0.5);
   add('max_pain', inst?.maxPain, 0.6);
   const gk = inst?.greeksFlow || {};
-  add('vanna_flip', gk.vannaFlip, 0.45); add('charm_flip', gk.charmFlip, 0.4);
+  // default: the flips as they were before 2026-12-29 (the per-strike scan; a record saved before that date holds only that). oneBook: the re-priced flips.
+  add('vanna_flip', oneBook ? gk.vannaFlip : (gk.vannaFlipScan ?? gk.vannaFlip), 0.45); add('charm_flip', oneBook ? gk.charmFlip : (gk.charmFlipScan ?? gk.charmFlip), 0.4);
   const vmags = (inst?.volumeMagnets || []).slice(0, 6).filter(v => Number.isFinite(v.strike)); const vmx = Math.max(...vmags.map(v => v.volume || 0), 1);
   vmags.slice(0, 2).forEach(v => add('oi_volume', v.strike, (v.volume || 0) / vmx));
   const emRaw = inst?.expectedMove, em = emRaw;
@@ -166,13 +192,16 @@ export function buildOiProfile(inst, opts = {}) {
       }
     }
   }
+  const short = lab => String(lab ?? '').replace(/\s*DTE/i, 'd').replace(/\s+/g, '');
   for (const l of levels) {
-    l.label = LABEL[l.type] + (l.rank ? ` ${l.rank}` : '') + (l.tags?.length ? (l.hidden ? ' · ' : ' +') + l.tags.join('/') : '');
+    l.label = LABEL[l.type] + (l.rank ? ` ${l.rank}` : '') + (l.tags?.length ? (l.hidden ? ' · ' : ' +') + l.tags.join('/') : '')
+      // oneBook: the two lines that come from a different book than the bars say so in their name
+      + (oneBook && !l.tags?.length && l.type === 'zero_gamma' ? ' 0–3d' : oneBook && !l.tags?.length && l.type === 'gex_flip' ? ` ${short(strong.label)}` : '');
     if (CHG_TYPES.has(l.type)) {
       const c = nearestVal(chgMap, l.price, 0.1 * rm), o = nearestVal(oiMap, l.price, 0.1 * rm);
       l.chg = c; l.chgPct = (c != null && o > 0) ? Math.round(c / o * 100) : null;
     }
-    const ex = EXPECT_TYPE[l.type] ? levelExpectation({ type: EXPECT_TYPE[l.type], price: l.price }, { spot, gexFlips: inst?.gexFlips, gammaFlip: inst?.gammaFlip, refMove: rm }) : null;
+    const ex = EXPECT_TYPE[l.type] ? levelExpectation({ type: EXPECT_TYPE[l.type], price: l.price }, oneBook ? { spot, gexFlips: bookFlips, refMove: rm } : { spot, gexFlips: inst?.gexFlips, gammaFlip: inst?.gammaFlip, refMove: rm }) : null;
     l.expect = ex?.short || ({ gamma_peak: 'Biggest gamma', vanna_flip: 'IV-driven', charm_flip: 'Time pull', exp_hi: 'Range edge', exp_lo: 'Range edge', short_gamma_node: 'Speeds moves', long_gamma_node: 'Pins moves' }[l.type] ?? '');
     const r = opts.reach ? opts.reach(l.price) : null;
     l.touchPct = r && Number.isFinite(r.p) ? Math.round(r.p * 100) : null; l.etaMin = r && Number.isFinite(r.eta) ? Math.round(r.eta) : null;
@@ -236,7 +265,9 @@ export function buildOiProfile(inst, opts = {}) {
   return {
     sym: opts.sym ?? inst?.pair ?? null, spot, refMove: rm, regime, netGex: netSum,
     book: { id: strong.id, label: strong.label, share: Math.round(strong.abs / total * 100), buckets: bucketStat.map(b => ({ id: b.id, label: b.label, share: Math.round(b.abs / total * 100) })) },
-    zeroGamma: zg?.price ?? null, flip: inst?.gexFlip ?? null,
+    zeroGamma: zg?.price ?? null, flip: (oneBook ? bookFlip : inst?.gexFlip) ?? null,
+    // which book each header number is read from (the paste prints them): regime and zero gamma are the 0-3 day hedging map's when there is one
+    ...(oneBook ? { oneBook: true, regimeBook: opts.hedge?.atSpot?.regime ? '0–3 DTE' : strong.label, zgBook: zg ? '0–3 DTE' : null, flipBook: bookFlip != null ? strong.label : null } : {}),
     em: (em && Number.isFinite(em.dte) && em.dte <= 2) ? { hi: em.upper, lo: em.lower, pct: em.pct, dte: em.dte, source: 'options' }
       : (opts.dayMove > 0 ? { hi: spot + opts.dayMove, lo: spot - opts.dayMove, pct: +(opts.dayMove / spot * 100).toFixed(3), dte: 1, source: 'forecast' } : null),
     iv: { atm: inst?.ivDynamics?.atmIV ?? null, rr: inst?.riskReversal?.rr ?? null, tilt: inst?.riskReversal?.tilt ?? null },
@@ -290,7 +321,9 @@ export function buildProfileText(p, { name, generated = '', digits = 2, savedAtM
     + `|em_hi|${f(p.em?.hi)}|em_lo|${f(p.em?.lo)}|empct|${plain(p.em?.pct, 2)}|iv|${plain(p.iv.atm, 1)}|rr|${plain(p.iv.rr, 1)}|refmove|${f(p.refMove)}|binw|${f(p.binWidth)}|vegapk|${f(p.vegaPeak)}|terms|${p.terms || 'spot'}` + (Number.isFinite(savedAtMs) ? `|saved|${new Date(savedAtMs).toISOString().slice(0, 16).replace('T', ' ')}` : '')
     // 2026-11-26 touch read: sig = one day's σ in price (the 0.25σ arm/race of the oi-profile-lines study); gpsince = unix ms of a same-morning OI capture
     // (only then can the gamma-peak PIN first-touch ★ show; the indicator counts that level's touches from here)
-    + (Number.isFinite(sigma) && sigma > 0 ? `|sig|${(+sigma).toFixed(Math.max(digits, 2) + 1)}` : '') + (Number.isFinite(gpSince) ? `|gpsince|${Math.round(gpSince)}` : ''));
+    + (Number.isFinite(sigma) && sigma > 0 ? `|sig|${(+sigma).toFixed(Math.max(digits, 2) + 1)}` : '') + (Number.isFinite(gpSince) ? `|gpsince|${Math.round(gpSince)}` : '')
+    // 2026-12-29 (oneBook pastes): which book each header number is read from. Older indicators skip keys they do not know.
+    + (p.oneBook ? `|regbook|${String(p.regimeBook ?? '-').replace(/\s+/g, '')}|zgbook|${String(p.zgBook ?? '-').replace(/\s+/g, '')}|flipbook|${String(p.flipBook ?? '-').replace(/\s+/g, '')}` : ''));
   // T: the ATM IV term structure as dte|iv pairs (OI Profile v2 draws its forward cone from it; the original indicator ignores the row)
   if (p.ivTerm?.length) out.push('T|' + p.ivTerm.map(q => `${q.dte}|${q.iv}`).join('|'));
   if (p.hedgeRead) out.push(`H0|up1|${Math.round(p.hedgeRead.up1)}|dn1|${Math.round(p.hedgeRead.dn1)}`);

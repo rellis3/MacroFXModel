@@ -23,6 +23,13 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'oi-zero-one-dte-levels', domain: 'positioning', verdict: 'underpowered', date: '2026-12-29', doc: 'forge/OI_ZERO_ONE_DTE_LEVELS_PREREG.md', also: ['analysis/output/oi-zero-one-dte-levels/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX500', 'US2000', 'US30'],
+    claim: 'The price levels made only by options that expire today or tomorrow (their call wall, put wall, biggest strike and max pain) are fought over, so price turns away on a first touch more often than at a line beside them',
+    result: 'UNDERPOWERED (owner question, 2026-12-29). First touches held 49.6% at the 0-1 day sites vs 48.5% at lines shifted 0.25 and 0.5 sigma: +1.1 points [-4.5, +6.8], n 351 vs 1,164 on 84 dates of our own captures (2026-08-20 to 2026-12-24), MDE 8.0 vs a 5-point bar; halves +1.7 / +0.6. An effect of about 7 points or more is ruled out; +5 is not. Control (placebo lines against their own shifted lines) +0.8 [-1.7, +3.3], inside its +/-2 limit. 16 descriptive cells, none clear of zero, 0 BH survivors: before the 0-day expiry stops +3.7 [-3.3, +10.8], after it -1.1 (n 35); call wall +5.9 [-5.2, +16.6]; max pain -4.3; touch 2 and later -5.0 [-13.1, +2.6]. Price spent slightly MORE time beside the real sites (4.75% of minutes vs 4.26%), so no avoidance. The first run (+0.6 [-4.5, +5.6], n 425) failed its bug audit: stale books never dropped (129 market-days), the 7-11 Dec FX captures placed on the wrong future, an unregistered 20-lot floor; all fixed and re-run (Amendment A1, post-hoc), verdict word unchanged.',
+    use: 'Say nothing about 0-day or 1-day option levels holding or being defended: not shown, and not ruled out at 5 points. They stay drawn as places price may reach, with the 50/50 read. Re-score once on captures after 2026-12-29 at about 210 usable dates (roughly six more months), under a forward prereg.',
+  },
+  {
     id: 'yield-spread-stop-width', domain: 'execution', verdict: 'underpowered', date: '2026-12-28', doc: 'forge/YIELD_SPREAD_STOP_WIDTH_PREREG.md', also: ['analysis/output/yield-spread-stop-width/RESULTS.md'],
     claim: 'On the yield-spread z-score trades (six USD pairs, enter at |z| 2, leave at |z| 1.5 or 20 weekdays), a stop wider than 0.6 of daily sigma gives a better net return per trade',
     result: 'UNDERPOWERED, 0 of 4 widths pass. 167 trades in 110 entry months, 2005-04 to 2026-08, hourly mids, rates dated when published, net of 0.02%. Width minus 0.6 sigma, % a trade: 1 sigma +0.130 [-0.013, +0.299] (Holm p 0.32), 2 sigma +0.055 [-0.134, +0.274], 3 sigma -0.041 [-0.280, +0.238], 4 sigma -0.077 [-0.355, +0.251]; MDE 0.22 to 0.50 vs bar 0.10. No width nets above zero: 0.6 sigma -0.027 [-0.190, +0.169], 1 sigma +0.103 [-0.107, +0.344] (88th percentile of shifted-date controls, needed 95th; reversed directions also made +0.084), no stop -0.007 [-0.351, +0.364]. Stopped out: 88% at 0.6 sigma, 74% at 1, 57% at 2, 28% at 4. Post-hoc: with foreign rates 3 days later the 1 sigma gain falls to +0.007; on 684 trades with prints entering on publication day every width is within 0.04 of 0.6 sigma. The registered slow-foreign check left 10 trades and says nothing.',
@@ -7291,6 +7298,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'oi-zero-one-dte-levels': { n: '84 capture dates (351 real first touches)', note: 'MDE 8.0 points of hold rate vs bar 5; underpowered' },
   'yield-spread-stop-width': { n: '110 entry months (167 trades)', note: 'MDE 0.22 to 0.50% a trade by width vs bar 0.10; underpowered by design' },
   'yield-gap-shock-bidask': { n: '1,384 call days (5,326 calls)', note: 'MDE 0.099 in sigma x root-3 units; the bar is CI low > 0' },
   'swing-lines-timeframes-sr': { n: '122 calendar months (2,140,964 / 1,062,556 / 592,658 / 343,349 / 89,181 first touches)', note: 'MDE 0.28 / 0.31 / 0.37 / 0.43 / 0.79pp on the bounce vs 2pp; 0.01 to 0.045 on the turn ratio vs about +0.05' },

@@ -7,7 +7,7 @@
 //   OI CHG       the day's change in open interest by strike
 //   TOUCH READ   (2026-11-26) every level replays today's bars: untouched / testing now / held ×N / broke ×N, and what the NEXT touch did in our
 //                data (oi-profile-lines, 13k touches on these exact lines vs the same line moved 0.25-0.5σ). Almost every path is 50/50. Two
-//                are not: ★ the gamma peak on a PIN day, first touch after this morning's capture (held 70%, a candidate scored forward), and a
+//                are not: ★ the gamma peak on a PIN day, first touch after this morning's capture (a candidate scored forward: no result yet, so no number), and a
 //                third touch after held→broke (held 36% vs 47%, a hint, not significant). The IV smile and gamma helix columns were removed.
 //
 // DATA: paste the export from  <dashboard>/api/oi-profile/export?pair=nq   (or the "Profile export" button on the OI Lab page) into the box below. One paste per
@@ -34,7 +34,7 @@ G2 = "2 · Show"
 showLevels = input.bool(true, "Reaction levels", group=G2)
 showZones  = input.bool(false, "Reaction zones (soft bands behind levels)", group=G2)
 showMinor  = input.bool(false, "Minor levels (vanna, charm, volume, gamma peak)", group=G2)
-showEM     = input.bool(false, "Expected move edges (options-implied range, not a level)", group=G2, tooltip="The ±1σ range implied by option prices. A ruler, not a reaction level, so it never takes one of the Max levels slots.")
+showEdges  = input.bool(false, "Expected move edges (options-implied range, not a level)", group=G2, tooltip="The ±1σ range implied by option prices. A ruler, not a reaction level, so it never takes one of the Max levels slots.")
 maxLevels  = input.int(7, "Max levels shown", minval=1, maxval=50, group=G2, tooltip="Keeps the most important levels: walls, zero gamma, GEX flip, max pain, the day's expected-move edges. Raise it to see more (up to 50; the 'All lines' paste has 30-40 per market). Labels are spaced so they do not overlap, so with many levels some sit below their line.")
 showEM     = input.bool(true, "Expected-move box", group=G2)
 showTable  = input.bool(true, "Summary table", group=G2)
@@ -75,6 +75,9 @@ var string mName = ""
 var string mGen = ""
 var string mRegime = ""
 var string mBook = ""
+var string mRegBook = ""
+var string mZgBook = ""
+var string mFlipBook = ""
 var string mTerms = "spot"
 var string mSaved = ""
 var float mSpot = na
@@ -277,6 +280,12 @@ if barstate.isfirst
                                     mSig := str.tonumber(val)
                                 else if key == "gpsince"
                                     mGpSince := str.tonumber(val)
+                                else if key == "regbook"
+                                    mRegBook := val == "-" ? "" : val
+                                else if key == "zgbook"
+                                    mZgBook := val == "-" ? "" : val
+                                else if key == "flipbook"
+                                    mFlipBook := val == "-" ? "" : val
                         else if tag == "H0"
                             mUp1 := f_num(p, 2)
                             mDn1 := f_num(p, 4)
@@ -327,8 +336,8 @@ f_read(string path, bool gpPin, bool gpSpent) =>
     string lg = ""
     int kind = 0
     if gpPin
-        sh := "★ HOLD lean 70%"
-        lg := "★ HOLD lean: gamma peak, PIN day, 1st touch held 70% vs 49% at fake lines (n 74; candidate, scored forward)"
+        sh := "★ candidate"
+        lg := "★ candidate: gamma peak, PIN day, 1st touch. Picked out of about 150 cells in one sample; being tested forward, no result yet"
         kind := 1
     else if str.contains(path, "?")
         lg := "50/50 · a touch went both ways on one bar; no data for this path"
@@ -487,7 +496,7 @@ if barstate.islast
                 if bestI >= 0
                     array.set(sel, bestI, true)
                     array.push(ord, bestI)
-            if showEM
+            if showEdges
                 for i = 0 to nL - 1
                     string te = array.get(lvType, i)
                     if (te == "exp_hi" or te == "exp_lo") and not array.get(sel, i)
@@ -692,11 +701,11 @@ if barstate.islast
             table.cell(tbl, 0, 0, "OI PROFILE · " + mName + (mTerms == "futures" ? " · futures prices" : " · spot/CFD prices"), text_color=color.new(#e6e9ef, 0), text_size=tblTextSize, text_halign=text.align_left)
             table.cell(tbl, 1, 0, mGen == "" ? "" : str.substring(mGen, 0, math.min(16, str.length(mGen))), text_color=color.new(#8b95a3, 0), text_size=size.tiny, text_halign=text.align_right)
             table.cell(tbl, 0, 1, "REGIME", text_color=color.new(#7d8896, 0), text_size=size.tiny, text_halign=text.align_left)
-            table.cell(tbl, 1, 1, mRegime == "BREAKOUT" ? "BREAKOUT · short gamma" : "PIN · long gamma", text_color=rc, text_size=tblTextSize, text_halign=text.align_right)
-            table.cell(tbl, 0, 2, "STRONGEST DTE", text_color=color.new(#7d8896, 0), text_size=size.tiny, text_halign=text.align_left)
+            table.cell(tbl, 1, 1, (mRegime == "BREAKOUT" ? "BREAKOUT · short gamma" : mRegime == "PIN" ? "PIN · long gamma" : "—") + (mRegBook != "" and mRegime != "" ? " · " + mRegBook + " book" : ""), text_color=rc, text_size=tblTextSize, text_halign=text.align_right)
+            table.cell(tbl, 0, 2, "BARS + WALLS FROM", text_color=color.new(#7d8896, 0), text_size=size.tiny, text_halign=text.align_left)
             table.cell(tbl, 1, 2, mBook + (na(mBookPct) ? "" : "  " + str.tostring(mBookPct, "#") + "% of gamma"), text_color=cPain, text_size=tblTextSize, text_halign=text.align_right)
-            table.cell(tbl, 0, 3, "ZERO GAMMA", text_color=color.new(#7d8896, 0), text_size=size.tiny, text_halign=text.align_left)
-            table.cell(tbl, 1, 3, na(mZg) ? "—" : str.tostring(mZg, format.mintick) + "  (" + (mZg >= close ? "+" : "") + str.tostring(mZg - close, format.mintick) + ")", text_color=cZero, text_size=tblTextSize, text_halign=text.align_right)
+            table.cell(tbl, 0, 3, "ZERO GAMMA" + (mZgBook != "" ? " (" + mZgBook + ")" : ""), text_color=color.new(#7d8896, 0), text_size=size.tiny, text_halign=text.align_left)
+            table.cell(tbl, 1, 3, (na(mZg) ? "—" : str.tostring(mZg, format.mintick) + "  (" + (mZg >= close ? "+" : "") + str.tostring(mZg - close, format.mintick) + ")") + (not na(mFlip) and mFlipBook != "" ? "  ·  flip " + mFlipBook + " " + str.tostring(mFlip, format.mintick) : ""), text_color=cZero, text_size=tblTextSize, text_halign=text.align_right)
             table.cell(tbl, 0, 4, "EXP MOVE", text_color=color.new(#7d8896, 0), text_size=size.tiny, text_halign=text.align_left)
             table.cell(tbl, 1, 4, na(mEmHi) ? "—" : "±" + str.tostring((mEmHi - mEmLo) / 2, format.mintick) + (na(mEmPct) ? "" : "  (" + str.tostring(mEmPct, "#.##") + "%)"), text_color=cEM, text_size=tblTextSize, text_halign=text.align_right)
             table.cell(tbl, 0, 5, "ATM IV · RR", text_color=color.new(#7d8896, 0), text_size=size.tiny, text_halign=text.align_left)

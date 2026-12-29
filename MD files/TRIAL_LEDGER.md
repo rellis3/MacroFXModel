@@ -4,22 +4,22 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-28.
+Generated 2026-12-29.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **908** |
+| claims tested (validated + null + underpowered) | **909** |
 | validated | 217 |
 | null | 387 |
-| underpowered | 304 |
+| underpowered | 305 |
 | context (base rates, descriptions: not counted as tests) | 128 |
 | pre-registrations with no banked verdict (below) | 35 |
 
-**What the count says (Lesson 02 §05).** If none of the 908 claims were real, tests at the usual 5% size would still pass
-about **45.4** of them by luck. 217 passed, so most passes are unlikely to be luck alone, but
-**roughly 45 of the 217 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 909 claims were real, tests at the usual 5% size would still pass
+about **45.5** of them by luck. 217 passed, so most passes are unlikely to be luck alone, but
+**roughly 46 of the 217 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -1063,6 +1063,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-28 | swing-lines-timeframes-trend-4h-turn | price | underpowered | forge/SWING_LINES_TIMEFRAMES_PREREG.md |
 | 2026-12-28 | yield-gap-shock-bidask | macro | underpowered | forge/YIELD_GAP_SHOCK_BIDASK_PREREG.md |
 | 2026-12-28 | yield-spread-stop-width | execution | underpowered | forge/YIELD_SPREAD_STOP_WIDTH_PREREG.md |
+| 2026-12-29 | oi-zero-one-dte-levels | positioning | underpowered | forge/OI_ZERO_ONE_DTE_LEVELS_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

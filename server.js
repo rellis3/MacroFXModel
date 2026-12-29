@@ -32261,6 +32261,7 @@ app.get('/api/cboe-intraday', async (req, res) => {
 // GET /api/fop-intraday?sym=GC&date=YYYY-MM-DD   -> that day's snapshots and the volume traded between each pair, per strike
 // The real CME futures options, from IB Gateway's delayed feed on the laptop (scripts/ibkr-fop-capture, every 15 min, 07:00-21:30 London
 // weekdays, only while the laptop and Gateway are on). Same row layout as the Cboe log, so the same diff applies. Where trading happened, not who.
+// GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=minute -> the one-minute capture of today's expiry (17 strikes; buyer/seller split is an estimate)
 // GET /api/fop-intraday?sym=ES&date=YYYY-MM-DD&view=strikes&book=today|later -> contracts and dollar gamma per contract at each snapshot (js/optionStrikesDay.js),
 // for the terminal's OI Replay panel. No captures that day answers ok with day:null, so the page can say so.
 const _fopStrikesCache = new Map();   // the last few answers, keyed by the number of snapshots held, so a new capture is never hidden
@@ -32269,6 +32270,13 @@ const _FOP_INTRA_KEY_RE = /^fop_intraday\/([A-Z]+)\/(\d{4}-\d{2}-\d{2})\/(\d{6})
 app.get('/api/fop-intraday', async (req, res) => {
   try {
     const sym = String(req.query.sym || '').toUpperCase(), date = String(req.query.date || '');
+    if (req.query.view === 'minute') {   // the one-minute S&P capture (scripts/ibkr-fop-capture/minute.py): one object a day, minutes as { t, spot, rows }
+      if (sym !== 'ES' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'the one-minute capture is sym=ES with date YYYY-MM-DD' });
+      const rec = _r2Ok() ? await _r2GetJSON(`fop_minute/${sym}/${date}.json`).catch(() => null) : null;
+      if (!rec?.rows) return res.json({ ok: true, sym, date, minutes: [] });
+      const zlib = await import('node:zlib');
+      return res.json({ ok: true, sym, date, src: rec.src, fields: rec.fields, minutes: JSON.parse(zlib.gunzipSync(Buffer.from(rec.rows, 'base64')).toString()) });
+    }
     const strikesView = req.query.view === 'strikes' && sym && date;
     if (strikesView && (!_FOP_STRIKE_ROOTS[sym] || !/^\d{4}-\d{2}-\d{2}$/.test(date))) return res.status(400).json({ ok: false, error: 'sym must be one of ' + Object.keys(_FOP_STRIKE_ROOTS).join(', ') + ' and date YYYY-MM-DD' });
     const keys = _r2Ok() ? (await _r2ListKeys(strikesView ? `${_FOP_INTRA_R2}${sym}/${date}/` : _FOP_INTRA_R2)).filter(k => _FOP_INTRA_KEY_RE.test(k)).sort() : [];
@@ -35327,8 +35335,11 @@ app.get('/api/oi-profile/export', async (req, res) => {
         const bk = _cmeBook(sk, inst, { maxDte: 3 });
         if (bk) { const half = Math.min(0.08, Math.max(0.008, (windowSig + 0.1) * rm / inst.spot)); hedge = hedgingScenario(bk.contracts, { spot: bk.spot, lo: bk.spot * (1 - half), hi: bk.spot * (1 + half), n: 81, shifts: [-2, 0, 2, 4], optMult: 1, futMult: 1 }); }
       } catch { hedge = null; }
-      const prof = buildOiProfile(inst, { sym: sk, hedge, dayMove, windowRm: windowSig, allBooks, book: bookMode });
-      if (prof) items.push({ sk, inst, hedge, prof, dayMove });
+      // oneBook (js/oiProfile.js): the TradingView paste reads its flip and each line's Break/Reject word from the book it draws. The JSON (the forward
+      // record of the OI hedging plan) keeps the build it started on.
+      const oneBook = String(req.query.json || '') !== '1';
+      const prof = buildOiProfile(inst, { sym: sk, hedge, dayMove, windowRm: windowSig, allBooks, book: bookMode, oneBook });
+      if (prof) items.push({ sk, inst, hedge, prof, dayMove, oneBook });
     }
     // phase 2 — calibrated P(touch) + median ETA per level, all instruments in parallel within a time budget (same engine as the other exports);
     // an instrument without a price feed / bars, or one that is too slow, simply goes out without touch odds
@@ -35340,7 +35351,7 @@ app.get('/api/oi-profile/export', async (req, res) => {
         const ctx = _fpBuildCtx(bars, {});
         const rows = _oiWallReach(ctx, bars.length, it.prof.levels.map(l => ({ price: l.price, type: l.type })), 48, { nPaths: 300, instrument: it.sk });
         const byP = new Map(rows.map(r => [r.price.toFixed(6), r]));
-        it.prof = buildOiProfile(it.inst, { sym: it.sk, hedge: it.hedge, dayMove: it.dayMove, windowRm: windowSig, allBooks, book: bookMode, reach: pr => { const r = byP.get(pr.toFixed(6)); return r && Number.isFinite(r.calibrated) ? { p: r.calibrated, eta: Number.isFinite(r.medBarsToTouch) ? r.medBarsToTouch * 5 : null } : null; } });
+        it.prof = buildOiProfile(it.inst, { sym: it.sk, hedge: it.hedge, dayMove: it.dayMove, windowRm: windowSig, allBooks, book: bookMode, oneBook: it.oneBook, reach: pr => { const r = byP.get(pr.toFixed(6)); return r && Number.isFinite(r.calibrated) ? { p: r.calibrated, eta: Number.isFinite(r.medBarsToTouch) ? r.medBarsToTouch * 5 : null } : null; } });
       };
       await Promise.race([Promise.all(items.map(it => addReach(it).catch(e => console.warn('[oi-profile] reach failed for', it.sk, e.message)))), new Promise(r => setTimeout(r, 40_000))]);
     }

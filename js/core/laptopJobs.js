@@ -35,6 +35,7 @@ export const JOBS = {
   'MacroFX CogLegs refresh': { tier: 'data', ibkr: true, feeds: ['cog_legs_live_v1'], what: 'rate legs (IBKR futures)' },
   'MacroFX ReleaseReaction live': { tier: 'data', feeds: ['release_layer1_v1'], what: 'release reaction live record' },
   'MacroFX FOP capture': { tier: 'data', ibkr: true, feeds: [], what: 'CME options on futures intraday (IBKR delayed)' },
+  'MacroFX FOP minute': { tier: 'ops', ibkr: true, feeds: [], what: 'S&P options expiring today, once a minute through the New York session (IBKR delayed)' },
   'MacroFX straddle paper': { tier: 'ops', ibkr: true, feeds: [], what: 'paper straddle book on the IBKR paper account (forge/STRADDLE_PAPER_PREREG.md)' },
   'MacroFX noise-area forward': { tier: 'ops', feeds: [], what: 'forward paper record of noise-area momentum on the NAS100 CFD at the OANDA spread (forge/NOISE_AREA_FORWARD_PREREG.md)' },
   // ops, not data: with NinjaTrader closed the job reads its stored files, and says so if they hold nothing new (the server keeps its last bars)

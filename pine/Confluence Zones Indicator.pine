@@ -13,9 +13,11 @@ indicator("C.og - Confluence Zones + OI v2", overlay=true, max_lines_count=500, 
 // 3. Confluence zones are coloured by layer count
 //    (yellow=2, orange=3, red/purple=4+). OI levels are
 //    coloured by type:````````````
-//      • call_wall  → RED    (resistance — heavy call OI above)
-//      • put_wall   → GREEN  (support — heavy put OI below)
-//      • max_pain   → YELLOW (pin / magnet, dashed)
+//      • call_wall  → RED    (heavy call OI above the price)
+//      • put_wall   → GREEN  (heavy put OI below the price)
+//      • max_pain   → YELLOW (where option holders are paid least at expiry, dashed)
+//        (2026-12-29: resistance / support / magnet left these names. A wall resists only if dealers own those options, which open interest
+//         does not show, and walls and max pain behaved like ordinary levels in our tests.)
 //      • gamma_flip → PURPLE (regime boundary, dotted)
 //      • oi_volume  → BLUE   (today's heaviest option volume)
 //      • exp_move_hi/lo → SKY (option-implied ± range to expiry, EOD, dotted)
@@ -59,7 +61,7 @@ indicator("C.og - Confluence Zones + OI v2", overlay=true, max_lines_count=500, 
 //   round  — Psychological round numbers
 // OI LEVEL TYPES:
 //   call_wall / put_wall — strongest call/put-OI strikes (t3 = strongest)
-//   max_pain             — option max-pain strike (price-pinning magnet)
+//   max_pain             — option max-pain strike (holders paid least at expiry; no pull toward it was found in our tests)
 //   gamma_flip           — dealer gamma sign change (per-strike crossing)
 //   gex_flip             — total-net-GEX zero (the rigorous regime boundary)
 //   oi_volume            — heaviest TODAY's option volume (transient)
@@ -142,9 +144,9 @@ dim_unanchor = input.bool(true,  "Dim unanchored zones",           group="Conflu
 show_oi     = input.bool(true,  "Show OI Levels", group="OI Walls & Gamma")
 oi_only     = input.bool(false, "Show ONLY OI levels (hide confluence zones + POC/NPOC)", group="OI Walls & Gamma",
      tooltip="Focus the chart on the option structure — hides fib/S-R/pivot confluence zones and the POC/NPOC lines.")
-col_call    = input.color(color.new(color.red,    0), "Call Wall Colour (resistance)", group="OI Walls & Gamma")
-col_put     = input.color(color.new(color.green,  0), "Put Wall Colour (support)",     group="OI Walls & Gamma")
-col_pain    = input.color(color.new(color.yellow, 0), "Max Pain Colour (magnet)",      group="OI Walls & Gamma")
+col_call    = input.color(color.new(color.red,    0), "Call Wall Colour (heavy call OI)", group="OI Walls & Gamma")
+col_put     = input.color(color.new(color.green,  0), "Put Wall Colour (heavy put OI)",     group="OI Walls & Gamma")
+col_pain    = input.color(color.new(color.yellow, 0), "Max Pain Colour",      group="OI Walls & Gamma")
 col_gamma   = input.color(color.new(color.purple, 0), "Gamma Flip Colour (regime)",    group="OI Walls & Gamma")
 col_gexflip = input.color(color.new(#8b5cf6, 0),      "GEX Flip Colour (total-GEX zero)", group="OI Walls & Gamma",
      tooltip="The rigorous gamma boundary: the price where TOTAL net dealer gamma crosses zero, found by re-evaluating the whole book at candidate prices. gamma_flip is the cheaper per-strike crossing of the same idea — when the two disagree, trust this one.")

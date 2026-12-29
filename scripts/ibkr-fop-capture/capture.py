@@ -61,6 +61,7 @@ LOOKUP_LIMIT = 45     # seconds for one Gateway request; normal is under 5. With
 ROUND_LIMIT = 13 * 60 # seconds for the whole round, so it is always gone before the next one starts. Snapshots already saved are uploaded by the next round
 PREFIX = 'fop_intraday/'
 LOCAL = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'MacroFX' / 'fop_intraday'
+MINUTE_LOCK = LOCAL.parent / 'fop_minute.lock'    # minute.py's heartbeat: while it is fresh the two captures share the account's ~100 lines
 R2_ENDPOINT = os.environ.get('R2_ENDPOINT') or 'https://3e867110ae519cd24afc877c72e5026e.r2.cloudflarestorage.com'
 
 
@@ -153,10 +154,22 @@ def contracts_for(ib, root, sym, cls, exch, months):
     return picks, und
 
 
+def batch_size():
+    """BATCH, or the smaller share while the one-minute S&P capture (minute.py) is running."""
+    from minute_core import SHARED_BATCH, LOCK_FRESH
+    try:
+        return SHARED_BATCH if time.time() - MINUTE_LOCK.stat().st_mtime < LOCK_FRESH else BATCH
+    except OSError:
+        return BATCH
+
+
 def quote_all(ib, root, picks):
     rows = {}
-    for i in range(0, len(picks), BATCH):
-        part = picks[i:i + BATCH]
+    i = 0
+    while i < len(picks):
+        n = batch_size()
+        part = picks[i:i + n]
+        i += n
         q = ib.qualifyContracts(*[p[0] for p in part])
         ok = {id(c) for c in q}
         live = [(p, ib.reqMktData(p[0], '100,101,106', False, False)) for p in part if id(p[0]) in ok and p[0].conId]

@@ -126,5 +126,20 @@ ok('integers only in the bar series (compact)', rows.filter(r => /^[GVO]\|/.test
   ok('book both keeps every line the strongest build drew', base.levels.every(b => both.levels.some(a => a.type === b.type && Math.abs(a.price - b.price) < 1e-9)));
   ok('book both adds only single-tagged extra lines', both.levels.filter(l => l.hidden).every(l => l.tags.length === 1));
 }
+{ // oneBook (2026-12-29): the TradingView paste reads its flip and each line's word from the book it draws; without the option nothing changes
+  const i2 = { ...inst, gexFlips: [{ price: 108, dir: 'short->long' }], greeksFlow: { vannaFlip: 98.4, charmFlip: 98.1, vannaFlipScan: 99.1, charmFlipScan: 100.2 } };
+  const d = buildOiProfile(i2, { legs, mult: 1, flat: 0.2, hedge }), o = buildOiProfile(i2, { legs, mult: 1, flat: 0.2, hedge, oneBook: true });
+  const lv = (q, t) => q.levels.filter(l => l.type === t);
+  ok('default build is the build before the change (the forward records read it)', JSON.stringify(d) === JSON.stringify(buildOiProfile({ ...inst, gexFlips: i2.gexFlips }, { legs, mult: 1, flat: 0.2, hedge })));
+  ok('default keeps the old flips and the primary flip', lv(d, 'charm_flip')[0].price === 100.2 && d.flip === 101.2 && !('regimeBook' in d));
+  ok('oneBook draws the re-priced charm / vanna flips', lv(o, 'charm_flip')[0].price === 98.1 && lv(o, 'vanna_flip')[0].price === 98.4);
+  ok('oneBook: flip is the drawn book\'s own (puts below, calls above → between the two spikes)', o.flip > 97 && o.flip < 103 && o.flip !== 101.2, `${o.flip}`);
+  ok('oneBook: regime, zero gamma, gamma peak and the walls are unchanged', o.regime === d.regime && o.zeroGamma === d.zeroGamma && ['gamma_peak', 'call_wall', 'put_wall'].every(t => JSON.stringify(lv(o, t).map(l => l.price)) === JSON.stringify(lv(d, t).map(l => l.price))));
+  // primary crossings say everything under 108 is short gamma ("Break"); the drawn book is long gamma at its call spike
+  ok('oneBook: the word on a wall comes from the drawn book', lv(d, 'call_wall')[0].expect === 'Break' && lv(o, 'call_wall')[0].expect === 'Reject', `${lv(d, 'call_wall')[0].expect} → ${lv(o, 'call_wall')[0].expect}`);
+  const t = buildProfileText(o, { name: 'X' }), t0 = buildProfileText(d, { name: 'X' });
+  ok('the paste names the book of each header number', /\|regbook\|0–3DTE\|zgbook\|0–3DTE\|flipbook\|0–1DTE/.test(t) && !/regbook/.test(t0), t.split('\n').find(x => x.startsWith('M|')).slice(-60));
+  ok('the two lines from another book say so', lv(o, 'zero_gamma')[0].label === 'ZERO GAMMA 0–3d');
+}
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);

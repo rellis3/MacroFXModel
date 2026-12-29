@@ -9,6 +9,10 @@
  * breaks inside a short-gamma one, so the regime has to be evaluated AT the level,
  * not at spot.
  *
+ * THE WORD IS THE BAND'S, NOT THE WALL'S (2026-12-29, after C.OG's December rewrite of Lesson 5): which way hedging leans at a price comes from
+ * the net gamma of everything near it under ONE assumption (dealers own the calls and sold the puts). The phrases used to add "sellers defend it"
+ * and "buyers defend it", which is the other assumption (dealers own both) borrowed when convenient. They now say only what the band says.
+ *
  * MECHANISM, NOT PROPHECY. Every phrase here describes what dealer hedging does, not
  * what price will do. "hedging suppresses" is a structural statement about who has to
  * buy dips and sell rallies; "will reject" is a forecast. This platform has a record
@@ -70,14 +74,14 @@ const GIST = {
 
 const PHRASE = {
   call_wall: {
-    long:  { act: 'Reject', why: 'heavy call OI above - sellers defend it, and hedging works against the move' },
-    short: { act: 'Break',  why: 'heavy call OI, but hedging here ADDS to the move - defence tends to give way' } },
+    long:  { act: 'Reject', why: 'heavy call OI, in a band where the estimated hedging works against the move' },
+    short: { act: 'Break',  why: 'heavy call OI, in a band where the estimated hedging adds to the move' } },
   put_wall: {
-    long:  { act: 'Reject', why: 'heavy put OI below - buyers defend it, and hedging works against the move' },
-    short: { act: 'Break',  why: 'heavy put OI, but hedging here ADDS to the move - support tends to give way' } },
+    long:  { act: 'Reject', why: 'heavy put OI, in a band where the estimated hedging works against the move' },
+    short: { act: 'Break',  why: 'heavy put OI, in a band where the estimated hedging adds to the move' } },
   max_pain: {
-    long:  { act: 'Magnet', why: 'the price where most options expire worthless - drift tends toward it' },
-    short: { act: 'Magnet', why: 'expiry magnet, but weaker here - the move can overrun it' } },
+    long:  { act: 'Magnet', why: 'the price where option holders are paid least at expiry (a pull toward it was not found in our tests)' },
+    short: { act: 'Magnet', why: 'the price where option holders are paid least at expiry (a pull toward it was not found in our tests)' } },
   gamma_flip: {
     long:  { act: 'Edge',   why: 'boundary: quieter above, jumpier below' },
     short: { act: 'Edge',   why: 'boundary: quieter above, jumpier below' } },

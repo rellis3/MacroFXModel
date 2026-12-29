@@ -1434,7 +1434,7 @@ async function drawHedging(){
   ];
   $('#hsStats').innerHTML = items.map(([k, v, n]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n || '&nbsp;'}</div></div>`).join('');
   $('#hsRead').innerHTML = hedgingRead({ ...sc, zeroGamma: sc.zeroGamma.map(q => ({ ...q, price: sh(q.price) })),
-    curves: sc.curves.map(c => ({ ...c, zeroGamma: c.zeroGamma.map(q => ({ ...q, price: sh(q.price) })) })) }, { fmt: px, unit, name: NAMES[SYM] || SYM }).map(t => `<li>${esc(t)}</li>`).join('');
+    curves: sc.curves.map(c => ({ ...c, zeroGamma: c.zeroGamma.map(q => ({ ...q, price: sh(q.price) })) })) }, { fmt: px, unit, name: NAMES[SYM] || SYM, market: SYM }).map(t => `<li>${esc(t)}</li>`).join('');
   $('#hsLegend').innerHTML = `<span><i style="background:${HS_PUT}"></i>put OI</span><span><i style="background:${HS_CALL}"></i>call OI</span>`
     + sc.curves.map(c => `<span><i style="background:${HS_FAN[String(c.dv)]}"></i>gamma at IV ${c.dv > 0 ? '+' : ''}${c.dv} pts</span>`).join('')
     + `<span><i style="background:#eef1f5"></i>hedge to stay flat (dashed: other IVs)</span><span>${esc(B.ivNote)} · ${sc.n.toLocaleString('en-GB')} contracts · OI in ${esc(fut)}-contract equivalents</span>`;

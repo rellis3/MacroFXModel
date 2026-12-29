@@ -151,11 +151,41 @@ export function gexFlipPrice(strikes, calls, puts, opts = {}) {
   return hits.reduce((m, h) => (Math.abs(h.price - anchor) < Math.abs(m.price - anchor) ? h : m)).price;
 }
 
+// CHARM / VANNA FLIP — the price at which the book's TOTAL charm (or vanna) exposure crosses zero, found the way the GEX flip is: the whole book
+// re-priced at candidate prices. `greek` is bsCharm or bsVanna. Returns the crossing nearest spot, or null.
+//
+// WHY (2026-12-29): the flips used to come from _crossing() over the per-strike profile AT TODAY'S PRICE. Charm and vanna are both φ(d1)·d2 times a
+// positive number, so every strike's charm and vanna change sign at the same place, d2 = 0, which is the money. The "flip" that scan found was therefore
+// wherever price stood at the capture, and the charm flip and the vanna flip were always the same price (EUR/USD 1.06645 and 1.06645, gold 3619.81 and
+// 3619.81, on every market checked). Moving the evaluation price 40 pips moved the "flip" 40 pips. Re-pricing the book gives a level that belongs to
+// the book: EUR/USD 1.0687 (charm) and 1.0705 (vanna) on that capture. For ONE expiry the two still sit close together, because the two greeks share that
+// φ(d1)·d2 shape; they are one piece of information, not two.
+export function exposureFlip(strikes, calls, puts, greek, { sigmaFn, sigma = 0.2, T, r = 0, spot = null, span = 0.25, steps = 400 } = {}) {
+  if (!Array.isArray(strikes) || strikes.length < 2 || !(T > 0) || !(spot > 0) || typeof greek !== 'function') return null;
+  const sig = k => { const s = sigmaFn ? sigmaFn(k) : sigma; return (s > 0 ? s : null); };
+  const total = S => {
+    let t = 0;
+    for (let i = 0; i < strikes.length; i++) { const sg = sig(strikes[i]); if (sg == null) continue; t += ((calls[i] || 0) - (puts[i] || 0)) * greek(S, strikes[i], T, sg, { r }); }
+    return t;
+  };
+  const lo = spot * (1 - span), hi = spot * (1 + span), step = (hi - lo) / steps;
+  let best = null, prev = { S: lo, v: total(lo) };
+  for (let j = 1; j <= steps; j++) {
+    const S = lo + j * step, v = total(S);
+    if (Number.isFinite(prev.v) && Number.isFinite(v) && prev.v !== 0 && v !== 0 && Math.sign(v) !== Math.sign(prev.v)) {
+      const px = prev.S + (S - prev.S) * Math.abs(prev.v) / (Math.abs(prev.v) + Math.abs(v));
+      if (best == null || Math.abs(px - spot) < Math.abs(best - spot)) best = px;
+    }
+    prev = { S, v };
+  }
+  return best;
+}
+
 // Aggregate charm & vanna exposure across the chain, mirroring GEX:
 //   netGreek(strike) = (callOI − putOI) × greek × mult × spot
 // `sigmaFn(strike)` supplies the per-strike IV (real surface or flat const); `T` is
 // years-to-expiry; `mult` the contract multiplier. Returns totals, per-strike
-// profiles (sorted by strike) and the zero-crossing "flip" levels.
+// profiles (sorted by strike) and the "flip" levels (the price where the total crosses zero).
 export function charmVannaExposure(strikes, calls, puts, spot, { sigmaFn, T, r = 0, mult = 1 } = {}) {
   if (!Array.isArray(strikes) || !(spot > 0) || !(T > 0) || typeof sigmaFn !== 'function') return null;
   const rows = [];
@@ -175,7 +205,10 @@ export function charmVannaExposure(strikes, calls, puts, spot, { sigmaFn, T, r =
   rows.sort((a, b) => a.strike - b.strike);
   return {
     cex: +cex.toFixed(2), vex: +vex.toFixed(2),
-    charmFlip: _crossing(rows, 'netCharm', spot), vannaFlip: _crossing(rows, 'netVanna', spot),
+    // the flips: the whole book re-priced (exposureFlip above). The old per-strike scan stays as *Scan for the one reader that must not change
+    // mid-test (scripts/oi-profile-lines/replay.mjs, the oi-gamma-peak-pin forward record); nothing on screen reads it.
+    charmFlip: exposureFlip(strikes, calls, puts, bsCharm, { sigmaFn, T, r, spot }), vannaFlip: exposureFlip(strikes, calls, puts, bsVanna, { sigmaFn, T, r, spot }),
+    charmFlipScan: _crossing(rows, 'netCharm', spot), vannaFlipScan: _crossing(rows, 'netVanna', spot),
     profile: rows,
   };
 }
