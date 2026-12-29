@@ -88,3 +88,23 @@ test('px keeps FX precision and index precision apart', () => {
   assert.equal(px(27852.3), '27852.3');
   assert.equal(px(null), '\u2013');
 });
+
+// site review 2026-12-28: the S&P put wall, 13% away, sat under a heading that called the levels "in reach"
+test('a wall outside the implied move is called out of reach in the tile\'s own words', () => {
+  const spx = { spot: 7431.1, expiry: 'EWZ6', dte: 3, callWall: 7446.3, putWall: 6446.3, expectedMove: { move: 81.8, pct: 1.1, upper: 7496.5, lower: 7333, dte: 3.6 } };
+  const [far, walls] = readCards(spx, { id: 'SPX500' });
+  assert.equal(walls.q, 'Are the walls in reach');
+  assert.equal(walls.words, 'Main expiry EWZ6, 3d: put wall -13.25%, outside the ±1.10% implied move: out of reach on that measure; call wall +0.20%, inside the ±1.10% implied move.');
+  assert.match(readCards({ ...spx, putWall: 7400 }, { id: 'SPX500' })[1].words, /put wall -0\.42%, call wall \+0\.20%: both inside the ±1\.10% implied move\.$/);
+  assert.match(readCards({ ...spx, callWall: 8000 }, { id: 'SPX500' })[1].words, /both outside the ±1\.10% implied move, out of reach on that measure\.$/);
+  // one day count on the tab: the implied move is to the main expiry, whose days are the core's (it read "over 3.6d" beside "3d")
+  assert.match(far.words, /1\.10% to the main expiry EWZ6, 3d away, from the at-the-money straddle\. Not one day's move\.$/); assert.doesNotMatch(far.words, /3\.6d/);
+});
+
+test('no gamma read says why and for which book; one expiry is singular; no internal page name in the footer', () => {
+  const dow = { spot: 50541.9, oiAsOf: '2026-12-24', savedAt: '2026-12-28T06:45:52.000Z', basisAt: Date.UTC(2026, 11, 28, 23, 23), gamma: { state: null, why: 'only 40 contracts are open across every listed expiry: too few for a reading', bookOI: { calls: 40, puts: 0, expiries: 1 } } };
+  const c = readCards(dow, { id: 'US30' });
+  assert.match(c[2].words, /^No gamma read: only 40 contracts are open.*too few for a reading\. CME book: 24 Dec settlement, captured 28 Dec 06:45; price read 28 Dec 23:23 London\.$/);
+  assert.match(c[4].words, /40 calls over 1 expiry\./);
+  assert.doesNotMatch(readHtml(c), /OI Lab/);
+});

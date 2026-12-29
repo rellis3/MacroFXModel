@@ -35,6 +35,9 @@ const TERMS = [
   [/\bhawkishScore\b/g, 'tone score'], [/\bgapMove20d\b/g, 'the 20-day move in the 2-year gap'], [/\bgapChg20d\b/g, '20-day gap change'],
   [/\bgapC(1|5|20)\b/g, 'the $1-day gap change'], [/\bgapDate\b/g, 'gap date'], [/\bpolicyAsOf\b/g, 'policy rate date'], [/\bnextBp\b/g, 'priced for the next meeting'],
   [/\bageH\b/g, 'hours old'], [/\bperSigma\b/g, 'per usual day'], [/\bpctToFlip\b/g, 'distance to the flip'], [/\brangeUsed\b/g, 'range used'], [/\bhl_vs_med\b/g, 'range against its median'],
+  // site review 2026-12-28 (Positioning): a route's note listed its own field names to the reader. The whole clause first, then each name for any other sentence.
+  [/;?\s*ccySide \/ ccyPct \/ ccyShare \/ ccyReads give those three in currency terms\.?/g, '; the same three are also held turned round into the currency\'s own terms.'],
+  [/\bccyShare\b/g, 'currency share of open interest'], [/\bccyReads\b/g, 'currency reading'],
   [/\bccy_strengthen\b/g, 'the currency to strengthen'], [/\bccy_weaken\b/g, 'the currency to weaken'], [/\bccySide\b/g, 'currency side'], [/\bccyPct\b/g, 'currency share'],
   [/\bstaleWhy\b/g, 'why it is stale'], [/\bctg state null\b/g, 'no curve state'], [/\bgammaState\b/g, 'gamma state'], [/\bvolTerm\b/g, 'vol term structure'],
   [/\b(rates_cb)(?:'s)?\b/g, "the rates and central-bank analyst's"], [/\b(yields_curve)(?:'s)?\b/g, "the yields analyst's"], [/\b(global_market\/global-read|global_market)(?:'s)?\b/g, "the global-market analyst's"],
@@ -53,6 +56,7 @@ export function tidyText(s) {   // also on globalThis.deskTidy for the classic s
   for (const [re, w] of TERMS) t = t.replace(re, w);
   t = t.replace(/\b(1[5-9]\d{11})\b/g, (_, ms) => DATE_FMT.format(new Date(Number(ms))))   // epoch ms
     .replace(/\b(1[5-9]\d{8})\b(?!\.\d)/g, (m0, sec) => (/^\d{10}$/.test(sec) ? DATE_FMT.format(new Date(Number(sec) * 1000)) : m0))   // epoch s
+    .replace(/\s*\((?:[a-z_]+\/)+[A-Za-z0-9_.-]+\.(?:md|json|mjs|js|py|csv)\)/g, '')   // a repo file cited in brackets, "(forge/HEDGING_PLAN_OI_PREREG.md)": a path is not prose
     .replace(/\basOf\s*\(?\s*/g, 'as of ')
     .replace(/\s*\((?=[^()]*\b[a-z][a-z0-9-]*\/[a-z][^()]*\))[^()]*\)/g, '')   // a source citation in brackets, "(trade-decision/state:EURUSD, options oi)": the Sources line names them
     .replace(/\b([a-z]+)_([a-z]+)\b/g, '$1 $2')   // any other snake_case name

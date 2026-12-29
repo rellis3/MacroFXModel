@@ -10,12 +10,13 @@ export const DEALER_ASSUMPTION = 'Who holds the options is not published: this a
 export const GAMMA_DEFINITION = 'Gamma state: the sign of net dealer gamma summed over every CME-listed expiry still trading in the last captured settlement, each contract weighted by its own gamma, evaluated at the price shown.';
 
 /** What our tests say about the state, by market kind. `quote` is the only effect statement any screen may print. */
+// 2026-12-28: `line` is printed to the reader, so it carries no Evidence Book id in its words ("(gex-range-gold)" reached the page); the id is the `id` field, for hovers and links.
 export const GAMMA_EVIDENCE = {
   spx: { id: 'gex-range-es', verdict: 'validated', word: 'TESTED · range size only', quote: 'On the S&P 500, days after a short-gamma reading had a wider high-to-low range than days after a long-gamma one (not a direction).',
-    line: 'Tested on the S&P 500 (gex-range-es): range size only, no direction, and options prices already carry most of it. The test used the CME quarterly options at a New York close; this is the CME-listed book with its weekly expiries added.' },
-  nq: { id: 'gex-range', verdict: 'underpowered', word: 'TOO FEW DATA', quote: null, line: 'The same range test on the Nasdaq was too uncertain to call (gex-range): positioning only.' },
-  gold: { id: 'gex-range-gold', verdict: 'underpowered', word: 'TOO FEW DATA', quote: null, line: 'The range test on gold was too uncertain to call (gex-range-gold): positioning only.' },
-  fx: { id: 'gamma-regime-trades-fx', verdict: 'null', word: 'NO EFFECT FOUND', quote: null, line: 'In FX no effect was found (gamma-regime-trades-fx), and most currency hedging is over the counter, outside this book: positioning only.' },
+    line: 'Tested on the S&P 500: range size only, no direction, and options prices already carry most of it. The test used the CME quarterly options at a New York close; this is the CME-listed book with its weekly expiries added.' },
+  nq: { id: 'gex-range', verdict: 'underpowered', word: 'TOO FEW DATA', quote: null, line: 'The same range test on the Nasdaq was too uncertain to call: positioning only.' },
+  gold: { id: 'gex-range-gold', verdict: 'underpowered', word: 'TOO FEW DATA', quote: null, line: 'The range test on gold was too uncertain to call: positioning only.' },
+  fx: { id: 'gamma-regime-trades-fx', verdict: 'null', word: 'NO EFFECT FOUND', quote: null, line: 'In FX no effect was found, and most currency hedging is over the counter, outside this book: positioning only.' },
   other: { id: null, verdict: 'untested', word: 'UNTESTED', quote: null, line: 'Not tested on this market: positioning only.' },
 };
 /** key: a store key ('SPX500_USD', 'EUR/USD') or a terminal id ('NQ', 'EURUSD'). */

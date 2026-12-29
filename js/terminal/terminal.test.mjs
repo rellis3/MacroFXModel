@@ -329,7 +329,7 @@ test('options view: gauges read against own history, lines carry evidence words,
   assert.equal(walk.points.length, 2); assert.equal(walk.points[0].px, 4200); assert.ok(Math.abs(walk.points[1].movePct - (3950 / 4070 - 1) * 100) < 1e-9, 'measured from today\'s price, not from the expiry before');
   const ph = OPV.pathHtml(sm, 'GOLD', { walk, anchor: 'strike' });
   assert.doesNotMatch(ph, /opt-walk-spark|The walk:|▲|▼/, 'the marks are not joined into a route'); assert.match(ph, /2 expiries: the strongest strike is above price in 1 \(18,000 contracts open\) and below it in 1 \(3,000\)/); assert.match(ph, /Close of 8 Oct/); assert.match(ph, />21d</); assert.match(ph, />56d</); assert.match(ph, /24 Nov/);
-  assert.match(ph, /strongest strike/); assert.match(ph, /NULL/); assert.match(ph, /<option selected>GOLD/); assert.match(ph, />4,200</); assert.match(ph, />3,950</);
+  assert.match(ph, /strongest strike/); assert.match(ph, /NULL/); assert.match(ph, /<option value="GOLD" selected>Gold</); assert.match(ph, /The path · Gold</);   /* 2026-12-28: the path card names the market in words, not by its id ("The path · SPX500") */ assert.match(ph, />4,200</); assert.match(ph, />3,950</);
   assert.match(OPV.pathHtml(sm, 'GOLD', { walk, anchor: 'gammaCentre' }), /UNDERPOWERED/);
   // sources (owner 2026-11-06): a selector for gold, every row and dot labelled, the as-of lines and the honesty line
   assert.match(ph, /id="opt-path-src"/); assert.match(ph, /GLD \(Cboe\)/); assert.match(ph, /opt-walk-src[^>]*>CME</);
@@ -573,4 +573,23 @@ test('whatChanged on the published view: the published currency read, no desk co
   const log = [['cleared', '01'], ['started', '02']].map(([event, h]) => ({ id: 'chain-dxy-gold', event, at: `2026-12-24T${h}:00:00Z` }));
   assert.equal(chainFlips(log, Date.parse('2026-12-24T00:00:00Z')).length, 0, 'broken, came back, broke again: no change');
   assert.deepEqual(stressChanges({ overall: 'calm', tiles: [] }, { overall: 'watch', tiles: [] }).map(x => x.dir), [1]);
+});
+
+// ── site review 2026-12-28: option levels each say which book they are read from ──
+test('options: two flips in one table are named by their sum; a far max pain says so; an old index chain says why and since when', () => {
+  const row = { pair: 'XAU/USD', spot: 3596.9, savedAt: '28/12/2026, 06:45:53', gamma: { state: 'short', price: 3596.9, switchPrice: 3660.7 }, levels: [
+    { price: 3646.8, type: 'gex_flip', dte: 29, distPips: 499 }, { price: 3607, type: 'gamma_flip', dte: 29, distPips: 101 }, { price: 3586.6, type: 'put_wall', dte: 29, distPips: -103 }] };
+  const lad = OPV.ladderHtml(row, { now: Date.UTC(2026, 11, 28, 12) });
+  assert.match(lad, /GEX flip <span[^>]*>expiry re-priced<\/span>/); assert.match(lad, /Gamma flip <span[^>]*>strike by strike<\/span>/);
+  assert.ok(lad.includes(OPV.FLIP_NOTE.replace(/'/g, '&#39;')) || lad.includes(OPV.FLIP_NOTE), 'the note that tells the two flips apart is on the card');
+  assert.match(OPV.FLIP_NOTE, /worked out once, at today's price/); assert.match(OPV.FLIP_NOTE, /added up again as if the price stood at each level/);
+  const eur = { spot: 1.066895, maxPain: 1.11653, expiry: 'EUUF7', dte: 11, expectedMove: { pct: 0.935 } };
+  assert.equal(OPV.maxPainFar(eur), 'Max pain is 4.7% above the price, well outside the ±0.94% the options price to that expiry. It is the strike of the main expiry EUUF7 (11d) at which the fewest contracts pay out, and open interest left at strikes the price has moved away from can put it this far off. It is not a target.');
+  assert.equal(OPV.maxPainFar({ ...eur, maxPain: 1.0715 }), ''); assert.equal(OPV.maxPainFar({ spot: 1 }), ''); assert.equal(OPV.maxPainFar(null), '');
+  const core = { data: { markets: { 'EUR/USD': { key: 'EUR/USD', ...eur, callWall: 1.07153, putWall: 1.06903 } } } };
+  assert.match(OPV.pairCard('EURUSD', { oi: { pairs: [] }, core }), /max pain 1\.11653.*Max pain is 4\.7% above the price/s);
+  const now = Date.UTC(2026, 11, 28, 23, 55), sm = OPV.smileSourceHtml({ ok: true, source: 'ibkr', asOfMs: 1798094874755, ageH: 113.1, cboeError: 'Cboe _SPX 403' }, { now });
+  assert.match(sm, /data-smile-why[^>]*>Cboe refused its option chain \(error 403\), so this smile is the laptop&#39;s own IBKR pull of 24 Dec,? 06:47 London, the last time that pull ran\. It is 5 days old: read the shape, not the levels\./);
+  assert.doesNotMatch(OPV.smileSourceHtml({ ok: true, source: 'cboe', asOfMs: now, ageH: 0.2 }, { now }), /data-smile-why/);
+  assert.match(OPV.gammaChip('GOLD'), /title="The range test on gold was too uncertain to call: positioning only\. Evidence Book: gex-range-gold\."/);
 });

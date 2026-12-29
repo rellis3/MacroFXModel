@@ -8,7 +8,7 @@
  * Nothing is fetched while the tab or the page is hidden.
  */
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
-import { gammaLine } from '../gammaWords.js';
+import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines } from './kchartCore.js';
 
 const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
@@ -45,6 +45,13 @@ export function priceWord(rows, now = Date.now()) {
   const n = rows?.length, last = rows?.at(-1)?.time; if (!fin(last)) return '';
   const bar = n > 1 ? Math.min(14400, last - rows[n - 2].time) : 900;
   return now / 1000 - (last + bar) < 1200 ? 'The price is live.' : `The market looks shut: the price is the last one traded, ${new Date((last + bar) * 1000).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London.`;
+}
+/** The line over the chart. Two prices stood side by side with nothing to tell them apart ("7425.8 · dealers estimated long gamma at 7427.9",
+ *  site review 2026-12-28): the first is the newest candle, the second the price the gamma state was worked out at, with its time. */
+export function statLine(close, dp, g, live = true) {
+  const px = fin(close) ? `${live ? 'live price' : 'last price'} ${close.toFixed(dp)}` : '';
+  const gm = !g ? '' : g.state === 'long' || g.state === 'short' ? `dealers estimated ${g.state} gamma, read at ${gammaPx(g.price)}${fin(g.priceAt) ? ` (${londonTime(g.priceAt)} London)` : ''}` : gammaLine(g);
+  return [px, gm].filter(Boolean).join(' · ');
 }
 export function gammaLiveHtml() {
   return `<div class="card" id="gl-card" style="padding:14px 14px 10px">
@@ -101,8 +108,8 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, idOf = 
   const rebuild = () => { const f = gammaField(S.D, S.bars); S.field = f.field; S.peaks = f.peaks; S.rev = (S.rev ?? 0) + 1; };
   const stat = () => {
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
-    $('#gl-stat').textContent = [fin(c) ? c.toFixed(S.dp) : '', S.gamma ? gammaLine(S.gamma) : ''].filter(Boolean).join(' · ');
-    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries only, so its zero gamma and walls are not the whole-book sign change or the main-expiry walls in the tiles below (each is named for its book)` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
+    $('#gl-stat').textContent = statLine(c, S.dp, S.gamma, /is live/.test(priceWord(S.rows, now())));
+    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries only, so its zero gamma and walls are not the whole-book sign change or the main-expiry walls in the tiles below (each is named for its book). Wall 1 is the strike with the most call gamma above the price, or the most put gamma below it, in those expiries, and wall 2 the next, so a wall can change number as the price crosses a strike` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
       S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? 'Blue dotted lines are today\'s volatility forecast.' : '',
       'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');
   };

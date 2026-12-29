@@ -57,7 +57,7 @@ const clockCaption = t => {
 export function tileHtml(t) {
   const tag = TAGS[t.tag];
   return `<div class="vc-tile" data-tag="${esc(t.tag ?? '')}" data-lk-inst="${esc(t.sym)}"><div class="vc-h"><b class="mono">${esc(t.sym)}</b>${tag ? `<span class="chip ${TAG_CHIP[t.tag] ?? ''}" title="${esc(tag.plain)}">${esc(tag.label)}</span>` : ''}</div>${dialSvg(t)}
-<div class="vc-meta mono"><span title="options-implied annual vol, ${esc(t.ivSource ?? '')}">IV ${t.iv}%</span><span title="the forecaster's own sigma for the day, % of price">σ ${t.sigma}%</span>${t.eventMult != null && Math.abs(t.eventMult - 1) >= 0.03 ? `<span title="the event multiplier in today's lines (${esc(t.event ?? '')})">event ×${t.eventMult.toFixed(2)}</span>` : ''}</div>
+<div class="vc-meta mono"><span title="options-implied annual vol, ${esc(t.ivSource ?? '')}">IV ${t.iv}%</span><span title="The vol forecast's one-day sigma for this session, % of price, before the event multiplier. The Options tab's S/R ladder measures in the same sigma after that multiplier; OI Replay uses each past day's own forecast of this figure.">forecast σ ${t.sigma}%</span>${t.eventMult != null && Math.abs(t.eventMult - 1) >= 0.03 ? `<span title="the event multiplier in today's lines (${esc(t.event ?? '')})">event ×${t.eventMult.toFixed(2)}</span>` : ''}</div>
 <div class="vc-cap">${tag ? `<b>${esc(tag.short)}</b>` : ''}${t.provisional ? ` <span class="chip" title="${esc(t.provisional)}">provisional</span>` : ''}</div><div class="vc-cap muted">${clockCaption(t)}${t.lines?.line ? ` · marks on ${esc(t.lines.line)}` : ''}</div></div>`;
 }
 

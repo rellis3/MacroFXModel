@@ -928,31 +928,31 @@ async function renderOptions() {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Options</span><h2 style="flex-basis:100%">What the options market is positioned for</h2></div>
 <p style="margin:4px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested.</p></div>
-<div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><span class="omb-spot"><b id="opt-spot">–</b><i id="opt-asof">book –</i></span><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="omb-r">${OG.pillsHtml(OG.DEFAULT_GROUP)}</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span><span class="muted" style="flex-basis:100%;font-size:12px">Every chart on this tab shows this market. A chart that does not cover it says so. Data-source choices (CME, Cboe) and the bar size stay on their own chart.</span></div>
+<div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><span class="omb-spot"><b id="opt-spot">–</b><i id="opt-asof">book –</i></span><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="omb-r">${OG.pillsHtml(OG.DEFAULT_GROUP)}</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span><span class="muted" style="flex-basis:100%;font-size:12px">The charts on this tab show this market, and a chart that does not cover it says so. Three tables compare markets and say so in their headings: Dealer gamma and Calls against puts list every market, and Level orders opens on this market with the rest one click away. Data-source choices (CME, Cboe) and the bar size stay on their own chart.</span></div>
 <p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:8px 0 0"></p>
 ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.gammalive">${sec('Live gamma chart', 'live price over the prices where option dealers are estimated long or short gamma')}${gammaLiveHtml()}</div>
 <div class="sfc" data-surface="panel.opt.read">${sec('The read', 'six questions in order: how far, which levels, long or short gamma, calmer or nervier, is positioning building, which side is dearer')}<div id="opt-read">${loading('the read')}</div></div>
 <div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
-<div class="sfc" data-surface="panel.opt.zones">${sec('Zones near price', 'the biggest gamma zones above and below spot (OI Lab 03)')}<div class="card" id="opt-zones">${loading('the zones')}</div></div>
-<div class="sfc" data-surface="panel.opt.ripple">${sec('What each level is made of', 'each band\'s gamma split by how soon it expires (OI Lab 05b)')}<div class="card" id="opt-ripple">${loading('the ripple')}</div></div>
-<div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones (OI Lab 05s)')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
-<div class="sfc" data-surface="panel.opt.orders">${sec('Level orders (textbook)', 'shadow, not live: the textbook orders on the OI levels (OI Lab 00b)')}<div class="card" id="opt-orders">${loading('the textbook plan')}</div></div>
+<div class="sfc" data-surface="panel.opt.zones">${sec('Zones near price', 'the biggest gamma zones above and below spot')}<div class="card" id="opt-zones">${loading('the zones')}</div></div>
+<div class="sfc" data-surface="panel.opt.ripple">${sec('What each level is made of', 'each band\'s gamma split by how soon it expires')}<div class="card" id="opt-ripple">${loading('the ripple')}</div></div>
+<div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
+<div class="sfc" data-surface="panel.opt.orders">${sec('Level orders (textbook)', 'shadow, not live: the textbook orders on the OI levels')}<div class="card" id="opt-orders">${loading('the textbook plan')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer gamma', 'the one gamma state per market: dealers estimated long or short gamma, at which price and when')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
-<div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price (OI Lab 05h)')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
-<div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price: the whole book, and the part expiring within three days when there is one (OI Lab 05)')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
-<div class="sfc" data-surface="panel.opt.greeks">${sec('Greek layers', 'each Greek by strike, switchable (OI Lab 05d)')}<div class="card" id="opt-greeks">${loading('the Greek layers')}</div></div>
+<div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
+<div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price: the whole book, and the part expiring within three days when there is one')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
+<div class="sfc" data-surface="panel.opt.greeks">${sec('Greek layers', 'each Greek by strike, switchable')}<div class="card" id="opt-greeks">${loading('the Greek layers')}</div></div>
 <div class="sfc" data-surface="panel.opt.putcall">${sec('Calls against puts', 'how many puts and calls are open in every market, all expiries together')}<div id="opt-pos">${loading('open interest')}</div></div>
 <div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
 <div class="sfc" data-surface="panel.opt.smile">${sec('The IV smile', 'implied vol against strike, one curve per expiry, with the IV and realised-vol reference lines')}<div id="opt-smile-none" class="card muted" hidden></div><div id="opt-smile">${smilePanelHtml()}</div></div>
 <div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
 <div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>
-<div class="sfc" data-surface="panel.opt.heat">${sec('Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma (OI Lab A)')}<div class="card" id="opt-heat">${loading('the strike map')}</div></div>
+<div class="sfc" data-surface="panel.opt.heat">${sec('Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma')}<div class="card" id="opt-heat">${loading('the strike map')}</div></div>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'where each option expiry\'s open interest sits, by expiry date')}<div class="card" id="opt-path">${loading('the path')}</div></div>
-<div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top (OI Lab 02)')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div>
-<div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry (OI Lab 04)')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
-<div class="sfc" data-surface="panel.opt.intraday">${sec('Through the day', 'gamma and the hedge the clock alone forces, stepped forward (OI Lab 05g)')}<div class="card" id="opt-intraday">${loading('the day surface')}</div></div>
-<div class="sfc" data-surface="panel.opt.export">${sec('Exports', 'the TradingView pastes (OI Lab\'s header buttons, as one panel)')}<div class="card" id="opt-export"></div></div>`;
+<div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div>
+<div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
+<div class="sfc" data-surface="panel.opt.intraday">${sec('Through the day', 'gamma and the hedge the clock alone forces, stepped forward')}<div class="card" id="opt-intraday">${loading('the day surface')}</div></div>
+<div class="sfc" data-surface="panel.opt.export">${sec('Exports', 'the TradingView pastes (every paste, as one panel)')}<div class="card" id="opt-export"></div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
   // the read reads the CORE open-interest dataset (layer 1, js/core/oi.js): the same numbers the rest of the tab shows,
@@ -1131,7 +1131,10 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   const drawOrders = async () => {
     const box = el('opt-orders'); if (!box) return;
     if (!T.oiPlan) T.oiPlan = await J('/api/hedging-plan-oi').catch(e => ({ ok: false, error: e?.message }));
-    box.innerHTML = OOR.ordersHtml(T.oiPlan, { nameOf: pr => OPV.NAME[OPV.idOf(pr)] ?? pr, gammaFor: pr => coreOf(OPV.idOf(pr))?.gamma ?? null });
+    // the panel opens on the market the tab is showing (site review 2026-12-28: the tab said every chart shows this market while this one listed them all); every market is one click away
+    const mk = T.optMkt;
+    box.innerHTML = OOR.ordersHtml(T.oiPlan, { nameOf: pr => OPV.NAME[OPV.idOf(pr)] ?? pr, gammaFor: pr => coreOf(OPV.idOf(pr))?.gamma ?? null, only: T.ordAll ? true : m => OPV.idOf(m.pair) === mk, onlyName: nameOf(mk) });
+    box.onclick = e => { const b = e.target.closest?.('[data-ord-all]'); if (!b) return; T.ordAll = b.dataset.ordAll === '1'; drawOrders().catch(() => {}); };
   };
 
   const drawMarket = () => {
@@ -1140,7 +1143,10 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     // the context bar: the spot the book was read against, and when the book was saved
     const C = coreOf(id);
     const sp = el('opt-spot'); if (sp) sp.textContent = Number.isFinite(C?.spot) ? ORD.px(C.spot) : '–';
-    const ao = el('opt-asof'); if (ao) ao.textContent = C?.savedAt ? `book ${String(C.savedAt).replace('T', ' ').slice(0, 16)}` : 'book –';
+    // two times, each named (site review 2026-12-28: a price sat over "BOOK 2026-12-28 06:45" as if the price were the book's): when this price was read, and when the option book was captured
+    const ldn = (ms, o) => (Number.isFinite(ms) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...o }).format(ms) : null);
+    const readAt = ldn(C?.gamma?.priceAt ?? C?.basisAt, { hour: '2-digit', minute: '2-digit' }), capAt = ldn(Date.parse(C?.savedAt ?? ''), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const ao = el('opt-asof'); if (ao) { ao.textContent = [readAt ? `price read ${readAt} London` : null, capAt ? `option book captured ${capAt}` : 'option book: no capture time'].filter(Boolean).join(' · '); ao.title = 'The price is the one the gamma state and the distances on this tab are worked out at; the live chart below carries its own live price. The option book is the CME open interest as captured that morning.'; }
     // the read: six questions, each carrying its Evidence Book verdict
     const rd = el('opt-read');
     if (rd) {

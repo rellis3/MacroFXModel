@@ -2,7 +2,7 @@
 //   node --test js/terminal/optionsOrders.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ordersHtml, orderHtml, planKind, SHADOW_WARNING } from './optionsOrders.js';
+import { ordersHtml, orderHtml, planKind, SHADOW_WARNING, WALLS_NOTE } from './optionsOrders.js';
 import { SURFACES } from './tabRegistry.js';
 
 const PLAN = {
@@ -76,4 +76,21 @@ test('bad payloads degrade to a sentence', () => {
 test('html is escaped', () => {
   const h = ordersHtml({ ok: true, evidence: '<b>x</b>', markets: [{ pair: '<script>', spot: 1, regime: 'PIN', plan: { orders: [] } }] });
   assert.doesNotMatch(h, /<script>|<b>x<\/b>/);
+});
+
+// site review 2026-12-28: "CALL WALL 1 3599.7" was the ENTRY printed beside the wall's name; nothing said whose walls these are; and the tab said every chart shows the picked market
+test('the entry and the wall are two named prices, the walls carry their book, and the panel opens on the picked market', () => {
+  const o = { side: 'buy', type: 'stop', entry: 3613.89, stop: 3600.3, target: 3636.63, level: 'CALL WALL 1', levelPrice: 3611.63, targetName: 'CALL WALL 2', rr: 1.7, distSigma: 0.4 };
+  const h = orderHtml(o, 3596.9);
+  assert.match(h, /BUY stop<\/b> entry <b>3613\.9<\/b>, just beyond call wall 1 at <b>3611\.6<\/b> <span class="muted">\(entry 0\.47% from spot, 0\.4σ\)/); assert.match(h, /target call wall 2 3636\.6/);
+  assert.match(orderHtml({ ...o, type: 'limit', entry: 3611.63 }, 3596.9), /entry <b>3611\.6<\/b>, at call wall 1 <span class="muted">\(entry/);
+  const plan = { ok: true, date: '2026-12-28', markets: [{ pair: 'XAU_USD', spot: 3596.9, regime: 'BREAKOUT', book: '0–1 DTE', plan: { orders: [o] } }, { pair: 'EUR_USD', spot: 1.0669, regime: 'PIN', book: '8–45 DTE', plan: { orders: [] } }] };
+  const one = ordersHtml(plan, { only: m => m.pair === 'XAU_USD', onlyName: 'Gold' });
+  assert.match(one, /Showing Gold only\./); assert.match(one, /data-ord-all="1"[^>]*>Show all 2 markets/); assert.doesNotMatch(one, /EUR_USD/);
+  assert.match(one, /walls from the 0–1-day expiries/); assert.ok(one.includes(WALLS_NOTE.replace(/'/g, '&#39;'))); assert.match(one, /Plan written for 2026-12-28\./);
+  const all = ordersHtml(plan, { only: true, onlyName: 'Gold' });
+  assert.match(all, /Showing all 2 markets\./); assert.match(all, /data-ord-all="0"[^>]*>Show Gold only/); assert.match(all, /EUR_USD/);
+  const none = ordersHtml(plan, { only: () => false, onlyName: 'Wheat' });
+  assert.match(none, /No textbook plan for Wheat today\./); assert.ok(none.includes(SHADOW_WARNING)); assert.match(none, /Show all 2 markets/);
+  assert.match(WALLS_NOTE, /not the main-expiry walls/);
 });

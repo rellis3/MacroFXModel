@@ -81,23 +81,29 @@ export function readCards(e, { id = null } = {}) {
   const c1 = card(1, 'How far can price go',
     move == null ? null : `± ${f(move)}`,
     move == null ? 'No expected move in today\'s book.'
-      : `${f(em.lower)} – ${f(em.upper)}${fin(em.pct) ? ` · ${em.pct.toFixed(2)}%` : ''}${fin(em.dte) ? ` over ${em.dte}d` : ''}, from the at-the-money straddle.`,
+      : `${f(em.lower)} – ${f(em.upper)}${fin(em.pct) ? ` · ${em.pct.toFixed(2)}%` : ''}${fin(e?.dte) ? ` to the main expiry${e?.expiry ? ` ${e.expiry}` : ''}, ${e.dte}d away` : fin(em.dte) ? ` over ${Math.floor(em.dte)}d` : ''}, from the at-the-money straddle. Not one day's move.`,
     'descriptive', 'What the option market is charging for a move, not a forecast this desk has scored. The tested range lines are the vol forecast, on the Chart tab.', 'panel.opt.terrain');
 
   // ② which levels are in reach — the walls against the implied move. NEVER a probability: the lines are null vs placebo.
   const cw = fin(e?.callWall) ? e.callWall : null, pw = fin(e?.putWall) ? e.putWall : null;
   const inBand = p => (fin(p) && fin(move) && fin(spot) ? Math.abs(p - spot) <= move : null);
-  const near = [cw, pw].filter(p => inBand(p) === true).length;
-  const c2 = card(2, 'Which levels are in reach',
+  // site review 2026-12-28: the S&P put wall, 13% away, sat under a heading that called the levels "in reach". Each wall now says
+  // for itself whether it is inside the implied move, and a wall outside it is called out of reach in so many words.
+  const band = fin(em?.pct) ? `±${em.pct.toFixed(2)}% ` : '';
+  const wallWord = (p, name) => `${name} ${pc(distPc(p))}${p == null || move == null ? '' : inBand(p) ? `, inside the ${band}implied move` : `, outside the ${band}implied move: out of reach on that measure`}`;
+  const c2 = card(2, 'Are the walls in reach',
     cw == null && pw == null ? null : `${pw == null ? '–' : f(pw)} / ${cw == null ? '–' : f(cw)}`,
     cw == null && pw == null ? 'No walls in today\'s book.'
-      : `${e?.expiry || fin(e?.dte) ? `Main expiry${e?.expiry ? ` ${e.expiry}` : ''}${fin(e?.dte) ? `, ${e.dte}d` : ''}: p` : 'P'}ut wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}. ${move == null ? 'No implied move to compare.' : near === 2 ? 'Both inside the implied move.' : near === 1 ? 'One inside the implied move.' : 'Both outside the implied move.'}`,
+      : `${e?.expiry || fin(e?.dte) ? `Main expiry${e?.expiry ? ` ${e.expiry}` : ''}${fin(e?.dte) ? `, ${e.dte}d` : ''}: p` : 'P'}${(move != null && pw != null && cw != null && inBand(pw) === inBand(cw)
+        ? `ut wall ${pc(distPc(pw))}, call wall ${pc(distPc(cw))}: both ${inBand(pw) ? `inside the ${band}implied move` : `outside the ${band}implied move, out of reach on that measure`}`
+        : `${wallWord(pw, 'ut wall')}; ${wallWord(cw, 'call wall')}`)}.${move == null ? ' No implied move to compare.' : ''}`,
     'null', 'Our own captures, 3.5 years of Databento gold and 6 years of euro all found these lines no more respected than shifted placebo lines beside them. Where the book sits, not where price will turn.', 'panel.opt.lines');
 
   // ③ long or short gamma: the core's one state, a position. The tested range sentence is quoted on the S&P 500 only.
   const gv = gammaVerdict(id), g = e?.gamma ?? null, q = gammaEvidenceOf(id).quote;
   const c3 = card(3, 'Are dealers long or short gamma', g?.state ? gammaShort(g) : null,
-    !g?.state ? `${gammaLine(g).replace(/^n/, 'N')}.` : `At ${f(g.price)}${gammaSwitch(g) ? `; across the whole book (every expiry) ${gammaSwitch(g)}` : ''}. ${gammaMoved(g) ? `${gammaMoved(g)} ` : ''}${q ? `${q} ` : ''}${gammaTimes(g)}.`,
+    // no read: the reason, and which book it is the reason for (site review 2026-12-28: the Dow said "40 contracts" with no date on it)
+    !g?.state ? `${gammaLine(g).replace(/^n/, 'N')}.${e?.oiAsOf || e?.savedAt ? ` ${gammaTimes({ bookDay: e.oiAsOf ?? null, capturedAt: Date.parse(e.savedAt ?? ''), priceAt: e.basisAt ?? null })}.` : ''}` : `At ${f(g.price)}${gammaSwitch(g) ? `; across the whole book (every expiry) ${gammaSwitch(g)}` : ''}. ${gammaMoved(g) ? `${gammaMoved(g)} ` : ''}${q ? `${q} ` : ''}${gammaTimes(g)}.`,
     gv.tag, gv.why, 'panel.opt.dealers');
 
   // ④ calmer or more nervous — at-the-money IV and the shape of the term structure.
@@ -114,7 +120,7 @@ export function readCards(e, { id = null } = {}) {
   const c5 = card(5, 'How many puts and calls are open',
     pcr == null ? null : `P/C ${pcr.toFixed(2)}`,
     !bk ? 'The whole book was not read today.'
-      : `${Math.round(bk.puts).toLocaleString('en-GB')} puts and ${Math.round(bk.calls).toLocaleString('en-GB')} calls over ${bk.expiries} expiries.${whole ? '' : ' Too few on one side for a ratio.'} It does not show who bought and who sold.`,
+      : `${Math.round(bk.puts).toLocaleString('en-GB')} puts and ${Math.round(bk.calls).toLocaleString('en-GB')} calls over ${bk.expiries} ${bk.expiries === 1 ? 'expiry' : 'expiries'}.${whole ? '' : ' Too few on one side for a ratio.'} It does not show who bought and who sold.`,
     'descriptive', 'A count of open contracts, not a signal: untested here, and it carries no direction.', 'panel.opt.putcall');
 
   // ⑥ which side is dearer — the risk reversal. OI Lab v2 asks "what changed overnight" here; that needs the previous
@@ -143,5 +149,5 @@ export function readHtml(cards, { asOf = null } = {}) {
       + '</button>';
   };
   return `<div class="oprd-grid">${cards.map(one).join('')}</div>`
-    + `<p class="or-foot muted">Six questions in the order OI Lab v2 asks them. Every card says what the Evidence Book found for it: five of the six are readings of the book, not tested claims.${asOf ? ` Book saved ${esc(String(asOf).replace('T', ' ').slice(0, 16))}.` : ''}</p>`;
+    + `<p class="or-foot muted">Six questions, in the order a desk asks them of an option book. Every card says what the Evidence Book found for it: five of the six are readings of the book, not tested claims.${asOf ? ` Book saved ${esc(String(asOf).replace('T', ' ').slice(0, 16))}.` : ''}</p>`;
 }

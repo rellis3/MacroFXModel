@@ -104,3 +104,11 @@ test('tidyText keeps the data pack\'s names off the page: field names in words, 
   assert.doesNotMatch(tidyText('staleWhy shows ageH 798.8 and someOtherField 2'), /staleWhy|ageH|someOtherField/);
   assert.equal(tidyText('iPhone sales and GDPNow at 0.8%'), 'iPhone sales and GDPNow at 0.8%', 'ordinary words with capitals are left alone');
 });
+
+// site review 2026-12-28 (Options and Positioning): a route's own field names and a repo file path reached the reader
+test('tidyText: the positioning note\'s field names and a cited repo file are put into words or dropped', () => {
+  assert.equal(tidyText('long = long USD, SHORT the currency); ccySide / ccyPct / ccyShare / ccyReads give those three in currency terms.'), "long = long USD, SHORT the currency); the same three are also held turned round into the currency's own terms.");
+  assert.equal(tidyText('ccyShare is 12 and ccyReads is neutral'), 'currency share of open interest is 12 and currency reading is neutral');
+  assert.equal(tidyText('Shadow only, scored forward (forge/HEDGING_PLAN_OI_PREREG.md).'), 'Shadow only, scored forward.');
+  assert.equal(tidyText('averaged -0.03R on NQ and -0.08R on EURUSD/GBPUSD/AUDUSD after costs (risk-off)'), 'averaged -0.03R on NQ and -0.08R on EURUSD/GBPUSD/AUDUSD after costs (risk-off)', 'ordinary prose is left alone');
+});

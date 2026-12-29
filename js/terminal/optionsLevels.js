@@ -46,6 +46,25 @@ export function readCell(z) {
   return `<td class="${star ? 'ol-cand' : 'muted'}" title="${esc(r.why ?? '')}">${label}${r.state ? ` · ${esc(r.state)}` : ''}</td>`;
 }
 
+/** The route's own names for a source it could not fill, in the reader's words (site review 2026-12-28: "empty sources: iv, desk" reached the page). */
+const MISSING = { iv: 'the implied-vol lines', desk: 'the desk card', 'desk (no plan levels)': 'desk plan levels (today\'s card has none)', oi: 'the open-interest walls', gamma: 'the gamma lines',
+  forecast: 'the forecast lines', 'forecast (no London open yet)': 'the forecast lines (no London open yet)', profile: 'the volume profile',
+  'forecast σ (implied daily move used)': 'the forecast\'s one-day size (the option book\'s implied daily move is used instead)', '★ read (OI book not from this morning)': 'the starred read (the option book is not from this morning)' };
+export const missingWords = list => (list ?? []).map(m => MISSING[m] ?? String(m).replace(/_/g, ' '));
+/** Which one-day size the ladder's distances are measured in, in words. `sigmaOf` is the route's own account of it; an older reply without one still says what kind it is. */
+export function sigmaWords(it, f) {
+  if (!fin(it?.sigma)) return '';
+  const s = it.sigmaOf, pctTxt = fin(s?.pct) ? `${s.pct.toFixed(2)}% of the price` : fin(it.spot) && it.spot > 0 ? `${(it.sigma / it.spot * 100).toFixed(2)}% of the price` : '';
+  if (s?.source === 'implied') return `one day's size ${f(it.sigma)} (${pctTxt}: the option book's implied daily move, as there is no forecast)`;
+  const adj = fin(s?.eventMult) && fin(s?.dailyPct) && Math.abs(s.eventMult - 1) >= 0.005 ? `; ${s.dailyPct.toFixed(2)}% before its event adjustment ×${s.eventMult.toFixed(2)}` : '';
+  return `one day's size ${f(it.sigma)} (${pctTxt ? `${pctTxt}: ` : ''}the vol forecast's one-day σ${s?.session ? ` for the ${s.session} session` : ''}, after its event adjustment${adj})`;
+}
+/** A zone where one strike carries a put wall and call open interest at the same price: said, so two wall names at one price do not read as a fault. */
+export function oneStrikeBoth(z) {
+  const m = z?.members ?? [], puts = m.filter(x => x.type === 'put_wall'), calls = m.filter(x => x.type === 'call_wall');
+  return puts.some(p => calls.some(c => Math.abs(c.price - p.price) <= Math.abs(p.price) * 1e-7));
+}
+
 /** Context line: the day's state around the ladder. */
 export function contextLine(it, f) {
   return [
@@ -55,7 +74,7 @@ export function contextLine(it, f) {
     it?.stretch?.text ? `stretch: ${it.stretch.text}` : null,
     it?.gammaPeak != null ? `largest gamma strike ${f(it.gammaPeak)}` : null,
     it?.basis != null ? `futures basis ${it.basis >= 0 ? '+' : ''}${f(it.basis)}${it.basisAgeH != null ? ` (${it.basisAgeH}h old)` : ''}` : 'no futures basis',
-    it?.missing?.length ? `empty sources: ${it.missing.join(', ')}` : null,
+    it?.missing?.length ? `not in today's ladder: ${missingWords(it.missing).join(', ')}` : null,
   ].filter(Boolean).join(' · ');
 }
 
@@ -75,11 +94,11 @@ export function srZonesHtml(it) {
       + `<td class="muted">${it.basis == null ? '–' : esc(rangeOf(z, d, it.basis))}</td>`
       + `<td>${fin(z.dist) ? `${z.dist.toFixed(2)}&sigma;` : '–'}</td>`
       + `<td class="muted">${esc(String(z.nFamilies ?? (z.families ?? []).length))} · ${esc((z.families ?? []).join(', '))}</td>`
-      + `<td class="muted">${esc((z.sources ?? []).join(' + '))}</td>`
+      + `<td class="muted">${esc((z.sources ?? []).join(' + '))}${oneStrikeBoth(z) ? ' <span title="One strike holds large open interest in both calls and puts, so it is named on both sides: a strike, not two levels.">· one strike, calls and puts both large there</span>' : ''}</td>`
       + readCell(z) + '</tr>';
   };
   const none = what => `<tr><td colspan="7" class="muted">no ${what} zone in range</td></tr>`;
-  const spotRow = `<tr class="ol-spot"><td colspan="7">spot ${f(it.spot)}${fin(it.sigma) ? ` · one day's &sigma; ${f(it.sigma)}` : ''}${it.date ? ` · ${esc(it.date)}` : ''}</td></tr>`;
+  const spotRow = `<tr class="ol-spot"><td colspan="7">spot ${f(it.spot)}${fin(it.sigma) ? ` · ${esc(sigmaWords(it, f))}` : ''}${it.date ? ` · ${esc(it.date)}` : ''}</td></tr>`;
   const ctx = contextLine(it, f);
 
   return (ctx ? `<p class="ol-ctx muted">${esc(ctx)}</p>` : '')
@@ -87,5 +106,5 @@ export function srZonesHtml(it) {
     + '<th>Zone</th><th>Spot terms</th><th>Futures</th><th>Distance</th><th>Families</th><th>Sources</th>'
     + '<th title="State since the London open, and the hold/break evidence for the next touch.">Read today</th>'
     + `</tr></thead><tbody>${res.length ? res.map(z => row(z, 'R')).join('') : none('resistance')}${spotRow}${sup.length ? sup.map(z => row(z, 'S')).join('') : none('support')}</tbody></table></div>`
-    + `<p class="ob-note muted">${esc(ZONES_NOTE)}</p>`;
+    + `<p class="ob-note muted">The option lines here are the main expiry's${it.mainExpiry?.code ? ` (${esc(it.mainExpiry.code)}${fin(it.mainExpiry.dte) ? `, ${it.mainExpiry.dte}d` : ''})` : ''} and the nearest expiry's, each tagged with its days to expiry; the gamma peak is the OI Profile's, from the expiry group holding the most gamma near the price. ${esc(ZONES_NOTE)}</p>`;
 }

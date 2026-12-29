@@ -2,7 +2,7 @@
 //   node --test js/terminal/optionsLevels.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { srZonesHtml, rangeOf, readCell, contextLine, ZONES_NOTE } from './optionsLevels.js';
+import { srZonesHtml, rangeOf, readCell, contextLine, ZONES_NOTE, missingWords, sigmaWords, oneStrikeBoth } from './optionsLevels.js';
 
 const Z = (tier, lo, hi, dist, families, sources, read = null) => ({ tier, lo, hi, dist, nFamilies: families.length, families, sources, read });
 const ITEM = {
@@ -67,7 +67,9 @@ test('futures column reads as unavailable when there is no basis', () => {
 test('context line keeps only what is present', () => {
   const f = v => String(v);
   assert.match(contextLine(ITEM, f), /dealers estimated long gamma at 27852\.3/); assert.doesNotMatch(contextLine(ITEM, f), /PIN|BREAKOUT/);
-  assert.match(contextLine(ITEM, f), /empty sources: profile/);
+  // 2026-12-28: the route's own source names are put into words ("empty sources: iv, desk" reached the page)
+  assert.match(contextLine(ITEM, f), /not in today's ladder: the volume profile/);
+  assert.deepEqual(missingWords(['iv', 'desk (no plan levels)']), ['the implied-vol lines', 'desk plan levels (today\'s card has none)']);
   const bare = contextLine({ basis: null }, f);
   assert.equal(bare, 'no futures basis');
   assert.doesNotMatch(contextLine({}, f), /undefined|null/);
@@ -91,4 +93,22 @@ test('one side missing still draws the other', () => {
 test('html is escaped', () => {
   const h = srZonesHtml({ ...ITEM, regime: '<script>x</script>', zones: { resistance: [], support: [Z(1, 1, 2, 0.1, ['<b>'], ['<i>'])] } });
   assert.doesNotMatch(h, /<script>|<b>|<i>/);
+});
+
+// site review 2026-12-28: gold showed three one-day sizes (vol clock 1.26%, this ladder 42.4, OI Replay 48.67) with nothing to tell them apart
+test('the ladder says which one-day size it measures in', () => {
+  const f = v => (+v).toFixed(1);
+  const w = sigmaWords({ spot: 3600, sigma: 42.48, sigmaOf: { source: 'forecast', pct: 1.18, dailyPct: 1.26, eventMult: 0.934, session: '2026-12-29' } }, f);
+  assert.match(w, /one day's size 42\.5 \(1\.18% of the price: the vol forecast's one-day σ for the 2026-12-29 session, after its event adjustment; 1\.26% before its event adjustment ×0\.93\)/);
+  assert.match(sigmaWords({ spot: 3600, sigma: 37.2, sigmaOf: { source: 'implied', pct: 1.03 } }, f), /implied daily move, as there is no forecast/);
+  assert.match(sigmaWords({ spot: 3600, sigma: 36 }, f), /1\.00% of the price: the vol forecast's one-day σ, after its event adjustment/, 'an older reply still names the kind');
+  assert.equal(sigmaWords({ spot: 1 }, f), '');
+  assert.match(srZonesHtml({ ...ITEM, sigmaOf: { source: 'forecast', pct: 1.11 } }), /one day&#39;s size 310\.0 \(1\.11% of the price/);
+});
+
+test('two wall names at one price are said to be one strike', () => {
+  const both = { members: [{ type: 'put_wall', price: 3586.625 }, { type: 'call_wall', price: 3586.625 }] };
+  assert.equal(oneStrikeBoth(both), true); assert.equal(oneStrikeBoth({ members: [{ type: 'put_wall', price: 3586.6 }, { type: 'call_wall', price: 3611.6 }] }), false); assert.equal(oneStrikeBoth(null), false);
+  const it = { ...ITEM, zones: { resistance: [], support: [{ tier: 1, lo: 27700, hi: 27700, dist: 0.5, families: ['oi'], sources: ['put wall 29d', 'call OI below price 29d'], members: [{ type: 'put_wall', price: 27700 }, { type: 'call_wall', price: 27700 }] }] } };
+  assert.match(srZonesHtml(it), /put wall 29d \+ call OI below price 29d.*one strike, calls and puts both large there/);
 });
