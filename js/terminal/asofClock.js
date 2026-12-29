@@ -210,7 +210,7 @@ ${warn}<p class="asof-p muted" id="asof-cov">${esc(cv ? C.coverageText(cv) : st.
   dock.innerHTML = `<div class="ad-main"><span class="ad-livewrap" id="ad-livewrap"></span>
 <span class="ad-steps" role="group" aria-label="Step the time">${K.STEP_BUTTONS.map(([o, l]) => `<button type="button" class="btn" data-asof-off="${o}">${l}</button>`).join('')}</span>
 <span class="ad-play" role="group" aria-label="Play forward"><button type="button" class="btn" id="ad-play" data-asof="play" aria-pressed="false">▶ Play</button>${K.SPEEDS.map(s => `<button type="button" class="btn" data-asof-speed="${s}" aria-pressed="${s === st.speed}">x${s}</button>`).join('')}</span>
-<button type="button" class="ad-read" id="ad-read" data-asof="open" title="Pick an exact date and time">Now</button>
+<button type="button" class="ad-read" id="ad-read" data-asof="open" title="Pick an exact date and time">Now · pick a time</button>
 <button type="button" class="btn ad-x" data-asof="dock-close" aria-label="Collapse the time bar" title="Collapse the time bar">▾</button></div>
 <div class="ad-trackwrap"><div class="ad-track" id="asof-track" role="slider" tabindex="0" aria-label="Time: drag to go back or forward through the recorded history. Arrow keys step, Home is the first record, End is back to live." aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="Now">
 <svg class="ad-heat" id="ad-heat" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ad-marks" id="ad-marks" aria-hidden="true"></span><span class="ad-handle" id="ad-handle" aria-hidden="true"></span></div>

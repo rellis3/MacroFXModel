@@ -165,9 +165,12 @@ ${sec('Day Read', 'expected day size per market · failed its forward tests')}<d
 ${sec('Timeline', '20 sessions back, 20 ahead')}<div id="tt-tl">${loading('the timeline')}</div>
 ${sec('The week ahead', 'high-impact releases still to come, with how the last prints of the same release landed')}<div class="card" id="tt-week">${loading('the calendar')}</div>
 ${ownerOnly(`<p class="tt-note">The 20-day Market Outlook and the per-currency drill are on ${ownerLink('today.html', 'the older Today page')}; the per-pair drill is on the Pair tab here.</p>`)}`;
-    root.addEventListener('click', onTodayClick);
-    root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-node],[data-link],[data-pair],[data-act]')) { e.preventDefault(); onTodayClick(e); } });
-    root.addEventListener('mousemove', onChainHover); root.addEventListener('mouseleave', () => tip(null));
+    if (!root.dataset.wired) {   // the tab can be rebuilt (the time machine moving): its listeners are attached once
+      root.dataset.wired = '1';
+      root.addEventListener('click', onTodayClick);
+      root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-node],[data-link],[data-pair],[data-act]')) { e.preventDefault(); onTodayClick(e); } });
+      root.addEventListener('mousemove', onChainHover); root.addEventListener('mouseleave', () => tip(null));
+    }
     loadChain().then(drawChain).then(() => drawTimeline());
     loadFedPath().then(drawChain);
     J('/api/global-read').then(g => { drawGR(g); drawDay(g); });
@@ -1413,8 +1416,16 @@ globalThis.deskTabAddress = t => {
   if (t === 'replay' && globalThis.__replayHash) return globalThis.__replayHash;
   if (t === 'options') { let s = T.optSection; if (!s) { try { s = OSE.pickSection(localStorage.getItem(OSE.LS_KEY)); } catch { s = OSE.DEFAULT_SECTION; } } return `#tab/options/${s}`; }
   if (t === 'overview') return globalThis.deskOverviewSections?.hash?.() ?? null;
+  if (t === 'today') return '#tab/chain';   // the Chain tab: its raw id is the group's name, its address is its own (desk-terminal.html TAB_ALIAS reads it back)
   return null;
 };
+// The time machine moved to another moment: every answer kept here is for the old one. Drop them and redraw the tab on screen, so no board keeps the
+// earlier moment's "no record at ..." line or the live span (2026-12-29).
+addEventListener('deskasof', () => {
+  T.cache = {}; T.chain.inputs = null; T.chain.loading = null; T.chain.fed = null; T.chain.read = {}; T._watch = null; T._grRec = null;
+  for (const id of ['today', 'changed']) { const r = el(id); if (r) delete r.dataset.built; }
+  try { if (T.tab && RENDER[T.tab] && ['today', 'changed'].includes(T.tab)) RENDER[T.tab](); } catch (e) { console.warn('asof redraw', e); }
+});
 // Back / Forward (or a pasted link) onto another Options section while the tab is up: open that section
 addEventListener('hashchange', () => { const w = location.hash.match(/^#tab\/options\/([a-z]+)/i)?.[1]?.toLowerCase(); if (w && T.tab === 'options' && OSE.SECTION_KEYS.includes(w) && w !== T.optSection) { T.optSection = w; try { localStorage.setItem(OSE.LS_KEY, w); } catch { /* private window */ } T.optRedraw?.(); } });
 installReplayLink();                               // globalThis.openReplay(inst, ts) and the #replay/NQ/2026-11-12T14:30 deep link

@@ -93,6 +93,8 @@ function movedFill() {
 function mountMoved() {
   if (globalThis.movedWhyFill) return;
   globalThis.movedWhyFill = movedFill;
+  // the time machine moved to another moment: drop the answer held for the old one and ask again
+  globalThis.addEventListener?.('deskasof', () => { moved = { at: 0, data: null, p: null }; movedFill(); movedGet().then(movedFill).catch(() => {}); });
   const tick = async () => { if (document.hidden || !on('panel.ov.movedwhy')) return; await movedGet(); movedFill(); };
   tick(); setInterval(tick, REFRESH_MS.moved);
 }

@@ -161,6 +161,8 @@ function start() {
   tick(); setInterval(tick, REFRESH_MS);
 }
 if (typeof document !== 'undefined' && !globalThis.__ratesReadNoAutoStart) {
+  // the time machine moved to another moment: the answer held here is for the old one ("No record of this at Tue 29 Dec" stood while 28 Dec was on screen)
+  globalThis.addEventListener?.('deskasof', () => { state = { at: 0, data: null, p: null }; fill(); get(); });
   globalThis.ratesRead = { data: () => state.data, get, inner, fill, panelHtml, pairRowsHtml, ccyGapHtml, pairGap };
   start();
 }

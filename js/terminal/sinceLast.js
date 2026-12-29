@@ -45,7 +45,9 @@ export function cardHtml(state) {
 <div class="sl-pills" role="group" aria-label="Compare with">${pills}</div>${body}<p class="tt-note">Description of changes between saved snapshots of the terminal, not a signal: none of these changes has a validated meaning for direction. Releases show the size of the move in the 30 minutes after them, against the typical size for that kind.</p></div>`;
 }
 
-export function mountSinceLast({ doc = document, win = window, fetchJson = J, now = () => Date.now(), store = win.localStorage } = {}) {
+// In a past view (the time machine) "now" is the moment on screen: the card compared the live record while 28 Dec was being viewed (2026-12-29).
+const clockNow = win => () => (win.__deskAsof?.active && Number.isFinite(win.__deskAsof.t) ? win.__deskAsof.t : Date.now());
+export function mountSinceLast({ doc = document, win = window, fetchJson = J, now = clockNow(win), store = win.localStorage } = {}) {
   if (!doc.body || doc.body.dataset?.slMounted) return null;
   if (doc.body.dataset) doc.body.dataset.slMounted = '1';
   // the morning range starts at the book's own publication time (the page sets deskBookAt once the desk run has loaded)
@@ -72,6 +74,7 @@ export function mountSinceLast({ doc = document, win = window, fetchJson = J, no
   let sched = false; const schedule = () => { if (!sched) { sched = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(() => { sched = false; decorate(); }); } };
   const root0 = doc.getElementById('changed'), obs = win.MutationObserver ? new win.MutationObserver(schedule) : null; obs?.observe?.(root0 ?? doc.body, { childList: true, attributes: !!root0, attributeFilter: ['hidden'] });
   const onClick = e => { const b = e.target.closest?.('[data-sl-r]'); if (b) run(b.dataset.slR); };
+  win.addEventListener?.('deskasof', () => { st.res = null; st.error = null; st.ranges = ranges(now(), lastLook, bookAt()); st.range = st.ranges[0].id; doc.querySelector('[data-sl-card]')?.remove(); schedule(); });
   doc.addEventListener('click', onClick);
   decorate();
   win.deskSince = { open: (range = null) => { const id = range && st.ranges.some(r => r.id === range) ? range : st.range; doc.querySelector('button[data-t="changed"]')?.click?.(); win.setTimeout?.(() => run(id), 500); return true; }, ranges: () => st.ranges.map(r => r.id) };

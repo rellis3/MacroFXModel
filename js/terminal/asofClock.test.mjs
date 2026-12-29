@@ -201,7 +201,7 @@ test('DOCK, live: a green LIVE pill (not a button), the step and play controls, 
   assert.equal(s.doc.getElementById('ad-marks').querySelectorAll('i').length, 2, 'the 15th and 16th daily records are inside the range');
   assert.match(s.doc.getElementById('ad-ticks').textContent, /Sun 15.*Mon 16/);
   assert.match(s.doc.getElementById('ad-cov').textContent, /First record Sat 14 Nov 17:49 UTC · 4 points · 3 daily records/);
-  assert.equal(s.doc.getElementById('ad-read').textContent, 'Now'); assert.equal(trackOf(s).getAttribute('aria-valuetext'), 'Now (live)');
+  assert.equal(s.doc.getElementById('ad-read').textContent, 'Now · pick a time'); assert.equal(trackOf(s).getAttribute('aria-valuetext'), 'Now (live)');
 });
 
 test('DOCK, past: the pill turns into one big Back to live button, the chip says PAST, the readout and handle follow the time; Back to live works from the pill, the chip and the banner', async () => {
