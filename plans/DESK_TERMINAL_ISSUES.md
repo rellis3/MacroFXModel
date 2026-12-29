@@ -66,7 +66,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-044 | Markets > Assets > card > "The call" fold | Option levels have two names (`the options level` on Gold, `the dealer point` on NQ), and neither is the name the Options tab uses. | WORDING | FREE | FIXED |
 | B03-045 | Markets > Assets > card > "The call" fold | The `EVIDENCE FOR` chip (gold) against `EVIDENCE AGAINST` (EURUSD, silver) has no explanation. | WORDING | FREE | FIXED |
 | B03-046 | Markets > Assets > card > "The call" fold (Platinum) | Platinum, `+4.68%` on the day with a bearish lean, carries no `DAY AGAINST` chip although it is the most contradicted lean on the page. | MISSING | FREE | FIXED |
-| B03-047 | Markets > Assets > card > "The call" fold | The fold is six text lines in three shades of grey. | LAYOUT | FREE | NOT FIXED |
+| B03-047 | Markets > Assets > card > "The call" fold | The fold is six text lines in three shades of grey. | LAYOUT | FREE | LATER |
 | B03-048 | Markets > Assets > card > "The call" fold | The `Analyse` button appears only on the one card with a call. | LAYOUT | - | NOT A FAULT |
 | B03-049 | Markets > Assets call fold, Monitor, World What moved | The same call is repeated on Monitor and in World's "What moved". | MOVE | - | OPEN |
 | B03-050 | Markets > Assets > card > "The call" fold | The hit record of this market's past calls is not shown beside the call, so `untested lean` has no number next to it. | MISSING | FREE | OPEN |
@@ -198,7 +198,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-002 | Markets > Pair > "Level engine" promo strip | The touch odds themselves are not on the ladder rows; the reader is sent off the page for them. | MISSING | FREE | LATER |
 | B04-003 | Markets > Pair > Market picker, favourites | A red `SILVER` chip sits beside the favourites pill with no explanation, stays `SILVER` on every market and reads as an alert. | WORDING | FREE | FIXED |
 | B04-004 | Markets > Pair > Market picker, favourites | The opened favourites fold (three buttons and a paragraph) takes 90 px above the price for a feature with nothing in it (`FAVOURITES 0`); it should stay shut by default. | LAYOUT | FREE | NOT A FAULT |
-| B04-005 | Markets > Pair > Market picker, favourites | There is no row of the owner's few traded markets as one-click chips with today's move in u. | MISSING | FREE | FIXED |
+| B04-005 | Markets > Pair > Market picker, favourites | There is no row of the owner's few traded markets as one-click chips with today's move in u. | MISSING | FREE | LATER |
 | B04-006 | Markets > Pair > Price strip | The strip does not show its update time (hover only). | MISSING | FREE | FIXED |
 | B04-007 | Markets > Pair > Price strip | `u` is not explained on the strip (only in a hover lower down). | WORDING | FREE | FIXED |
 | B04-008 | Markets > Pair > Price strip | The move is shown in u only; pips/points and % are not beside it. | MISSING | FREE | LABELLED |
@@ -374,60 +374,60 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-178 | Markets > Chart > "Forecast lines · best per line" switch | The forecast date (29 Dec) is not on the chart. | MISSING | FREE | LABELLED |
 | B04-179 | Markets > Chart > "Forecast lines · best per line" switch | Merged tags are long (`projected high · close up p75 · high p75`). | WORDING | FREE | FIXED |
 | B04-180 | Markets > Chart > "Forecast lines · best per line" switch | The lines' record (how often p50/p75/p90 were reached over the last 60 sessions against the design rate) is not shown per market. | MISSING | FREE | LATER |
-| B04-181 | Markets > Chart > "Releases" switch | The switch is on by default but shows nothing, and turning it off and on changes nothing; the chart never says "no high-impact releases in view". | MISSING | FREE | LABELLED |
+| B04-181 | Markets > Chart > "Releases" switch | The switch is on by default but shows nothing, and turning it off and on changes nothing; the chart never says "no high-impact releases in view". | MISSING | FREE | LATER |
 | B04-182 | Markets > Chart > "Releases" switch | Upcoming releases are not drawn as future markers on the time axis (`FOMC minutes 30 Dec 19:00`). | MISSING | FREE | LATER |
-| B04-183 | Markets > Chart > "Session opens" switch; Pair; River | Two definitions of the London open: Chart marks `The London 08:00 open`; the Pair page defines London as 07:00-12:00 and River labels LONDON from about 07:00. | CONTRADICTION | FREE | FIXED |
-| B04-184 | Markets > Chart > "Session opens" switch | `the New York 09:30 cash open` is New York time, unstated. | WORDING | FREE | FIXED |
-| B04-185 | Markets > Chart > "Line reached" switch | When no line has been reached the chart shows nothing and does not say "no line reached yet today". | MISSING | FREE | LABELLED |
-| B04-186 | Markets > Chart > "Session range" switch | "Session" here means the day since 00:00 London, a third use of the word; call it "Today's range". | WORDING | FREE | FIXED |
+| B04-183 | Markets > Chart > "Session opens" switch; Pair; River | Two definitions of the London open: Chart marks `The London 08:00 open`; the Pair page defines London as 07:00-12:00 and River labels LONDON from about 07:00. | CONTRADICTION | FREE | LATER |
+| B04-184 | Markets > Chart > "Session opens" switch | `the New York 09:30 cash open` is New York time, unstated. | WORDING | FREE | LATER |
+| B04-185 | Markets > Chart > "Line reached" switch | When no line has been reached the chart shows nothing and does not say "no line reached yet today". | MISSING | FREE | LATER |
+| B04-186 | Markets > Chart > "Session range" switch | "Session" here means the day since 00:00 London, a third use of the word; call it "Today's range". | WORDING | FREE | LATER |
 | B04-187 | Markets > Chart > "Session range" switch | Yesterday's high/low and the week open (which the Pair ladder has) cannot be drawn. | MISSING | FREE | LATER |
-| B04-188 | Markets > Chart > "Option walls" switch (EURUSD) | Pair says `call wall 1.07155 · put wall 1.06655`; the chart labels the 1.0715 line `Put wall 1.07153`, shows `Put wall 1.06653` and on 1d `Put wall 1.09153`, and no call wall. | CONTRADICTION | FREE | FIXED |
-| B04-189 | Markets > Chart > "Option walls" switch (Gold) | Pair says `call wall 3786.69 · put wall 3586.69`; the chart puts both `Call wall 3587.03` and `Put wall 3587.03` at the put wall's price, plus `Put wall 3687.03` on 1d. | CONTRADICTION | FREE | FIXED |
-| B04-190 | Markets > Chart > "Option walls" switch | Pair says `the sign changes at 1.0994` (EURUSD) and `3633.3` (Gold); the chart says `Gamma flip 1.07391`, and for Gold offers two flips, `3620.45` and `3643.51`, neither equal to 3633.3. | CONTRADICTION | FREE | FIXED |
-| B04-191 | Markets > Chart > "Option walls" switch | No expiry, date or book is stated on the chart for any option line. | MISSING | FREE | FIXED |
-| B04-192 | Markets > Chart > "Option walls" switch | Duplicate tags overlap. | LAYOUT | FREE | FIXED |
-| B04-193 | Markets > Chart > "Practice" account | The rules paragraph is small grey text. | LAYOUT | FREE | FIXED |
+| B04-188 | Markets > Chart > "Option walls" switch (EURUSD) | Pair says `call wall 1.07155 · put wall 1.06655`; the chart labels the 1.0715 line `Put wall 1.07153`, shows `Put wall 1.06653` and on 1d `Put wall 1.09153`, and no call wall. | CONTRADICTION | FREE | LATER |
+| B04-189 | Markets > Chart > "Option walls" switch (Gold) | Pair says `call wall 3786.69 · put wall 3586.69`; the chart puts both `Call wall 3587.03` and `Put wall 3587.03` at the put wall's price, plus `Put wall 3687.03` on 1d. | CONTRADICTION | FREE | LATER |
+| B04-190 | Markets > Chart > "Option walls" switch | Pair says `the sign changes at 1.0994` (EURUSD) and `3633.3` (Gold); the chart says `Gamma flip 1.07391`, and for Gold offers two flips, `3620.45` and `3643.51`, neither equal to 3633.3. | CONTRADICTION | FREE | LATER |
+| B04-191 | Markets > Chart > "Option walls" switch | No expiry, date or book is stated on the chart for any option line. | MISSING | FREE | LATER |
+| B04-192 | Markets > Chart > "Option walls" switch | Duplicate tags overlap. | LAYOUT | FREE | LATER |
+| B04-193 | Markets > Chart > "Practice" account | The rules paragraph is small grey text. | LAYOUT | FREE | LATER |
 | B04-194 | Markets > Chart > "Practice" account | There is no one-click "stop at the next ladder level, target at the one after" using the Pair ladder. | MISSING | FREE | LATER |
 | B04-195 | Markets > Chart > "Practice" account | There is no running record by market. | MISSING | FREE | LATER |
-| B04-196 | Markets > Chart > "Practice" account | Buy, Sell and Reset were not pressed by the reviewer. | CHECK | - | NOT A FAULT |
-| B04-197 | Markets > Chart > footer text | The footer says candles are `in London time` while the chip above says UTC. | CONTRADICTION | FREE | FIXED |
-| B04-198 | Markets > Chart > footer text | The footer is a narrow column under a wide chart. | LAYOUT | FREE | FIXED |
-| B04-199 | Markets > Chart | Chart switches were captured one at a time on EURUSD only; Gold was seen with forecast lines alone and with all switches on. | CHECK | - | NOT A FAULT |
-| B04-200 | Markets > River > controls | The view buttons (Live, From 07:00, Book, Scorecard, Tree) look the same pressed or not, so the current view cannot be read from the bar. | BROKEN | FREE | FIXED |
-| B04-201 | Markets > River > controls | Tree pressed while Scorecard (or Book) is showing changes nothing on screen. | BROKEN | FREE | FIXED |
-| B04-202 | Markets > River > controls | The Levels example (`e.g. 1.0850, 1.0900`) stays the same on Gold. | WORDING | FREE | FIXED |
-| B04-203 | Markets > River > controls (Gold) | Gold's history ends `2026-12-11`, 18 days back (stated in the picker). | STALE | FREE | LABELLED |
+| B04-196 | Markets > Chart > "Practice" account | Buy, Sell and Reset were not pressed by the reviewer. | CHECK | - | LATER |
+| B04-197 | Markets > Chart > footer text | The footer says candles are `in London time` while the chip above says UTC. | CONTRADICTION | FREE | LATER |
+| B04-198 | Markets > Chart > footer text | The footer is a narrow column under a wide chart. | LAYOUT | FREE | LATER |
+| B04-199 | Markets > Chart | Chart switches were captured one at a time on EURUSD only; Gold was seen with forecast lines alone and with all switches on. | CHECK | - | LATER |
+| B04-200 | Markets > River > controls | The view buttons (Live, From 07:00, Book, Scorecard, Tree) look the same pressed or not, so the current view cannot be read from the bar. | BROKEN | FREE | LATER |
+| B04-201 | Markets > River > controls | Tree pressed while Scorecard (or Book) is showing changes nothing on screen. | BROKEN | FREE | LATER |
+| B04-202 | Markets > River > controls | The Levels example (`e.g. 1.0850, 1.0900`) stays the same on Gold. | WORDING | FREE | LATER |
+| B04-203 | Markets > River > controls (Gold) | Gold's history ends `2026-12-11`, 18 days back (stated in the picker). | STALE | FREE | LATER |
 | B04-204 | Markets > River > controls | The Levels box is not pre-filled with the market's next level above and below from the Pair ladder. | MISSING | FREE | LATER |
-| B04-205 | Markets > River > controls | The picker lists 42 markets while Pair lists 53 and Chart 51. | CHECK | FREE | NOT A FAULT |
-| B04-206 | Markets > River > Live (Gold) | `symmetric by design: how far, never which way` is printed under a Gold chart whose words say the cloud is tilted `51.1%` to `the heavier side`, and the side is never named. | CONTRADICTION | FREE | FIXED |
-| B04-207 | Markets > River > Live; Pair | `11.8 hours of the London session are left` uses London session to mean the day to 22:00; the Pair page's London session is 07:00-12:00. | CONTRADICTION | FREE | FIXED |
-| B04-208 | Markets > River > Live; Pair > Level ladder | River's band is for the close and the Pair ladder's p90 lines are for the day's high and low; nothing on either page says how they relate. | MISSING | FREE | LABELLED |
-| B04-209 | Markets > River > Live | With Tree on, the thick branching trunks cover the fan and today's line. | LAYOUT | FREE | FIXED |
-| B04-210 | Markets > River > Live | The y-axis has four labels and the band shares are named only in a grey caption. | LAYOUT | FREE | FIXED |
+| B04-205 | Markets > River > controls | The picker lists 42 markets while Pair lists 53 and Chart 51. | CHECK | FREE | LATER |
+| B04-206 | Markets > River > Live (Gold) | `symmetric by design: how far, never which way` is printed under a Gold chart whose words say the cloud is tilted `51.1%` to `the heavier side`, and the side is never named. | CONTRADICTION | FREE | LATER |
+| B04-207 | Markets > River > Live; Pair | `11.8 hours of the London session are left` uses London session to mean the day to 22:00; the Pair page's London session is 07:00-12:00. | CONTRADICTION | FREE | LATER |
+| B04-208 | Markets > River > Live; Pair > Level ladder | River's band is for the close and the Pair ladder's p90 lines are for the day's high and low; nothing on either page says how they relate. | MISSING | FREE | LATER |
+| B04-209 | Markets > River > Live | With Tree on, the thick branching trunks cover the fan and today's line. | LAYOUT | FREE | LATER |
+| B04-210 | Markets > River > Live | The y-axis has four labels and the band shares are named only in a grey caption. | LAYOUT | FREE | LATER |
 | B04-211 | Markets > River > Live | The river's close band is not quoted on the Pair page. | MOVE | FREE | LATER |
 | B04-212 | Markets > River > Live | The Pair ladder levels are not drawn on the river by default. | MISSING | FREE | LATER |
-| B04-213 | Markets > River > Levels box result | The words under the chart do not mention the typed levels. | MISSING | FREE | FIXED |
-| B04-214 | Markets > River > Levels box result | The `not yet calibrated` status is not repeated on the level tags (`reached from now in 37% of sessions`). | MISSING | FREE | FIXED |
+| B04-213 | Markets > River > Levels box result | The words under the chart do not mention the typed levels. | MISSING | FREE | LATER |
+| B04-214 | Markets > River > Levels box result | The `not yet calibrated` status is not repeated on the level tags (`reached from now in 37% of sessions`). | MISSING | FREE | LATER |
 | B04-215 | Markets > River > Levels box result | The most decision-useful output in the slice is buried behind a blank text box on the seventh pill; it should be the right-hand column of the Pair ladder. | MOVE | FREE | LATER |
-| B04-216 | Markets > River > Levels box result | The Levels box was tested on EURUSD only. | CHECK | - | FIXED |
-| B04-217 | Markets > River > From 07:00 | The "most typical" session differs between Live and From 07:00 (`2025-05-26` vs `2019-07-04`), which makes "the line" look arbitrary. | MISLEADING | FREE | LABELLED |
+| B04-216 | Markets > River > Levels box result | The Levels box was tested on EURUSD only. | CHECK | - | LATER |
+| B04-217 | Markets > River > From 07:00 | The "most typical" session differs between Live and From 07:00 (`2025-05-26` vs `2019-07-04`), which makes "the line" look arbitrary. | MISLEADING | FREE | LATER |
 | B04-218 | Markets > River > From 07:00 | There is no one sentence scoring the day so far ("inside the 50% band all morning"). | MISSING | FREE | LATER |
-| B04-219 | Markets > River > Book; Pair (NQ) | Book lists `LONG NAS100` as an open swing-book trade while the Nasdaq Pair page says `FLAT / NO CALL` and that the call is the swing book and asset bias; a reader cannot tell whether the desk is long Nasdaq. | CONTRADICTION | FREE | OPEN |
-| B04-220 | Markets > River > Book | Names differ from the rest of the terminal: `NAS100`, `US500`, `DE40` here; `NQ`, `SPX500`, `DE30` on Pair and Chart. | WORDING | FREE | FIXED |
-| B04-221 | Markets > River > Book | `effective 1520` exceeds the `1,451 shared past sessions` it is drawn from. | WRONG | FREE | NOT A FAULT |
-| B04-222 | Markets > River > Book | The view ignores the market picker (same on EURUSD and Gold) and the bar does not signal it. | MISLEADING | FREE | FIXED |
-| B04-223 | Markets > River > Book | `At least one stop is reached in 1% of them, two or more in 1%`: the two shares read the same. | CHECK | FREE | FIXED |
+| B04-219 | Markets > River > Book; Pair (NQ) | Book lists `LONG NAS100` as an open swing-book trade while the Nasdaq Pair page says `FLAT / NO CALL` and that the call is the swing book and asset bias; a reader cannot tell whether the desk is long Nasdaq. | CONTRADICTION | FREE | LATER |
+| B04-220 | Markets > River > Book | Names differ from the rest of the terminal: `NAS100`, `US500`, `DE40` here; `NQ`, `SPX500`, `DE30` on Pair and Chart. | WORDING | FREE | LATER |
+| B04-221 | Markets > River > Book | `effective 1520` exceeds the `1,451 shared past sessions` it is drawn from. | WRONG | FREE | LATER |
+| B04-222 | Markets > River > Book | The view ignores the market picker (same on EURUSD and Gold) and the bar does not signal it. | MISLEADING | FREE | LATER |
+| B04-223 | Markets > River > Book | `At least one stop is reached in 1% of them, two or more in 1%`: the two shares read the same. | CHECK | FREE | LATER |
 | B04-224 | Markets > River > Book | It is a portfolio view on the wrong tab; it belongs with Correlations & hedges or the Record / book pages, linked from here. | MOVE | FREE | LATER |
-| B04-225 | Markets > River > Book | Six trades are hidden behind `+ 6 more` with no fold to open them. | MISSING | FREE | FIXED |
-| B04-226 | Markets > River > Book | Each trade's entry, stop and R so far are not shown. | MISSING | FREE | FIXED |
-| B04-227 | Markets > River > Book | The title does not say whose book this is (the published swing book). | MISSING | FREE | OPEN |
-| B04-228 | Markets > River > Scorecard | It shows a repo path (`forge/MULTIVERSE_ENGINE_PREREG.md`) and `prereg Q5`. | WORDING | FREE | FIXED |
-| B04-229 | Markets > River > Scorecard | The Q2 tile title overlaps a `100%` bar label. | LAYOUT | FREE | FIXED |
+| B04-225 | Markets > River > Book | Six trades are hidden behind `+ 6 more` with no fold to open them. | MISSING | FREE | LATER |
+| B04-226 | Markets > River > Book | Each trade's entry, stop and R so far are not shown. | MISSING | FREE | LATER |
+| B04-227 | Markets > River > Book | The title does not say whose book this is (the published swing book). | MISSING | FREE | LATER |
+| B04-228 | Markets > River > Scorecard | It shows a repo path (`forge/MULTIVERSE_ENGINE_PREREG.md`) and `prereg Q5`. | WORDING | FREE | LATER |
+| B04-229 | Markets > River > Scorecard | The Q2 tile title overlaps a `100%` bar label. | LAYOUT | FREE | LATER |
 | B04-230 | Markets > River > Scorecard | Charts have no axis titles beyond end labels. | MISSING | FREE | LATER |
-| B04-231 | Markets > River > Scorecard | The scorecard is undated. | MISSING | FREE | FIXED |
+| B04-231 | Markets > River > Scorecard | The scorecard is undated. | MISSING | FREE | LATER |
 | B04-232 | Markets > River > Scorecard | A one-line version (`3 of 4 checks passed; live record 10 of 60`) is not on the Live view. | MISSING | FREE | LATER |
-| B04-233 | Markets > River > Scorecard | The date Q5 completes at the current pace is not shown. | MISSING | FREE | FIXED |
-| B04-234 | Markets > River > Tree switch | No pressed state is visible. | BROKEN | FREE | FIXED |
+| B04-233 | Markets > River > Scorecard | The date Q5 completes at the current pace is not shown. | MISSING | FREE | LATER |
+| B04-234 | Markets > River > Tree switch | No pressed state is visible. | BROKEN | FREE | LATER |
 | B04-235 | Markets > River > Tree switch | No clock time, level or share of paths is labelled on the forks. | MISSING | FREE | LATER |
 | B04-236 | Markets > River > Tree switch | It hides the bands and today's path; it should default off. | LAYOUT | FREE | FIXED |
 | B04-237 | Markets > River > footer status line; Scorecard | `not yet shown to be calibrated` sits beside the Scorecard's `Q3 coverage: PASS`; both are true (history vs live) but read as a contradiction. | MISLEADING | FREE | FIXED |
@@ -1416,7 +1416,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | ID | Where | Issue | Kind | Data | Status |
 |---|---|---|---|---|---|
 | C09-001 | Options > (all sections) > Header card "What the options market is positioned for" | One heading and two sentences hold 133 px at the top of all six sections, above the market bar; fold to one line or move into the market bar's hover. | LAYOUT | FREE | FIXED |
-| C09-002 | Options > (all sections) > Header card | No one-line "today in this market" strip (state, nearest level each side, expected move for today). | MISSING | FREE | LATER |
+| C09-002 | Options > (all sections) > Header card | No one-line "today in this market" strip (state, nearest level each side, expected move for today). | MISSING | FREE | FIXED |
 | C09-003 | Options > (all sections) > Market bar | The big price (gold 3606.0) is the price the gamma state was worked out at, while the live chart 200 px below prints "live price 3610.9": two prices 5 points apart. | CONTRADICTION | FREE | FIXED |
 | C09-004 | Options > (all sections) > Market bar | The bar's price does not refresh while the tab is open and its age is not shown beside it. | STALE | FREE | FIXED |
 | C09-005 | Options > (all sections) > Market bar | The grey paragraph ("Three tables compare markets and say so in their headings…") is about the page's own layout and reads as machine notes. | WORDING | FREE | FIXED |
@@ -1430,7 +1430,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-013 | Options > The read > The read (six tiles) | S&P tile 2: "put wall" 6546.5 is 11.7% below price on a 2-day expiry (the tile itself says "out of reach"); the 2–7DTE put wall 2 is 7396.2. | MISLEADING | FREE | FIXED |
 | C09-014 | Options > The read > The read (six tiles) | EUR/USD tile 2: "put wall +0.00%" (a plus sign on a wall that is at the price). | WORDING | FREE | FIXED |
 | C09-015 | Options > The read > The read (six tiles) | "Main expiry" is a 2-day weekly on the S&P and 28 days on gold, so "how far" and "ATM vol" are not comparable across markets and the heading does not warn. | MISLEADING | FREE | FIXED |
-| C09-016 | Options > The read > The read (six tiles) | Tile 1 is never a day's move ("Not one day's move"): "how far today" is not answered; add the implied one-day move beside the forecast one-day size (gold about 1.2% against 1.18%; S&P about 0.65% against 1.02%). | MISSING | FREE | LATER |
+| C09-016 | Options > The read > The read (six tiles) | Tile 1 is never a day's move ("Not one day's move"): "how far today" is not answered; add the implied one-day move beside the forecast one-day size (gold about 1.2% against 1.18%; S&P about 0.65% against 1.02%). | MISSING | FREE | FIXED |
 | C09-017 | Options > Levels > Option lines | Gold and EUR/USD show only today's max pain (3602.0; 1.0690); the main-expiry max pain the Pair page prints (3817.02; 1.11654) never appears here, though the Pair card says "The same figures as the Options tab". | CONTRADICTION | FREE | FIXED |
 | C09-018 | Options > Levels > Option lines | The footnote says the gamma sign "changes at 3634.1 (+0.71%)… price read 09:46" against the tile's "3633.6 (+0.77%) … 09:51": the same whole-book number prints two values on one visit. | CONTRADICTION | FREE | FIXED |
 | C09-019 | Options > Levels > Option lines | The distance unit changes by market ($, pips, points) with no σ column, while every other levels panel uses σ. | MISSING | FREE | FIXED |
@@ -1441,7 +1441,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-024 | Options > Levels > Zones near price | "From spot" is from the 06:45 snapshot spot (3609.1), not the price in the bar, with no time on it; no date on the panel. | MISLEADING | FREE | FIXED |
 | C09-025 | Options > Levels > Zones near price | EUR/USD shows "mostly from: later" on every row, hiding that the weight is the 10-day main expiry. | MISLEADING | FREE | FIXED |
 | C09-026 | Options > Levels > Zones near price | Three rows on gold with no size number; size bars have no scale; the card uses a third of the width. | LAYOUT | FREE | FIXED |
-| C09-027 | Options > Levels > Zones near price | Repeats Option lines; fold into it as a "zone" tag on the rows. | MOVE | FREE | LATER |
+| C09-027 | Options > Levels > Zones near price | Repeats Option lines; fold into it as a "zone" tag on the rows. | MOVE | FREE | FIXED |
 | C09-028 | Options > Levels > What each level is made of | No x-axis scale or unit; bar length is unlabelled; numbers only in hovers; no date. | LAYOUT | FREE | FIXED |
 | C09-029 | Options > Levels > What each level is made of | Legend entries "2–7 days" and "undated" are unused on gold. | LAYOUT | FREE | FIXED |
 | C09-030 | Options > Levels > What each level is made of | One of three pictures of gamma by price in three sections (with Gamma by price level and Strike against expiry); merge as one card with a view switch. | MOVE | FREE | LATER |
@@ -1453,7 +1453,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-036 | Options > Levels > S/R zones | The EUR/USD strip says "COT oversold (specs crowded short)" while the Positioning tab's state is "Crowded, trend still running · NULL": "oversold" implies a reversal the site's own test rejected. | CONTRADICTION | FREE | FIXED |
 | C09-037 | Options > Levels > S/R zones | The strip repeats COT twice ("COT 46th pct balanced… · COT neutral, 46th pct 3y") and is a run-on of nine facts; break into chips. | WORDING | FREE | FIXED |
 | C09-038 | Options > Levels > S/R zones | The READ TODAY column is clipped at the right edge on all three markets ("held ×1, last he", "untouche", "★ candidate, being tested forwar") and so is the spot row ("before its event adjustmen"). | LAYOUT | FREE | FIXED |
-| C09-039 | Options > Levels > S/R zones | It is the synthesis and should lead Levels, with Option lines following as the detail. | MOVE | FREE | LATER |
+| C09-039 | Options > Levels > S/R zones | It is the synthesis and should lead Levels, with Option lines following as the detail. | MOVE | FREE | FIXED |
 | C09-040 | Options > Levels > Level orders (textbook) | S&P "call wall 2" 7446.2 is "CALL WALL 1" on the live chart and in OI Replay. | CONTRADICTION | FREE | FIXED |
 | C09-041 | Options > Levels > Level orders (textbook) | "CALL WALL 1 is 1.5σ away, beyond reach (1.5σ)" reads as a contradiction (rounding at the threshold). | WORDING | FREE | FIXED |
 | C09-042 | Options > Levels > Level orders (textbook) | The panel says the walls are "the nearest large strike each side"; on the S&P the read tile's put wall is 868 points away. | CONTRADICTION | FREE | FIXED |
@@ -1471,7 +1471,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-054 | Options > Dealers > Dealer hedge flow | On gold it says "the range effect was tested on FX and did not carry" while the gold card above says the gold test was "too uncertain to call". | CONTRADICTION | FREE | FIXED |
 | C09-055 | Options > Dealers > Dealer hedge flow | The spot label 3609.1 is the snapshot, not the bar's price; no date on the panel. | MISLEADING | FREE | FIXED |
 | C09-056 | Options > Dealers > Dealer hedge flow | Charts have no y-axis scale or unit (USD); the second chart's four lines are nearly on top of each other; the whole-book sign change is not on the x-axis. | LAYOUT | FREE | FIXED |
-| C09-057 | Options > Dealers > Dealer hedge flow | Fold under Dealer gamma as "more". | MOVE | FREE | LATER |
+| C09-057 | Options > Dealers > Dealer hedge flow | Fold under Dealer gamma as "more". | MOVE | FREE | FIXED |
 | C09-058 | Options > Dealers > Gamma by price level | "spot" is printed on two rows (3622.0 and 3596.2). | WRONG | FREE | FIXED |
 | C09-059 | Options > Dealers > Gamma by price level | "max pain" here is the main-expiry one (3817) with no number and no book named, while the lines table's max pain is 3602.0. | CONTRADICTION | FREE | FIXED |
 | C09-060 | Options > Dealers > Gamma by price level | Band centres (3622.0, 3596.2) differ from the Greek layers' (3623.3, 3595.0): two grids for one book. | CONTRADICTION | FREE | FIXED |
@@ -1479,7 +1479,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-062 | Options > Dealers > Greek layers | Units of GEX and DEX are not stated anywhere; no scale; no date. | MISSING | FREE | FIXED |
 | C09-063 | Options > Dealers > Greek layers | Half the card is empty between the two default columns. | LAYOUT | FREE | FIXED |
 | C09-064 | Options > Dealers > Greek layers | No one-line read of what the selected layer says today. | MISSING | FREE | FIXED |
-| C09-065 | Options > Dealers > Greek layers | Reference material; fold under Dealers. | MOVE | FREE | LATER |
+| C09-065 | Options > Dealers > Greek layers | Reference material; fold under Dealers. | MOVE | FREE | FIXED |
 | C09-066 | Options > Dealers > Calls against puts | Gold's change "calls -109810, puts -57251" is a third of the book leaving in one settlement (an expiry rolling off), printed without a word and without thousands separators. | MISLEADING | FREE | FIXED |
 | C09-067 | Options > Dealers > Calls against puts | "5 of 7 markets" when the selector lists 17: ten markets have no card and the panel does not say why. | MISSING | FREE | FIXED |
 | C09-068 | Options > Dealers > Calls against puts | S&P "front 0d" here; the read tile's main expiry is 2d. | CONTRADICTION | FREE | FIXED |
@@ -1508,7 +1508,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-091 | Options > Vol & structure > Options skew | No implied against realised vol per market (vol risk premium) and no 1-year ATM vol percentile. | MISSING | FREE | LATER |
 | C09-092 | Options > Vol & structure > Fear gauge (VIX) | "VIX 15.4", "VIX 3-month 18.3", ratio "0.85": 15.4 ÷ 18.3 = 0.84 from the displayed figures (rounding of inputs). | WRONG | FREE | FIXED |
 | C09-093 | Options > Vol & structure > Fear gauge (VIX) | Sparklines have no axis; a third of the card is empty; no evidence chip. | LAYOUT | FREE | FIXED |
-| C09-094 | Options > Vol & structure > Fear gauge (VIX) | Duplicates the VIX shown on Today and Macro. | MOVE | FREE | LATER |
+| C09-094 | Options > Vol & structure > Fear gauge (VIX) | Duplicates the VIX shown on Today and Macro. | MOVE | FREE | FIXED |
 | C09-095 | Options > Vol & structure > Fear gauge (VIX) | No VVIX and no VIX futures curve beside it. | MISSING | FREE | LATER |
 | C09-096 | Options > Vol & structure > Strike against expiry | The row list is broken: gold lists 3612.0, 3612.2, 3612.7, 3612.9 as four rows (one real strike shifted by each expiry's futures gap); S&P prints every strike twice with the same label (7446.2, 7446.2 …), the second row empty; EUR/USD pairs 1.0666/1.0665. Group rows by the listed strike. | BROKEN | FREE | FIXED |
 | C09-097 | Options > Vol & structure > Strike against expiry | Dark-on-dark cells, no legend scale, no date; the grid is mostly empty. | LAYOUT | FREE | FIXED |
@@ -1526,12 +1526,12 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-109 | Options > Path & time > The day ahead | The 1h and 4h half-widths are not printed as numbers. | MISSING | FREE | FIXED |
 | C09-110 | Options > Path & time > When the gamma expires | "Gold is everything expiring within three days" means the colour; on the Gold market it reads as a statement about gold (say "amber"). | WORDING | FREE | FIXED |
 | C09-111 | Options > Path & time > When the gamma expires | EUR/USD's 10-day main expiry (39% of open interest) is hidden inside "later 82%"; give the main expiry its own block. | MISLEADING | FREE | FIXED |
-| C09-112 | Options > Path & time > When the gamma expires | No evidence chip; belongs on The read as a chip beside the gamma state ("x% of gamma expires within three days"). | MOVE | FREE | LATER |
+| C09-112 | Options > Path & time > When the gamma expires | No evidence chip; belongs on The read as a chip beside the gamma state ("x% of gamma expires within three days"). | MOVE | FREE | FIXED |
 | C09-113 | Options > Path & time > Through the day | Gold tile says "GAMMA AT PRICE, NOW: long" while every other panel on the tab says dealers are short gamma on gold (nearest strike against whole book); rename "gamma at the nearest strike". | CONTRADICTION | FREE | FIXED |
 | C09-114 | Options > Path & time > Through the day | "not carried on this market" is unclear English. | WORDING | FREE | FIXED |
 | C09-115 | Options > Path & time > Through the day | No time on the panel and "+0h" is not given a clock time (London). | MISSING | FREE | FIXED |
 | C09-116 | Options > Path & time > Through the day | Heat maps are fine-striped and hard to read, with no colour scale. | LAYOUT | FREE | FIXED |
-| C09-117 | Options > Path & time > Through the day | A what-if with no morning use; fold as reference. | MOVE | FREE | LATER |
+| C09-117 | Options > Path & time > Through the day | A what-if with no morning use; fold as reference. | MOVE | FREE | FIXED |
 | C09-118 | Options > Export > Exports | "the same block the OI Analytics export button produces" and "C+Z" are internal names. | WORDING | FREE | FIXED |
 | C09-119 | Options > Export > Exports | Does not say in plain words which TradingView indicator each paste needs. | MISSING | FREE | FIXED |
 | C09-120 | Pair > (market) > Options · positioning and lines | The hover says "The same figures as the Options tab", but the Options tab never prints gold's 3817.02 or the euro's 1.11654 as max pain (its tables show today's: 3602.0, 1.0690). | CONTRADICTION | FREE | FIXED |
@@ -1546,7 +1546,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-129 | Positioning > COT: speculators against the trend | Footnote example "NQ at the 85th percentile in a falling market reads 15" beside a row that says NQ 83 → 17. | CONTRADICTION | FREE | FIXED |
 | C09-130 | Positioning > COT: speculators against the trend | GBP is "crowded short" on a net position of -0.7% of open interest (a percentile fact that reads oddly). | MISLEADING | FREE | FIXED |
 | C09-131 | Positioning > COT: speculators against the trend | Row order is neither alphabetical nor by stretch. | LAYOUT | FREE | FIXED |
-| C09-132 | Positioning > COT: speculators against the trend | Should lead the tab. | MOVE | FREE | LATER |
+| C09-132 | Positioning > COT: speculators against the trend | Should lead the tab. | MOVE | FREE | FIXED |
 | C09-133 | Positioning > COT: speculators against the trend | No column for the weekly change in contracts. | MISSING | FREE | LATER |
 | C09-134 | Positioning > Positioning history | Market names differ from the table above it (EUR against EURUSD, ES (S&P500) against SPX500). | WORDING | FREE | FIXED |
 | C09-135 | Positioning > Positioning history | No evidence chip, and no price overlaid on each sparkline to show "crowded with the trend". | MISSING | FREE | LATER |
@@ -1558,11 +1558,11 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-141 | OI Replay > Toolbar and status | Loads in about 30 seconds. | LAYOUT | FREE | LATER |
 | C09-142 | OI Replay > Chart | Gold's headline zero gamma moved from 3,649.84 (28 Dec) to 3,583.68 (29 Dec), 66 points in one capture, because the "strongest book" changed from 0–1d to 8–45d; nothing on the site says so. | MISLEADING | FREE | LABELLED |
 | C09-143 | OI Replay > Chart | Bot trade marks ("bot pin +0.47R") are a backtest and labelled so in the hover only. | MISLEADING | FREE | FIXED |
-| C09-144 | OI Replay > Chart | Crowded: family chips sit over the top-left labels, labels overlap ("Vanna flip +3 3,618.27" over a line), today's column is a sliver. | LAYOUT | FREE | LATER |
+| C09-144 | OI Replay > Chart | Crowded: family chips sit over the top-left labels, labels overlap ("Vanna flip +3 3,618.27" over a line), today's column is a sliver. | LAYOUT | FREE | FIXED |
 | C09-145 | OI Replay > Chart | Book bars put calls left (red) and puts right (green), the reverse of the Terrain (calls right, blue). | CONTRADICTION | FREE | FIXED |
 | C09-146 | OI Replay > Chart | No "level stability" strip: how far each headline level moved since yesterday. | MISSING | FREE | LATER |
 | C09-147 | OI Replay > Capture days strip | Weekends (Sat/Sun) are listed as capture days "not loaded". | WRONG | FREE | FIXED |
-| C09-148 | OI Replay > Capture days strip | Unloaded days are tiny grey dashes and the six loaded bars are at the far right. | LAYOUT | FREE | LATER |
+| C09-148 | OI Replay > Capture days strip | Unloaded days are tiny grey dashes and the six loaded bars are at the far right. | LAYOUT | FREE | FIXED |
 | C09-149 | OI Replay > Strikes through the day | The sentence says the 3,630 puts rose "+$28.4m"; its own table row gives +$2.1m + $26.4m = $28.5m (rounding). | CONTRADICTION | FREE | FIXED |
 | C09-150 | OI Replay > Strikes through the day | Prices are futures strikes (3,630) while the rest of the tab is in spot terms (3,617); not said on the panel. | MISLEADING | FREE | FIXED |
 | C09-151 | OI Replay > Strikes through the day | "The last capture is 67 minutes old" at the time read (shown in amber). | STALE | FREE | NOT A FAULT |
@@ -1576,7 +1576,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C09-159 | OI Replay > Selected day | With futures candles the ghost table changes to 41% real against 56% ghost from 57% against 57% with spot candles: the headline comparison depends on the candle source and the panel does not flag it. | CONTRADICTION | FREE | LABELLED |
 | C09-160 | OI Replay > Selected day | "1 trades" (grammar). | WORDING | FREE | FIXED |
 | C09-161 | OI Replay > Selected day | The levels table sits in a short scroll box showing 9 of 14 rows with names cut off ("GEX FLIP · 8–45d…", "ZERO GAMMA · 8–4…", "LONG-GAMMA NODE …"); the pane is 420 px wide. | LAYOUT | FREE | FIXED |
-| C09-162 | OI Replay > Replay bar | No London-open jump button beside NEW YORK. | MISSING | FREE | LATER |
+| C09-162 | OI Replay > Replay bar | No London-open jump button beside NEW YORK. | MISSING | FREE | FIXED |
 | C09-163 | OI Replay > Practice ticket | Stop and target chips inherit the mislabelled "GEX FLIP" names and one chip is cut ("PUT WALL 2 +0–1d/…"). | WORDING | FREE | FIXED |
 | C09-164 | OI Replay > Practice ticket | The practice record is not scored against the bot's NULL result on the same days. | MISSING | FREE | LATER |
 | C09-165 | Options > Terrain header > replay windows (OI over time, Level walk, OI gauge, Path replay) | The OI gauge opens on day 1 (20 Aug) and the Path replay on step 1 of 3,580 (3 Nov), not the latest day. | LAYOUT | FREE | FIXED |
