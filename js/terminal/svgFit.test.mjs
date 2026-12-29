@@ -41,3 +41,23 @@ test('the terminal page starts it for every session', () => {
   const page = fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
   assert.match(page, /svgFit\.js/);
 });
+
+// site review 2026-12-29: labels a narrow drawing left under 10 px are lifted back to it
+test('a label that lands under 10 px on screen is lifted to 10 px, by at most 1.6 times its design size; a readable one is left', async () => {
+  const { minFont, liftSvgText, MIN_TEXT_PX } = await import('./svgFit.js');
+  assert.equal(MIN_TEXT_PX, 10);
+  assert.equal(minFont({ font: 7.5, scale: 1 }), 10);
+  assert.equal(minFont({ font: 7.5, scale: 0.9 }), 11.11);
+  assert.equal(minFont({ font: 7.5, scale: 0.5 }), 12, 'never more than 1.6 times the design size');
+  assert.equal(minFont({ font: 7.5, scale: 1.4 }), null);
+  assert.equal(minFont({ font: 11, scale: 1 }), null);
+  assert.equal(minFont({ font: 0, scale: 1 }), null);
+  const attrs = (o = {}) => { const a = { ...o }; return { getAttribute: k => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = String(v); }, hasAttribute: k => k in a, removeAttribute: k => { delete a[k]; }, a }; };
+  const t1 = { ...attrs({ 'font-size': '7.5' }), style: {} }, t2 = { ...attrs({ 'font-size': '12' }), style: {} };
+  const svg = { ...attrs({ viewBox: '0 0 220 46' }), style: {}, closest: () => null, getBoundingClientRect: () => ({ width: 220, height: 46 }), querySelectorAll: () => [t1, t2] };
+  assert.equal(liftSvgText(svg), 1);
+  assert.equal(t1.a['font-size'], '10'); assert.equal(t1.a['data-fs0'], '7.5'); assert.equal(t2.a['font-size'], '12');
+  assert.equal(svg.a['data-minfit'], '1');
+  const hidden = { ...attrs({ viewBox: '0 0 220 46' }), style: {}, closest: () => null, getBoundingClientRect: () => ({ width: 0, height: 0 }), querySelectorAll: () => [] };
+  assert.equal(liftSvgText(hidden), null, 'a drawing with no width yet is read again later'); assert.equal(hidden.a['data-minfit'], undefined);
+});

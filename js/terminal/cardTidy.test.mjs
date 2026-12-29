@@ -148,3 +148,13 @@ test('desk alerts in words: a dataset by name, a failed programme as its last ru
   assert.equal(alertLogText('Core data <b>laptop-jobs</b> withholds 1 value: MacroFX CogLegs refresh: exit 2147943467 (0x8007042B) at 2026-12-28 16:53 UTC'), "Core data <b>the laptop's scheduled jobs</b> withholds 1 value: MacroFX CogLegs refresh: stopped by Windows before it finished at 2026-12-28 16:53 UTC");
   assert.equal(alertLogText('Core data <b>econ-levels</b> withholds 4 values: EUR.gdpGrowth: no print date'), 'Core data <b>economy figures</b> withholds 4 values: EUR GDP growth: no print date');
 });
+
+test('reasoningLeft: sentences the commentary already printed are not printed twice (2026-12-29)', async () => {
+  const { reasoningLeft } = await import('./cardTidy.js');
+  const com = 'The site has no view on the euro against the dollar: risk leans positive. With no layer leaning far enough, the call stays flat.';
+  assert.deepEqual(reasoningLeft(com, com), { text: '', same: true });
+  assert.deepEqual(reasoningLeft(com + ' Positioning is crowded short at the 0th percentile.', com), { text: 'Positioning is crowded short at the 0th percentile.', same: false });
+  assert.deepEqual(reasoningLeft('A different line entirely.', com), { text: 'A different line entirely.', same: false });
+  assert.deepEqual(reasoningLeft('', com), { text: '', same: false });
+  assert.equal(tidyText('a bear flattening (global-yields curve20d).'), 'a bear flattening.');
+});

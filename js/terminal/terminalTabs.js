@@ -584,7 +584,11 @@ function pairCallFold(n, c) {
   return `<details class="acall" id="tt-p-call"${lsGet(PAIR_CALL_LS) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${rateChipC(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${readHtml(c)}${keptScoreHtml(c)}</div>
 ${callLinesHtml(c, true)}${commentaryHtml(c, true)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
-${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.tidyText(c.why))}</p>`)}${whatDrivesHtml(n)}${pairPlanFold(n, c)}</details>`;
+${(() => {
+    // the commentary above already prints its explanation in full: the fold shows only what it has not said, and says so when that is nothing
+    const left = c.commentary ? CT.reasoningLeft(CT.tidyText(c.why), CT.tidyText([c.explains, c.agreeWhy, c.wouldChange, c.timing].filter(Boolean).join(' '))) : { text: CT.tidyText(c.why), same: false };
+    return CT.details('The desk\'s full reasoning', left.same ? '<p class="muted" style="margin:0" data-reason-same>The desk wrote nothing beyond the commentary above for this market: its reasoning is those lines.</p>' : `<p style="margin:0">${h(left.text)}</p>${left.text !== CT.tidyText(c.why) ? '<p class="muted" style="margin:4px 0 0;font-size:12px">The sentences already in the commentary above are not repeated here.</p>' : ''}`);
+  })()}${whatDrivesHtml(n)}${pairPlanFold(n, c)}</details>`;
 }
 // The reference cards are found by id (tt-p-<key>), and the Pair page and the Deep dive can both hold one: a card left in the hidden tab took the loader's answer and the
 // visible one stayed on "Loading rates…" for ever (found by the second walk, 2026-12-28, after the Pair page gained its own rates and options cards). The tab being
@@ -873,6 +877,22 @@ function whatDrivesHtml(n) {
 <div class="sfc" data-surface="panel.asset.plan"><div class="pb" style="margin-top:8px"><div class="iv"><b title="the card's invalidation: what would prove the view wrong today">Would change it</b><span>${h(x.invalidation ?? '–')}</span></div></div></div></div>`;
 }
 globalThis.whatDrivesHtml = whatDrivesHtml;
+// An analyst writes each point once, about the world, and the run attaches it to every market it touches: the same paragraph then stands on several markets' pages
+// (site review 2026-12-29: the Fed statement and the 2-year gap, word for word on EUR/USD, gold and the Nasdaq). Those points are marked "shared across markets".
+let SHARED_CLAIMS = null, SHARED_FOR = null;
+function sharedClaims() {
+  const run = typeof D === 'undefined' ? null : D.run, key = run?.finishedAt ?? run?.head?.at ?? null;
+  if (SHARED_CLAIMS && SHARED_FOR === key) return SHARED_CLAIMS;
+  const count = new Map();
+  for (const m of Object.keys(run?.head?.book?.instruments ?? {})) {
+    const seen = new Set();
+    try { const x = cardDrivers(run, m, { cap: 12 }); for (const a of x.analysts ?? []) for (const p of a.points ?? []) seen.add(p.claim); } catch { /* a market with no drivers */ }
+    for (const cl of seen) count.set(cl, (count.get(cl) ?? 0) + 1);
+  }
+  SHARED_CLAIMS = new Set([...count].filter(([, k]) => k > 1).map(([cl]) => cl)); SHARED_FOR = key;
+  return SHARED_CLAIMS;
+}
+globalThis.deskSharedClaim = claim => { try { return sharedClaims().has(claim); } catch { return false; } };
 
 // ═════════════════════════════════════════════ MORNING THESIS vs EVENING REALITY (Changed tab) ═════════════════════
 const VCH = { right: 'up', wrong: 'dn', push: '', 'no call': '', 'no data': '' };

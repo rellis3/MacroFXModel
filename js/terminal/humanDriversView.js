@@ -11,6 +11,8 @@ import { analystLabel, stance, takeaway, summaryLine, channelsPhrase, parseEvide
 const SHOW = 3;                                            // points shown before "more"
 const DOTS = n => { const k = Math.max(1, Math.min(3, Math.ceil(Math.abs(n)))); return '●'.repeat(k) + '○'.repeat(3 - k); };
 
+// a point the analyst wrote once and the run attached to several markets (js/terminal/terminalTabs.js deskSharedClaim): the reader is told the words are not this market's alone
+export const SHARED_CHIP = '<span class="hd-note hd-shared" title="The analyst wrote this point once, about the world. The run attaches it to every market it touches, so the same words stand on those markets\' pages too.">shared across markets</span>';
 function pointHtml(p, esc, refYear) {
   const cls = p.push > 0 ? 'up' : 'dn', word = p.push > 0 ? 'Tailwind' : 'Headwind';
   const { lead, rest } = splitLead(p.claim);
@@ -18,6 +20,7 @@ function pointHtml(p, esc, refYear) {
   return `<li class="hd-pt ${cls}"><span class="hd-dir ${cls}" title="${esc(`${word}: pushes this market ${p.push > 0 ? 'up' : 'down'} (weight ${Math.abs(p.push)})`)}"><i class="hd-dots" aria-hidden="true">${DOTS(p.push)}</i> ${word}</span>`
     + `<span class="hd-txt"><span class="hd-lead1">${emphasise(lead, esc, { refYear })}</span>${rest ? ` <span class="hd-rest">${emphasise(rest, esc, { refYear })}</span>` : ''}`
     + `${p.list ? ' <span class="hd-note">(figures for several countries; the analyst marked it without saying why)</span>' : ''}`
+    + `${typeof globalThis.deskSharedClaim === 'function' && globalThis.deskSharedClaim(p.claim) ? ` ${SHARED_CHIP}` : ''}`
     + `${old.length ? ` <span class="hd-old" title="This point leans on a feed that was not fresh this morning">older data: ${esc(old.join(', '))}</span>` : ''}</span></li>`;
 }
 

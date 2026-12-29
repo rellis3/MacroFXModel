@@ -13,7 +13,7 @@ const fin = v => v != null && v !== '' && Number.isFinite(+v);
 
 export const LAYERS = [
   { id: 'releases', label: 'Releases', on: true, title: 'High-impact releases for this market\'s currencies, marked on the bar they landed on' },
-  { id: 'sessions', label: 'Session opens', on: true, title: 'The London 08:00 open and the New York 09:30 cash open, marked each day (candles of one hour or less)' },
+  { id: 'sessions', label: 'Session opens', on: true, title: 'The London 08:00 open (marked under its candle; L when zoomed out) and the New York 09:30 cash open (marked over its candle; NY), each day (candles of one hour or less)' },
   { id: 'touches', label: 'Line reached', on: false, title: 'The bar where today first reached each forecast line (high and low p50, p75, p90)' },
   { id: 'range', label: 'Session range', on: false, title: 'Today\'s session open, high and low as lines' },
   { id: 'walls', label: 'Option walls', on: false, title: 'The biggest option levels within 3% of price, where an option book is held for this market' },
@@ -78,7 +78,8 @@ export function sessionMarkers(rows, color = 'gray') {
   for (const r of rows) {
     const d = new Date(r.time * 1000);
     if (LDN.format(d) === '08:00') out.push({ time: r.time, position: 'belowBar', shape: 'arrowUp', color, text: 'London', layer: 'sessions' });
-    if (NYC.format(d) === ny) out.push({ time: r.time, position: 'belowBar', shape: 'arrowUp', color, text: 'New York', layer: 'sessions' });
+    // 2026-12-29: New York sits ABOVE its bar and London below, so the two labels never share a row (both sat under the candles and ran into each other)
+    if (NYC.format(d) === ny) out.push({ time: r.time, position: 'aboveBar', shape: 'arrowDown', color, text: 'New York', layer: 'sessions' });
   }
   return out;
 }

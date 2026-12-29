@@ -62,7 +62,7 @@ const mixedCites = t => t.replace(/\(([^()]{1,160})\)/g, (m0, inner) => {
 const hoursOld = t => t.replace(/\b(\d+(?:\.\d+)?)\s?h(?:ours)? old\b/g, (m0, n) => (Number(n) > 48 ? `${Math.round(Number(n) / 24)} days old` : m0));
 // a bracket that holds nothing but feed or field names ("(global-yields gapMove20d)", "(trade-decision/state:EURUSD)") is a citation, not prose: it is dropped.
 // It must hold at least one name no ordinary word looks like (a slash, or a capital inside a lower-case word), so "(risk-off)" stays.
-const NAME = /^[a-z][A-Za-z0-9]*(?:[-_/:.][A-Za-z0-9]+)*$/, ODD = /\/|[a-z][A-Z]/;   // an underscore alone is not enough: "(round_big)" is a level kind the list above puts into words
+const NAME = /^[a-z][A-Za-z0-9]*(?:[-_/:.][A-Za-z0-9]+)*$/, ODD = /\/|[a-z][A-Z]|[a-z]\d+[a-z]$/;   // an underscore alone is not enough: "(round_big)" is a level kind the list above puts into words
 const dropCites = t => t.replace(/\s*\(([^()]{1,80})\)/g, (m0, inner) => { const ws = inner.trim().split(/[\s,]+/).filter(Boolean); return ws.length && ws.every(w => NAME.test(w)) && ws.some(w => ODD.test(w)) ? '' : m0; });
 const DATE_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 /** The data pack's field names and raw timestamps in words. Leaves ordinary prose alone. */
@@ -258,6 +258,16 @@ export const CSS = `.ct-strip{position:sticky;top:calc(var(--top-h, 0px) + 6px);
 .ct-bul li{margin:2px 0}`;
 
 // the page script and the call-of-record module (classic scripts) print desk text too: one tidy for all of them
+/**
+ * What the "full reasoning" fold has left to say once the commentary above it has been read (site review 2026-12-29: the fold repeated the commentary's own
+ * sentence word for word). Sentences of `why` already shown in `shown` are not printed twice. -> { text: the sentences not yet shown, same: true when none is left }.
+ */
+export function reasoningLeft(why, shown) {
+  const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const have = norm(shown), parts = String(why ?? '').match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) ?? [];
+  const left = parts.map(s => s.trim()).filter(s => s && !(norm(s).length > 12 && have.includes(norm(s))));
+  return { text: left.join(' '), same: left.length === 0 && parts.length > 0 };
+}
 // ── names of sources, on their own (a chip, a "from" label): site review 2026-12-29 ───────────────────────────────────────────────
 /** "rates_cb/fomc", "credit_funding credit-board", "rates_cb analyst, point 2 (evidence: cb-expectations, fed-path)" in a reader's words. Anything else is returned tidied. */
 const feedName = f => FEED_LABEL[f] ?? FEED_LABEL[`${f}/latest`] ?? prettyFeed(f);

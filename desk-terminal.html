@@ -82,6 +82,16 @@ button{font:inherit}
 .ws-acc>summary::after{content:'show';margin-left:auto;font:600 10px var(--mono);letter-spacing:.08em;color:var(--tx2);text-transform:uppercase}
 .ws-acc[open]>summary::after{content:'hide'}
 .ws-acc .ws-body{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+body[data-calview="grid"] #cal .cal-list{display:none}
+body[data-calview="list"] #cal-eco{display:none!important}
+/* 2026-12-29: off the Today page the two always-present strips (world stress, the money globe) pushed every tab down about 110 px. Folded, they now share one thin
+   line there; a click opens either to its full card, as before. On Today they are unchanged. */
+body.strips-thin #wstrip{display:inline-block;vertical-align:top}
+body.strips-thin #wstrip:has(details[open]){display:block}
+body.strips-thin #wstrip details.ws-acc:not([open]),body.strips-thin #g3d:not([open]){display:inline-block;vertical-align:top;padding:3px 12px!important;margin:0 8px 10px 0!important;border-radius:999px}
+body.strips-thin #wstrip details.ws-acc:not([open])>summary,body.strips-thin #g3d:not([open])>summary{flex-wrap:nowrap;gap:6px;white-space:nowrap}
+body.strips-thin #wstrip details.ws-acc:not([open])>summary>.muted,body.strips-thin #g3d:not([open]) .g3d-note{display:none}
+body.strips-thin #wstrip details.ws-acc:not([open])>summary::after,body.strips-thin #g3d:not([open]) .g3d-open{margin-left:6px}
 /* tabs */
 .wrap{max-width:1440px;margin:0 auto;padding:16px 16px 90px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 18px;padding:4px;background:var(--bg1);border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}
@@ -152,6 +162,10 @@ td.n{font-family:var(--mono);white-space:nowrap}
 .ladlab{display:flex;justify-content:space-between;font:10.5px var(--mono);color:var(--tx3)}
 .regime{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .regime .big{font:700 26px var(--mono);letter-spacing:.06em}
+/* 2026-12-29: the regime card ran 1,100 px down the left beside a 124 px releases card. It now takes the full width with its text on the left and its lean lists on
+   the right, and the releases card sits under it as one strip. One column on a narrow screen, and when the lean lists are switched off for a login. */
+.regime-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:6px 24px;align-items:start}
+.regime-cols>div{min-width:0}.regime-cols .lists{margin-top:0}
 .lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px}
 .lists ul{margin:6px 0 0;padding:0;list-style:none}
 .lists>div{min-width:0}.lists li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.lists li>span.muted{flex:1 1 150px;min-width:0}
@@ -207,7 +221,7 @@ textarea:focus{outline:none;border-color:var(--pur)}
 .mx-fold[open]>.mx-fold-b{margin-top:10px}
 .mx-fold-b>.card:first-child,.mx-fold-b>div:first-child>.card:first-child{margin-top:0}
 .mx-fold-note{font-size:12px;margin:10px 0 0}
-.mx-index{position:sticky;top:var(--mxtop,0px);z-index:6;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:thin;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--bgrgb),.92);backdrop-filter:blur(8px)}
+.mx-index{position:sticky;top:0;z-index:6;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:thin;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--bgrgb),.92);backdrop-filter:blur(8px)}
 .mx-index .lbl{flex:0 0 auto;margin-right:4px}
 .mx-index button{flex:0 0 auto;white-space:nowrap;cursor:pointer;background:var(--bg1);border:1px solid var(--line);color:var(--tx2);padding:4px 10px;border-radius:999px;font:500 11px var(--sans)}
 .mx-index button:hover{border-color:var(--pur2);color:var(--tx)}
@@ -775,8 +789,9 @@ async function assetChart(el, inst, c) {
   const [{ mountTfBar }, { mountShade }, { planLevels }] = await Promise.all([import('./js/terminal/timeframePills.js'), import('./js/terminal/signalShade.js'), import('./js/terminal/cardTidy.js')]);
   const chartOpts = () => ({ layout: { background: { color: themeColor('bg1') }, textColor: themeColor('chart-text') }, grid: { vertLines: { color: themeColor('chart-grid') }, horzLines: { color: themeColor('chart-grid') } }, rightPriceScale: { borderColor: themeColor('line2') }, timeScale: { borderColor: themeColor('line2') } });
   const seriesOpts = () => ({ upColor: themeColor('up'), downColor: themeColor('dn'), wickUpColor: themeColor('up'), wickDownColor: themeColor('dn') });
-  let ch = null, s = null, shade = null;
+  let ch = null, s = null, shade = null, lastPx = null;
   const build = b => {
+    lastPx = b.at(-1)?.close ?? null;
     const dp = b[0].close >= 1000 ? 1 : b[0].close >= 100 ? 2 : b[0].close >= 10 ? 3 : 5;
     ch = LightweightCharts.createChart(el, { height: 320, ...chartOpts(), layout: { ...chartOpts().layout, fontFamily: 'JetBrains Mono' }, timeScale: { ...chartOpts().timeScale, timeVisible: true }, crosshair: { mode: 0 } });
     s = ch.addCandlestickSeries({ ...seriesOpts(), borderVisible: false, priceFormat: { type: 'price', precision: dp, minMove: 1 / 10 ** dp } });
@@ -784,6 +799,20 @@ async function assetChart(el, inst, c) {
     const plines = [], tcol = spec => (Array.isArray(spec) ? themeRgba(spec[0], spec[1]) : themeColor(spec));   // a line's colour is a token name, or [token, alpha]
     const L = c.levels, pl = (price, spec, title, style = 2) => { if (!Number.isFinite(price)) return false; const ln = s.createPriceLine({ price, color: tcol(spec), lineWidth: 1, lineStyle: style, axisLabelVisible: true, title }); plines.push([ln, spec]); return ln; };
     if (L) { pl(L.open, 'tx', 'open', 0); for (const q of ['p50', 'p75', 'p90']) { pl(L.up?.[q], ['up', .7], `up ${q}`); pl(L.down?.[q], ['dn', .7], `dn ${q}`); } }
+    // 2026-12-29: the price axis printed its own number under a level's tag ("1.07300" showing from under "up p75 1.07336"). An axis number that would sit within a
+    // label's height of a drawn level is left blank; the level tags, the live price and the crosshair keep their numbers (an axis number is a round price, those are not).
+    const fmtPx = p => p.toFixed(dp), k10 = 10 ** dp;
+    const axisFmt = p => {
+      try {
+        if (p === lastPx || Math.abs(p * k10 - Math.round(p * k10)) > 1e-6) return fmtPx(p);
+        const a = s.priceToCoordinate(p); let near = false;
+        for (const [ln] of plines) { const o = ln.options(); if (o.price === p) return fmtPx(p); if (o.axisLabelVisible === false) continue; const y = s.priceToCoordinate(o.price); if (a != null && y != null && Math.abs(a - y) < 19) near = true; }
+        return near ? '' : fmtPx(p);
+      } catch { return fmtPx(p); }
+    };
+    // the axis keeps its numbers once drawn, so they are worked out again when the chart has its size (the first pass has no pixel positions yet) and when the plan's lines are shown or hidden
+    const reAxis = () => { if (!el.isConnected) return; try { ch.applyOptions({ localization: { priceFormatter: p => axisFmt(p) } }); } catch { /* the chart has gone */ } };
+    reAxis(); requestAnimationFrame(() => requestAnimationFrame(reAxis)); setTimeout(reAxis, 600); window.addEventListener('tradefold', () => setTimeout(reAxis, 0));
     const z = priceNums(c.plan?.zone).filter(v => L ? v > L.down.p90 * 0.97 && v < L.up.p90 * 1.03 : true);
     // the plan's lines are the trade layer: drawn only while "Levels & trade plan" is open (js/terminal/biasLead.js), and redrawn when it is toggled
     const tlines = [], tpl = (...a) => { const ln = pl(...a); if (ln) tlines.push(ln); };
@@ -798,7 +827,7 @@ async function assetChart(el, inst, c) {
     window.addEventListener('themechange', onTheme);
   };
   mountTfBar(document.getElementById('achart-tf'), { family: 'asset', inst, days: { '1h': 5 }, fetchJson: getJson,
-    apply: (raw, { fit, tf }) => { if (!el.isConnected) return; const b = shade ? shade.bars(raw, tf) : raw; if (!ch) { build(b); shade?.bars(raw, tf); return; } s.setData(b); shade?.bars(raw, tf); if (fit) ch.timeScale().fitContent(); },
+    apply: (raw, { fit, tf }) => { if (!el.isConnected) return; const b = shade ? shade.bars(raw, tf) : raw; if (!ch) { build(b); shade?.bars(raw, tf); return; } lastPx = b.at(-1)?.close ?? lastPx; s.setData(b); shade?.bars(raw, tf); if (fit) ch.timeScale().fitContent(); },
     onError: msg => { if (!ch && el.isConnected) el.innerHTML = `<p class="muted" style="padding:12px">${esc(msg)}</p>`; } });
   shade = mountShade(document.getElementById('achart-tf'), { inst, fetchJson: getJson });   // the signal / noise background, off until switched on
 }
@@ -837,6 +866,7 @@ clocks(); setInterval(clocks, 20_000);
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('#tabs button').forEach(x => $(x.dataset.t).hidden = x.dataset.t !== b.dataset.t);
+  document.body.classList.toggle('strips-thin', b.dataset.t !== 'overview');
   if (b.dataset.t === 'ana') analytics();
   if (b.dataset.t === 'charts') charts();
   if (b.dataset.t === 'macro') { try { macroShown(); } catch { /* the page is still starting (a #macro link clicks this before the script has finished): load() paints the section */ } }
@@ -1228,7 +1258,7 @@ function mxIndex() {
   if ((old?.dataset.sig ?? '') === sig) return;
   old?.remove(); if (!sig) return;
   const nav = document.createElement('nav'); nav.className = 'mx-index'; nav.dataset.sig = sig; nav.setAttribute('aria-label', 'Jump to a board in this section');
-  nav.style.setProperty('--mxtop', `${document.querySelector('header')?.offsetHeight ?? 0}px`);
+  nav.style.top = `${document.querySelector('header')?.offsetHeight ?? 0}px`;
   nav.innerHTML = `<span class="lbl">Jump to</span>${items.map(([id, n]) => `<button type="button" data-mx-jump="${esc(id)}">${esc(n)}</button>`).join('')}`;
   nav.addEventListener('click', ev => { const b = ev.target.closest('[data-mx-jump]'); if (!b) return; const el = box(host.querySelector(`[data-surface="${b.dataset.mxJump}"]`) ?? host); if (!el || el === host) return; const y = el.getBoundingClientRect().top + window.scrollY - (document.querySelector('header')?.offsetHeight ?? 0) - nav.offsetHeight - 10; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); });
   host.insertBefore(nav, host.firstChild);
@@ -1352,11 +1382,11 @@ function regimeCard() {
   const li = ([n, c]) => `<li><b class="mono" style="min-width:74px">${esc(n)}</b>${gradeChip(c)} <span class="muted">${esc(clipText(c.label && c.label !== c.call ? `${c.label}: ${c.callWhy ?? ''}` : (c.callWhy ?? ''), 150))}</span></li>`;
   const V = globalThis.deskIsViewer?.();   // the desk login reads the same lists as a lean (bullish / bearish), never as an instruction (buy / sell)
   return `<div class="card"><div class="ch"><span class="lbl" title="The desk run's own regime word: an LLM ruling, untested. The site's risk word is the core risk state: the Regime tile at the top of this page and the header chip.">The desk's regime word · desk commentary</span><span class="r"><span class="chip gold" title="The Global Manager's conviction in the risk-on / risk-off ruling. Each card carries its own conviction, and each currency its own.">global ruling conviction ${esc(v.conviction ?? '–')}</span></span></div>
-<div class="regime"><div>${regimeGauge(v.tone, v.conviction)}</div><div style="flex:1;min-width:180px"><span class="big ${on ? 'up' : off ? 'dn' : 'fl'}">${esc(String(v.tone ?? '').replace('_', '-').toUpperCase())}</span><div class="muted">the morning call${D.run?.finishedAt ? ` (${new Date(D.run.finishedAt).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} London)` : ''}, fixed for the day. The desk's own word (commentary), not the site's risk word: that is the core risk state, in the Regime tile above and the header chip. Environment, ruled by the Global Manager over the risk-on and risk-off cases</div></div></div>
+<div class="regime-cols"><div><div class="regime"><div>${regimeGauge(v.tone, v.conviction)}</div><div style="flex:1;min-width:180px"><span class="big ${on ? 'up' : off ? 'dn' : 'fl'}">${esc(String(v.tone ?? '').replace('_', '-').toUpperCase())}</span><div class="muted">the morning call${D.run?.finishedAt ? ` (${new Date(D.run.finishedAt).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} London)` : ''}, fixed for the day. The desk's own word (commentary), not the site's risk word: that is the core risk state, in the Regime tile above and the header chip. Environment, ruled by the Global Manager over the risk-on and risk-off cases</div></div></div>
 <div class="synth">${esc((globalThis.deskTidy ?? (x => x))(v.summary))}</div>
 ${regimeStamp(v)}
-${v.drivers?.length ? `<div class="drv">${v.drivers.slice(0, 5).map(d => `<span title="${esc(d)}">${esc(clipText(plainDriver(d), 90))}</span>`).join('')}</div>` : ''}
-<div class="sfc" data-surface="panel.ov.regime-lists"><div class="lists"><div><span class="lbl up">${V ? 'Leans bullish' : 'Leans long'}${cnt(T?.long)}</span><ul>${top(1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bullish lean.' : 'No long lean.'}</li>`}</ul></div><div><span class="lbl dn">${V ? 'Leans bearish' : 'Leans short'}${cnt(T?.short)}</span><ul>${top(-1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bearish lean.' : 'No short lean.'}</li>`}</ul></div></div></div>
+${v.drivers?.length ? `<div class="drv">${v.drivers.slice(0, 5).map(d => `<span title="${esc(d)}">${esc(clipText(plainDriver(d), 90))}</span>`).join('')}</div>` : ''}</div>
+<div class="sfc" data-surface="panel.ov.regime-lists"><div class="lists"><div><span class="lbl up">${V ? 'Leans bullish' : 'Leans long'}${cnt(T?.long)}</span><ul>${top(1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bullish lean.' : 'No long lean.'}</li>`}</ul></div><div><span class="lbl dn">${V ? 'Leans bearish' : 'Leans short'}${cnt(T?.short)}</span><ul>${top(-1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bearish lean.' : 'No short lean.'}</li>`}</ul></div></div></div></div>
 ${v.flip?.length ? `<details><summary>What would flip it</summary><ul>${v.flip.map(x => `<li class="muted">${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>`;
 }
 // since 2026-11-29 (declutter) one line with the link: the desk's ranking is the Currencies tab's cards (in this order), the price read is its strength board
@@ -1449,7 +1479,7 @@ function wireCard(items, title = 'The wire', limit = 14) {
   // grouped by story, as the News tab is (js/terminal/newsStories.js, 2026-12-29): a story shows its latest headline, the rest fold under it
   const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' });
   const groups = globalThis.newsStories ? globalThis.newsStories(items) : items.map(x => ({ story: false, latest: x, items: [x] }));
-  const more = g => (g.story ? `<details class="nw-story" style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;text-transform:none;letter-spacing:0"><span class="chip gold">story</span> <b>${esc(g.label)}</b> <span class="muted">${g.count} headlines since ${esc(lt(g.firstMs))} · show the other ${g.count - 1}</span></summary>${g.items.slice(1).map(x => `<div style="font-size:12px;padding:3px 0;border-top:1px solid var(--line)"><span class="mono muted">${esc(hm(x.ms))}</span> <a href="${esc(x.link ?? '#')}" target="_blank" rel="noopener" style="color:var(--tx2);text-decoration:none">${esc(x.title)}</a></div>`).join('')}</details>` : '');
+  const more = g => (g.story ? `<details class="nw-story" style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;text-transform:none;letter-spacing:0"><span class="chip gold">story</span> <b>${esc(g.label)}</b> <span class="muted">${g.count} headlines since ${esc(lt(g.firstMs))} · show the other ${g.count - 1}</span></summary>${g.items.slice(1).map(h => `<div style="font-size:12px;padding:3px 0;border-top:1px solid var(--line)"><span class="mono muted">${esc(hm(h.ms))}</span> <a href="${esc(h.link ?? '#')}" target="_blank" rel="noopener" style="color:var(--tx2);text-decoration:none">${esc(h.title)}</a></div>`).join('')}</details>` : '');
   return `<div class="card">${head}${groups.slice(0, limit).map(g => { const h = g.latest, t = h.read?.tier ?? h.tier, src = (h.sources?.length ? h.sources : [h.source]);
     return `<div class="nwi"><div><span class="mono muted" style="font-size:11px">${new Date(h.ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })}</span><br><span class="chip ${t === 1 ? 'gold' : ''}" style="margin-top:4px">T${t}</span></div>
 <div style="min-width:0"><a href="${esc(h.link ?? '#')}" target="_blank" rel="noopener" style="color:var(--tx);text-decoration:none;font-weight:600;overflow-wrap:anywhere">${esc(h.title)}</a><div class="drv" style="margin:5px 0 0">${impactChips(h)}${globalThis.newsPrintChip?.(h) ?? ''}<span>${esc(src.slice(0, 3).join(', '))}${src.length > 3 ? ` +${src.length - 3}` : ''}</span></div>${h.read?.why ? `<div class="muted">${esc(h.read.why)}${globalThis.newsMixedRead?.(h.read.why) ? ' <span class="chip dn">read contradicts itself</span>' : ''}</div>` : ''}${pairChips(h)}${reactTxt(h)}${globalThis.newsBookNote ? globalThis.newsBookNote(h) : ''}${more(g)}</div></div>`; }).join('')}<p class="muted">Arrows are the first reaction the headline implies, read by the news analyst; markets show base minus quote, and whether that is for or against today's card. The reaction is the move after 5 and 30 minutes in typical moves. Context, never a signal.</p></div>`;
@@ -1523,7 +1553,7 @@ function overview() {
 <div class="sfc" data-surface="panel.ov.playbooks"><div class="sec"><h2>The strongest calls</h2><span class="lbl">the bias system's six strongest calls, validated rules first: the call, its evidence, the layers behind it, then the desk's commentary · tap for the full analysis</span></div><div class="grid g3" style="margin-bottom:14px">${live.map(([n, c]) => playbookCard(n, c)).join('') || `<div class="card muted">${D.calls?.unavailable ? 'Call unavailable: the bias system did not answer.' : 'The bias system has no long or short call today.'}</div>`}</div></div>
 <div class="sfc" data-surface="panel.ov.ratesnight"><div data-rr-host="panel.ov.ratesnight" style="margin-bottom:14px">${globalThis.ratesRead?.inner?.('panel.ov.ratesnight') ?? ''}</div></div>
 <div class="sfc" data-surface="panel.ov.movedwhy"><div id="ov-movedwhy" style="margin-bottom:14px"></div></div>
-<div class="grid g2"><div class="sfc" data-surface="panel.ov.regime">${regimeCard()}</div><div class="sfc" data-surface="panel.ov.releases">${releasesCard()}</div></div>
+<div class="grid"><div class="sfc" data-surface="panel.ov.regime">${regimeCard()}</div><div class="sfc" data-surface="panel.ov.releases">${releasesCard()}</div></div>
 <div class="sfc" data-surface="panel.ov.sizesignals"><div data-sr-ov style="margin:14px 0"></div></div>
 <div class="sec"><h2>News and events</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>
 ${ovMoreOpen()}<div class="sfc" data-surface="panel.ov.hero">${heroCard(`The desk's world · ${esc(D.run.date)}`, esc(rankEnds().text), true)}</div>
@@ -1901,6 +1931,10 @@ ${globalThis.loadFail.failed(D.cot) ? globalThis.loadFail.html('COT: speculators
 }
 
 // ── CALENDAR ──
+// The Calendar tab drew the same events twice, as the grid and as the day-by-day list under it (site review 2026-12-29). Both are kept: the grid is what the tab
+// opens on, the list is one click away, and the choice is remembered. CSS does the showing, so neither view is rebuilt or loses its state.
+globalThis.setCalView = v => { const w = v === 'list' ? 'list' : 'grid'; document.body.dataset.calview = w; try { localStorage.setItem('deskCalView', w); } catch { /* private window */ } if ($('cal').hidden) return; const l = w === 'list' ? document.querySelector('#cal .cal-list') : null; window.scrollTo({ top: l ? Math.max(0, l.getBoundingClientRect().top + window.scrollY - (document.querySelector('header')?.offsetHeight ?? 0) - 12) : 0 }); };
+try { document.body.dataset.calview = localStorage.getItem('deskCalView') === 'list' ? 'list' : 'grid'; } catch { document.body.dataset.calview = 'grid'; }
 function calendar() {
   // the list under the grid: what is coming, from the same rows (D.cal, the core calendar). Everything rated for the next 7 days, then the top releases, decisions,
   // auctions and fiscal dates for as far as the desk holds a date, each confirmed or expected.
@@ -1915,7 +1949,8 @@ function calendar() {
   // count that opens in place. Nothing is dropped; a fold someone opened stays open across re-draws.
   const openNow = new Set([...$('cal').querySelectorAll('details.pfold[open]')].map(d => d.dataset.k));
   const fold = (h, es, withDay) => `<details class="pfold" data-k="${esc(h)}"${openNow.has(h) ? ' open' : ''}><summary><h2>${esc(h)}</h2><span class="lbl">${es.length} event${es.length === 1 ? '' : 's'}${(n => (n ? ` · ${n} high impact` : ''))(es.filter(e => (e.tier ?? (/high/i.test(e.impact) ? 1 : 3)) === 1).length)}</span></summary>${table(h, es, withDay).replace(/^<div class="sec"><h2>[^<]*<\/h2><\/div>/, '')}</details>`;
-  $('cal').innerHTML = Object.entries(by(ev.filter(e => e.ms < week), day)).map(([h, es], i) => (i < 2 ? table(h, es, false) : fold(h, es, false))).join('') + Object.entries(by(ev.filter(e => e.ms >= week), monday)).map(([h, es]) => fold(h, es, true)).join('')
+  const listHtml = Object.entries(by(ev.filter(e => e.ms < week), day)).map(([h, es], i) => (i < 2 ? table(h, es, false) : fold(h, es, false))).join('') + Object.entries(by(ev.filter(e => e.ms >= week), monday)).map(([h, es]) => fold(h, es, true)).join('');
+  $('cal').innerHTML = (listHtml ? `<div class="cal-list"><div class="card cs-line" style="margin-bottom:12px"><span class="lbl">What is coming, day by day</span><span class="muted" style="font-size:12px">the calendar's events as a list: each date confirmed or expected, with debt auctions and fiscal dates</span><button type="button" class="btn" onclick="setCalView('grid')">‹ calendar grid</button></div>${listHtml}</div>` : '')
     || (globalThis.loadFail.failed(D.calErr) ? globalThis.loadFail.html('The calendar', D.calErr) : '<div class="card muted">Nothing is on the calendar for the days ahead.</div>');
 }
 

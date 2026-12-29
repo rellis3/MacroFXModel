@@ -51,6 +51,8 @@ ${practiceButton()}
     const { candles, ...opts } = lwcOptions(tokens());
     chart = L.createChart(box, { autoSize: true, ...opts });
     series = chart.addCandlestickSeries(candles);
+    // the session labels follow the zoom (drawMarkers picks the short form when candles are narrow)
+    try { let zt = 0; chart.timeScale().subscribeVisibleLogicalRangeChange(() => { win.clearTimeout(zt); zt = win.setTimeout(() => { let t = false; try { t = (chart.timeScale().options().barSpacing ?? 6) < 9; } catch { t = false; } if (layers.sessions && t !== drawMarkers.tight) drawMarkers(); }, 150); }); } catch { /* an older library build: the labels keep their first form */ }
     return true;
   }
   function paintTheme() {
@@ -104,7 +106,10 @@ ${practiceButton()}
     if (!series) return;
     const out = [];
     if (layers.releases && evRows) out.push(...releaseMarkers(evRows, inst, rowsNow, tc('gold')));
-    if (layers.sessions) out.push(...sessionMarkers(rowsNow, tc('tx3')));
+    // zoomed out, a candle is a few pixels wide and a full word covers its neighbours: the session labels shorten to L and NY (the switch's title names them)
+    let tight = false; try { tight = (chart?.timeScale().options().barSpacing ?? 6) < 9; } catch { tight = false; }
+    if (layers.sessions) out.push(...sessionMarkers(rowsNow, tc('tx3')).map(m => (tight ? { ...m, text: m.text === 'London' ? 'L' : 'NY' } : m)));
+    drawMarkers.tight = tight;
     if (layers.touches && evDay) out.push(...touchMarkers(evDay.ql, evDay.dayBars, rowsNow, { touch: tc('pur2') }));
     try { series.setMarkers(mergeMarkers(out)); } catch { /* an older library build without markers: the lines still draw */ }
   }
