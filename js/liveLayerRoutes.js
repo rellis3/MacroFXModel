@@ -43,6 +43,8 @@ export function makeLiveLayer(d) {
         else mvs[name] = mv;
       } catch (e) { errors[name] = e.message; }
       try { const o = (await d.ylOfficial(d.YL[name].daily)).at(-1); if (o) official[name] = o; } catch { /* no official print beside it */ }
+      // the Treasury's own file when it holds a newer print than the anchor series does: one date for one print across the site
+      try { const t = d.usOfficial ? await d.usOfficial(name) : null; if (t && Number.isFinite(t.value) && (!official[name] || String(t.date) > String(official[name].date))) official[name] = t; } catch { /* the anchor series' print stands */ }
     }));
     return { ...overlayYields({ mvs, official }), errors, refAt: new Date(tRef * 1000).toISOString() };
   }

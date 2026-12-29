@@ -40008,7 +40008,17 @@ _mountPathReplay(app, {
 });
 // The live layer (js/liveLayerRoutes.js): ONE OANDA pricing call for every EM and index price, the Chain Live window's own implied-yield functions, the vol-forecast session tracker's cache
 // and the strength feed's hourly bars. Cached 75 s while the FX week is open, 10 min while it is shut. Read-only: it writes nowhere.
+// The newest official US print for a live-layer yield row, from the Treasury's own par-curve file: the file the World monitor and the 2-year core read. FRED,
+// which the implied-yield anchors use, carries the same print a day later, so 5.04% was dated 28 Dec on the World monitor and 24 Dec on the Live layer (2026-12-29).
+const _LL_UST_COL = { Y_US2: '2 Yr', Y_US5: '5 Yr', Y_US10: '10 Yr', Y_US30: '30 Yr' };
+async function _llUsOfficial(name) {
+  const col = _LL_UST_COL[name]; if (!col) return null;
+  const { parseTreasuryCsv } = await import('./js/yield2y.js'), y = new Date().getUTCFullYear();
+  const p = parseTreasuryCsv(await _usFetch(_usUrls.treasuryParCurve(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, maxAgeMs: 4 * 3600e3 }), col).filter(x => Number.isFinite(x.value)).at(-1);
+  return p ? { date: p.date, value: p.value, source: 'US Treasury par curve' } : null;
+}
 const _llLayer = _mountLiveLayer(app, {
+  usOfficial: _llUsOfficial,
   fetchCandles: process.env.OANDA_KEY ? _fetchOandaCandles : null,
   pricing: async list => {
     if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
@@ -42523,7 +42533,10 @@ async function _pcRun() {
     if (z) for (const [f, lab] of [['callWall', 'call wall'], ['putWall', 'put wall'], ['maxPain', 'max pain']]) same.push({ key: `oi:${m.key}:${f}:ladder`, label: `${m.key} ${lab} (main expiry, S/R ladder)`, pctTol: 0.0005, items: [{ route: '/api/core/oi', value: m[f] }, { route: '/api/sr-zones', value: z[f] }] }); }
   // site review 2026-12-29: the reverse repo balance read 0.8, 0.9 and 1 on one page (two routes, three roundings), and the Fear complex measured the VIX's
   // 20-day change over 20 calendar days beside Insight's 20 sessions. One balance to the cent on both routes; one 20-session change, held when both ends are the same close.
-  const [lqb, frd, dvx] = await Promise.all(['liquidity-board', 'funding-read?spark=0', 'drill-series?keys=vix&tail=40'].map(soft));
+  const [lqb, frd, dvx, wmo, llv] = await Promise.all(['liquidity-board', 'funding-read?spark=0', 'drill-series?keys=vix&tail=40', 'world-monitor', 'live-layer'].map(soft));
+  // the US 10-year print and its date: 5.04% was dated 28 Dec on the World monitor and 24 Dec on the Live layer (the Treasury's file against FRED, a day behind)
+  const w10 = (wmo?.sections ?? []).flatMap(s => s.rows ?? []).find(r => r.id === 'USD10y'), l10 = (llv?.yields?.rows ?? []).find(r => r.key === 'us10y')?.official, g10 = (gy?.rows ?? []).find(r => r.ccy === 'USD');
+  same.push({ key: 'us10y-print', label: 'The US 10-year official print', tol: 0.006, items: [{ route: '/api/world-monitor', value: w10?.level, date: w10?.asOf }, { route: '/api/live-layer', value: l10?.value, date: l10?.date }, { route: '/api/global-yields', value: g10?.y10, date: g10?.asOf }] });
   const rrpL = (lqb?.items ?? []).find(i => /^Reverse repo/.test(i.label ?? '')), rrpF = (frd?.items ?? []).find(i => i.id === 'rrp')?.stat;
   same.push({ key: 'rrp', label: 'The Fed reverse repo balance ($bn)', tol: 0.011, items: [{ route: '/api/liquidity-board', value: rrpL?.value, date: rrpL?.asOf }, { route: '/api/funding-read', value: rrpF?.value, date: rrpF?.date }] });
   const vxG = (vb?.gauges ?? []).find(g => g.id === 'VIX'), vxP = (dvx?.series?.vix ?? []).map((v, i) => [dvx.dates?.[i], v]).filter(p => Number.isFinite(p[1]));
