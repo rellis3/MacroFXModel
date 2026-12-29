@@ -13,6 +13,7 @@
 //             standard deviation. The numbers did not change; the notice is shown for the first week.
 // Pure except load(), which keeps one answer for 45 s so every reader on a page shows the same numbers at the same moment.
 import { UNIT, CCYS } from '../core/ccyStrength.js';
+import { concentrationText } from '../ccyStrengthCore.js';
 export { UNIT, CCYS };
 
 /** The board's windows, headline first: key (what the views call it), core (the core's window key), words for the label and the tooltip. */
@@ -27,7 +28,7 @@ export const KEYS = WINDOWS.map(w => w.key), HEADLINE = 'TODAY';
 export const windowOf = key => WINDOWS.find(w => w.key === key) ?? null;
 /** The first-week notice: shown from the rename for seven days (owner's standing rule: a display whose unit or scale changes says so on screen). */
 export const NOTICE_DAYS = 7;
-export const noticeOn = (now = Date.now()) => now < Date.parse(`${UNIT.changed}T00:00:00Z`) + (NOTICE_DAYS + 1) * 864e5;
+export const noticeOn = (now = Date.now()) => now < Date.parse(`${UNIT.changed}T00:00:00Z`) + NOTICE_DAYS * 864e5;
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 /** A score for display: "+1.2×" ("0.0×" for a rounded zero, "–" when missing). d = decimals. */
@@ -82,8 +83,7 @@ export function describe(payload, key) {
   const top = e.leader ? `Strongest over ${h.words}${when}: ${s[0].ccy} at ${fmt(s[0].score)}, ${fin(h.lead?.gapTop) ? h.lead.gapTop.toFixed(2) : '?'} clear of ${s[1].ccy}.`
     : `No clear leader over ${h.words}${when}: ${s[0].ccy} ${fmt(s[0].score)} and ${s[1].ccy} ${fmt(s[1].score)} are ${fin(h.lead?.gapTop) ? h.lead.gapTop.toFixed(2) : '?'} apart, inside the noise floor of ${fl}.`;
   const bot = e.laggard ? ` Weakest: ${s.at(-1).ccy} at ${fmt(s.at(-1).score)}.` : ` No clear weakest: ${s.at(-1).ccy} ${fmt(s.at(-1).score)} and ${s.at(-2).ccy} ${fmt(s.at(-2).score)} are inside the noise floor.`;
-  const conc = h.concentration != null ? (h.concentration >= 0.4 ? ` One currency is doing most of the moving (${Math.round(h.concentration * 100)}% of the board's strength).` : ' The move is spread across currencies, not one story.') : '';
-  return `${top}${bot}${conc}`;
+  return `${top}${bot}${concentrationText(h)}`;
 }
 
 /** The footer every strength display can print: the unit's definition, the window's adjustment, the noise floor and where it came from. */

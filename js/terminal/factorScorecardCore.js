@@ -314,7 +314,7 @@ export function buildScorecard(inputs = {}, { evidence = [], now = null } = {}) 
   });
   const notes = [];
   if (F.surprise.faulted.length) notes.push(`Data surprise: ${F.surprise.faulted.join(', ')} left out (their index reads beyond +-${SURPRISE_SANE} sigma, a broken series, not a reading).`);
-  const yMiss = columns.find(c => c.key === 'ratesMom').missing; if (yMiss.length) notes.push(`Rates momentum: no daily 2-year yield for ${yMiss.join(', ')} in the feed.`);
+  const yMiss = columns.find(c => c.key === 'ratesMom').missing; if (yMiss.length) notes.push(`Rates momentum is blank for ${yMiss.map(c => { const s = /stale \(last (\d{4}-\d{2}-\d{2})\)/.exec(F.ratesMom.detail?.[c] ?? ''); return s ? `${c} (its 2-year stops at ${s[1]})` : `${c} (no 2-year series held)`; }).join(', ')}.`);
   // The composite is the registered desk-anchor arm (forge/DESK_ANCHOR_COMPOSITE_PREREG.md), so its members are not changed here; what the
   // evidence says about each member is stated with it, from the Evidence Book tags (validation 2026-12-12: it ranked on factors whose own evidence says not to).
   const compositeCaveats = columns.filter(c => c.inComposite).map(c => {

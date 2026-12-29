@@ -42608,6 +42608,9 @@ async function _pcRun() {
   }
   const cbBanks = Array.isArray(cbp?.data?.banks) ? cbp.data.banks : Object.values(cbp?.data?.banks ?? {});
   for (const b of cbBanks) same.push({ key: `policy:${b.ccy}`, label: `${b.ccy} policy rate`, tol: 0.0011, items: [{ route: '/api/policy-rates', value: prt?.rates?.[b.ccy]?.rate }, { route: '/api/core/cb-pricing', value: b.policy }] });
+  // site review 2026-12-29 (currencies and economy): one CPI, growth, unemployment, statement tone and 12-month path per country (js/jarvis/publishedCheck.js currencyGroups)
+  const [cCpi, cLab, cGdp, cLev, cSt, cTone, cSc, cPvd] = await Promise.all(['cpi', 'labor-market', 'gdp', 'core/econ-levels', 'state?part=countries', 'cb-board', 'macro-scorecard', 'priced-vs-desk'].map(soft));
+  same.push(...PC.currencyGroups({ cpi: cCpi, labour: cLab, gdp: cGdp, levels: cLev, state: cSt, tone: cTone, scorecard: cSc, priced: cPvd, pricing: cbp }));
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);
   // What moved and why must rank every market the live layer shows (2026-12-29: it said "nothing unusual" while platinum and palladium, which it did not hold,
   // were up over 4% on the tile above it). The universe is a pure list, so this costs one read of the live layer.

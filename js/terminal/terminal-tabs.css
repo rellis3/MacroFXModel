@@ -314,7 +314,8 @@
 .cs-lead .cs-b{box-shadow:0 0 14px var(--up),0 0 4px var(--up)}
 .cs-lag .cs-b{box-shadow:0 0 14px var(--dn),0 0 4px var(--dn)}
 .cs-v{font-size:14px;text-align:right}
-.cs-os{display:flex;gap:10px;font-size:11px;color:var(--tx3)}
+.cs-os{display:grid;grid-template-columns:repeat(4,58px);gap:8px;font-size:11px;color:var(--tx3)}
+.cs-o{white-space:nowrap}
 .cs-o i{font-style:normal;margin-right:4px;opacity:.8}
 .cs-say{margin:12px 0 4px;font-size:14px;line-height:1.5}
 @media (max-width:640px){.cs-row{grid-template-columns:18px 64px minmax(80px,1fr) 56px}.cs-os{display:none}}

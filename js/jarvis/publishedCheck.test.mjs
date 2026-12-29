@@ -55,3 +55,15 @@ test('checkSame: one quantity served by several routes must agree on day and val
   assert.deepEqual(checkSame(g([{ route: '/a', value: 1 }, { route: '/b', value: null }])), [], 'a route with no value is not compared');
   assert.deepEqual(checkRules([{ id: 'x', ok: true, text: 't' }, { id: 'y', ok: null, text: 'u' }, { id: 'z', ok: false, text: 'broken' }]), [{ id: 'rule:z', text: 'broken' }]);
 });
+
+test('currencyGroups: a country figure served by two routes is compared for the same period only; tone by meeting, the 12-month path by pricing pull', async () => {
+  const { currencyGroups, checkSame } = await import('./publishedCheck.js');
+  const at = '2026-12-29T07:30:04.000Z', mk = (bp, y, tone) => currencyGroups({
+    cpi: { byCcy: { CHF: { dims: { headlineLevel: { latestYoy: 1.48, latestDate: '2026-11-01' } } }, GBP: { dims: { headlineLevel: { latestYoy: 3.6, latestDate: '2026-12-16' } } } } },
+    levels: { data: { ccys: { CHF: { cpiHeadline: { value: y, date: '2026-11-01' } }, GBP: { cpiHeadline: { value: 3.8, date: '2026-10-01' } } } } },
+    tone: { banks: [{ ccy: 'CAD', read: { score: 0.45, date: '2026-12-09' } }] }, scorecard: { cbSentiment: { CAD: { score: tone, meetingDate: '2026-12-09' } } },
+    priced: { rows: [{ ccy: 'AUD', market: { m12: { bp: -46.5, date: '2027-12-14' }, source: { asOf: at } } }] }, pricing: { data: { banks: [{ ccy: 'AUD', m12: { bp, date: '2027-12-14' }, source: { asOf: '2026-12-29T07:30:04Z' } }] } } });
+  const ok = mk(-46.5, 1.48, 0.45); assert.deepEqual(ok.map(g => g.key).sort(), ['cpi:CHF', 'path12:AUD', 'tone:CAD'], 'the UK figures are for different periods, so they are not compared'); assert.deepEqual(checkSame(ok), []);
+  assert.deepEqual(checkSame(mk(-40, 1.4, 0.6)).map(f => f.id).sort(), ['differs:cpi:CHF', 'differs:path12:AUD', 'differs:tone:CAD']);
+  assert.deepEqual(currencyGroups(), []);
+});

@@ -65,7 +65,7 @@ export function headlineWords({ rb = null, fr = null, mb = null } = {}) {
   const q = rb?.quadrant;
   if (q?.growth === 'up' || q?.growth === 'down') out.growth = { word: q.growth === 'up' ? 'above trend' : 'below trend', tone: q.growth === 'up' ? 'up' : 'gold', why: String(q.why ?? '').split(',')[0],
     parts: [...(gdpPart(mb) ? [gdpPart(mb)] : []), { name: 'Inflation side', says: String(q.why ?? '').split(',').slice(1).join(',').trim() || 'not loaded' }, { name: 'Quadrant frame', says: `${q.name} (a textbook label on the regime stack, built from these two nowcasts)` },
-      { name: 'What markets price', says: 'the Chain and the Trader\'s read work from daily prices and can name a growth scare the nowcast does not show' }] };
+      ...(q.basis === 'nowcasts' ? [{ name: 'Why it differs from the scorecard', says: 'this word is the quarter in progress from nowcasts; the Macro scorecard and the desk text\'s "reflation" read data already published' }] : []), { name: 'What markets price', says: 'the Chain and the Trader\'s read work from daily prices and can name a growth scare the nowcast does not show' }] };
   return out;
 }
 /** The last official GDP print beside the nowcast (mb = /api/macro-engines-board): a different quarter, so the two can differ without either being wrong. */
@@ -74,12 +74,13 @@ function gdpPart(mb) {
   const day = Number.isFinite(c.ms) ? new Date(c.ms).toISOString().slice(0, 10) : null;
   return { name: 'Last official print', says: `${c.event ?? 'GDP'} ${c.actual}${day ? `, released ${day}` : ''}: the quarter already finished, where the nowcast is the quarter in progress` };
 }
+const qText = q => { const m = /^(\d{4})-(\d{2})/.exec(String(q)); return m ? `Q${Math.ceil(+m[2] / 3)} ${m[1]}` : String(q); };
 const HW_LABEL = { credit: 'Credit', liquidity: 'Liquidity', growth: 'US growth' };
 /** The strip for the named headings (['credit', 'liquidity'] on Macro > Credit, ['growth'] on Macro > Economy). '' when none of them can be read. */
 export function headlineWordsHtml(which, inputs) {
   const hw = headlineWords(inputs), cells = which.filter(k => hw[k]).map(k => { const x = hw[k];
-    return `<div class="pl-step" style="border-left-color:${VAR[x.tone] ?? VAR['']}"><div class="pl-q">${HW_LABEL[k]} <span class="chip ${x.tone}">${esc(x.word)}</span></div><p class="pl-txt">${esc(x.why)}</p><p class="muted" style="font-size:12px;margin:0">Made of: ${x.parts.map(p => `<b>${esc(p.name)}</b> ${esc(p.says)}`).join(' · ')}</p></div>`; });
-  return cells.length ? `<div class="card pl-card" style="margin-bottom:14px"><div class="ch"><span class="lbl">The headline word</span><span class="r muted">one word each; every other reading on the site is a named part of it</span></div><div class="pl-steps">${cells.join('')}</div><p class="muted bv-note">Description only, not a forecast.</p></div>` : '';
+    return `<div class="pl-step" style="border-left-color:${VAR[x.tone] ?? VAR['']}"><div class="pl-q">${HW_LABEL[k]} <span class="chip ${x.tone}">${esc(x.word)}</span>${k === 'growth' && inputs?.nc?.gdpnow?.quarter ? ` <span class="muted" style="font-size:11px;font-weight:400">nowcast for ${esc(qText(inputs.nc.gdpnow.quarter))}${inputs.nc.at ? `, read ${esc(new Date(inputs.nc.at).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' }))}` : ''}</span>` : ''}</div><p class="pl-txt">${esc(x.why)}</p><p class="muted" style="font-size:12px;margin:0">Made of: ${x.parts.map(p => `<b>${esc(p.name)}</b> ${esc(p.says)}`).join(' · ')}</p></div>`; });
+  return cells.length ? `<div class="card pl-card" style="margin-bottom:14px"><div class="ch"><span class="lbl">The headline word</span><span class="r muted">${which.includes('growth') ? 'the US only: no free nowcast of this quality exists for the other seven' : 'one word each; every other reading on the site is a named part of it'}</span></div><div class="pl-steps">${cells.join('')}</div><p class="muted bv-note">Description only, not a forecast.</p></div>` : '';
 }
 
 /** The board's styles (theme tokens only). Injected once by the terminal. */

@@ -89,6 +89,27 @@ export function checkSame(groups) {
   }
   return out;
 }
+/**
+ * THE CURRENCY AND ECONOMY FIGURES (site review 2026-12-29: one country's CPI, growth and unemployment, one bank's tone and one 12-month path each read two ways across Currencies,
+ * Insight, Pair and Economy). Every route that serves one of them, as groups for checkSame. A figure is only held against another of the same period, meeting or pricing pull: a
+ * route a few minutes behind a release is a cache, not a second answer. Inputs are the routes' own payloads; a missing one is skipped.
+ */
+export function currencyGroups({ cpi, labour, gdp, levels, state, tone, scorecard, priced, pricing } = {}) {
+  const out = [], CC = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'], L = levels?.data?.ccys ?? levels?.ccys ?? {}, st = state?.data?.rows ?? state?.rows ?? [];
+  const pair = (key, label, tol, a, b) => { if (fin(a?.value) && fin(b?.value) && a.date && String(a.date) === String(b.date)) out.push({ key, label, tol, items: [a, b] }); };
+  const banks = x => (Array.isArray(x?.data?.banks ?? x?.banks) ? (x.data?.banks ?? x.banks) : Object.values(x?.data?.banks ?? x?.banks ?? {}));
+  for (const c of CC) {
+    const h = cpi?.byCcy?.[c]?.dims?.headlineLevel, u = labour?.byCcy?.[c]?.dims?.unemploymentTrend, g = gdp?.byCcy?.[c], s = st.find(r => r.ccy === c)?.growth, l = L[c] ?? {};
+    pair(`cpi:${c}`, `${c} inflation on the year`, 0.011, { route: '/api/cpi', value: h?.latestYoy, date: h?.latestDate }, { route: '/api/core/econ-levels', value: l.cpiHeadline?.value, date: l.cpiHeadline?.date });
+    pair(`unemployment:${c}`, `${c} unemployment (the scores' series)`, 0.011, { route: '/api/labor-market', value: u?.latestLevel, date: u?.latestDate }, { route: '/api/core/econ-levels', value: l.unemployment?.value, date: l.unemployment?.date });
+    pair(`gdp:${c}`, `${c} growth on the quarter (the scores' series)`, 0.011, { route: '/api/gdp', value: g?.latestGrowth, date: g?.latestDate }, { route: '/api/state', value: s?.gdpQoq, date: s?.gdpQuarter });
+    const t = banks(tone).find(b => b.ccy === c)?.read, k = scorecard?.cbSentiment?.[c];
+    pair(`tone:${c}`, `${c} central-bank statement tone`, 0.011, { route: '/api/cb-board', value: t?.score, date: t?.date }, { route: '/api/macro-scorecard', value: k?.score, date: k?.meetingDate });
+    const p = (priced?.rows ?? []).find(r => r.ccy === c)?.market, q = banks(pricing).find(b => b.ccy === c), at = x => String(x?.source?.asOf ?? '').slice(0, 16);
+    if (at(p) && at(p) === at(q)) pair(`path12:${c}`, `${c} 12-month priced path (bp)`, 0.11, { route: '/api/priced-vs-desk', value: p?.m12?.bp, date: p?.m12?.date }, { route: '/api/core/cb-pricing', value: q?.m12?.bp, date: q?.m12?.date });
+  }
+  return out;
+}
 /** Plain yes/no rules that must hold across routes: rules = [{ id, ok, text }]; a rule whose ok is null (not readable) is skipped. */
 export const checkRules = rules => (rules ?? []).filter(r => r && r.ok === false).map(r => ({ id: `rule:${r.id}`, text: r.text }));
 

@@ -105,8 +105,7 @@ export function describeReleases(rb) {
   p.push(ahead.length ? `${ahead.length} high-impact release${ahead.length === 1 ? '' : 's'} on the calendar in the next seven days` : 'No high-impact release is on the calendar yet for the next seven days (next week fills in over the weekend)');
   const crowded = rb.positions.filter(x => x.crowded), hard = crowded.filter(x => crowdWord(x) === 'crowded'), lean = crowded.filter(x => crowdWord(x) === 'leaning');
   const list = xs => xs.map(c => `${c.side} ${c.ccy} (${ord(c.pct)} percentile)`).join(', ');
-  if (hard.length) p.push(`leveraged funds are crowded ${list(hard)}`);
-  if (lean.length) p.push(`${hard.length ? 'and' : 'leveraged funds are'} leaning ${list(lean)}: past the ${CROWD_LO}th or ${CROWD_HI}th percentile, the registered study's line, but not past the ${SITE_CROWD_LO}th or ${SITE_CROWD_HI}th the site calls crowded`);
+  if (hard.length || lean.length) p.push(`leveraged funds are ${hard.length ? `crowded ${list(hard)}` : ''}${hard.length && lean.length ? ', and ' : ''}${lean.length ? `leaning ${list(lean)}: past the ${CROWD_LO}th or ${CROWD_HI}th percentile, the registered study's line, but not past the ${SITE_CROWD_LO}th or ${SITE_CROWD_HI}th the site calls crowded` : ''}`);
   if (!crowded.length && rb.positions.length) p.push('no currency is crowded or leaning either way among the seven');
   let out = `${p.join('; ')}.`;
   const hit = ahead.filter(r => r.pos?.crowded);

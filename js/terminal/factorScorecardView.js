@@ -9,6 +9,8 @@ import { factorRelation } from './factorScorecardCore.js';
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const sg = v => (!fin(v) ? '–' : Math.abs(v) < 0.05 ? '0.0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`);
+/** What each relation says on the pill and in its hover (2026-12-29: "Factors agrees with the book", and "leans with the book" where the desk is neutral and only the factors lean). */
+const REL = { agrees: ['agree', 'The factors point the same way as the desk'], disagrees: ['disagree', 'The factors point the other way to the desk'], 'stands aside': ['factors flat', 'The desk leans; the factors do not'], leans: ['only factors lean', 'The desk is neutral; the factors lean on their own'], 'no read': ['no read', 'Too few factors, or no desk read'] };
 const VERDICT_SHORT = { validated: 'validated', null: 'null', underpowered: 'underpw.', context: 'context' };
 const usable = p => !!(p && p.ok && Array.isArray(p.rows) && Array.isArray(p.columns));
 
@@ -39,13 +41,13 @@ export function tableHtml(payload, bias = {}) {
     const cells = cols.map(c => { const f = r.factors?.[c.key] ?? {}; if (c.appliesTo && !c.appliesTo.includes(r.ccy)) return `<td class="fxf-c fxf-na fxf-nap" title="${E(`${r.ccy} ${c.label}: ${f.detail || 'does not apply'}`)}">–</td>`; return cell(f.z, `${r.ccy} ${c.label}: ${f.detail || 'no input'}${f.asOf ? ` (as of ${f.asOf})` : ''}${fin(f.z) ? `. z ${sg(f.z)} vs ${c.zVs}.` : ''}`); }).join('');
     const compCell = fin(comp.z) ? cell(comp.z, `${r.ccy} composite ${sg(comp.z)} from ${comp.n} of ${comp.of} factors`).replace('fxf-c', 'fxf-c fxf-cz').replace(/<\/td>$/, `<small> ${comp.n}/${comp.of}</small></td>`) : `<td class="fxf-c fxf-na fxf-cz" title="fewer than 3 factors">–<small> ${comp.n ?? 0}/${comp.of ?? 6}</small></td>`;
     const bw = b == null ? 'no call' : BIAS_WORD[Math.max(-2, Math.min(2, Math.round(b)))] ?? sg(b);
-    const chip = `<span class="chip ev-row ev-${rel.replace(' ', '-')}${rel === 'disagrees' ? ' gold' : ''}" data-ev="${E(rel)}" title="${E(`Factors ${rel} with the book (composite ${sg(comp.z)}; |z| under ${payload.deadband ?? 0.25} reads as no lean). Evidence, not a call: the currency's call is the desk book's.`)}">${E(rel)}</span>`;
-    return `<tr><th scope="row" class="fxf-ccy">${E(r.ccy)}</th>${cells}${compCell}<td class="fxf-b"><span class="fxf-bw">${E(bw)}</span>${chip}</td></tr>`;
+    const chip = `<span class="chip ev-row ev-${rel.replace(' ', '-')}${rel === 'disagrees' ? ' gold' : ''}" data-ev="${E(rel)}" title="${E(`${REL[rel]?.[1] ?? rel} (composite ${sg(comp.z)}; under ${payload.deadband ?? 0.25} either way reads as no lean). Reference, not a call.`)}">${E(REL[rel]?.[0] ?? rel)}</span>`;
+    return `<tr><th scope="row" class="fxf-ccy">${E(r.ccy)}</th>${cells}${compCell}<td class="fxf-b"><span class="fxf-bw">${E(bw)}</span><br>${chip}</td></tr>`;
   }).join('');
   // a bracket of Evidence Book ids in a note ("(g10-2y-gap-l20h5, rate-diff-xsmom)") is a count to hover, not a list of ids to read (site review 2026-12-29)
   const hov = globalThis.deskIdsToHover ?? (x => x);
   const notes = (payload.notes ?? []).map(n => hov(E(n))).join(' ');
-  return `<div class="card fxf" data-fxf-board><div class="hhead"><span class="lbl">G10 factor scorecard · z-scores, descriptive</span><span class="muted fxf-at">${E(payload.at ? `built ${String(payload.at).slice(0, 16).replace('T', ' ')} UTC` : '')}</span></div>
+  return `<div class="card fxf" data-fxf-board><div class="hhead"><span class="lbl">G10 factor scorecard · z-scores, descriptive</span><span class="muted fxf-at">${E(payload.at ? `reference, not a lean · built ${new Date(payload.at).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London` : '')}</span></div>
 <div class="fxf-box"><table class="fxf-t"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
 <p class="muted fxf-foot">${E(payload.label ?? '')} Hover a cell for its input and as-of date, a header for the definition and the evidence. ${notes}</p></div>`;
 }

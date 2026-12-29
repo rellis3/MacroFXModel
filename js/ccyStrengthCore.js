@@ -143,6 +143,14 @@ export function buildStrength({ bars, now = Date.now() } = {}) {
 }
 
 const sg = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
+/** How concentrated the move is, in words: h.concentration is the largest currency's share of the summed squared scores. "Most" only from half (2026-12-29: 45% read "most", and the
+ *  sentence did not say which currency). One sentence for every strength display. */
+export function concentrationText(h) {
+  const c = h?.concentration; if (!Number.isFinite(c)) return '';
+  if (c < 0.4) return ' The move is spread across currencies, not one story.';
+  const big = [...(h.scores ?? [])].sort((a, b) => Math.abs(b.score) - Math.abs(a.score))[0]?.ccy ?? 'One currency', pc = Math.round(c * 100);
+  return c >= 0.5 ? ` Most of the movement is ${big}'s (${pc}% of the board's squared moves).` : ` ${big} is the largest single part of the movement (${pc}% of the board's squared moves), not most of it.`;
+}
 /** "Strongest vs weakest on 1H: NZD vs JPY" plus the numbers and how concentrated the move is. Ordering only. */
 export function describeStrength(payload, hz) {
   const h = payload?.horizons?.[hz];
@@ -151,7 +159,7 @@ export function describeStrength(payload, hz) {
   const when = payload.anchored ? ` (the last ${hz} of trading before the close)` : h.sinceClose ? ' (since the Friday close: the window would have started while the market was shut)' : '';
   const lead = h.scores[0], lag = h.scores[h.scores.length - 1];
   let s = `Strongest vs weakest on ${hz}${when}: ${lead.ccy} vs ${lag.ccy} (${sg(lead.score)}× and ${sg(lag.score)}×, a ${h.spread.toFixed(1)}× spread, in typical moves).`;
-  if (h.concentration != null) s += h.concentration >= 0.4 ? ` One currency is doing most of the moving (${Math.round(h.concentration * 100)}% of the board's strength).` : ' The move is spread across currencies, not one story.';
+  s += concentrationText(h);
   return s;
 }
 

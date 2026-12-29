@@ -60,7 +60,7 @@ export function boardHtml(payload, hz = HEADLINE, prev = null, now = Date.now())
 ${notice}<p class="cs-head" data-cshead>${g ? leadLine(h) : ''}</p>
 ${body}
 <p class="cs-say" data-cssay>${esc(describe(payload, hz) ?? '')}</p>
-<p class="muted bv-note" data-csfoot>${esc(footer(payload, hz))} Each pair's move over the window is weighted by how quiet that pair normally is, and the eight scores are fitted so they sum to zero. The ghost dot is where the currency stood at the last refresh.${payload.anchored ? ' While the market is shut every window ends at the last price. These are the last prints, not a forecast, and it goes live by itself at the reopen.' : ''}</p></div>`;
+<details class="cs-foot"><summary class="muted" style="font-size:12px;cursor:pointer">What the unit is, and how a leader is named</summary><p class="muted bv-note" data-csfoot>${esc(footer(payload, hz))} Each pair's move over the window is weighted by how quiet that pair normally is, and the eight scores are fitted so they sum to zero. The ghost dot is where the currency stood at the last refresh.${payload.anchored ? ' While the market is shut every window ends at the last price. These are the last prints, not a forecast, and it goes live by itself at the reopen.' : ''}</p></details></div>`;
 }
 
 // ── the live board: drawn once, then only updated, so the bars and rows slide ──────────────────────────────────────────────────────────────────────

@@ -185,7 +185,8 @@ test('buildScorecard: one row per G10 currency, every factor column, as-of per i
   assert.equal(out.asOf.carry.USD, '2026-11-29'); assert.equal(out.asOf.positioning.EUR, '2026-11-17'); assert.equal(out.asOf.surprise.USD, '2026-11-25'); assert.equal(out.asOf.value.JPY, '2026-10');
   assert.equal(out.asOf.priceMom.EUR, '2026-11-27');
   assert.deepEqual(out.columns.find(c => c.key === 'ratesMom').missing, ['NZD', 'CHF']);
-  assert.ok(out.notes.some(n => /NZD, CHF/.test(n)) && !out.notes.some(n => /^Terms of trade/.test(n)), 'the "not a column yet" note is gone');
+  // 2026-12-29: the note says why each one is blank (stale with its date, or no series), not one reason for all
+  assert.ok(out.notes.some(n => /NZD \(.*CHF \(/.test(n)) && !out.notes.some(n => /^Terms of trade/.test(n)), 'the "not a column yet" note is gone');
   assert.ok(G10.every(c => out.composite[c] && 'z' in out.composite[c] && out.composite[c].of === (['AUD', 'NZD', 'CAD'].includes(c) ? 7 : 6)));
   assert.equal(out.composite.NZD.n, 6, 'NZD has no 2y but has terms of trade: 6 of 7');
   assert.equal(out.composite.USD.n, 6, 'USD: 6 of 6');
