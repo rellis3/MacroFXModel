@@ -9,7 +9,7 @@ import { mountTerrainLive, DESK_OF_SYM, LIVE_COLOUR } from '../terrainLive.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { oiBookLegs } from '../oi.js';
 import { bookExpiry, isExpired, dteOf, londonDate } from '../optionExpiry.js';
-import { captureDateOf } from './optionsView.js';
+import { captureDateOf, evChip } from './optionsView.js';
 import './loadFail.js';
 
 const NAMES = { 'XAU/USD': 'Gold', NAS100_USD: 'Nasdaq (NQ)', SPX500_USD: 'S&P 500 (ES)', US2000_USD: 'Russell (RTY)', US30_USD: 'Dow (YM)', 'EUR/USD': 'EURUSD', 'GBP/USD': 'GBPUSD',
@@ -21,7 +21,7 @@ const pxFor = sym => { const d = /JPY/.test(sym) ? 3 : /USD$|EUR|GBP|AUD|CAD|CHF
 export function terrainHtml() {
   return `<div class="card" id="tr-card" style="padding:14px 14px 10px">
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px">
-<b id="tr-name" style="font-size:13px"></b>
+<b id="tr-name" style="font-size:13px"></b><span class="muted" style="font-size:11px">walls as levels ${evChip('call_wall')}</span>
 <span id="tr-exp" class="tt-pills" style="margin-left:auto">${[[3, '≤3 DTE (daily)'], [30, '≤30 DTE'], [400, 'whole book']].map(([d, t], i) => `<button type="button" data-d="${d}" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</span>
 <details class="tr-rep"><summary class="btn">Replays and drill</summary><div id="tr-replays" class="tr-rep-pop"></div></details></div>
 <div class="muted" style="font-size:12.5px;margin-bottom:6px">Centre: open interest by strike, <span style="color:#6fb6ff">calls</span> right, <span style="color:#f0b04a">puts</span> left. Outer panels: one line per expiry. They are the <b>IV smile</b> (vol points above or below the at-the-money vol; every line meets at spot) where one is held: the index option chain for SPX, NDX and RUT, the CME capture for the rest. Without a smile they are gamma by strike. The heading over each side says which. The price range is about one day's plausible move; <b>≤3 DTE</b> keeps only the expiries that can matter today.</div>
