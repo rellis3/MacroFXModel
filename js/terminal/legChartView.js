@@ -49,10 +49,16 @@ export async function mountLegChart(root = document) {
   if (!st.overlays.includes(st.active)) st.active = st.overlays[0];
   const colour = id => { if (id === 'custom') return tok('cy', 'cyan'); const c = COLS[Math.max(0, PRESETS.findIndex(p => p.id === id)) % COLS.length]; return tok(c[0], c[1]); };
   const mon = iso => String(iso ?? '').slice(0, 7);
+  // EXPIRED CONTRACTS (2026-12-29): the two leg pickers listed about 200 raw contracts, most of them fixed months that have expired. A leg whose last bar is more
+  // than ten days older than the newest leg's has stopped; those are kept behind "show expired contracts" (nothing is removed, and a leg already picked stays listed).
+  const newestLeg = legs.reduce((m, l) => (String(l.asOf ?? '').slice(0, 10) > m ? String(l.asOf).slice(0, 10) : m), '');
+  const legCut = newestLeg ? new Date(Date.parse(`${newestLeg}T00:00:00Z`) - 10 * 864e5).toISOString().slice(0, 10) : '';
+  const expired = l => !!legCut && String(l.asOf ?? '').slice(0, 10) < legCut, nExpired = legs.filter(expired).length;
+  let showExpired = false;
   function legOpts(sel) {
     const groups = {};
-    legs.forEach(l => (groups[`${l.side === 'US' ? 'US' : 'Euro'} / ${l.group}`] ??= []).push(l));
-    return Object.entries(groups).sort().map(([g, ls]) => `<optgroup label="${esc(g)}">${ls.map(l => `<option value="${esc(l.name)}" ${l.name === sel ? 'selected' : ''}>${esc(l.label)} [${mon(l.first)} to ${mon(l.asOf)}]</option>`).join('')}</optgroup>`).join('');
+    legs.filter(l => showExpired || !expired(l) || l.name === sel).forEach(l => (groups[`${l.side === 'US' ? 'US' : 'Euro'} / ${l.group}`] ??= []).push(l));
+    return Object.entries(groups).sort().map(([g, ls]) => `<optgroup label="${esc(g)}">${ls.map(l => `<option value="${esc(l.name)}" ${l.name === sel ? 'selected' : ''}>${esc(l.label)} [${mon(l.first)} to ${mon(l.asOf)}]${expired(l) ? ' · expired' : ''}</option>`).join('')}</optgroup>`).join('');
   }
   host.innerHTML = `<style>${CSS}</style>
   <div class="lc-row">
@@ -65,6 +71,7 @@ export async function mountLegChart(root = document) {
     <div class="lc-row" style="margin-top:8px">
       <label class="lbl">Leg 1 <select id="${ID}-la">${legOpts(st.custom.a)}</select></label>
       <label class="lbl">Leg 2 <select id="${ID}-lb"><option value="">(none: draw leg 1 alone)</option>${legOpts(st.custom.b)}</select></label>
+      ${nExpired ? `<label class="lbl" title="Contracts whose last bar is more than ten days older than the newest contract's: fixed months that have expired. They are kept, and listed when this is ticked."><input type="checkbox" id="${ID}-exp"> show expired contracts (${nExpired})</label>` : ''}
     </div>
     <div class="lc-row">
       <label class="lbl"><input type="checkbox" id="${ID}-ci" ${st.custom.invert ? 'checked' : ''}> invert sign</label>
@@ -172,6 +179,7 @@ export async function mountLegChart(root = document) {
     if (!st.overlays.includes('custom')) st.overlays = [...st.overlays, 'custom'];
     st.active = 'custom'; shifts.custom = 0; save(); chips(); await load();
   };
+  if ($('exp')) $('exp').onchange = e => { showExpired = e.target.checked; $('la').innerHTML = legOpts(st.custom.a); $('lb').innerHTML = `<option value="">(none: draw leg 1 alone)</option>${legOpts(st.custom.b)}`; };
   $('la').onchange = e => { st.custom.a = e.target.value; customChanged(); };
   $('lb').onchange = e => { st.custom.b = e.target.value; customChanged(); };
   for (const k of ['ci', 'cr', 'cb']) $(k).onchange = customChanged;
