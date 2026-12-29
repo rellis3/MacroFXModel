@@ -51,9 +51,11 @@ export async function mountLegChart(root = document) {
   const mon = iso => String(iso ?? '').slice(0, 7);
   // EXPIRED CONTRACTS (2026-12-29): the two leg pickers listed about 200 raw contracts, most of them fixed months that have expired. A leg whose last bar is more
   // than ten days older than the newest leg's has stopped; those are kept behind "show expired contracts" (nothing is removed, and a leg already picked stays listed).
-  const newestLeg = legs.reduce((m, l) => (String(l.asOf ?? '').slice(0, 10) > m ? String(l.asOf).slice(0, 10) : m), '');
+  // a leg with no dated last bar (the daily official series say "daily") is never called expired
+  const legDay = l => { const d = String(l?.asOf ?? '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(`${d}T00:00:00Z`)) ? d : ''; };
+  const newestLeg = legs.reduce((m, l) => (legDay(l) > m ? legDay(l) : m), '');
   const legCut = newestLeg ? new Date(Date.parse(`${newestLeg}T00:00:00Z`) - 10 * 864e5).toISOString().slice(0, 10) : '';
-  const expired = l => !!legCut && String(l.asOf ?? '').slice(0, 10) < legCut, nExpired = legs.filter(expired).length;
+  const expired = l => !!legCut && !!legDay(l) && legDay(l) < legCut, nExpired = legs.filter(expired).length;
   let showExpired = false;
   function legOpts(sel) {
     const groups = {};
