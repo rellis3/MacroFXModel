@@ -92,6 +92,7 @@ export function mountDataChip({ doc = globalThis.document, win = globalThis, eve
   const read = async () => {
     const [rec, jobs] = await Promise.all([readDataStatus({ getJson: get, win }), get('/api/core/laptop-jobs')]);
     live.jobs = jobs; take(rec);
+    win.__laptopJobs = jobs; try { win.dispatchEvent?.(new win.CustomEvent('laptopjobs')); } catch { /* a test window without events */ }   // the Info map says from this same read whether the laptop is up
     paint();
   };
   read(); win.setInterval(read, everyMs);

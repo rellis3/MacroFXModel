@@ -74,3 +74,11 @@ t('the header counts every status', () => {
 });
 
 console.log(`\n${n} checks passed`);
+
+// the closed row says what the tests found, and the box says whether the laptop is up (site review C10-203, C10-209)
+{
+  const { testedWord, laptopLine } = await import('./infoMapView.js');
+  assert.equal(testedWord([{ verdict: 'null' }, { verdict: 'null' }, { verdict: 'validated' }]), 'tested: 1 validated, 2 null'); assert.equal(testedWord([]), 'no test on file');
+  assert.match(laptopLine({ stale: false, data: { reportedAt: '2026-12-29T21:13:05Z', ibGateway: { port4002: false }, counts: { jobs: 34, fail: 1, warn: 4, pass: 29 } } }), /^The laptop is up: last report 29 Dec, 21:13 London, 29 of 34 jobs clean, 1 failing, 4 with a warning; its IBKR gateway is down\.$/);
+  assert.match(laptopLine({ stale: true, data: { reportedAt: null } }), /not known here/); assert.match(laptopLine(null), /not been read yet/);
+}

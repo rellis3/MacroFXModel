@@ -73,11 +73,24 @@ export const flagWord = f => (f.flag.kind === 'retired' && f.status === 'DRAWN' 
 export function staleHtml(fams = FAMILIES, owner = isOwner()) {
   const fl = fams.filter(f => f.flag);
   if (!fl.length) return '';
-  return `<div class="nt-top" id="im-stale"><div class="lbl">Stale, blocked or doubtful: check before building on these</div>${fl.map(f => `<div class="nt-topi"><span class="chip gold">${esc(flagWord(f))}</span> <b>${esc(f.name)}</b> <span class="muted"${ownTitle(f.flag.text, owner)}>${esc(plainText(f.flag.text))}</span></div>`).join('')}<p class="muted" style="margin:8px 0 0;font-size:12px">What is late or failing right now, the laptop's own jobs included, is on <a href="#" data-im-tab="datastatus">Data status</a>.</p></div>`;
+  return `<div class="nt-top" id="im-stale"><div class="lbl">Stale, blocked or doubtful: check before building on these</div><div class="nt-topi" data-im-laptop>${esc(laptopLine(globalThis.__laptopJobs))}</div>${fl.map(f => `<div class="nt-topi"><span class="chip gold">${esc(flagWord(f))}</span> <b>${esc(f.name)}</b> <span class="muted"${ownTitle(f.flag.text, owner)}>${esc(plainText(f.flag.text))}</span></div>`).join('')}<p class="muted" style="margin:8px 0 0;font-size:12px">What is late or failing right now, the laptop's own jobs included, is on <a href="#" data-im-tab="datastatus">Data status</a>.</p></div>`;
 }
 
 const link = (href, text) => ownerLink(href, esc(text), { target: '_blank' });
 
+/** What its tests found, counted for the closed row: "tested: 2 null, 1 validated" (site review C10-209: the most useful line was the last one inside the fold). */
+export function testedWord(ev = []) {
+  const n = {}; for (const e of ev) if (e.verdict) n[e.verdict] = (n[e.verdict] ?? 0) + 1;
+  const t = ['validated', 'underpowered', 'null', 'context'].filter(k => n[k]).map(k => `${n[k]} ${k}`).join(', ');
+  return t ? `tested: ${t}` : 'no test on file';
+}
+/** Is the laptop up? Said once in the box, since five families there depend on it (site review C10-203). jobs = /api/core/laptop-jobs, the read the header's data chip already made. */
+export function laptopLine(jobs) {
+  const d = jobs?.data; if (!jobs) return 'The laptop\'s own report has not been read yet.';
+  if (!d?.reportedAt) return 'The laptop has sent no report since the server last restarted (one is due every 15 minutes), so whether it is up is not known here.';
+  const at = new Date(d.reportedAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), c = d.counts ?? {};
+  return `${jobs.stale ? 'The laptop is silent: its last report was' : 'The laptop is up: last report'} ${at} London, ${c.pass ?? 0} of ${c.jobs ?? 0} jobs clean${c.fail ? `, ${c.fail} failing` : ''}${c.warn ? `, ${c.warn} with a warning` : ''}${d.ibGateway?.port4002 === false ? '; its IBKR gateway is down' : ''}.`;
+}
 /** one family as a row that opens to its detail. d = DERIVED.families[id] */
 export function rowHtml(f, d = DERIVED.families?.[f.id]) {
   const tabLink = f.tab && TAB_LABELS[f.tab] ? `<a href="#" data-im-tab="${esc(f.tab)}" title="Open the ${esc(TAB_LABELS[f.tab])} tab">${esc(TAB_LABELS[f.tab])} tab</a>` : '';
@@ -88,7 +101,7 @@ export function rowHtml(f, d = DERIVED.families?.[f.id]) {
   const seen = ['terminal', 'today', 'atlas', 'newsletter'].map(k => `${k} ${(m[k] ?? []).length ? 'yes' : 'no'}`).join(' · ');
   const drift = d?.drift?.length ? `<div class="im-drift">${d.drift.map(esc).join(' ')}</div>` : '';
   return `<details class="im-row" id="im-${esc(f.id)}">
-<summary><span class="im-n">${esc(f.name)}</span><span class="vchip ${STATUS_CLS[f.status] ?? ''}" title="${esc(STATUSES[f.status]?.blurb)}">${esc(STATUSES[f.status]?.label ?? f.status)}</span>${f.flag ? `<span class="chip gold" title="${esc(plainText(f.flag.text))}">${esc(flagWord(f))}</span>` : ''}<span class="im-u muted">${esc(USES[f.use] ?? f.use)}</span></summary>
+<summary><span class="im-n">${esc(f.name)}</span><span class="vchip ${STATUS_CLS[f.status] ?? ''}" title="${esc(STATUSES[f.status]?.blurb)}">${esc(STATUSES[f.status]?.label ?? f.status)}</span>${f.flag ? `<span class="chip gold" title="${esc(plainText(f.flag.text))}">${esc(flagWord(f))}</span>` : ''}<span class="im-u muted">${esc(USES[f.use] ?? f.use)} · ${esc(testedWord(d?.evidence))}</span></summary>
 <div class="im-b">
 <div class="im-line">${[tabLink, pages].filter(Boolean).join(' · ') || '<span class="muted">No page of its own</span>'}</div>
 <div class="muted im-line">${esc(plainText(f.family))}</div>
@@ -151,4 +164,5 @@ export function mount(root, { openTab = id => document.querySelector(`#tabs [dat
   root.querySelector('#im-stale')?.addEventListener('click', e => { const a = e.target.closest('[data-im-tab]'); if (!a) return; e.preventDefault(); openTab(a.dataset.imTab); window.scrollTo?.({ top: 0 }); });
   list.addEventListener('click', e => { const a = e.target.closest('[data-im-tab]'); if (!a) return; e.preventDefault(); openTab(a.dataset.imTab); window.scrollTo?.({ top: 0 }); });
   draw(true);
+  addEventListener('laptopjobs', () => { const el = root.querySelector('[data-im-laptop]'); if (el) el.textContent = laptopLine(globalThis.__laptopJobs); });
 }

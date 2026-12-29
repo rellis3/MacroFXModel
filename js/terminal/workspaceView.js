@@ -17,6 +17,9 @@ export const PARK_MS = 15 * 60e3;     // a parked copy older than this is drawn 
 export const NARROW = 720;           // below this width the tiles stack
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const label = id => tileLabel(id);
+// where a tile's panel lives, in the menu's words: a tile whose panel prints its own title carries this instead of a second, different title (site review C10-169)
+const HOME = { Overview: 'from Today', 'Terminal features (preview)': 'from the terminal', 'Terminal features': 'from Macro', 'Deep dive': 'from the market pages', Pair: 'from the market pages', History: 'from Record', Analytics: 'from Record', Changed: 'from Today' }, RECORD = /^panel\.ov\.(?:book|booktape|bookintel|exposure|record|week|playbooks|riskwarn|sizesignals)$/;
+const homeWord = id => { if (RECORD.test(id)) return 'from Record, Calls'; const g = PANELS instanceof Map ? PANELS.get(id)?.group : new Map(PANELS).get(id)?.group; return HOME[g] ?? (g ? `from ${g}` : ''); };
 const on = (win, id) => win.deskSurfaceOn?.(id) !== false;
 
 /** The real network half: the shared list on the server. */
@@ -70,6 +73,8 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
   function fit(el, t) {
     const hd = el.querySelector('.ws-head'), bd = el.querySelector('.ws-body'), kid = bd?.firstElementChild;
     if (!hd || !bd || !kid || !open) return t.h * ROW;
+    const nm = hd.querySelector('b'), own = [...bd.querySelectorAll('.ch .lbl, .sec h2, .ch h2, .ch h3, .card > .lbl, .hhead h2, summary')].some(x => x.textContent.trim() && !x.closest('.ws-miss')), want = own ? homeWord(t.id) || label(t.id) : label(t.id);
+    if (nm && nm.textContent !== want) { nm.textContent = want; nm.title = label(t.id); }
     // the body fills the tile, so its scrollHeight is never below the tile: measure how far its content reaches instead
     // (a Range, because the adopted wrapper can be display: contents and have no box of its own)
     const top = bd.getBoundingClientRect().top, rg = doc.createRange?.(); if (!rg) return t.h * ROW;
