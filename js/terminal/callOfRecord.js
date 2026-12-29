@@ -227,6 +227,18 @@
    */
   function callOfCcy(bias) { return fin(bias) ? { dir: bias > 0 ? 1 : bias < 0 ? -1 : 0, bias: bias, source: 'desk commentary' } : null; }
 
+  /**
+   * A line of desk-run text (the day forecaster's "why") without the desk run's own view words. The site keeps ONE call per market (the kept bias
+   * system); the desk run's ratings are not drawn (owner 2026-12-22). 2026-12-29: the day forecast was written for the first time and printed
+   * "(view SHORT)" on EUR/USD beside a FLAT call. Returns { text, deskBook }: text has every "(view LONG)" style tag removed; deskBook is true when
+   * the text still names a long or short position in its own words (e.g. "the desk's six index longs"), so the screen can say whose that is.
+   */
+  function dayWhy(text) {
+    var s = String(text == null ? '' : text).replace(/\s*\((?:the\s+)?(?:book's\s+|desk's\s+|desk\s+)?(?:view|rating|call)\s*:?\s*(?:STRONG[_ ])?(?:LONG|SHORT|FLAT|NEUTRAL|NO[_ ]VIEW|NO[_ ]CALL)\)/gi, '').replace(/\s+([,;.])/g, '$1').trim();
+    var deskBook = /\b(?:longs?|shorts?)\b(?![- ](?:end|dated|term|run|gamma|line|lines|rates?|maturit|squeeze|way|time|of\b|vol\b))/i.test(s);
+    return { text: s, deskBook: deskBook };
+  }
+
   var SIDE = { 1: 'long', '-1': 'short', 0: 'flat' };
   /** "long", "short", "flat", "no view", "call unavailable": the call in words (never a size). */
   function callWord(call) {
@@ -297,6 +309,6 @@
 
   g.callOfRecord = { DIR: DIR, GRADE: GRADE, UNAVAILABLE: UNAVAILABLE, NO_COMMENTARY: NO_COMMENTARY, dirOf: dirOf, dirOfRating: dirOfRating, currentCard: currentCard, currentCards: currentCards,
     callRows: callRows, publicCard: publicCard, publicCards: publicCards, rankCards: rankCards, tallyCalls: tallyCalls, tallyWord: tallyWord, gradeChip: gradeChip, watchChip: watchChip, callChip: callChip, layersText: layersText, callLines: callLines, callLinesHtml: callLinesHtml, commentaryHtml: commentaryHtml,
-    callOf: callOf, callOfCcy: callOfCcy, callWord: callWord,
+    callOf: callOf, callOfCcy: callOfCcy, callWord: callWord, dayWhy: dayWhy,
     relation: relation, evidenceText: evidenceText, evidenceRow: evidenceRow, tally: tally, tallyText: tallyText, sinceText: sinceText, firstSentence: firstSentence };
 })();

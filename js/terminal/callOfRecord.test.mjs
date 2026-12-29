@@ -174,3 +174,14 @@ test('commentary written for a call that has since changed never names the earli
   assert.ok(R.callLines(w).some(l => l.k === 'watch')); assert.equal(R.callOf('NQ', w).watchOnly, true);
   assert.equal(R.publicCard('NQ', { ...row, call: 'FLAT', watchOnly: true }, null, true).watchOnly, false, 'a flat market is not a watched call');
 }
+
+// 2026-12-29: the day forecast printed the desk run's own ratings ("view SHORT" on EUR/USD) beside the site's FLAT call. One call per market.
+test('dayWhy: a desk-run view tag never reaches the day forecast, and a position named in words is flagged', () => {
+  const a = R.dayWhy('Base case: nothing to move off the ladder (view SHORT); two-sided risk argues for a split.');
+  assert.equal(a.text, 'Base case: nothing to move off the ladder; two-sided risk argues for a split.'); assert.equal(a.deskBook, false);
+  assert.equal(R.dayWhy('the ladder (view FLAT) stands').text, 'the ladder stands');
+  assert.equal(R.dayWhy("the desk's six index longs ride the same factor").deskBook, true);
+  assert.equal(R.dayWhy("the desk's single short-CHF carry wedge").deskBook, true);
+  assert.equal(R.dayWhy('dealers are short gamma and the long end sold off').deskBook, false);
+  assert.deepEqual(R.dayWhy(null), { text: '', deskBook: false });
+});

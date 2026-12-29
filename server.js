@@ -8809,7 +8809,7 @@ async function _dfRun(date) {
   if (mk.length < 4) return { ok: false, error: 'too few markets with a ladder today' };
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date }, ledger: DESK_EVIDENCE, sections: [
-    ["Today's ladders and the book's view (open; down p75, down p50, up p50, up p75)", Object.fromEntries(mk.map(n => { const L = cards[n].levels; return [n, { open: L.open, down: [L.down.p75, L.down.p50], up: [L.up.p50, L.up.p75], view: cards[n].rating }]; }))],
+    ["Today's ladders (open; down p75, down p50, up p50, up p75)", Object.fromEntries(mk.map(n => { const L = cards[n].levels; return [n, { open: L.open, down: [L.down.p75, L.down.p50], up: [L.up.p50, L.up.p75] }]; }))],
     ["The morning's global ruling", run.debate?.global?.view ? { tone: run.debate.global.view.tone, conviction: run.debate.global.view.conviction } : run.head.book.global],
     ["Today's releases and the risk desk's warnings", { releases: (run.economist?.releases ?? []).map(r => `${r.event} ${r.at}`), risks: run.head.book.risks ?? [] }],
   ], tail: `Call all ${mk.length} markets: ${mk.join(', ')}.` });
@@ -8819,6 +8819,12 @@ async function _dfRun(date) {
     catch (e) { err = e.message; }
   }
   if (!value) return { ok: false, error: err ?? 'no valid reply' };
+  // 2026-12-29: the writer was given each card's desk-run rating and wrote "(view SHORT)" into its reasons beside the site's FLAT call. The rating is no
+  // longer in its pack (above), and any view tag that still comes back is taken out before the forecast is stored: the site keeps one call per market.
+  await import('./js/terminal/callOfRecord.js');
+  const _dfWhy = globalThis.callOfRecord.dayWhy;
+  value.headline = _dfWhy(value.headline).text;
+  for (const m of Object.values(value.markets)) m.why = _dfWhy(m.why).text;
   const rec = { ok: true, date, writtenAt: new Date().toISOString(), runFinishedAt: run.finishedAt, label: 'a forecast of the day\'s shape, scored in the evening; not part of the test', ...value,
     levels: Object.fromEntries(mk.map(n => [n, cards[n].levels])) };
   await kv.put(_DF_KEY(date), JSON.stringify(rec));
