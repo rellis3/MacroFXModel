@@ -28,6 +28,7 @@
  * each (optMult = futMult), Cboe SPX is 100 against ES 50. Pure, no I/O.
  */
 import { bsGamma } from './gammaGreeks.js';
+import { gammaEvidenceOf, DEALER_ASSUMPTION } from './gammaWords.js';
 
 const SQRT2PI = Math.sqrt(2 * Math.PI);
 const T_FLOOR = 30 * 60e3 / (365 * 864e5);
@@ -138,9 +139,12 @@ export function hedgingScenario(contracts, { spot, lo, hi, n = 121, shifts = [-2
 /**
  * Plain-English reading of a scenario (no "gamma", "vanna", "charm" words). Numbers in, sentences out; nothing
  * claimed beyond what was tested: the regime describes how the day may behave, not which way it goes.
- * opts: fmt (price formatter), unit (what a hedge is counted in), now (current price, same terms as sc), name.
+ * opts: fmt (price formatter), unit (what a hedge is counted in), now (current price, same terms as sc), name,
+ *       market (a store key or terminal id, e.g. 'EUR/USD'): when given, the closing "what it means" line is what our tests found on THAT market
+ *       (js/gammaWords.js) and no more. Without it the line is the general one, as before (2026-12-29: the OI Lab page printed "expect a quieter,
+ *       choppier day ... breakouts are more likely to fail" on FX, where the test found no effect).
  */
-export function hedgingRead(sc, { fmt = v => v.toFixed(1), unit = 'contracts', now = null, name = 'Price' } = {}) {
+export function hedgingRead(sc, { fmt = v => v.toFixed(1), unit = 'contracts', now = null, name = 'Price', market = null } = {}) {
   if (!sc) return [];
   const a = sc.atSpot, k = v => `${Math.abs(Math.round(v)).toLocaleString('en-GB')} ${unit}`;
   const z = sc.zeroGamma[0];
@@ -170,7 +174,11 @@ export function hedgingRead(sc, { fmt = v => v.toFixed(1), unit = 'contracts', n
   const v = a.vanna[-2];
   if (Number.isFinite(v) && Math.abs(v) >= 1) out.push(`If fear eases (implied volatility down 2 points) with price unchanged, dealers ${v >= 0 ? 'buy' : 'sell'}: ${rel(v)} the hedging from a 1% move. In our tests that flow moves price on the same day, not the next.`);
   if (Number.isFinite(a.charm) && Math.abs(a.charm) >= 1) out.push(`Just from options moving a day closer to expiry, dealers ${a.charm >= 0 ? 'buy' : 'sell'}: ${rel(a.charm)} the hedging from a 1% move.${Math.abs(a.charm) >= 0.75 * ref ? ' That is large, meaning a lot expires soon: expect this picture to change after the expiry.' : ''}`);
-  out.push(calmNow
+  if (market) {
+    const ev = gammaEvidenceOf(market);
+    out.push(`What our tests say here: ${ev.quote ? ev.quote + ' ' : ''}${ev.line}`);
+    out.push(DEALER_ASSUMPTION);
+  } else out.push(calmNow
     ? 'What it means: expect a quieter, choppier day. Taking profit at the Daily Plan lines makes sense; breakouts are more likely to fail.'
     : 'What it means: expect normal-to-wide moves. Do not fade a break early and give stops room; a move can feed on itself.');
   out.push('Context, not an entry signal: used as a fade/follow rule it lost money in our backtest (NQ 2020-2026). Sizes are upper limits (they assume dealers hold every contract).');

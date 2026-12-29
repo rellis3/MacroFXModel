@@ -12,9 +12,11 @@
 // on the `today` sheet (audit 2026-10-14). This module only *formats* levels for the indicator.
 //
 // Output line format (per pair block):
-//   OI 1.10000 : call_wall t3      (resistance ceiling — heavy call OI above)
-//   OI 1.09480 : max_pain          (pin/magnet strike)
-//   OI 1.09000 : put_wall t2       (support floor — heavy put OI below)
+//   OI 1.10000 : call_wall t3      (heavy call OI above the price)
+//   OI 1.09480 : max_pain          (where option holders are paid least at expiry)
+//   OI 1.09000 : put_wall t2       (heavy put OI below the price)
+// (2026-12-29: the words resistance / support / magnet left these lines. A wall resists only if dealers own those options, which open interest does
+//  not show, and walls and max pain behaved like ordinary levels in our tests: wall-placebo, oi-max-pain, swing-walk-max-pain.)
 //   OI 1.09600 : gamma_flip        (long↔short-gamma regime boundary)
 //   OI 1.10250 : oi_volume         (heaviest TODAY's option volume — transient)
 // `t{n}` = wall strength tier (3 = strongest); omitted for non-wall types and for
@@ -181,7 +183,7 @@ export function buildOILevelText(store, { topWalls = null, minTier = "moderate",
   const hdr = '──── OI WALLS & MAX PAIN ' + '─'.repeat(Math.max(0, LW - 25));
   const lines = [hdr];
   lines.push(`Generated: ${generated ?? 'latest'}`);
-  lines.push('Types: call_wall (red · resistance) · put_wall (green · support) · max_pain (yellow · magnet) · gamma_flip (purple) · gex_flip (violet · total-GEX zero) · oi_volume (blue · today)');
+  lines.push('Types: call_wall (red · heavy call OI) · put_wall (green · heavy put OI) · max_pain (yellow · holders paid least) · gamma_flip (purple) · gex_flip (violet · total-GEX zero) · oi_volume (blue · today). Walls and max pain tested like ordinary levels: places price may reach, not support, resistance or a magnet.');
   lines.push('What to expect: Reject (turns away) · Break (goes through) · Magnet (drifts to)'
            + ' · Pin (sticks here) · Edge (changes here) · far = beyond ~2.5x expected move');
   lines.push('  Reject vs Break is decided by the zone: calm = hedging fights the move so levels'

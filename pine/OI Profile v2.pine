@@ -12,7 +12,8 @@
 //   IV PANE  (the indicator's own pane, under the chart) IV rank from the Cboe vol index for the market, IV vs the chart's realised vol (red fill =
 //            options rich, green = cheap), Cboe SKEW on SPX, and a HUD with the paste's CME ATM IV, risk reversal and term structure. Everything
 //            else is drawn on the price chart (force_overlay). Shrink the pane to a sliver and switch the pane plots off if you only want the levels.
-//            pine/OI IV Panel.pine is the same pane on its own.
+//            pine/OI IV Panel.pine is the same pane on its own. "IV pane on" (5 · IV pane) switches the whole pane off in one tick; an empty strip
+//            stays (a script cannot remove its own pane), which you can drag down to a sliver.
 // DATA: paste the export from <dashboard>/api/oi-profile/export?pair=gold (or the OI Lab "Profile export" button) into 1 · Data. For a 3rd wall
 // a side, use &books=all (every expiry book's walls). Several instruments can be pasted together; the block matching the chart is used.
 // STATUS: a picture of the book, NOT a signal. Walls reacted like neighbouring strikes in our placebo tests; the gamma SIGN as a range read is real on NQ.
@@ -59,16 +60,22 @@ lblSizeIn = input.string("small", "Label size", options=["tiny", "small", "norma
 hudPos    = input.string("top right", "HUD position", options=["top left", "top right", "bottom left", "bottom right"], group=G4)
 showHud   = input.bool(true, "HUD", group=G4)
 G5 = "5 · IV pane"
+paneOn   = input.bool(true, "IV pane on", group=G5, tooltip="Untick to switch the whole IV pane off: its lines, the history mini-chart, the guide lines and the IV HUD. The levels, cone and HUD on the price chart are not affected. TradingView still keeps an empty strip for the pane (a script cannot remove its own pane): drag its top edge down to shrink it to a sliver.")
 lookback = input.int(252, "IV rank lookback (trading days)", minval=20, maxval=1000, group=G5)
 rvLen    = input.int(20, "Realised vol window (days)", minval=5, maxval=120, group=G5)
-showRank = input.bool(true, "IV rank (0-100)", group=G5)
-showLvl  = input.bool(true, "IV and realised vol levels (%)", group=G5)
-showSkew = input.bool(false, "Cboe SKEW (SPX only)", group=G5)
-showIvHud = input.bool(true, "IV HUD (in the pane)", group=G5)
+showRankIn = input.bool(true, "IV rank (0-100)", group=G5)
+showLvlIn  = input.bool(true, "IV and realised vol levels (%)", group=G5)
+showSkewIn = input.bool(false, "Cboe SKEW (SPX only)", group=G5)
+showIvHudIn = input.bool(true, "IV HUD (in the pane)", group=G5)
 histDays = input.int(180, "History shown (days)", minval=20, maxval=300, group=G5, tooltip="On an intraday chart the pane draws this many days of DAILY history as its own mini-chart (the chart's own bars only cover a few days). On a daily chart the normal plots are used.")
 histBars = input.int(300, "History width (bars)", minval=60, maxval=480, group=G5, tooltip="How many chart bars, back from the last bar, the history mini-chart spans.")
 ivHudPos = input.string("top right", "IV HUD position", options=["top left", "top right", "bottom left", "bottom right"], group=G5)
 volOverride = input.string("", "Vol index (blank = auto, e.g. CBOE:VIX)", group=G5)
+// the master switch: with the pane off every pane drawing below is off, whatever its own tick says
+showRank  = paneOn and showRankIn
+showLvl   = paneOn and showLvlIn
+showSkew  = paneOn and showSkewIn
+showIvHud = paneOn and showIvHudIn
 
 // ── Theme ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 cCall = theme == "Classic" ? #22d37f : theme == "Ice" ? #7dd3fc : #ff2e88
@@ -569,7 +576,7 @@ f_histT(int n) =>
     if array.size(a) > n
         array.shift(a)
     a
-bool miniOn = timeframe.isintraday
+bool miniOn = timeframe.isintraday and paneOn
 [hIv, hT] = request.security(hasIdx ? idxSym : "CBOE:VIX", "D", [f_hist(close, lookback + histDays), f_histT(lookback + histDays)], ignore_invalid_symbol=true)
 hRv = request.security(syminfo.tickerid, "D", f_hist(ta.stdev(math.log(close / close[1]), rvLen) * math.sqrt(252) * 100, histDays))
 float skewIdx = showSkew and mktKey == "SPX500" ? request.security("CBOE:SKEW", "D", close, ignore_invalid_symbol=true) : na
@@ -581,10 +588,10 @@ plot(showRank and not miniOn ? ivr : na, "IV rank", color=rankCol, linewidth=2)
 pIv = plot(showLvl and not miniOn ? ivNow : na, "IV (Cboe index)", color=cIvL, linewidth=2)
 pRv = plot(showLvl and not miniOn ? rvNow : na, "Realised vol", color=cRvL, linewidth=1)
 fill(pIv, pRv, color=na(ivNow) or na(rvNow) ? na : ivNow >= rvNow ? color.new(cCall, 78) : color.new(cPut, 78), title="IV vs realised")
-plot(miniOn ? na : skewIdx, "Cboe SKEW", color=cPain, linewidth=1)
-hline(80, "rank 80", color=color.new(cCall, 60), linestyle=hline.style_dashed)
-hline(50, "rank 50", color=color.new(cDim, 70), linestyle=hline.style_dotted)
-hline(20, "rank 20", color=color.new(cPut, 60), linestyle=hline.style_dashed)
+plot(miniOn or not paneOn ? na : skewIdx, "Cboe SKEW", color=cPain, linewidth=1)
+hline(80, "rank 80", color=color.new(cCall, paneOn ? 60 : 100), linestyle=hline.style_dashed)
+hline(50, "rank 50", color=color.new(cDim, paneOn ? 70 : 100), linestyle=hline.style_dotted)
+hline(20, "rank 20", color=color.new(cPut, paneOn ? 60 : 100), linestyle=hline.style_dashed)
 // keeps the pane's scale 0..100+ across the mini-chart's span (invisible)
 plot(miniOn and bar_index >= last_bar_index - histBars ? 0 : na, "scale lo", color=color.new(cBg, 100), display=display.pane)
 plot(miniOn and bar_index >= last_bar_index - histBars ? 100 : na, "scale hi", color=color.new(cBg, 100), display=display.pane)
