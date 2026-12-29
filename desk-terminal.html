@@ -1825,7 +1825,7 @@ ${full ? `${deskView(n)}${globalThis.analyseBoxHtml?.(n) ?? ''}${globalThis.what
 function deskView(n) {
   const g = groupOf(n), a = D.run?.debate?.assets?.[g]?.view?.instruments?.[n];
   // the asset desk's own text, as commentary: its rating and conviction are the desk run's own side and are not drawn (owner 2026-12-22)
-  return a?.why ? `<div class="sec"><h2>The ${esc(GROUPS[g])} desk's notes</h2><span class="lbl">desk commentary, untested · written before the call above was explained; it does not set the call</span></div><p class="muted">${(() => { const r = globalThis.deskFactCheck?.(a.why, { inst: n }) ?? { text: a.why, removed: [] }; return esc((globalThis.deskTidy ?? (t => t))(r.text)) + '</p>' + (globalThis.deskFactsNote?.(r.removed, esc) ?? '') + '<p hidden>'; })()}</p>` : '';
+  return a?.why ? `<div class="sec"><h2>The ${esc(GROUPS[g])} desk's notes</h2><span class="lbl">desk commentary, untested · written before the call above was explained; it does not set the call</span></div><p class="muted">${(() => { const why = globalThis.deskEndWhole?.(a.why) ?? a.why, r = globalThis.deskFactCheck?.(why, { inst: n }) ?? { text: why, removed: [] }; return esc((globalThis.deskTidy ?? (t => t))(r.text)) + '</p>' + (globalThis.deskFactsNote?.(r.removed, esc) ?? '') + '<p hidden>'; })()}</p>` : '';
 }
 function assets() {
   const AF = globalThis.assetFav;   // favourites (js/terminal/assetFavourites.js): absent until the module has loaded

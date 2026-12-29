@@ -42598,6 +42598,9 @@ async function _pcRun() {
   const cbBanks = Array.isArray(cbp?.data?.banks) ? cbp.data.banks : Object.values(cbp?.data?.banks ?? {});
   for (const b of cbBanks) same.push({ key: `policy:${b.ccy}`, label: `${b.ccy} policy rate`, tol: 0.0011, items: [{ route: '/api/policy-rates', value: prt?.rates?.[b.ccy]?.rate }, { route: '/api/core/cb-pricing', value: b.policy }] });
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);
+  // the forecast of record: the lines every chart and ladder draws off the desk run, held against the chosen forecast they are taken from (js/jarvis/forecastCheck.js)
+  { const { forecastGroups } = await import('./js/jarvis/forecastCheck.js'), [fRun, fLad, fRead] = await Promise.all(['desk-run', 'vol-forecast/persist-ladder/json', 'global-read'].map(soft));
+    same.push(...forecastGroups({ run: fRun, ladder: fLad, read: fRead })); }
   // What moved and why must rank every market the live layer shows (2026-12-29: it said "nothing unusual" while platinum and palladium, which it did not hold,
   // were up over 4% on the tile above it). The universe is a pure list, so this costs one read of the live layer.
   const mlv = await soft('market-live'), mwIds = new Set(_mwUniverse().map(m => m.id)), mwMiss = Object.keys(mlv?.markets ?? {}).filter(k => !mwIds.has(k));

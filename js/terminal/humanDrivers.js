@@ -201,6 +201,9 @@ export function endWhole(text) {
   const at = [...s.matchAll(/[.!?](?=\s+[A-Z("'])/g)].map(m => m.index + 1).filter(i => i >= 60).at(-1);
   return at ? s.slice(0, at) : `${s.replace(/\s+\S*$/, '').replace(/[\s,;:(\u2014-]+$/, '')}…`;
 }
+/** The figures in the points are the morning's; the cards on the page are live. Said once per panel so a 24 Dec yield beside a 28 Dec one is not read as an error. */
+export const AS_OF_NOTE = 'Figures inside the points are as the analysts read them this morning, each from its own source and date; where one differs from a card on this page, the card is the newer one.';
+try { globalThis.deskEndWhole = endWhole; } catch { /* no global object */ }
 /** Split into sentences without breaking on decimals, versions or "U.S.": a stop must be followed by space and a capital or bracket. */
 export function sentences(text) {
   const s = String(text ?? '').replace(/\s+/g, ' ').trim(); if (!s) return [];

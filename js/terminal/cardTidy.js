@@ -35,6 +35,7 @@ const TERMS = [
   [/\bdaily-read ivrv\b/g, "daily read's implied-to-realised vol ratio"], [/\bivrv\b/g, 'implied-to-realised vol ratio'], [/\bfx chg20d\b/g, 'the 20-day change in the exchange rate'], [/\bchg20d\b/g, '20-day change'],
   [/\btrough scorecard\b/g, 'scorecard'], [/\bthe CSI exposure tiers tested as null \(no-gate\), not a sizing rule\b/g, 'sizing positions by it was tested and made no difference'],
   [/\bThe board calls the state '([^']+)' on the percentile rule\b/g, "The credit board's own label is '$1' (set by where the level ranks in the past year, not by its direction)"],
+  [/\bQ1 \(latest \d{4}-01-01\)/g, 'Q1 (the quarter that started on 1 January)'], [/\bQ2 \(latest \d{4}-04-01\)/g, 'Q2 (the quarter that started on 1 April)'], [/\bQ3 \(latest \d{4}-07-01\)/g, 'Q3 (the quarter that started on 1 July)'], [/\bQ4 \(latest \d{4}-10-01\)/g, 'Q4 (the quarter that started on 1 October)'],
   [/\bLeg read is clean:/g, 'Both currencies point the same way:'], [/\bLeg read is the mirror of the book:/g, 'The two currencies:'], [/\bLeg read:/g, 'The dollar leg:'], [/\bLegs cancel:/g, 'The two sides cancel:'], [/\bThe legs cancel:/g, 'The two currencies cancel:'],
   [/\s*\(currency ruling\)/g, ''], [/, currency ruling\)/g, ')'], [/\bstate card is BEAR \(the levels read\)/g, 'price-trend card reads down (a description, not the call)'], [/\bstate card is BULL\b/g, 'price-trend card reads up (a description, not the call)'], [/\bstate card is BEAR\b/g, 'price-trend card reads down (a description, not the call)'],
   [/\s+with rallySignal true\b/g, ', with its rally flag on'], [/\s*\(the levels read\)/g, ''],
@@ -201,6 +202,8 @@ export function statusStripHtml(o) {
   if (m?.where) parts.push(`<span class="muted" title="Where price sits in today's high-low range. A description, not a day type.">${E(m.where)}</span>`);
   if (fin(m?.rangeUsed)) parts.push(`<span class="muted" data-ru title="${E(USED_TITLE)}">${E(usedText(m))}</span>`);
   if (o.nextEvent) parts.push(`<span class="gold">${E(o.nextEvent)}</span>`);
+  // the time of the live read behind the strip, in sight and not only in the hover
+  if (m && o.at && Number.isFinite(Date.parse(o.at))) parts.push(`<span class="muted">read ${new Date(o.at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London</span>`);
   if (o.risk?.direction) parts.push(`<span class="${o.risk.direction === 'risk-on' ? 'up' : o.risk.direction === 'risk-off' ? 'dn' : 'muted'}" title="The core risk state (R ${sg(o.risk.score)} on a -2 to +2 scale), from daily closes; the same word as the header chip and the Overview Regime tile.">${E(/^risk/i.test(o.risk.direction) ? o.risk.direction : `risk ${o.risk.direction}`)}</span>`);
   return parts.length ? `<div class="ct-strip">${parts.join('<span class="ct-dot">·</span>')}</div>` : '';
 }

@@ -606,7 +606,7 @@ const PAIR_CALL_LS = 'desk.pair.call.v1', PAIR_LEAD = ['rates', 'opt'];
 function pairCallFold(n, c) {
   // a card with no desk commentary has nowhere else to say what would change it, and an older card carries its morning rows: both keep the call rows
   const rows = c.call && c.commentary ? '' : `<div data-lv-thennow="${h(n)}" data-part="call">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: '', part: 'call' })}</div>`;
-  return `<details class="acall" id="tt-p-call"${lsGet(PAIR_CALL_LS) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${c.call === 'FLAT' ? `<span class="chip" data-call="FLAT" title="${h(`The site's call: the kept bias system (swing book and asset bias). ${c.callWhy ?? ''}`)}">flat · no call</span>` : `${rateChipC(c)}${gradeChip(c)}`}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
+  return `<details class="acall" id="tt-p-call"${(lsGet(PAIR_CALL_LS) ?? (DIR[c.rating] ? 'open' : 'shut')) === 'open' ? ' open' : ''}><summary title="The market's one call: the kept bias system (swing book and asset bias). The desk run explains it; it does not set it. Open it for the reasons, the desk commentary and the plan."><span class="lbl">The call</span>${c.call === 'FLAT' ? `<span class="chip" data-call="FLAT" title="${h(`The site's call: the kept bias system (swing book and asset bias). ${c.callWhy ?? ''}`)}">flat · no call</span>` : `${rateChipC(c)}${gradeChip(c)}`}${globalThis.deskUpdChip?.(n) ?? ''}<span class="muted" style="font-size:12px">reasons, commentary and what would change it</span></summary>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${readHtml(c)}${keptScoreHtml(c)}</div>
 ${callLinesHtml(c, true)}${commentaryHtml(c, true, n)}${rows}${sources(c.why).length ? `<div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
 ${(() => {
@@ -639,7 +639,7 @@ async function renderPair() {
 <div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p></div>
 <div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>
-<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p>
+<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab)${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
 ${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
@@ -676,11 +676,13 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
   const mine = () => T.pair === n;
   if (!deep) loadCards(n, c, legs, PAIR_ORDER);
   else loadCards(n, c, legs, PAIR_LEAD);   // what is priced and where the option levels sit stay on the page; the other reference cards are one click away
-  const fold = el('tt-p-call'); if (fold) fold.addEventListener('toggle', () => lsSet(PAIR_CALL_LS, fold.open ? 'open' : 'shut'));
+  const fold = el('tt-p-call'); if (fold) fold.querySelector('summary')?.addEventListener('click', () => lsSet(PAIR_CALL_LS, fold.open ? 'shut' : 'open'));   /* the reader's own click only: a fold drawn open because the market has a call is not a choice */
   // the last 24 h of high-impact surprises for this market's own currencies (js/terminal/surpriseRollup.js); no print, no card
   getJson('/api/release-surprises?n=300').then(r => {
     const b = mine() && el('tt-p-sp'); if (!b || !r?.ok || !legs) return;
     const html = pairStripHtml(r.log, Date.now(), legs);
+    // nothing printed: say so in one line, so an empty place is not taken for a panel that failed
+    if (html && /No high-impact print/.test(html)) { b.className = 'muted'; b.style.cssText = 'margin:14px 2px 0;font-size:12px'; b.textContent = `No high-impact release for ${legs.filter(Boolean).join(' or ')} in the last 24 hours.`; b.hidden = false; }
     if (html && !/No high-impact print/.test(html)) { b.innerHTML = `<div class="ch"><span class="lbl">Surprises since the last close</span><span class="r muted">${legs.filter(Boolean).join(' / ')} · high-impact prints only</span></div>${html}`; b.hidden = false; }
   }).catch(() => {});
 }
@@ -854,7 +856,7 @@ function pairCarry(n, cv, sk) {
   const r = cv?.ok ? PV.rowFor(cv.rows, n) : null, s = sk?.ok ? PV.rowFor(sk.rows, n) : null;
   box.innerHTML = `<div class="lbl">Carry against vol</div>${r ? `<div class="tt-kv" style="margin-top:8px"><b>Carry</b><span class="mono ${dirCls(r.carry)}">${sg(r.carry)}% a year (${h(r.base)} ${cv.rates?.[r.base] ?? '?'}% − ${h(r.quote)} ${cv.rates?.[r.quote] ?? '?'}%)</span><b title="How much the pair has actually moved: the last 20 daily moves, scaled to a year">Realised vol, 20 days</b><span class="mono">${r.vol}% a year</span><b>Carry / vol</b><span class="mono">${r.ratio} · the side that receives it is ${h(r.side)}</span></div>` : `<p class="muted">${h(cv?.ok ? `${nice(n)} pays no interest difference, so it is not on the carry board.` : cv?.error ?? 'No carry board.')}</p>`}
 <div class="lbl" style="margin-top:14px">Options skew${s && sk?.asOf ? ` <span class="muted" style="text-transform:none;letter-spacing:0">CME options${s.data === 'delayed' ? ', delayed' : ''}, read ${h(new Date(sk.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} London</span>` : ''}</div>${s ? `<div class="tt-kv" style="margin-top:8px">${['1w', '1m', '3m'].map(t => `<b>RR ${t}</b><span class="mono ${dirCls(s.tenors?.[t]?.rr25)}">${s.tenors?.[t]?.rr25 != null ? sg(s.tenors[t].rr25 * (s.sign ?? 1)) : '–'}</span>`).join('')}<b>ATM 1m</b><span class="mono">${s.atm != null ? s.atm.toFixed(1) : '–'}</span><b>Reading</b><span>${h(s.reading ?? s.lean ?? s.label ?? '')}</span></div>` : `<p class="muted">${h(sk?.ok ? 'No options row for this market.' : sk?.error ?? 'No options pull.')}</p>`}
-<p class="tt-note">Risk reversals shown for the pair as traded: call vol minus put vol, so positive = calls on the pair dearer, as on every panel of the site.</p>`;
+${n === 'GOLD' && s ? '<p class="tt-note">ATM is the price of a one-month option on the CME gold future at the money. The gold vol in the analysts\' text is the GVZ index, on the gold ETF and over many strikes, so it reads higher.</p>' : ''}<p class="tt-note">Risk reversals shown for the pair as traded: call vol minus put vol, so positive = calls on the pair dearer, as on every panel of the site.</p>`;
 }
 function pairHours(n, sh, ss) {
   const box = el('tt-p-hours'); if (!box) return;

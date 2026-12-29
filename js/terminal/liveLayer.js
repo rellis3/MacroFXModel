@@ -314,7 +314,7 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-pstrip]').forEach(el => {
     const n = el.dataset.lvPstrip, card = globalThis.deskCardOf?.(n), m = mk[n];
     const nx = eventHtml(n, globalThis.deskEvents?.(), []).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    set(el, CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape, risk: LIVE?.risk }));
+    set(el, CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape, risk: LIVE?.risk, at: globalThis.liveLayer?.at?.() ?? null }));
   });
   doc.querySelectorAll('[data-lv-thennow]').forEach(el => {
     const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);

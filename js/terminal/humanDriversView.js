@@ -6,7 +6,7 @@
  * in words. Every stored string goes through `esc`; claims are shown in full (never cut at a character limit).
  * Tested in js/terminal/humanDrivers.test.mjs.
  */
-import { analystLabel, stance, takeaway, summaryLine, channelsPhrase, parseEvidence, staleWords, gapPhrase, gapCount, gapVerb, endWhole, splitLead, emphasise, directional, dollarLine } from './humanDrivers.js';
+import { analystLabel, stance, takeaway, summaryLine, channelsPhrase, parseEvidence, staleWords, gapPhrase, gapCount, gapVerb, endWhole, splitLead, emphasise, directional, dollarLine, AS_OF_NOTE } from './humanDrivers.js';
 
 const tidy = t => (globalThis.deskTidy ? globalThis.deskTidy(t) : t);   // the feeds' own names in words (js/terminal/cardTidy.js)
 const SHOW = 3;                                            // points shown before "more"
@@ -16,13 +16,15 @@ const DOTS = n => { const k = Math.max(1, Math.min(3, Math.ceil(Math.abs(n)))); 
 export const SHARED_CHIP = '<span class="hd-note hd-shared" title="The analyst wrote this point once, about the world. The run attaches it to every market it touches, so the same words stand on those markets\' pages too.">shared across markets</span>';
 function pointHtml(p, esc, refYear) {
   const cls = p.push > 0 ? 'up' : 'dn', word = p.push > 0 ? 'Tailwind' : 'Headwind';
-  const { lead, rest } = splitLead(tidy(endWhole(p.claim)));
+  // the sentence against the site's own figures (js/terminal/liveFigures.js, when the page has loaded it): a wrong field is left out and counted, an older figure is followed by the live one
+  const lf = globalThis.deskLiveText?.(endWhole(p.claim), { esc }) ?? { text: endWhole(p.claim), after: '' };
+  const { lead, rest } = splitLead(tidy(lf.text));
   const old = (p.staleFeeds ?? []).map(staleWords);
   return `<li class="hd-pt ${cls}"><span class="hd-dir ${cls}" title="${esc(`${word}: pushes this market ${p.push > 0 ? 'up' : 'down'} (weight ${Math.abs(p.push)})`)}"><i class="hd-dots" aria-hidden="true">${DOTS(p.push)}</i> ${word}</span>`
     + `<span class="hd-txt"><span class="hd-lead1">${emphasise(lead, esc, { refYear })}</span>${rest ? ` <span class="hd-rest">${emphasise(rest, esc, { refYear })}</span>` : ''}`
     + `${p.list ? ' <span class="hd-note" title="Figures for several countries, which the analyst marked without saying what they do to this market.">several countries</span>' : ''}`
     + `${typeof globalThis.deskSharedClaim === 'function' && globalThis.deskSharedClaim(p.claim) ? ` ${SHARED_CHIP}` : ''}`
-    + `${old.length ? ` <span class="hd-old" title="This point leans on a feed that was not fresh this morning">older data: ${esc(old.join(', '))}</span>` : ''}</span></li>`;
+    + `${old.length ? ` <span class="hd-old" title="This point leans on a feed that was not fresh this morning">older data: ${esc(old.join(', '))}</span>` : ''}${lf.after}</span></li>`;
 }
 
 function sourcesHtml(a, esc) {
@@ -52,7 +54,7 @@ export function humanDriversHtml(raw, { market, esc, refYear = new Date().getUTC
   const x = directional(raw), dl = dollarLine(x, market), size = x.size ?? [];
   const maxAbs = Math.max(1, ...x.analysts.map(a => Math.abs(a.net)));
   const sum = summaryLine(x.analysts, market);
-  return `<div class="hd-sum"><p class="hd-lead">${esc(dl || sum)}</p><p class="hd-ch">${esc(dl ? sum : channelsPhrase(x.channels, market))}</p><p class="hd-ch">Tailwind and headwind are the marks the desk's AI analysts gave each point. They are opinions, not measured effects, and they do not set the call.</p></div>`
+  return `<div class="hd-sum"><p class="hd-lead">${esc(dl || sum)}</p><p class="hd-ch">${esc(dl ? sum : channelsPhrase(x.channels, market))}</p><p class="hd-ch">Tailwind and headwind are the marks the desk's AI analysts gave each point. They are opinions, not measured effects, and they do not set the call. ${AS_OF_NOTE}</p></div>`
     + x.analysts.map(a => analystHtml(a, { market, esc, refYear, maxAbs })).join('')
     + (size.length ? `<section class="hd-an" data-an="size"><header class="hd-h"><h3 class="hd-name">How far, not which way</h3></header><p class="hd-take">Options, volatility and range facts. They say how big a move may be, so they carry no direction.</p><ul class="hd-pts">${size.map(p => { const s = splitLead(tidy(endWhole(p.claim))); return `<li class="hd-pt"><span class="hd-dir">${esc(analystLabel(p.by))}</span><span class="hd-txt">${emphasise(s.lead, esc, { refYear })}${s.rest ? ` <span class="hd-rest">${emphasise(s.rest, esc, { refYear })}</span>` : ''}</span></li>`; }).join('')}</ul></section>` : '')
     + (x.more ? `<p class="hd-ch">${x.more} more analyst${x.more === 1 ? '' : 's'} had a smaller say and ${x.more === 1 ? 'is' : 'are'} not shown.</p>` : '');

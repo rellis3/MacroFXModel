@@ -290,8 +290,10 @@ export function slimHtml(m, { market = '', summary = '', note = '', stanceFn = n
   const st = stanceFn ? stanceFn(m.net) : { word: m.net > 0 ? 'Tailwind' : m.net < 0 ? 'Headwind' : 'Neutral', cls: m.net > 0 ? 'up' : m.net < 0 ? 'dn' : 'flat' };
   // one line per point: its first sentence, figures picked out; the rest of what the analyst wrote opens under it (nothing is cut)
   const point = claim => {
-    const t = (globalThis.deskTidy ?? (x => x))(endWhole(claim)), { lead, rest } = splitLead(t), E2 = emph ?? esc;
-    return `<span class="fl-lead">${E2(lead)}</span>${rest ? `<details class="fl-rest"><summary>the rest of this point</summary><span>${E2(rest)}</span></details>` : ''}`;
+    // against the site's own figures when js/terminal/liveFigures.js is loaded: a wrong field is left out and counted, an older figure is followed by the live one
+    const lf = globalThis.deskLiveText?.(endWhole(claim), { esc, tidy: globalThis.deskTidy ?? (x => x) }) ?? { text: (globalThis.deskTidy ?? (x => x))(endWhole(claim)), after: '' };
+    const { lead, rest } = splitLead(lf.text), E2 = emph ?? esc;
+    return `<span class="fl-lead">${E2(lead)}</span>${rest ? `<details class="fl-rest"><summary>the rest of this point</summary><span>${E2(rest)}</span></details>` : ''}${lf.after}`;
   };
   const li = (p, cls, word) => `<li class="fl-sp ${cls}"><span class="fl-sw">${word}</span><span class="fl-st">${point(p.claim)}<i class="fl-by"> · ${esc(p.by)}${typeof globalThis.deskSharedClaim === 'function' && globalThis.deskSharedClaim(p.claim) ? ' · <span title="The analyst wrote this point once, about the world; the same words stand on every market it touches.">shared across markets</span>' : ''}</i></span></li>`;
   return `<div class="fl-slim-body" data-surface="panel.pair.driveshort"><p class="fl-sl">${note ? `${esc(note)} ` : ''}<span class="hd-chip ${esc(st.cls)}" title="The analysts' marks added up. It is not the site's call.">analysts' marks: ${esc(st.word.toLowerCase())}</span> ${esc(summary || `${m.points} points from ${m.analysts} analysts on ${market}.`)}</p>${call ? `<p class="fl-note">${esc(call)}</p>` : ''}`
