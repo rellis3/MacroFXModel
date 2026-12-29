@@ -82,13 +82,15 @@ ${Object.keys(p.notes ?? {}).length ? `<p class="muted" style="${S};margin:6px 0
 
 // ── 3. Taylor rule ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The fold's one-line title: the banks whose rule sits well above / below their policy rate. */
+/** The euro-area jobless rate set against Germany's natural rate: the row is shown but not to be read. */
+const oddRow = r => { const i = r?.inputs ?? {}; return r?.ccy === 'EUR' && /euro area/i.test(i.unemp?.measure ?? '') && fin(i.uStar) && i.uStar < 5; };
 export function taylorSummary(p) {
   const base = 'Taylor rule (rule of thumb): rule vs policy vs market';
   if (!p?.ok) return base;
   const ok = (p.rows ?? []).filter(r => fin(r.ruleLessPolicyBp));
   if (!ok.length) return base;
-  const up = ok.filter(r => r.ruleLessPolicyBp >= 50).map(r => r.bank), dn = ok.filter(r => r.ruleLessPolicyBp <= -50).map(r => r.bank);
-  return `${base} · rule above policy by 50bp+: ${up.length ? up.join(', ') : 'none'} · below: ${dn.length ? dn.join(', ') : 'none'} (${ok.length} of ${p.of ?? ok.length} banks)`;
+  const up = ok.filter(r => r.ruleLessPolicyBp >= 50).map(r => r.bank), bad = ok.filter(oddRow).map(r => r.bank), dn = ok.filter(r => r.ruleLessPolicyBp <= -50 && !oddRow(r)).map(r => r.bank);
+  return `${base} · rule above policy by 50bp+: ${up.length ? up.join(', ') : 'none'} · below: ${dn.length ? dn.join(', ') : 'none'} (${ok.length} of ${p.of ?? ok.length} banks)${bad.length ? ` · do not read ${bad.join(', ')}` : ''}`;
 }
 export function taylorHtml(p) {
   if (p === undefined) return '';
