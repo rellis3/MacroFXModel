@@ -1,0 +1,145 @@
+{
+ "id": "gex-balance-mirrors-price",
+ "status": "exploratory, not pre-registered",
+ "seed": 20261229,
+ "B": 2000,
+ "mirror": {
+  "SPX": {
+   "days": 14,
+   "snapshots": 269,
+   "frozenMedian": 0.994,
+   "frozenMin": 0.822,
+   "priceMedian": 0.937,
+   "oiUnchangedMin": 1
+  },
+  "ES": {
+   "days": 5,
+   "snapshots": 116,
+   "frozenMedian": 0.967,
+   "frozenMin": 0.846,
+   "priceMedian": 0.979,
+   "oiUnchangedMin": 0.6666666666666666
+  }
+ },
+ "ruleDays": {
+  "NAS100_USD": 72,
+  "SPX500_USD": 80,
+  "US2000_USD": 72
+ },
+ "rule": [
+  {
+   "X": 2,
+   "h": "h30",
+   "n": 199,
+   "dates": 79,
+   "move": 0.014,
+   "ci": [
+    -0.025,
+    0.054
+   ],
+   "vsPlacebo": -0.008,
+   "ciPlacebo": [
+    -0.04,
+    0.022
+   ],
+   "right": 53.3,
+   "callSide": 71,
+   "movedBefore": 0.134
+  },
+  {
+   "X": 2,
+   "h": "h60",
+   "n": 199,
+   "dates": 79,
+   "move": 0.057,
+   "ci": [
+    -0.005,
+    0.116
+   ],
+   "vsPlacebo": 0.022,
+   "ciPlacebo": [
+    -0.03,
+    0.067
+   ],
+   "right": 58.8,
+   "callSide": 71,
+   "movedBefore": 0.134
+  },
+  {
+   "X": 2,
+   "h": "close",
+   "n": 199,
+   "dates": 79,
+   "move": 0.056,
+   "ci": [
+    -0.063,
+    0.174
+   ],
+   "vsPlacebo": 0.018,
+   "ciPlacebo": [
+    -0.055,
+    0.089
+   ],
+   "right": 52.3,
+   "callSide": 71,
+   "movedBefore": 0.134
+  },
+  {
+   "X": 4,
+   "h": "h30",
+   "n": 151,
+   "dates": 68,
+   "move": 0.014,
+   "ci": [
+    -0.025,
+    0.055
+   ],
+   "vsPlacebo": -0.015,
+   "ciPlacebo": [
+    -0.054,
+    0.023
+   ],
+   "right": 52.3,
+   "callSide": 47,
+   "movedBefore": 0.225
+  },
+  {
+   "X": 4,
+   "h": "h60",
+   "n": 151,
+   "dates": 68,
+   "move": 0.013,
+   "ci": [
+    -0.052,
+    0.076
+   ],
+   "vsPlacebo": -0.031,
+   "ciPlacebo": [
+    -0.088,
+    0.024
+   ],
+   "right": 53.6,
+   "callSide": 47,
+   "movedBefore": 0.225
+  },
+  {
+   "X": 4,
+   "h": "close",
+   "n": 151,
+   "dates": 68,
+   "move": 0.056,
+   "ci": [
+    -0.081,
+    0.201
+   ],
+   "vsPlacebo": 0.001,
+   "ciPlacebo": [
+    -0.079,
+    0.092
+   ],
+   "right": 52.3,
+   "callSide": 47,
+   "movedBefore": 0.225
+  }
+ ]
+}

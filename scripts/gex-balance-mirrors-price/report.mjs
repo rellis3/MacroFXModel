@@ -1,0 +1,15 @@
+// gex-balance-mirrors-price: the two tables. node report.mjs <days.jsonl> <outDir> <rule_*.jsonl...>
+import fs from 'node:fs';
+const [daysF, outDir, ...ruleF] = process.argv.slice(2), read = f => fs.readFileSync(f, 'utf8').trim().split('\n').map(l => JSON.parse(l));
+let a = 20261229; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mean = x => x.reduce((p, q) => p + q, 0) / x.length, corr = (x, y) => { const m = mean(x), n = mean(y); let s = 0, p = 0, q = 0; x.forEach((v, i) => { s += (v - m) * (y[i] - n); p += (v - m) ** 2; q += (y[i] - n) ** 2; }); return s / Math.sqrt(p * q); };
+const D = read(daysF), mirror = {};
+for (const sym of ['SPX', 'ES']) { const ok = D.filter(d => d.sym === sym && !d.skip && d.rows.length >= 8), c = ok.map(d => corr(d.rows.map(r => r.live), d.rows.map(r => r.frozen))).sort((x, y) => x - y), p = ok.map(d => corr(d.rows.map(r => r.live), d.rows.map(r => r.S))).sort((x, y) => x - y);
+  mirror[sym] = { days: ok.length, snapshots: ok.reduce((n, d) => n + d.rows.length, 0), frozenMedian: +c[c.length >> 1].toFixed(3), frozenMin: +c[0].toFixed(3), priceMedian: +p[p.length >> 1].toFixed(3), oiUnchangedMin: Math.min(...ok.flatMap(d => d.rows.map(r => r.oiSame))) }; }
+const R = ruleF.flatMap(read), n = Object.fromEntries(R.filter(r => r.days).map(r => [r.sk, r.days])), ev = R.filter(r => r.kind), rule = [];
+for (const X of [2, 4]) for (const h of ['h30', 'h60', 'close']) {
+  const E = ev.filter(e => e.X === X), dates = [...new Set(E.map(e => e.date))].sort(), by = new Map(dates.map(d => [d, [0, 0, 0, 0]])); for (const e of E) { const b = by.get(e.date), k = e.kind === 'real' ? 0 : 2; b[k] += e[h]; b[k + 1]++; }
+  const V = dates.map(d => by.get(d)), est = ix => { const s = [0, 0, 0, 0]; for (const i of ix) V[i].forEach((v, k) => { s[k] += v; }); return [s[0] / s[1], s[0] / s[1] - s[2] / s[3]]; }, all = V.map((_, i) => i), bs = Array.from({ length: 2000 }, () => est(all.map(() => Math.floor(rnd() * V.length)))), ci = k => { const x = bs.map(b => b[k]).sort((p, q) => p - q); return [+x[49].toFixed(3), +x[1949].toFixed(3)]; }, r = E.filter(e => e.kind === 'real');
+  rule.push({ X, h, n: r.length, dates: new Set(r.map(e => e.date)).size, move: +est(all)[0].toFixed(3), ci: ci(0), vsPlacebo: +est(all)[1].toFixed(3), ciPlacebo: ci(1), right: +(100 * r.filter(e => e[h] > 0).length / r.length).toFixed(1), callSide: r.filter(e => e.side > 0).length, movedBefore: +mean(r.map(e => e.before)).toFixed(3) }); }
+const res = { id: 'gex-balance-mirrors-price', status: 'exploratory, not pre-registered', seed: 20261229, B: 2000, mirror, ruleDays: n, rule };
+fs.mkdirSync(outDir, { recursive: true }); fs.writeFileSync(`${outDir}/results.json`, JSON.stringify(res, null, 1)); console.log(JSON.stringify(mirror), JSON.stringify(n)); console.table(rule.map(r => ({ ...r, ci: r.ci.join(' '), ciPlacebo: r.ciPlacebo.join(' ') })));
