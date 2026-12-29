@@ -10,7 +10,7 @@
  *
  * Pure HTML-string builders, no fetch, no clock (pass `now`). Tested in js/terminal/terminal.test.mjs.
  */
-import { marketKeys, stance as cardStance, TITLE_RX, titledImpact, statedMove, pairImpacts, capPairs, isPreview } from '../newsImpact.js';
+import { marketKeys, stance as cardStance, TITLE_RX, titledImpact, statedMove, pairImpacts, capPairs, isPreview, carriedImpact, otherCcy } from '../newsImpact.js';
 
 import { groupStories, storyCountText } from './newsStories.js';
 export const NEWS_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
@@ -52,6 +52,21 @@ const newest = items => {
   return (items ?? []).filter(h => h && h.title && (h.id == null || (!seen.has(h.id) && seen.add(h.id)))).sort((a, b) => (+b.ms || 0) - (+a.ms || 0));
 };
 
+// a metal has no key of its own on the wire (only gold does), so a silver or copper call answers to the gold and metals headlines
+const METAL_RX = /^(XAG|XAU|SILVER|GOLD|COPPER|XCU|PLAT|XPT|XPD)/i, METAL_WORD = /\b(silver|copper|platinum|palladium|precious metals?|metals)\b/i;
+export const sameClass = (h, inst) => (METAL_RX.test(inst) ? keysOf(h).has('GOLD') || METAL_WORD.test(String(h?.title ?? '')) : touchesMarket(h, inst));
+/** What an empty "Only headlines on today's book" list says: which markets the calls are on, or that there are none. */
+export function bookNote(book, n, name = x => x) {
+  const ks = Object.keys(book ?? {}); if (!ks.length) return "No market carries a call today, so there is no book to match headlines to.";
+  return `Today's calls: ${ks.map(name).join(', ')}.${ks.some(k => METAL_RX.test(k)) ? ' A metal is matched on gold and metals headlines.' : ''}${n ? '' : ' No headline on the wire at this tier bears on them.'}`;
+}
+/** The arrows' own record in one line, from /api/desk-news/record: shown beside the arrows so nobody has to open the modal to learn it. */
+export function recordLine(r) {
+  const o = r?.overall?.m30, p = r?.placebo?.m30; if (!(o?.n >= MIN_REC) || !p) return '';
+  const a = Math.round(o.with / o.n * 100), b = Math.round(p.with * 100);
+  return `30 minutes on, the market had moved the arrow's way after ${a}% of ${o.n.toLocaleString('en-GB')} headlines${Math.abs(a - b) <= 3 ? `, the same as at unrelated times (${b}%): the arrows have not told you the direction` : ` (${b}% at unrelated times)`}`;
+}
+
 /**
  * The News tab's list. tier: 1 | 2 | 3 (= all); keys: any of these (empty = all); onlyBook: only headlines whose read
  * names one of today's live cards (book = { INST: rating }); q: every word must appear in the title, source, read or
@@ -63,7 +78,7 @@ export function filterNews(items, { tier = 3, keys = [], onlyBook = false, book 
   return newest(items).filter(h => {
     if (tierOf(h) > tier) return false;
     if (want.size && ![...keysOf(h)].some(k => want.has(k)) && !(h.pairs ?? []).some(p => want.has(p.inst))) return false;
-    if (onlyBook && !(h.pairs ?? []).some(p => p.stance || p.card || book[p.inst])) return false;
+    if (onlyBook && !(h.pairs ?? []).some(p => p.stance || p.card || book[p.inst]) && !Object.keys(book ?? {}).some(i => sameClass(h, i))) return false;
     if (words.length) {
       const hay = [h.title, h.source, ...(h.sources ?? []), h.read?.why, h.read?.book, h.topic].join(' ').toLowerCase();
       if (!words.every(w => hay.includes(w))) return false;
@@ -100,9 +115,9 @@ export function tidyHeadline(h, book = null) {
   const out = { ...h, tidy: true, preview: isPreview(h.title) };
   const im = h.read?.impact;
   if (im && Object.keys(im).length) {
-    const kept = titledImpact(im, h.title);
-    const gone = Object.keys(im).filter(k => !(k in kept) && +im[k]), opposed = gone.filter(k => statedMove(h.title, k) && Math.sign(+im[k]) !== statedMove(h.title, k));
-    out.read = { ...h.read, impact: kept, dropped: gone.filter(k => !opposed.includes(k)), opposed };   // opposed: the read ran against the move the headline itself states
+    const cut = titledImpact(im, h.title), { impact: kept, unsaid } = carriedImpact(cut, { title: h.title, why: h.read.why });
+    const gone = Object.keys(im).filter(k => !(k in cut) && +im[k]), opposed = gone.filter(k => statedMove(h.title, k) && Math.sign(+im[k]) !== statedMove(h.title, k));
+    out.read = { ...h.read, impact: kept, dropped: gone.filter(k => !opposed.includes(k)), opposed, unsaid, otherCcy: otherCcy(h.title) };   // opposed: the read ran against the move the headline itself states
     const bk = book ?? Object.fromEntries((h.pairs ?? []).filter(p => p.card).map(p => [p.inst, p.card]));
     out.pairs = pairImpacts(kept, { book: bk, extra: 3 });
   } else if (h.pairs) out.pairs = capPairs(h.pairs, 3);
@@ -260,8 +275,12 @@ export function reactionHtml(h) {
   return t ? `<div class="nwr">${t}</div>` : '';
 }
 
-const droppedTxt = h => (h?.read?.dropped?.length ? `<span class="chip" title="The analyst also read ${esc(h.read.dropped.map(keyLabel).join(', '))}, which the headline does not name; that part of the read is left out">${esc(h.read.dropped.map(keyLabel).join(', '))} read dropped: not in the headline</span>` : '')
-  + (h?.read?.opposed?.length ? `<span class="chip" title="The analyst's read for ${esc(h.read.opposed.map(keyLabel).join(', '))} ran against the move the headline itself states, so it is left out">${esc(h.read.opposed.map(keyLabel).join(', '))} read dropped: against the headline</span>` : '');
+// a chip only for a market the headline names, or when no arrow is left at all: a row already carries plenty
+const unsaidShown = h => { const u = h?.read?.unsaid ?? []; return Object.keys(h?.read?.impact ?? {}).length ? u.filter(k => TITLE_RX[k]?.test(h.title)) : u; };
+const droppedTxt = h => (h?.read?.dropped?.length ? `<span class="chip" title="The analyst also read ${esc(h.read.dropped.map(keyLabel).join(', '))}, which the headline does not name; that part of the read is left out">no arrow for ${esc(h.read.dropped.map(keyLabel).join(', '))}: the headline does not mention it</span>` : '')
+  + (h?.read?.opposed?.length ? `<span class="chip" title="The analyst's read for ${esc(h.read.opposed.map(keyLabel).join(', '))} ran against the move the headline itself states, so it is left out">no arrow for ${esc(h.read.opposed.map(keyLabel).join(', '))}: the headline says the opposite</span>` : '')
+  + (unsaidShown(h).length ? `<span class="chip" title="The analyst gave ${esc(unsaidShown(h).map(keyLabel).join(', '))} a direction that neither the headline nor its own one-line reason supports, so none is drawn">no arrow for ${esc(unsaidShown(h).map(keyLabel).join(', '))}: the headline does not say which way</span>` : '')
+  + (h?.read?.otherCcy ? `<span class="chip" title="The headline is about a currency this desk does not follow; any arrow beside it is for the other markets the analyst read into it">about the ${esc(h.read.otherCcy)}, not followed here</span>` : '');
 const similarTxt = h => (h?.similar?.length ? `<span class="muted" title="${esc(h.similar.map(x => x.title).join(' | '))}" style="font-size:12px"> · ${h.similar.length} near-identical stor${h.similar.length === 1 ? 'y' : 'ies'} folded in</span>` : '');
 /** One headline row. `printed` = the calendar feed's printed rows (a headline about a print we hold shows it). */
 export function rowHtml(h, { now, printed = null } = {}) {
@@ -302,7 +321,7 @@ export function filtersHtml(st = {}) {
   const kb = k => `<button type="button" data-nt-key="${k}" aria-pressed="${keys.has(k)}">${esc(keyLabel(k))}</button>`;
   return `<div class="filters nt-f"><span class="lbl">Tier</span>${tb(1, '1')}${tb(2, '1-2')}${tb(3, 'All')}</div>
 <div class="filters nt-f"><button type="button" data-nt-key="" aria-pressed="${!keys.size}">All</button>${NEWS_KEYS.map(kb).join('')}${st.market ? `<span class="chip pur" title="filtered to this market's currencies">${esc(st.market)} <button type="button" data-nt-clear aria-label="Clear market filter" style="all:unset;cursor:pointer">✕</button></span>` : ''}</div>
-<div class="nt-f2"><label class="nt-book"><input type="checkbox" data-nt-book${st.onlyBook ? ' checked' : ''}> Only headlines on today's book</label><input type="search" data-nt-q placeholder="Search headlines" value="${esc(st.q ?? '')}" aria-label="Search headlines"><span class="chip nt-ctx" title="The arrows are the news analyst's reading of the first move a headline implies. The Evidence Book holds no validated headline-direction rule (the bad-versus-good surprise test, news-asymmetry, is null), so they describe what the wire says. They are not a signal.">arrows: context only</span></div>`;
+<div class="nt-f2"><label class="nt-book"><input type="checkbox" data-nt-book${st.onlyBook ? ' checked' : ''}> Only headlines on today's book</label><input type="search" data-nt-q placeholder="Search headlines" value="${esc(st.q ?? '')}" aria-label="Search headlines"><span class="chip nt-ctx" title="The arrows are the news analyst's reading of the first move a headline implies. The Evidence Book holds no validated headline-direction rule (the bad-versus-good surprise test, news-asymmetry, is null), so they describe what the wire says. They are not a signal.">arrows: context only</span></div>${st.record ? `<p class="muted" style="margin:4px 0 0;font-size:12.5px">${esc(st.record)}. <a href="#" data-nt-rec>Full record</a></p>` : ''}`;
 }
 
 /** The Pair tab's card: the 3 latest headlines that bear on this market. */

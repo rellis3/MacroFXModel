@@ -397,7 +397,8 @@ test('newsView.topStories: tier 1 in the last 24 hours (a quiet wire ran 6 h wit
 test('newsView.tidyHeadline: the read cut to the currencies the title names, the book + 3 markets, no verdict on a preview', () => {
   const inr = NV.tidyHeadline({ id: 'i', title: 'India swaps price in outsized RBI rate hike - Reuters', ms: NOW, tier: 2, read: { tier: 2, impact: { USD: -1 } }, pairs: [{ inst: 'EURUSD', dir: 1, card: 'SHORT', stance: 'against' }, { inst: 'USDJPY', dir: -1, card: 'LONG', stance: 'against' }] });
   assert.deepEqual(inr.read.impact, {}); assert.deepEqual(inr.pairs, [], 'a rupee story is not a dollar move'); assert.deepEqual(inr.read.dropped, ['USD']);
-  assert.match(NV.rowHtml(inr, { now: NOW }), /USD read dropped: not in the headline/);
+  // 2026-12-29: reworded in plain words (issue C10-059, 'USD READ DROPPED' read like a log line)
+  assert.match(NV.rowHtml(inr, { now: NOW }), /no arrow for USD: the headline does not mention it/);
   const cad = NV.tidyHeadline({ id: 'k', title: 'Canadian Dollar draws support from BoC rate hike bets', ms: NOW, tier: 2, read: { tier: 2, impact: { CAD: 1, USD: -1 } }, pairs: [{ inst: 'USDCAD', dir: -2, card: 'LONG', stance: 'against' }, { inst: 'EURUSD', dir: 1, card: 'SHORT', stance: 'against' }] });
   assert.deepEqual(cad.read.impact, { CAD: 1 });
   assert.deepEqual(cad.pairs.map(p => [p.inst, p.dir, p.stance]).slice(0, 1), [['USDCAD', -1, 'against']]);

@@ -48,10 +48,19 @@ function decidedCard(c) {
 ${leanHtml(c.lean)}</div>`;
 }
 
-/** The panel: '' when there is nothing in the next ten days and nothing decided in the last 36 hours. */
-export function panelHtml(cards, now = Date.now()) {
+const dayOf = ms => new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short' });
+const emptyLine = t => `<div class="card" data-surface="panel.cal.decisions" style="padding:9px 14px"><span class="lbl">Central-bank decisions</span> <span class="muted">${E(t)}</span></div>`;
+const BANK_OF = { USD: 'Fed', EUR: 'ECB', GBP: 'BoE', JPY: 'BoJ', CHF: 'SNB', CAD: 'BoC', AUD: 'RBA', NZD: 'RBNZ' };
+/** The next decision of each bank on the one calendar (core event-calendar rows), soonest first. */
+export function nextDecisions(rows, now, n = 3) {
+  const seen = new Set();
+  return (rows ?? []).filter(r => r.kind === 'decision' && r.ms > now).sort((a, b) => a.ms - b.ms).filter(r => !seen.has(r.ccy) && seen.add(r.ccy)).slice(0, n).map(r => ({ ms: r.ms, bank: BANK_OF[r.ccy] ?? r.ccy }));
+}
+/** The panel: one line saying so, with the next dates (`next`), when there is nothing in the next ten days; without `next`, '' when there is nothing in the next ten days and nothing decided in the last 36 hours. */
+export function panelHtml(cards, now = Date.now(), { next = null, failed = false } = {}) {
   const up = cards?.upcoming ?? [], done = cards?.decided ?? [];
-  if (!up.length && !done.length) return '';
+  if (failed) return emptyLine('The central-bank meeting list could not be read, so this row cannot say whether a decision is due.');
+  if (!up.length && !done.length) return next ? emptyLine(`No central-bank decision in the next 10 days${next.length ? `; next: ${next.map(n => `${n.bank} ${dayOf(n.ms)}`).join(', ')}` : ''}.`) : '';
   return `<div class="card" data-surface="panel.cal.decisions"><div class="ch"><span class="lbl">Central-bank decisions · priced, consensus, size</span><span class="r muted">priced from futures and OIS (core cb-pricing), not a forecast · size, never a direction</span></div>
 <div class="dc-wrap">${done.map(decidedCard).join('')}${up.map(c => upcomingCard(c, now)).join('')}</div></div>`;
 }

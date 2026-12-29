@@ -15,6 +15,9 @@ assert.deepEqual(L.find(l => l.kind === 'pdh').with.sort(), ['Asia high', 'large
   assert.equal(lab({ type: 'call_wall', price: 28261.66, dte: 2 }), 'main call wall (2-day expiry)'); assert.equal(lab({ type: 'call_wall', price: 27961.66, dte: 2 }), 'large call strike (2-day expiry)');
   assert.equal(lab({ type: 'call_wall', price: 28011.6, dte: 0 }), "call wall of today's expiry"); assert.equal(lab({ type: 'max_pain', price: 27511, dte: 2 }), 'max pain (2-day expiry)');
   assert.deepEqual(D.oiLevelBook(p, { type: 'gamma_flip', price: 28021.7 }), { what: "the whole book's gamma sign change", price: 27585.2 }); assert.equal(D.oiLevelBook(p, { type: 'call_wall', price: 28261.66 }), null); } assert.equal(D.levelsFor('ZZ', scan(1), oi).length, 0);
+// a turning price is told from the side price came from: "moves above resistance", never "moves above support" (2026-12-29)
+{ const l = { label: 'support', kind: 'turn', price: 1.43556, tests: 3, dist: 0.1, with: [], fam: 'level' }, say = (kind, dir) => D.deskLine({ id: 'x', kind, fam: 'level', pri: 50, at: T, inst: 'USDCAD', data: { l, dir } }).headline;
+  assert.match(say('through', 'above'), /moves above resistance at/); assert.match(say('through', 'below'), /moves below support at/); assert.match(say('near'), /closing in on support at/); }
 // first pass silent; then each event once
 let r = D.detectScan(null, scan(102.5), oi, {}, T); assert.deepEqual(r.events, []);
 r = D.detectScan(null, scan(100.2), oi, {}, T); const p1 = scan(100.2), p2 = scan(102.4); let q = D.detectScan(p1, p2, oi, r.seen, T + MIN);

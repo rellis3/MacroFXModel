@@ -102,6 +102,33 @@ const PRICE_WORD = {
 const MOVE_RX = Object.fromEntries(Object.entries(PRICE_WORD).map(([k, w]) => [k, new RegExp(`(?<![/\\w])(?:${w})(?: prices?| futures)? (?:(${MOVE_UP})|(${MOVE_DN}))\\b`, 'i')]));
 /** +1 when the title says this market rose, -1 when it says it fell, 0 when it states no move for it. */
 export function statedMove(title, key) { const m = MOVE_RX[key]?.exec(String(title ?? '')); return m ? (m[1] ? 1 : -1) : 0; }
+// 2026-12-29: what a title says about a market without a move word ("yen lingers", "yen stays weak", "dollar stands strong", "dollar holds firm")
+const STATE_RX = Object.fromEntries(Object.entries(PRICE_WORD).map(([k, w]) => [k, new RegExp(`(?<![/\\w])(?:${w})(?: prices?)? (?:(?:stands?|stays?|holds?|remains?|is|looks?) )?(?:(strong|firm|bid)|(weak|soft|subdued|lingers?|languish\\w*|under pressure))\\b`, 'i')]));
+// a statistics bulletin whose title carries only its name and its period: "Average Contract Interest Rates on Loans and Discounts (Nov.)"
+const BULLETIN_RX = /\((?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?(?: \d{4})?\)\s*$/i;
+/** +1 / -1 when a title prints a trade or current-account balance better / worse than the figure it was set against, else 0. */
+export function balanceMiss(title) {
+  const m = /balance\b[^\d+-]*([+-]?\d[\d.,]*)\s*[a-z]*\s+(?:vs\.?|versus|against)\s+([+-]?\d[\d.,]*)/i.exec(String(title ?? '')); if (!m) return 0;
+  const [a, b] = [m[1], m[2]].map(x => Number(x.replace(/,/g, ''))); return Number.isFinite(a) && Number.isFinite(b) ? Math.sign(a - b) : 0;
+}
+/**
+ * The keys of a read whose DIRECTION the headline itself, or the analyst's own one-line reason, can carry; the rest are named with no arrow. Returns
+ * { impact, unsaid: [keys] }. A key loses its arrow when the title says the opposite in words (statedMove, the state words above, a balance that missed),
+ * when the title is a bulletin's name with no figure in it, or when neither the title nor the reason names the market ("Guyana closes in on Venezuela's oil
+ * output" read as USD up). Display only: the stored read and its track record are untouched.
+ */
+export function carriedImpact(impact, { title, why = '' } = {}) {
+  const t = String(title ?? ''), out = {}, unsaid = [], bulletin = BULLETIN_RX.test(t) && !/\d/.test(t.replace(BULLETIN_RX, '')), miss = balanceMiss(t);
+  for (const [k, v] of Object.entries(impact ?? {})) {
+    if (!+v) continue;
+    const s = STATE_RX[k]?.exec(t), said = statedMove(t, k) || (s ? (s[1] ? 1 : -1) : 0) || (miss && FX_KEYS.includes(k) ? miss : 0);
+    const named = !TITLE_RX[k] || TITLE_RX[k].test(t) || TITLE_RX[k].test(String(why ?? ''));
+    if (bulletin || !named || (said && Math.sign(+v) !== said)) unsaid.push(k); else out[k] = v;
+  }
+  return { impact: out, unsaid };
+}
+/** The currency a title is about when the desk does not follow it ("peso"), else null. */
+export const otherCcy = title => (FX_KEYS.some(k => TITLE_RX[k].test(String(title ?? '').replace(/\bUS\b/g, ''))) ? null : OTHER_CCY_RX.exec(String(title ?? ''))?.[0] ?? null);
 /** A preview, forecast or bank-research piece: no event to react to, so no 5m / 30m verdict. */
 const PREVIEW_RX = /\b(weekly forecast|week ahead|weekly outlook|forecast|preview|outlook|price prediction|technical analysis|what to expect|chart of the (day|week)|elliott wave)\b|\s[–-]\s(MUFG|ING|Commerzbank|Danske|Rabobank|UOB|OCBC|BBH|Scotiabank|SocGen|Société Générale|BofA|Goldman Sachs|Morgan Stanley|Citi|HSBC|Nomura|Wells Fargo|TDS|TD Securities|ANZ|Westpac|NAB|CBA|Credit Agricole|BNP Paribas|Natixis|Deutsche Bank|Barclays|Standard Chartered|Julius Baer|ABN Amro|Nordea|SEB|Swissquote|MUFG Research)\s*$/i;
 export const isPreview = title => PREVIEW_RX.test(String(title ?? ''));
