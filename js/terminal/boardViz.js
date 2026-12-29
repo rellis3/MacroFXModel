@@ -106,7 +106,8 @@ export function ridgeCurves({ curves, tenors, w = 560, h = 300, depthX = 0.5, de
 export function pctRails(rows, { w = 520, marks = [25, 50, 75], rightW = 96 } = {}) {
   const rs = (rows ?? []).filter(r => fin(r.pct));
   if (!rs.length) return '';
-  const rowH = 34, L = 108, R = rightW, H = rs.length * rowH + 22, id = uid('bvp');
+  // the label column fits the longest label (2026-12-29): a fixed 108 drew the rail and its dot over "Quality slope, 5 years" and the dates of "Trade policy · 2026-10 (old)"
+  const rowH = 34, L = Math.max(108, Math.min(Math.round(w * 0.42), Math.ceil(Math.max(...rs.map(r => String(r.label ?? '').length)) * 6.3) + 12)), R = rightW, H = rs.length * rowH + 22, id = uid('bvp');
   const x = p => L + (p / 100) * (w - L - R);
   const body = rs.map((r, i) => {
     const y = 18 + i * rowH, extreme = r.pct >= 90 || r.pct <= 10, col = extreme ? (r.pct >= 90 ? 'var(--gold)' : 'var(--pur2)') : 'var(--tx2)';

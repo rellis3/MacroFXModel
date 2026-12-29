@@ -6,6 +6,7 @@
  * teaching line. Description only: no step is a warning or a forecast (funding-stress, reopened by a code audit, not settled).
  * Theme tokens only (themeTokens.test.mjs). Pure: returns HTML. Tested in js/terminal/plumbingView.test.mjs.
  */
+import { creditWords, dayMon } from '../creditWords.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** The tone of a step's state: 'up' = cash flowing / being added, 'gold' = firmer than usual, 'dn' = tight, '' = neutral. */
@@ -16,14 +17,14 @@ export function plumbingTone(state) {
   if (/^(rising|adding|flowing|unused|normal)$/.test(s)) return 'up';
   return '';
 }
-const SHORT = { amount: 'Cash', fed: 'Fed adding', through: 'Getting through', tap: 'Emergency tap', offshore: 'Offshore $' };
+const SHORT = { amount: 'Cash', fed: 'Fed bill holdings', through: 'Getting through', tap: 'Emergency tap', offshore: 'Offshore $' };
 const VAR = { up: 'var(--up)', dn: 'var(--dn)', gold: 'var(--gold)', '': 'var(--tx3)' };
 const RGB = { up: 'var(--uprgb)', dn: 'var(--dnrgb)', gold: 'var(--goldrgb)' };
 const tint = t => (RGB[t] ? `rgba(${RGB[t]},.18)` : 'rgba(0,0,0,.06)');
 
 /** The board. pl = funding-read's `plumbing` ({ asOf, comparedWith, steps, changed, line, evidence }); null/absent -> a short note. */
 export function plumbingChainHtml(pl) {
-  const head = `<div class="ch"><span class="lbl">The plumbing read · is the cash reaching where it is needed?</span><span class="r muted">${pl?.asOf ? `data to ${esc(pl.asOf)}${pl.comparedWith ? ` · against ${esc(pl.comparedWith)}` : ''}` : ''}</span></div>`;
+  const head = `<div class="ch"><span class="lbl">The plumbing read · is the cash reaching where it is needed?</span><span class="r muted">${pl?.asOf ? `each step carries its own date · newest ${esc(pl.asOf)}${pl.comparedWith ? ` · compared with ${esc(pl.comparedWith)}` : ''}` : ''}</span></div>`;
   if (!pl?.steps?.length) return `<div class="card pl-card">${head}<p class="muted">The plumbing read is not built yet (it rebuilds every six hours from the Fed's data).</p></div>`;
   const steps = pl.steps;
   const pipe = `<div class="pl-pipe" role="img" aria-label="${esc(steps.map(s => `${SHORT[s.id] ?? s.id}: ${s.state}`).join('; '))}">${steps.map((s, i) => {
@@ -32,7 +33,7 @@ export function plumbingChainHtml(pl) {
   }).join('')}</div>`;
   const cards = steps.map(s => {
     const t = plumbingTone(s.state);
-    return `<div class="pl-step" style="border-left-color:${VAR[t]}"><div class="pl-q"><span class="mono muted">${s.n}</span> ${esc(s.question)} <span class="chip ${t}">${esc(s.state)}</span>${s.changed ? ` <span class="muted pl-was">was ${esc(s.prev)} a week ago</span>` : ''}</div>
+    return `<div class="pl-step" style="border-left-color:${VAR[t]}"><div class="pl-q"><span class="mono muted">${s.n}</span> ${esc(s.question)} <span class="chip ${t}">${esc(s.state)}</span>${s.asOf ? ` <span class="muted pl-was">data to ${esc(dayMon(s.asOf))}</span>` : ''}${s.changed ? ` <span class="muted pl-was">was ${esc(s.prev)} a week ago</span>` : ''}</div>
 <p class="pl-txt">${esc(s.text)}</p><details class="pl-why"><summary class="muted">Why it matters</summary><p>${esc(s.teach)}</p></details></div>`;
   }).join('');
   const changed = pl.changed?.length ? `Changed this week: ${pl.changed.map(id => SHORT[id] ?? id).join(', ')}.` : 'No step has changed since a week ago.';
@@ -44,13 +45,13 @@ export function plumbingChainHtml(pl) {
  * ONE HEADLINE WORD, NAMED PARTS (site review, owner 2026-12-27: "yes" to one headline word each for credit, liquidity and growth, the other readings shown as named
  * parts). The site said "easing" (Chain), "Repair" (regime stack) and a heat count for credit, each as if it were the answer. This adds no reading and no threshold: the
  * headline is one reading the site already serves, and every other one is listed under it by name with where it lives.
- *   credit     headline = which way high-yield spreads moved over 20 days (the regime stack's credit frame: "easing" when they narrowed, "stress building" when they
+ *   credit     headline = the US high-yield spread's level and direction (js/creditWords.js, cb = /api/credit-board); without it, which way spreads moved over 20 days (the regime stack's credit frame: "easing" when they narrowed, "stress building" when they
  *              widened); parts = the level against its own range, and the cycle frame's name.
  *   liquidity  headline = step 3 of the plumbing read ("is the cash getting through?"); parts = the other four steps.
  *   growth     headline = the US growth nowcast against trend (the regime stack's quadrant: GDPNow against 2%); parts = the quadrant's name and the inflation side.
  * rb = /api/regime-board, fr = /api/funding-read, mb = /api/macro-engines-board (the last official GDP print, a named part of growth). Returns { credit, liquidity, growth }, each { word, tone, why, parts: [{ name, says }] } or null when its source is missing.
  */
-export function headlineWords({ rb = null, fr = null, mb = null } = {}) {
+export function headlineWords({ rb = null, fr = null, mb = null, cb = null } = {}) {
   const out = { credit: null, liquidity: null, growth: null };
   const cf = (rb?.frames ?? []).find(f => f.id === 'credit');
   if (cf?.state) {
@@ -59,9 +60,13 @@ export function headlineWords({ rb = null, fr = null, mb = null } = {}) {
       parts: [{ name: 'Level', says: `${m[2] === 'wide' ? 'wide' : 'tight'} against its own range (${String(cf.why ?? '').split(',').slice(1).join(',').trim() || 'range not loaded'})` },
         { name: 'Cycle frame', says: `${m[1]}: spreads ${m[2]} ${m[3]} ${m[4] === 'tightening' ? 'narrowing' : 'widening'} (a textbook label on the regime stack, not a second verdict)` }] };
   }
+  // 2026-12-29: with the credit board held, the headline is its level AND its direction in one phrase (js/creditWords.js), the same words the Credit spreads card, the World
+  // stress tile and the credit lens print; the frame's name stays as a named part
+  const cw = creditWords(cb);
+  if (cw) out.credit = { word: cw.word, tone: cw.tone, why: cw.line, parts: (out.credit?.parts ?? []).filter(p => p.name === 'Cycle frame') };
   const steps = fr?.plumbing?.steps ?? [], th = steps.find(x => x.id === 'through');
   if (th?.state) out.liquidity = { word: `cash getting through: ${th.state}`, tone: plumbingTone(th.state), why: String(th.text ?? '').split('. ')[0],
-    parts: steps.filter(x => x.id !== 'through').map(x => ({ name: SHORT[x.id] ?? x.id, says: x.state })) };
+    parts: steps.filter(x => x.id !== 'through').map(x => ({ name: SHORT[x.id] ?? x.id, says: `${x.state}${x.asOf ? ` (${dayMon(x.asOf)})` : ''}` })) };
   const q = rb?.quadrant;
   if (q?.growth === 'up' || q?.growth === 'down') out.growth = { word: q.growth === 'up' ? 'above trend' : 'below trend', tone: q.growth === 'up' ? 'up' : 'gold', why: String(q.why ?? '').split(',')[0],
     parts: [...(gdpPart(mb) ? [gdpPart(mb)] : []), { name: 'Inflation side', says: String(q.why ?? '').split(',').slice(1).join(',').trim() || 'not loaded' }, { name: 'Quadrant frame', says: `${q.name} (a textbook label on the regime stack, built from these two nowcasts)` },
@@ -79,7 +84,7 @@ const HW_LABEL = { credit: 'Credit', liquidity: 'Liquidity', growth: 'US growth'
 /** The strip for the named headings (['credit', 'liquidity'] on Macro > Credit, ['growth'] on Macro > Economy). '' when none of them can be read. */
 export function headlineWordsHtml(which, inputs) {
   const hw = headlineWords(inputs), cells = which.filter(k => hw[k]).map(k => { const x = hw[k];
-    return `<div class="pl-step" style="border-left-color:${VAR[x.tone] ?? VAR['']}"><div class="pl-q">${HW_LABEL[k]} <span class="chip ${x.tone}">${esc(x.word)}</span>${k === 'growth' && inputs?.nc?.gdpnow?.quarter ? ` <span class="muted" style="font-size:11px;font-weight:400">nowcast for ${esc(qText(inputs.nc.gdpnow.quarter))}${inputs.nc.at ? `, read ${esc(new Date(inputs.nc.at).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' }))}` : ''}</span>` : ''}</div><p class="pl-txt">${esc(x.why)}</p><p class="muted" style="font-size:12px;margin:0">Made of: ${x.parts.map(p => `<b>${esc(p.name)}</b> ${esc(p.says)}`).join(' · ')}</p></div>`; });
+    return `<div class="pl-step" style="border-left-color:${VAR[x.tone] ?? VAR['']}"><div class="pl-q">${HW_LABEL[k]} <span class="chip ${x.tone}">${esc(x.word)}</span>${k === 'growth' && inputs?.nc?.gdpnow?.quarter ? ` <span class="muted" style="font-size:11px;font-weight:400">nowcast for ${esc(qText(inputs.nc.gdpnow.quarter))}${inputs.nc.at ? `, read ${esc(new Date(inputs.nc.at).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' }))}` : ''}</span>` : ''}</div><p class="pl-txt">${esc(x.why)}</p><p class="muted" style="font-size:12px;margin:0">${x.parts.length ? 'Made of: ' : ''}${x.parts.map(p => `<b>${esc(p.name)}</b> ${esc(p.says)}`).join(' · ')}</p></div>`; });
   return cells.length ? `<div class="card pl-card" style="margin-bottom:14px"><div class="ch"><span class="lbl">The headline word</span><span class="r muted">${which.includes('growth') ? 'the US only: no free nowcast of this quality exists for the other seven' : 'one word each; every other reading on the site is a named part of it'}</span></div><div class="pl-steps">${cells.join('')}</div><p class="muted bv-note">Description only, not a forecast.</p></div>` : '';
 }
 

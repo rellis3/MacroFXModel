@@ -39,14 +39,16 @@ const resv = buildFundingRead({ reserves: [...wk(500, i => (i < 200 ? 50 : 3000 
 const rsItem = resv.items.find(i => i.id === 'reserves');
 assert.equal(rsItem.state, 'low'); assert.ok(resv.flags.includes('reserves'));
 assert.ok(rsItem.stat.since >= '2024-08-01', rsItem.stat.since);
-assert.match(fundingLine(read), /^Funding & leverage: swap lines \$12\.0bn \(stress\).*Context, untested as a forecast\.$/);
+// 2026-12-29: swap lines use the site's one small-balance rounding (0.35, not 0.3), so $12.0bn reads $12bn
+assert.match(fundingLine(read), /^Funding & leverage: swap lines \$12bn \(stress\).*Context, untested as a forecast\.$/);
 // the plumbing read rides on the line before the context note (2026-12-19), so no reader of the line gets the cushion numbers without the flow
 assert.match(fundingLine({ ...read, plumbing: { line: 'Plumbing: reserves flat; Fed adding.' } }), /4w\. Plumbing: reserves flat; Fed adding\. Context, untested as a forecast\.$/);
 assert.doesNotMatch(fundingLine({ ...read, plumbing: null }), /Plumbing/);
 assert.equal(fundingLine({ items: [] }), null);
 // ── the plumbing read (2026-12-18) ──
-import { fundingCalendar, buildPlumbingRead } from './fundingRead.js';
+import { fundingCalendar, fundingCalendarSays, buildPlumbingRead } from './fundingRead.js';
 assert.equal(fundingCalendar('2026-11-27'), 'month-end');            // Fri: one of Nov's last two weekdays
+assert.equal(fundingCalendarSays('2026-12-01'), 'month-turn'); assert.equal(fundingCalendarSays('2026-11-30'), 'month-end'); assert.equal(fundingCalendarSays('2027-01-04'), 'year-turn');
 assert.equal(fundingCalendar('2026-12-01'), 'month-end');            // first weekday of Dec: November's turn
 assert.equal(fundingCalendar('2026-12-31'), 'year-end');
 assert.equal(fundingCalendar('2027-01-04'), 'year-end');             // first weekday of the new year
@@ -70,7 +72,7 @@ assert.equal(fundingCalendar('nope'), null);
   const r = buildPlumbingRead(ser, { basis: { state: 'dollars dear', rows: [{ ccy: 'EUR', basis: 3 }, { ccy: 'JPY', basis: -35 }] } });
   const st = Object.fromEntries(r.steps.map(s => [s.id, s.state]));
   assert.deepEqual(r.steps.map(s => s.n), [1, 2, 3, 4, 5]);
-  assert.equal(st.amount, 'flat'); assert.match(r.steps[0].text, /used up since Jul 2026/);
+  assert.equal(st.amount, 'flat'); assert.match(r.steps[0].text, /all but empty: under \$50bn since Jul 2026/);   // 2026-12-29: "holds $0.85bn, used up" read as a contradiction
   assert.equal(st.fed, 'adding'); assert.match(r.steps[1].text, /adds to reserves/);
   assert.equal(st.through, fundingCalendar(last) || D.slice(-10).some(fundingCalendar) ? 'at the floor' : 'flowing');
   assert.match(r.steps[2].text, /3bp or more above on an ordinary day: 0/);
