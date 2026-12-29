@@ -42,7 +42,9 @@ export function tableHtml(payload, bias = {}) {
     const chip = `<span class="chip ev-row ev-${rel.replace(' ', '-')}${rel === 'disagrees' ? ' gold' : ''}" data-ev="${E(rel)}" title="${E(`Factors ${rel} with the book (composite ${sg(comp.z)}; |z| under ${payload.deadband ?? 0.25} reads as no lean). Evidence, not a call: the currency's call is the desk book's.`)}">${E(rel)}</span>`;
     return `<tr><th scope="row" class="fxf-ccy">${E(r.ccy)}</th>${cells}${compCell}<td class="fxf-b"><span class="fxf-bw">${E(bw)}</span>${chip}</td></tr>`;
   }).join('');
-  const notes = (payload.notes ?? []).map(n => E(n)).join(' ');
+  // a bracket of Evidence Book ids in a note ("(g10-2y-gap-l20h5, rate-diff-xsmom)") is a count to hover, not a list of ids to read (site review 2026-12-29)
+  const hov = globalThis.deskIdsToHover ?? (x => x);
+  const notes = (payload.notes ?? []).map(n => hov(E(n))).join(' ');
   return `<div class="card fxf" data-fxf-board><div class="hhead"><span class="lbl">G10 factor scorecard · z-scores, descriptive</span><span class="muted fxf-at">${E(payload.at ? `built ${String(payload.at).slice(0, 16).replace('T', ' ')} UTC` : '')}</span></div>
 <div class="fxf-box"><table class="fxf-t"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
 <p class="muted fxf-foot">${E(payload.label ?? '')} Hover a cell for its input and as-of date, a header for the definition and the evidence. ${notes}</p></div>`;

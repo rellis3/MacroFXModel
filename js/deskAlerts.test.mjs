@@ -160,3 +160,13 @@ console.log(`deskAlerts: ${n} tests passed`);
   const c = evaluate(a.state, { 'skew:JPY': { state: 'normal', alert: false } }, 3600e3);   // the health board did not answer: nothing is forgotten
   assert.ok(c.state.keys['feed:kv:old_bot'] && c.state.keys['feed:oanda']);
 }
+
+// a programme the laptop no longer lists (renamed or retired) drops out: its old "failed" does not stand for ever (2026-12-29)
+{
+  const failed = { state: 'failed (2026-12-23 22:00 UTC)', alert: true, text: 'x' }, ok = { state: 'ok', alert: false };
+  const a = evaluate({}, { 'job:Helix Podcast Diary': failed, 'job:Jarvis Broadcast': ok }, 0);
+  const b = evaluate(a.state, { 'job:Jarvis Broadcast': ok }, 3600e3);
+  assert.deepEqual(Object.keys(b.state.keys), ['job:Jarvis Broadcast']);
+  const c = evaluate(a.state, { 'skew:JPY': { state: 'normal', alert: false } }, 3600e3);   // the laptop did not report: nothing is forgotten
+  assert.ok(c.state.keys['job:Helix Podcast Diary']);
+}

@@ -148,6 +148,9 @@ export function evaluate(prev = {}, states = {}, now, o = ALERT_DEFAULTS) {
   // A feed that is no longer graded (retired, or now written by hand) drops out of `states`: its old "stopped" would otherwise stand for ever (2026-12-28: the
   // Today chip read "12 data feeds stopped" for stores the Data status page lists as retired). Only while the health board answered with feeds at all.
   if (Object.keys(states).some(k => k.startsWith('feed:'))) for (const k of Object.keys(keys)) if (k.startsWith('feed:') && !(k in states)) delete keys[k];
+  // A programme the laptop no longer lists (renamed or retired) drops out the same way: its last "failed" would otherwise stand for ever with nothing left to clear it
+  // (site review 2026-12-29: two podcast runs of 22 and 23 Dec still alerting). Only while the laptop's report lists programmes at all: a silent laptop forgets nothing.
+  if (Object.keys(states).some(k => k.startsWith('job:'))) for (const k of Object.keys(keys)) if (k.startsWith('job:') && !(k in states)) delete keys[k];
   let sentTimes = (prev.sentTimes ?? []).filter(t => now - t < 3600e3);
   // the worst first, so that a full hour holds back the lesser ones
   const order = Object.entries(states).map(([key, s]) => ({ key, s, rank: rankOf(key, s.state, s.alert) })).sort((a, b) => b.rank - a.rank);

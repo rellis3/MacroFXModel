@@ -4,6 +4,7 @@
 // server; nothing here makes a call. Colours: the bp priced is up / down (a direction of rates, not of the currency); a repricing the desk has not moved on is
 // gold (a flag, not a direction).
 // The pure half (panelHtml, ccyLineHtml) is tested in pricedVsDesk.test.mjs; fill() is the DOM half.
+import { tidyText, plainSource } from './cardTidy.js';   // the analysts' ids, feed names and field names in a reader's words (site review 2026-12-29)
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const usable = p => !!(p && p.ok && Array.isArray(p.rows) && p.rows.length);
@@ -30,11 +31,11 @@ function rowHtml(r, flag, ref) {
   const dk = d && fin(d.bias) ? `<span class="mono ${tone(d.bias)}">desk ${sgn(d.bias)}${Math.abs(d.bias)}</span>` : '<span class="muted">desk: no bias</span>';
   const wk = fin(w.pricingW1Bp) ? `<span class="mono muted" title="${E(w.text)}">1w ${bp(w.pricingW1Bp)}</span>` : '';
   const fl = w.flag ? `<span class="chip${w.flag === 'unmoved' ? ' gold' : ''}" title="${E(w.text)}">${E(FLAG_TXT[w.flag])}</span>` : '';
-  const views = r.views?.length ? r.views.map(v => `<blockquote style="margin:4px 0;padding:2px 8px;border-left:2px solid var(--line,rgba(127,127,127,.35))">“${E(v.text)}” <span class="muted" style="font-size:11px">(${E(v.source)})</span></blockquote>`).join('')
+  const views = r.views?.length ? r.views.map(v => `<blockquote style="margin:4px 0;padding:2px 8px;border-left:2px solid var(--line,rgba(127,127,127,.35))">“${E(tidyText(v.text))}” <span class="muted" style="font-size:11px" title="${E(v.source)}">(${E(plainSource(v.source))})</span></blockquote>`).join('')
     : `<p class="muted" style="margin:4px 0">No stated desk view on the ${E(r.bank)} path in the saved run.</p>`;
   const nx = m.status === 'priced' && m.next ? `<p style="margin:4px 0"><b>Market:</b> ${E(m.next.text ?? '')}${fin(m.next.w1Bp) ? ` (${bp(m.next.w1Bp)} in a week)` : ''}; ${bp(m.m12?.bp)} priced by ${E(dm(m.m12?.date, ref))}. <span class="muted">${E(m.source?.label ?? '')}${m.source?.laptop ? ', laptop feed' : ''}${fin(m.source?.ageH) ? `, ${Math.round(m.source.ageH)}h old` : ''}.</span></p>`
     : `<p style="margin:4px 0"><b>Market:</b> ${E(m.note ?? 'no market pricing source')}.</p>`;
-  const why = d ? `<p style="margin:4px 0"><b>Desk:</b> ${E(r.ccy)} ${sgn(d.bias)}${Math.abs(d.bias)} (${E(d.source)}): ${E(d.why)}</p>` : '<p class="muted" style="margin:4px 0">The desk run has no bias on this currency.</p>';
+  const why = d ? `<p style="margin:4px 0"><b>Desk:</b> ${E(r.ccy)} ${sgn(d.bias)}${Math.abs(d.bias)} (${E(plainSource(d.source))}): ${E(tidyText(d.why))}</p>` : '<p class="muted" style="margin:4px 0">The desk run has no bias on this currency.</p>';
   return `<details class="pvd-r" data-ccy="${E(r.ccy)}" style="border-top:1px solid var(--line,rgba(127,127,127,.25));padding:5px 0">
 <summary style="cursor:pointer;text-transform:none;letter-spacing:normal;font:13px/1.45 var(--sans);color:var(--tx)"><span style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:baseline"><span><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> <b>${E(r.ccy)}</b> <span class="muted">${E(r.bank)}</span></span>${mk}${dk}${wk}${fl}</span>
 <div style="font-size:12px;margin:2px 0 0 16px;color:var(--tx2)">${E(r.gap?.text ?? '')}</div></summary>
@@ -49,7 +50,7 @@ export function panelHtml(p, { flag = {} } = {}) {
   return `<div class="card pvd-card" data-surface="panel.ccy.pricedvsdesk" style="margin-bottom:14px"><div class="ch"><span class="lbl" title="The desk side here is the desk run's currency read (-2..+2): desk commentary, untested, and not the call on any pair. A pair's call is its card, from the kept bias system.">What's priced vs what the desk thinks · the desk side is commentary, untested</span><span class="r muted">${sub}</span></div>
 ${n ? `<p style="margin:4px 0 2px;font-size:12px"><span class="chip gold">${n} repriced, desk unmoved</span> <span class="muted">the 12-month pricing moved 10bp or more in a week and the desk's bias did not</span></p>` : ''}
 ${p.rows.map(r => rowHtml(r, flag, p.deskDate)).join('')}
-<p class="muted" style="font-size:11px;margin:6px 0 0">${E(p.method)}</p></div>`;
+<p class="muted" style="font-size:11px;margin:6px 0 0">${E(tidyText(p.method))}</p></div>`;
 }
 
 let P = null, at = 0, pending = null;

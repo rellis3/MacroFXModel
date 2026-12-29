@@ -32,14 +32,14 @@ import * as Q from './quality.js';
 import { lineOf, lineTag, tagWords } from './rangeLine.js';   // which daily range line the forecast was made with (the switch, OFF since it was built 2026-12-23)
 
 export const DATASET = 'range-used', VERSION = 'core-ru-1';
-export const DEFINITION = "range used = today's high minus low (London day, from 00:00 London) divided by the forecast's fitted median daily high-low range (ladder_flat.hl_p50) for that market and that day; 100% = the forecast median day";
+export const DEFINITION = "range used = today's high minus low (London day, from 00:00 London) divided by the forecast's fitted median daily high-low range for that market and that day; 100% = the forecast median day";
 export const DEFINITION_CHOSEN = "range used = today's high minus low (London day, from 00:00 London) divided by the forecast's median daily high-low range on the chosen line (persistence and implied vol; the older export line where the chosen line does not cover the market) for that market and that day; 100% = the forecast median day";
 export const STALE_MIN = 20;   // while the market is open a live price older than this makes the row stale
 
 export const QUALITY = [
   { id: 'order', what: 'the day\'s high is at or above its low and the open is a positive price', fail: 'it is not (withheld)' },
   { id: 'forecast', what: 'the median is from the forecast for this London date', fail: 'the forecast is for another day (withheld: no figure against the wrong day)' },
-  { id: 'median', what: 'the forecast median is the fitted ladder\'s (hl_p50), between 0.02% and 25% of price', warn: 'the fitted ladder is missing: hl_median used and labelled', fail: 'not positive, or outside 0.02-25% (a units fault; withheld)' },
+  { id: 'median', what: 'the forecast median is the fitted ladder\'s (hl_p50), between 0.02% and 25% of price', warn: 'the fitted ladder is missing: the older median line is used and labelled', fail: 'not positive, or outside 0.02-25% (a units fault; withheld)' },
   { id: 'used', what: 'range used is between 0 and 4 forecast median days', warn: 'above 4 (an extreme day or a bad tick)' },
 ];
 
@@ -82,7 +82,7 @@ export function qualityOf(row, wantDate) {
   return Q.item([
     Q.rule('order', !badOrder, 'fail', `high ${row.high}, low ${row.low}, open ${row.open}`),
     row.medianPct == null ? null : Q.rule('forecast', row.forecastDate === wantDate, 'fail', `the median is from the forecast of ${row.forecastDate}, not ${wantDate}`),
-    row.medianPct == null ? null : !(row.medianPct >= 0.02 && row.medianPct <= 25) ? Q.res('median', 'fail', `median range ${row.medianPct}% of price`) : Q.rule('median', row.basis === 'hl_p50' || row.basis === 'chosen', 'warn', 'no fitted ladder: the older hl_median line is used'),
+    row.medianPct == null ? null : !(row.medianPct >= 0.02 && row.medianPct <= 25) ? Q.res('median', 'fail', `median range ${row.medianPct}% of price`) : Q.rule('median', row.basis === 'hl_p50' || row.basis === 'chosen', 'warn', 'no fitted ladder: the older median line is used'),
     row.used == null ? null : Q.rule('used', row.used <= 4, 'warn', `range used ${row.used} forecast median days`),
   ]);
 }
@@ -112,7 +112,7 @@ const pc = v => `${Math.round(v * 100)}%`, nf = n => Number(n).toLocaleString('e
 /** The one line for the screen: "forecast check: median exceeded on 54% of 1,809 market-days (target 50%) ...". '' when there is no check. */
 export function checkText(c) {
   if (!c?.fitted?.n) return '';
-  const older = c.older?.n ? `; the forecaster's older median line (hl_median, the one the desk's vol check scores) was exceeded on ${pc(c.older.share)}: it runs wide` : '';
+  const older = c.older?.n ? `; the forecaster's older median line (the one the desk's vol check scores) was exceeded on ${pc(c.older.share)}: it runs wide` : '';
   return `forecast check: median exceeded on ${pc(c.fitted.share)} of ${nf(c.fitted.n)} market-days (target ${pc(c.target)}; ${c.days} days ${c.from} to ${c.to}, and markets move together on a day, so the independent sample is nearer the day count)${older}`;
 }
 const dmy = d => { const t = Date.parse(`${d}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : String(d ?? ''); };
@@ -151,6 +151,6 @@ export function coreStore({ date, live = {}, latest = null, dated = null, check 
     data: { date, definition: DEF, forecast: { date: fc.date, from: fc.from, field, why: fc.why ?? null }, n, markets,
       check: check ? { ...check, text: (onChosen ? 'the check below is of the older export line, the only one with a record here; ' : '') + checkText(check) } : null },
     notes: [DEF + '.', 'How far, never which way. Nothing is claimed about what a reading means for the rest of the day: the Evidence Book holds no validated figure keyed on range used alone (live-range-clock and day-recon-reach-range-used are NULL).',
-      'The forecast check scores the fitted median (the line this number divides by) and the forecaster\'s older hl_median line on the same market-days: a calibration description, not a pre-registered result.',
+      'The forecast check scores the fitted median (the line this number divides by) and the forecaster\'s older median line on the same market-days: a calibration description, not a pre-registered result.',
       'The River junction\'s base rates keep their own scale (the day\'s range over the median of the last sessions\' ranges, ADR): that table is pre-registered, so its figure is labelled, not changed.'] });
 }

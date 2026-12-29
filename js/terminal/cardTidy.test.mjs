@@ -112,3 +112,39 @@ test('tidyText: the positioning note\'s field names and a cited repo file are pu
   assert.equal(tidyText('Shadow only, scored forward (forge/HEDGING_PLAN_OI_PREREG.md).'), 'Shadow only, scored forward.');
   assert.equal(tidyText('averaged -0.03R on NQ and -0.08R on EURUSD/GBPUSD/AUDUSD after costs (risk-off)'), 'averaged -0.03R on NQ and -0.08R on EURUSD/GBPUSD/AUDUSD after costs (risk-off)', 'ordinary prose is left alone');
 });
+
+// site review 2026-12-29: internal names shown to the reader, one line per new term
+import { plainSource, plainDriverLine, idsToHover, alertChipWords, alertLogText, coreName } from './cardTidy.js';
+test('tidyText 2026-12-29: a figure survives its citation, feeds read by name, long ages in days, the forecast file fields and a route in words', () => {
+  assert.equal(tidyText('no hawkish signal (drift -0.25, rates_cb/speech-drift) and ~27bp (rates_cb/cb-expectations)'), 'no hawkish signal (drift -0.25) and ~27bp');
+  assert.equal(tidyText('macro soft (-0.10, macro-scorecard)'), 'macro soft (-0.10, the macro scorecard board)');
+  assert.equal(tidyText('cot_positioning/cot-state says crowded'), "the positioning analyst's CFTC positioning read says crowded");
+  assert.equal(tidyText('the feed is 798.8h old'), 'the feed is 33 days old');
+  assert.equal(tidyText('the feed is 30h old'), 'the feed is 30h old');
+  assert.equal(tidyText('the fitted median range (ladder_flat.hl_p50) for that market'), 'the fitted median range for that market');
+  assert.equal(tidyText('scored against hl_median'), 'scored against the older median range');
+  assert.equal(tidyText('a 25bp move (/api/cb-pricing, futures and OIS)'), 'a 25bp move (futures and OIS)');
+  assert.match(tidyText("global_market's global-read prints +0.5"), /^the global-market analyst's global read prints \+0\.5$/);
+});
+test('plainSource and plainDriverLine: an analyst id and its feed as names', () => {
+  assert.equal(plainSource('rates_cb/fomc'), 'Central banks & rates · FOMC statement');
+  assert.equal(plainSource('yields_curve/global-yields'), 'Yields & the curve · ' + plainSource('yields_curve/global-yields').split(' · ')[1]);
+  assert.doesNotMatch(plainSource('yields_curve/global-yields') + plainSource('cot_positioning/cot-state') + plainSource('global_market/global-read') + plainSource('credit_funding/credit-board') + plainSource('events_news/desk-news'), /_|\//);
+  assert.equal(plainSource('rates_cb analyst, point 2 (evidence: cb-expectations, fed-path)'), 'Central banks & rates analyst, point 2 (from: Rate expectations (futures), Fed path)');
+  assert.equal(plainSource("Head's book"), "Head's book");
+  assert.match(plainDriverLine('credit_funding/credit-board: US HY 355bp, -22bp over 20 days'), /^Credit & funding · [A-Z][a-z ]+: US HY 355bp, -22bp over 20 days$/);
+});
+test('idsToHover: a bracket of Evidence Book ids becomes a count with the ids in the hover', () => {
+  const h = idsToHover('tested: null (g10-2y-gap-l20h5, rate-diff-xsmom); (cot-crowding-p9, cot-crowding-p10); (risk-off)');
+  assert.doesNotMatch(h.replace(/title="[^"]*"/g, ''), /g10-2y-gap-l20h5|cot-crowding-p9/);
+  assert.match(h, /title="Evidence Book entries: g10-2y-gap-l20h5, rate-diff-xsmom"/); assert.match(h, /\(risk-off\)/);
+});
+test('desk alerts in words: a dataset by name, a failed programme as its last run, store keys and exit codes out of the log', () => {
+  assert.equal(coreName('yield-2y'), '2-year yields'); assert.equal(coreName('some-new-set'), 'some new set');
+  assert.equal(alertChipWords('core:yield-2y', 'withheld').text, 'Core data · 2-year yields');
+  assert.match(alertChipWords('job:Helix Podcast Diary', 'failed (2026-12-23 22:00 UTC)').text, /^H\.E\.L\.I\.X\. podcast: Diary · its last run failed \(23 Dec, 22:00 UTC\) and it has not run since$/);
+  assert.equal(alertChipWords('fair:US', 'over'), null);
+  assert.equal(alertLogText('Data feed stopped: <b>Gold ETF flows (KV gold_etf_flow_history)</b>, last 2026-12-15.'), 'Data feed stopped: <b>Gold ETF flows</b>, last 2026-12-15.');
+  assert.equal(alertLogText('Core data <b>laptop-jobs</b> withholds 1 value: MacroFX CogLegs refresh: exit 2147943467 (0x8007042B) at 2026-12-28 16:53 UTC'), "Core data <b>the laptop's scheduled jobs</b> withholds 1 value: MacroFX CogLegs refresh: stopped by Windows before it finished at 2026-12-28 16:53 UTC");
+  assert.equal(alertLogText('Core data <b>econ-levels</b> withholds 4 values: EUR.gdpGrowth: no print date'), 'Core data <b>economy figures</b> withholds 4 values: EUR GDP growth: no print date');
+});

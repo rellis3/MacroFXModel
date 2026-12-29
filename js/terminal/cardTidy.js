@@ -12,6 +12,7 @@
 //   details(summary, body, open)  the accordion every long section now sits in, with a one-line summary on its heading
 // Pure: no fetch and no DOM. Tested in js/terminal/cardTidy.test.mjs. Theme tokens only.
 import { usedText, USED_TITLE } from '../core/rangeUsed.js';   // range used: the core's one definition and its words (owner 2026-12-22)
+import { analystLabel, prettyFeed, FEED_LABEL } from './humanDrivers.js';   // one plain name per analyst and per data feed
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -43,8 +44,22 @@ const TERMS = [
   [/\b(rates_cb)(?:'s)?\b/g, "the rates and central-bank analyst's"], [/\b(yields_curve)(?:'s)?\b/g, "the yields analyst's"], [/\b(global_market\/global-read|global_market)(?:'s)?\b/g, "the global-market analyst's"],
   [/\b(macro_economy)(?:'s)?\b/g, "the economy analyst's"], [/\b(cot_positioning)(?:'s)?\b/g, "the positioning analyst's"], [/\b(credit_funding)(?:'s)?\b/g, "the credit and funding analyst's"],
   [/\b(vol_iv)(?:'s)?\b/g, "the volatility analyst's"], [/\b(events_news)(?:'s)?\b/g, "the events analyst's"], [/\b(options_oi)(?:'s)?\b/g, "the options analyst's"], [/\b(evidence_memory)(?:'s)?\b/g, "the evidence analyst's"],
-  [/\bcard-σ\b/g, 'usual-day units'],
+  [/\bcard-σ\b/g, 'usual-day units'], [/\bglobal-read\b/g, 'global read'],
+  // site review 2026-12-29: the forecast file's field names and a route printed as the source of a number
+  [/\s*\((?:ladder_flat\.hl_p50|range_line\.ladder\.hl\.p50)\)/g, ''], [/\bladder_flat\.hl_p50\b/g, 'the fitted median range'], [/\bhl_median\b/g, 'the older median range'], [/\bhl_p50\b/g, 'the fitted median range'],
+  [/\(\/api\/cb-pricing,\s*/g, '('], [/\s*\(\/api\/[a-z0-9/_-]+\)/g, ''],
 ];
+// "(drift -0.25, rates_cb/speech-drift)": a bracket that mixes a figure with an analyst's feed keeps the figure and loses the feed name (2026-12-29: the whole bracket
+// used to go, and the figure with it). A feed named on its own beside a figure ("(-0.10, macro-scorecard)") reads as its plain name.
+const CITE_PART = /^[a-z]+_[a-z_]+(?:\/[A-Za-z0-9][\w./:-]*)+$/;
+const mixedCites = t => t.replace(/\(([^()]{1,160})\)/g, (m0, inner) => {
+  const parts = inner.split(/,\s*/); if (parts.length < 2) return m0;
+  if (!parts.some(p => CITE_PART.test(p.trim()) || FEED_LABEL[p.trim()])) return m0;
+  const keep = parts.filter(p => !CITE_PART.test(p.trim())).map(p => (FEED_LABEL[p.trim()] ? `the ${FEED_LABEL[p.trim()].replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} board` : p));
+  return keep.some(p => /\d/.test(p)) ? `(${keep.join(', ')})` : m0;
+});
+// an age in hours past two days reads in days ("798.8h old" -> "33 days old")
+const hoursOld = t => t.replace(/\b(\d+(?:\.\d+)?)\s?h(?:ours)? old\b/g, (m0, n) => (Number(n) > 48 ? `${Math.round(Number(n) / 24)} days old` : m0));
 // a bracket that holds nothing but feed or field names ("(global-yields gapMove20d)", "(trade-decision/state:EURUSD)") is a citation, not prose: it is dropped.
 // It must hold at least one name no ordinary word looks like (a slash, or a capital inside a lower-case word), so "(risk-off)" stays.
 const NAME = /^[a-z][A-Za-z0-9]*(?:[-_/:.][A-Za-z0-9]+)*$/, ODD = /\/|[a-z][A-Z]/;   // an underscore alone is not enough: "(round_big)" is a level kind the list above puts into words
@@ -52,8 +67,10 @@ const dropCites = t => t.replace(/\s*\(([^()]{1,80})\)/g, (m0, inner) => { const
 const DATE_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 /** The data pack's field names and raw timestamps in words. Leaves ordinary prose alone. */
 export function tidyText(s) {   // also on globalThis.deskTidy for the classic scripts (set at the foot of this file)
-  let t = dropCites(String(s ?? ''));
+  let t = hoursOld(dropCites(mixedCites(String(s ?? ''))));
   for (const [re, w] of TERMS) t = t.replace(re, w);
+  // "cot_positioning/cot-state says" is now "the positioning analyst's/cot-state says": the feed after the slash reads as its plain name
+  t = t.replace(/(analyst's)\/([a-z0-9]+(?:[-/][a-z0-9]+)*)\b/g, (_, a, f) => `${a} ${(FEED_LABEL[f] ?? FEED_LABEL[`${f}/latest`] ?? f.replace(/[-/]+/g, ' ')).replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} read`);
   t = t.replace(/\b(1[5-9]\d{11})\b/g, (_, ms) => DATE_FMT.format(new Date(Number(ms))))   // epoch ms
     .replace(/\b(1[5-9]\d{8})\b(?!\.\d)/g, (m0, sec) => (/^\d{10}$/.test(sec) ? DATE_FMT.format(new Date(Number(sec) * 1000)) : m0))   // epoch s
     .replace(/\s*\((?:[a-z_]+\/)+[A-Za-z0-9_.-]+\.(?:md|json|mjs|js|py|csv)\)/g, '')   // a repo file cited in brackets, "(forge/HEDGING_PLAN_OI_PREREG.md)": a path is not prose
@@ -158,7 +175,7 @@ export function statusStripHtml(o) {
   if (m?.where) parts.push(`<span class="muted" title="Where price sits in today's high-low range. A description, not a day type.">${E(m.where)}</span>`);
   if (fin(m?.rangeUsed)) parts.push(`<span class="muted" data-ru title="${E(USED_TITLE)}">${E(usedText(m))}</span>`);
   if (o.nextEvent) parts.push(`<span class="gold">${E(o.nextEvent)}</span>`);
-  if (o.risk?.direction) parts.push(`<span class="${o.risk.direction === 'risk-on' ? 'up' : o.risk.direction === 'risk-off' ? 'dn' : 'muted'}" title="The core risk state (R ${sg(o.risk.score)} on a -2 to +2 scale), from daily closes; the same word as the header chip and the Overview Regime tile.">risk ${E(o.risk.direction)}</span>`);
+  if (o.risk?.direction) parts.push(`<span class="${o.risk.direction === 'risk-on' ? 'up' : o.risk.direction === 'risk-off' ? 'dn' : 'muted'}" title="The core risk state (R ${sg(o.risk.score)} on a -2 to +2 scale), from daily closes; the same word as the header chip and the Overview Regime tile.">${E(/^risk/i.test(o.risk.direction) ? o.risk.direction : `risk ${o.risk.direction}`)}</span>`);
   return parts.length ? `<div class="ct-strip">${parts.join('<span class="ct-dot">·</span>')}</div>` : '';
 }
 
@@ -175,7 +192,7 @@ export function thenNowHtml(o) {
     if (m.where) since.push(m.where);
     if (fin(m.rangeUsed)) since.push(usedText(m, { date: false }));
   }
-  if (o.risk?.direction) since.push(`core risk ${o.risk.direction}${o.tape?.equity && fin(o.tape.equity.u) ? `, equities ${sg(o.tape.equity.u)}u today` : ''}`);
+  if (o.risk?.direction) since.push(`core ${/^risk/i.test(o.risk.direction) ? o.risk.direction : `risk ${o.risk.direction}`}${o.tape?.equity && fin(o.tape.equity.u) ? `, equities ${sg(o.tape.equity.u)}u today` : ''}`);
   const nl = nearestLevels(o.rows, m?.last);
   const lvl = r => `${px(r.price)} (${r.labels.join(' · ')}${fin(r.dU) ? `, ${sg(r.dU)}u` : ''})`;
   const plan = planLevels(c, m?.last);
@@ -241,4 +258,52 @@ export const CSS = `.ct-strip{position:sticky;top:calc(var(--top-h, 0px) + 6px);
 .ct-bul li{margin:2px 0}`;
 
 // the page script and the call-of-record module (classic scripts) print desk text too: one tidy for all of them
-try { globalThis.deskTidy = tidyText; } catch { /* no global object */ }
+// ── names of sources, on their own (a chip, a "from" label): site review 2026-12-29 ───────────────────────────────────────────────
+/** "rates_cb/fomc", "credit_funding credit-board", "rates_cb analyst, point 2 (evidence: cb-expectations, fed-path)" in a reader's words. Anything else is returned tidied. */
+export function plainSource(s) {
+  const raw = String(s ?? '').trim();
+  const m = /^([a-z]+_[a-z_]+)(?:\s*[/ ]\s*([A-Za-z0-9][\w./:-]*))?$/.exec(raw);
+  if (m && !/^analyst$/i.test(m[2] ?? '')) return `${analystLabel(m[1])}${m[2] ? ` · ${FEED_LABEL[m[2]] ?? FEED_LABEL[`${m[2]}/latest`] ?? prettyFeed(m[2])}` : ''}`;
+  const a = /^([a-z]+_[a-z_]+) analyst\b(.*)$/.exec(raw);
+  if (a) return `${analystLabel(a[1])} analyst${a[2].replace(/\(evidence:\s*([^)]*)\)/, (_, list) => `(from: ${list.split(/,\s*/).map(x => prettyFeed(x.trim())).join(', ')})`)}`;
+  return tidyText(raw);
+}
+/** One driver line of the desk's regime ruling, "global_market/global-read: risk score +0.5 ...": the analyst and the feed by name, the text tidied. */
+export function plainDriverLine(d) {
+  const raw = String(d ?? ''), m = /^([a-z]+_[a-z_]+(?:\s*[/ ]\s*[A-Za-z0-9][\w./:-]*)?):\s*/.exec(raw);
+  return m ? `${plainSource(m[1])}: ${tidyText(raw.slice(m[0].length))}` : tidyText(raw);
+}
+/** Escaped text in, HTML out: a bracket holding nothing but Evidence Book ids ("(g10-2y-gap-l20h5, rate-diff-xsmom)") becomes a count the reader can hover for the ids. */
+export function idsToHover(escaped) {
+  return String(escaped ?? '').replace(/\(([a-z0-9]+(?:-[a-z0-9]+)+(?:,\s*[a-z0-9]+(?:-[a-z0-9]+)+)*)\)/g, (m0, list) => {
+    const ids = list.split(/,\s*/); if (!ids.every(x => /\d|-.*-/.test(x) || ids.length > 1)) return m0;
+    return `<span class="ev-ids" title="Evidence Book ${ids.length === 1 ? 'entry' : 'entries'}: ${ids.join(', ')}" style="cursor:help;text-decoration:underline dotted">(${ids.length === 1 ? 'one Evidence Book entry' : `${ids.length} Evidence Book entries`})</span>`;
+  });
+}
+// ── the desk alerts in words (Today > Desk alerts) ───────────────────────────────────────────────────────────────────────────────
+const CORE_NAME = { 'yield-2y': '2-year yields', oi: 'options open interest', 'laptop-jobs': "the laptop's scheduled jobs", 'econ-levels': 'economy figures', 'econ-surprise': 'economic surprises', cot: 'futures positioning', 'cb-path': 'central-bank pricing', 'risk-state': 'the risk state', 'range-used': 'range used', 'session-refs': 'session reference prices', 'policy-rates': 'policy rates' };
+/** A core dataset id as a reader's name for it ("yield-2y" -> "2-year yields"); an id not listed loses its hyphens. */
+export const coreName = id => CORE_NAME[id] ?? String(id ?? '').replace(/[-_]+/g, ' ');
+/** One alert chip's words from its key and state: a programme that failed says it is the LAST run that failed, so an old date is not read as a forgotten alert. */
+export function alertChipWords(key, state) {
+  const [kind, ...rest] = String(key ?? '').split(':'), id = rest.join(':');
+  if (kind === 'job') {
+    const m = /^failed \((\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}) UTC\)$/.exec(String(state ?? ''));
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const name = id.replace(/^(Helix|Jarvis) /, 'H.E.L.I.X. ').replace(/\bPodcast\b/, 'podcast:');
+    return { text: `${name} · ${m ? `its last run failed (${+m[3]} ${MON[+m[2] - 1]}, ${m[4]} UTC) and it has not run since` : String(state ?? '')}`,
+      title: 'A programme the laptop makes on a schedule (the themed podcasts are weekly). The run named here is its most recent one, and it failed; the alert clears when the next run succeeds.' };
+  }
+  if (kind === 'core') return { text: `Core data · ${coreName(id)}`, title: `core dataset ${id}` };
+  return null;
+}
+/** One line of the alert log (server HTML, bold tags kept): store keys, dataset ids, field paths and Windows exit codes in words. */
+export function alertLogText(html) {
+  return String(html ?? '')
+    .replace(/\s*\(KV [a-z0-9_:.-]+\)/gi, '')
+    .replace(/Core data <b>([^<]+)<\/b>/g, (_, id) => `Core data <b>${coreName(id)}</b>`)
+    .replace(/\bexit (\d+)(?: \(0x[0-9A-F]+\))?(?= at\b|$|[;.,])/g, (_, c) => (Number(c) > 0xffff ? 'stopped by Windows before it finished' : 'ended with an error'))
+    .replace(/\b([A-Z]{3})\.([a-z]+(?:[A-Z][a-z0-9]*)*)\b/g, (_, c, f) => `${c} ${f.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\bgdp\b/i, 'GDP').replace(/\bcpi\b/i, 'CPI').replace(/ ([A-Z])/g, (x, l) => ` ${l.toLowerCase()}`)}`)
+    .replace(/\bwithholds a values\b/g, 'withholds some values');
+}
+try { globalThis.deskTidy = tidyText; globalThis.deskPlainSource = plainSource; globalThis.deskPlainDriver = plainDriverLine; globalThis.deskIdsToHover = idsToHover; globalThis.deskAlertWords = { chip: alertChipWords, log: alertLogText, core: coreName }; } catch { /* no global object */ }

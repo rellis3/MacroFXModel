@@ -20,13 +20,21 @@ export function sparkSvg(xs, w = 90, h = 22) {
 }
 
 /** ry = the /api/real-yields payload. '' when it has not landed; a card that says so when it failed. */
+// a source in a reader's words; the series code stays in the hover (site review 2026-12-29: "FRED DFII5", "RBA F2 FCMYGBAGID (R2 archive g10_yields)")
+export function sourceWords(s) {
+  const raw = String(s ?? ''), m = /^FRED ([A-Z0-9]+)$/.exec(raw);
+  if (m) return { text: 'St. Louis Fed (FRED)', tip: `FRED series ${m[1]}` };
+  if (/^RBA F2\b/.test(raw)) return { text: 'Reserve Bank of Australia, table F2 (indexed bonds)', tip: raw };
+  return { text: raw, tip: '' };
+}
+const srcHtml = s => { const w = sourceWords(s); return `<span${w.tip ? ` title="${esc(w.tip)}"` : ''}>${esc(w.text)}</span>`; };
 export function boardHtml(ry, { open = false } = {}) {
   if (ry === undefined) return '';
   const head = `<summary><span class="lbl">Real-yield layer</span> <span class="muted">TIPS real yields, breakevens and the Australian indexed bond beside the nominal curve · open to show · context, not a signal</span></summary>`;
   if (!ry?.ok) return `<div class="card"><details${open ? ' open' : ''}>${head}<p class="muted">${esc(ry?.error ?? 'The real-yield series did not load')}. The nominal boards above stand on their own.</p></details></div>`;
   const rows = ry.rows.map(r => r.missing
-    ? `<tr><td>${esc(r.label)}</td><td class="n mono muted" colspan="6">not loaded</td><td class="muted" style="font-size:11px">${esc(r.source)}</td></tr>`
-    : `<tr${r.stale ? ' class="muted"' : ''}><td><b>${esc(r.label)}</b>${r.derived ? ' <span class="chip" title="nominal minus indexed on the same day: derived here, not a traded series">derived</span>' : ''}${r.stale ? ` <span class="chip gold" title="last print ${esc(r.date)}">${r.ageDays}d old</span>` : ''}</td><td class="n mono">${r.value.toFixed(2)}%</td><td class="n mono">${bp(r.chg1dBp)}</td><td class="n mono">${bp(r.chg5dBp)}</td><td class="n mono">${bp(r.chg20dBp)}</td><td class="n mono">${ord(r.pct1y)}</td><td>${sparkSvg(r.spark)}</td><td class="muted" style="font-size:11px">${esc(r.source)} · ${esc(r.date)}</td></tr>`).join('');
+    ? `<tr><td>${esc(r.label)}</td><td class="n mono muted" colspan="6">not loaded</td><td class="muted" style="font-size:11px">${srcHtml(r.source)}</td></tr>`
+    : `<tr${r.stale ? ' class="muted"' : ''}><td><b>${esc(r.label)}</b>${r.derived ? ' <span class="chip" title="nominal minus indexed on the same day: derived here, not a traded series">derived</span>' : ''}${r.stale ? ` <span class="chip gold" title="last print ${esc(r.date)}">${r.ageDays}d old</span>` : ''}</td><td class="n mono">${r.value.toFixed(2)}%</td><td class="n mono">${bp(r.chg1dBp)}</td><td class="n mono">${bp(r.chg5dBp)}</td><td class="n mono">${bp(r.chg20dBp)}</td><td class="n mono">${ord(r.pct1y)}</td><td>${sparkSvg(r.spark)}</td><td class="muted" style="font-size:11px">${srcHtml(r.source)} · ${esc(r.date)}</td></tr>`).join('');
   const splits = (ry.splits ?? []).filter(s => s.text).map(s => `<li>${esc(s.text)}${s.from && s.to ? ` <span class="muted">(${esc(String(s.from).slice(5))} to ${esc(String(s.to).slice(5))})</span>` : ''}${fin(s.residualBp) && Math.abs(s.residualBp) >= 1 ? ` <span class="muted">(${bp(s.residualBp)}bp not explained by the two FRED series: they are separate prints)</span>` : ''}</li>`).join('');
   const ev = [chipFor('cog-spread-direction', 'Real yields and breakevens were among the daily spreads tested for direction at the lines.'), chipFor('yield-ladder-nq', 'No lead from real yields or breakevens to Nasdaq was shown.'), chipFor('broken-link-resolution', 'When real yields and the dollar or gold disagree, history does not say which gives way.'), chipFor('which-gold', 'Real yields drive gold in only part of the windows.')].filter(Boolean).join(' ');
   return `<div class="card"><details${open ? ' open' : ''}>${head}

@@ -67,7 +67,8 @@ test('the forecast check scores the fitted median and the older line on the same
   assert.deepEqual([c.days, c.from, c.to], [2, '2026-12-01', '2026-12-02']);
   assert.deepEqual(c.fitted, { over: 3, n: 4, share: 0.75 }); assert.deepEqual(c.older, { over: 1, n: 4, share: 0.25 });
   assert.match(checkText(c), /^forecast check: median exceeded on 75% of 4 market-days \(target 50%; 2 days 2026-12-01 to 2026-12-02/);
-  assert.match(checkText(c), /older median line \(hl_median, the one the desk's vol check scores\) was exceeded on 25%: it runs wide/);
+  // 2026-12-29: the forecast file's field name (hl_median) is no longer printed to the reader
+  assert.match(checkText(c), /older median line \(the one the desk's vol check scores\) was exceeded on 25%: it runs wide/);
   assert.equal(forecastCheck([]), null); assert.equal(checkText(null), '');
   assert.match(coreStore({ date: '2026-12-22', live, latest, check: c }, NOW).data.check.text, /forecast check/);
 });
