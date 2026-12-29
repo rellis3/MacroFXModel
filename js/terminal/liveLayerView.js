@@ -23,7 +23,7 @@ const sg = (v, d = 1) => (!fin(v) ? '–' : Number(Math.abs(+v).toFixed(d)) === 
 const tone = v => (!fin(v) || Number(Math.abs(+v).toFixed(2)) === 0 ? '' : v > 0 ? 'up' : 'dn');
 // only a real currency pair is split (COPPER and SILVER are not "COP/PER" and "SIL/VER")
 const FXC = new Set(['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD', 'NOK', 'SEK', 'DKK', 'MXN', 'ZAR', 'TRY', 'CNH', 'CNY', 'HKD', 'SGD', 'PLN', 'HUF', 'CZK', 'BTC', 'ETH', 'XAU', 'XAG']);
-const NICE = { COPPER: 'Copper', SILVER: 'Silver', WHEAT: 'Wheat', CORN: 'Corn', SOYBEAN: 'Soybeans', PLATINUM: 'Platinum', PALLADIUM: 'Palladium', GOLD: 'Gold', NATGAS: 'Natural gas' };
+const NICE = { NQ: 'Nasdaq 100', SPX500: 'S&P 500', US30: 'Dow', US2000: 'Russell 2000', DE30: 'DAX', UK100: 'FTSE 100', SUGAR: 'Sugar', WTI: 'WTI oil', BRENT: 'Brent', COPPER: 'Copper', SILVER: 'Silver', WHEAT: 'Wheat', CORN: 'Corn', SOYBEAN: 'Soybeans', PLATINUM: 'Platinum', PALLADIUM: 'Palladium', GOLD: 'Gold', NATGAS: 'Natural gas' };
 const pairName = n => (/^[A-Z]{6}$/.test(n) && FXC.has(n.slice(0, 3)) && FXC.has(n.slice(3)) ? `${n.slice(0, 3)}/${n.slice(3)}` : NICE[n] ?? n);
 const FLAG = { USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CHF: '🇨🇭', CAD: '🇨🇦', AUD: '🇦🇺', NZD: '🇳🇿' };
 const London = iso => (iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '–');

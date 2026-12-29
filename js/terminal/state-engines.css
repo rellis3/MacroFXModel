@@ -21,7 +21,7 @@
 .ste-old{color:var(--gold)}
 .ste-in{padding:2px 4px 14px 16px;font-size:12.5px;line-height:1.5}
 .ste-in table{border-collapse:collapse;width:100%}
-.ste-broke th,.ste-broke td{color:var(--red)}
+.ste-broke th,.ste-broke td{color:var(--dn)}
 .ste-quiet th,.ste-quiet td{color:var(--tx3)}
 .ste-bar{display:inline-block;width:120px;height:7px;border-radius:4px;background:var(--bg3);margin-right:10px;overflow:hidden;vertical-align:middle}
 .ste-bar i{display:block;height:100%;background:var(--pur2)}

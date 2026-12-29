@@ -29,8 +29,8 @@ export function moveHtml(m) {
 }
 function rowHtml(it, newest) {
   if (!it.state) return `<div class="sn-row sn-off" data-m="${esc(it.id)}"><div class="sn-m"><b>${esc(it.name)}</b></div><div class="sn-why">Not read: ${esc(it.why)}.</div></div>`;
-  // a market five or more days behind the newest row is marked, whatever its own engine calls stale (2026-12-29: GBP/USD and the FTSE stood on 17 Dec unmarked)
-  const old = it.stale || (newest && Date.parse(newest) - Date.parse(it.asOf) >= 5 * 864e5), px = it.id === 'US10Y' ? 'The price: ' : '';
+  // a market a week or more behind the newest row is marked, whatever its own engine calls stale (2026-12-29: GBP/USD and the FTSE stood on 17 Dec unmarked)
+  const old = it.stale || (newest && Date.parse(newest) - Date.parse(it.asOf) >= 7 * 864e5), px = it.id === 'US10Y' ? 'The price: ' : '';
   const lead = it.components.find(c => c.id === it.lead), also = it.components.find(c => c.id === it.alsoLead);
   const by = lead ? `<b>${esc(cap(SHORT[lead.id]))}${also ? ` and ${esc(SHORT[also.id])}` : ''}</b><span class="sn-sub">${px}${esc(px ? lead.link : cap(lead.link))}</span>` : '<b>None clear</b><span class="sn-sub">No more than luck would give</span>';
   const own = it.ownThird ? `<b>${esc(cap(it.ownThird))}</b><span class="sn-sub">${it.lasts ? 'Readings here tend to last' : 'Readings here have not lasted well'}</span>` : '<span class="sn-sub">not held</span>';

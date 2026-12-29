@@ -135,7 +135,7 @@ function coverageRails(per) {
 /** The measured record of the plain range lines in one sentence, for the cards that show or lean on those lines ('' until the audit has loaded). A weakness, said as one. */
 export function rangeLineRecord(c) {
   const s = c?.pooled?.last?.hl75; if (!s?.n || !fin(s.cov)) return '';
-  const low = (c.per ?? []).filter(p => p.last?.hl75?.z <= -1.96).map(p => `${p.name} ${Math.round(p.last.hl75.cov)}%`);
+  const low = (c.per ?? []).filter(p => p.last?.hl75?.z <= -1.96).map(p => `${String(p.name).replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2')} ${Math.round(p.last.hl75.cov)}%`);
   return s.z <= -1.96 ? `Known weakness: the forecaster's 75% range line held on ${Math.round(s.cov)}% of the last ${c.sessions} sessions across ten markets, not 75%, so days have been running wider than the lines.${low.length ? ` Furthest short: ${low.join(', ')}.` : ''}`
     : `The forecaster's 75% range line held on ${Math.round(s.cov)}% of the last ${c.sessions} sessions across ten markets, against a promised 75%.`;
 }
@@ -250,7 +250,7 @@ export function trendCard(mx) {
     `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Equity curve since 2005</span><span class="r muted">to ${esc(String(t.asOf ?? '').slice(0, 10))}</span></div>${glowLine(eq, { w: 420, h: 130, tone: 'var(--gold)', from: String(t.equity[0]?.[0] ?? '').slice(0, 7), to: String(t.equity.at(-1)?.[0] ?? '').slice(0, 7), label: 'trend basket equity curve, 1 = the start' })}
 <div class="bv-chips" style="margin-top:6px">${cur}</div><p class="muted bv-note">The chips are each currency's trend sign now: its rate <b>against the US dollar</b> above or below where it was 252 trading days ago, to ${esc(String(t.asOf ?? '').slice(0, 10))}. The fair-value and commodity cards measure a currency against a trade-weighted basket or its exports, so a currency can be falling here and rising there. A state, not an order.</p></div>
 <div class="card"><div class="ch"><span class="lbl">The record</span></div><div class="scroll"><table><thead><tr><th></th><th class="n">Sharpe</th><th class="n">Per year</th><th class="n">Worst drop</th><th class="n">Days</th></tr></thead><tbody>${m('Out of sample', t.oos)}${m('Whole history', t.all)}${m('Benchmark (the same basket, no rule)', t.benchmark)}</tbody></table></div>
-<p class="muted bv-note">${fin(t.params?.costBps) ? `After a trading cost of ${t.params.costBps} basis points on everything traded; overnight financing is not taken off. ` : ''}Out of sample means the part of the history the rule's settings were not fitted on. Trend rules that work across many asset classes have not been shown to work on these seven currencies: the out-of-sample Sharpe here is small and its range includes zero.</p></div></div>`,
+<p class="muted bv-note">${fin(t.params?.costBps) ? `After a trading cost of ${t.params.costBps} basis points on everything traded; the interest paid or earned overnight is not counted. ` : ''}Out of sample means the part of the history the rule's settings were not fitted on. Trend rules that work across many asset classes have not been shown to work on these seven currencies: the out-of-sample Sharpe here is small and its range includes zero.</p></div></div>`,
     `${chipFor('trend-following-fx', 'Trend following on G10 FX: banked null, unverified by the code audit.')}<span class="muted">Shown because the question comes up, with its verdict beside it.</span>`);
 }
 

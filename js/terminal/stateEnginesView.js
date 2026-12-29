@@ -18,7 +18,7 @@ const partsOf = comps => (comps ?? []).map(c => ({ name: c.name, val: c.held ===
 // 2026-12-29: "since 24 Dec" beside "to 23 Dec" read as a change dated after its own data. The date is the day the engine first gave this reading; its inputs are older.
 const since = ch => (ch ? `first read ${day(ch.on)}, was ${low(ch.from).replace(/-/g, ' ')}` : '');
 // a part measured well before the newest part of its row is marked, so a mixed-date list cannot pass as one day's reading
-const markOld = (parts, days = 5) => { const n = parts.map(p => iso(p.asOf)).filter(Boolean).sort().at(-1); return parts.map(p => (n && iso(p.asOf) && Date.parse(n) - Date.parse(p.asOf) >= days * 864e5 ? { ...p, old: true } : p)); };
+const markOld = (parts, days = 7) => { const n = parts.map(p => iso(p.asOf)).filter(Boolean).sort().at(-1); return parts.map(p => (n && iso(p.asOf) && Date.parse(n) - Date.parse(p.asOf) >= days * 864e5 ? { ...p, old: true } : p)); };
 
 const SB = {
   'growth-fear': ['Growth fear', 'shares fell while bonds rose, the usual pattern when the worry is a weaker economy'],
@@ -75,22 +75,25 @@ function catParts(d, to) {
     const end = iso(/to (\d{4}-\d{2}-\d{2})/.exec(c.window ?? '')?.[1]), cut = to && end && end > to;
     const names = c.id === 'today' ? [] : n5.map(x => x.text);
     return { ...p, val: `${n} big event${n === 1 ? '' : 's'}${cut ? ' so far' : ''}${names.length && names.length <= 6 && names.length === n ? `: ${names.join('; ')}` : ''}${fin(c.decisions) && c.decisions ? `; ${c.decisions} rate decision${c.decisions === 1 ? '' : 's'}` : ''}`,
-      window: cut ? `the calendar held ends on ${day(to)}: releases after that are not counted, so this is a floor, not a quiet month` : c.window }; });
+      window: cut ? `the calendar held ends on ${day(to)}: releases after that are not counted, so the true count may be higher` : c.window }; });
 }
 const catRow = (e, now) => { const d = e.data, C = Object.fromEntries((d.components ?? []).map(c => [c.id, c])), to = /held to (\d{4}-\d{2}-\d{2})/.exec(C.next20?.window ?? '')?.[1], today = d.today ?? new Date(now).toISOString().slice(0, 10);
   const blind = to && to < today, W = { quiet: 'Quiet today', 'release-today': 'Big release today', 'decision-today': 'Rate decision today' };
   return { word: blind ? 'Not listed yet' : W[d.state] ?? 'Not held', say: `${blind ? `The release calendar held ends on ${day(to)}, so an empty list says nothing yet.` : `${C.next5?.value ?? 0} big event${(C.next5?.value ?? 0) === 1 ? '' : 's'} in the next 5 sessions.`} ${C.next20?.decisions ?? 0} central-bank decision${C.next20?.decisions === 1 ? '' : 's'} known in the next 20 sessions.`,
     parts: catParts(d, to), note: 'Scheduled events only. It says nothing about surprise headlines.' }; };
+// a market as a reader names it, not the forecaster's code
+const MKT = { NQ: 'Nasdaq 100', SPX500: 'S&P 500', US30: 'Dow', US2000: 'Russell 2000', DE30: 'DAX', UK100: 'FTSE 100', GOLD: 'Gold', SILVER: 'Silver', COPPER: 'Copper', SUGAR: 'Sugar', WHEAT: 'Wheat', CORN: 'Corn', SOYBEAN: 'Soybeans', PLATINUM: 'Platinum', PALLADIUM: 'Palladium', NATGAS: 'Natural gas', BRENT: 'Brent', WTI: 'WTI oil', BTCUSD: 'Bitcoin' };
+const mkt = n => MKT[n] ?? String(n).replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2');
 const volRow = e => { const r = (e.data.items ?? []).map(i => ({ n: i.name, c: (i.components ?? []).find(c => c.id === 'richCheap'), m: (i.components ?? []).find(c => c.id === 'howMuch') })).filter(x => x.c?.held && fin(x.c.value)).sort((a, b) => b.c.value - a.c.value);
   if (r.length < 6) return { off: 'too few markets held' };
-  const say = a => a.map(x => `${x.n} (${Math.round(x.c.value)})`).join(', ');
+  const say = a => a.map(x => `${mkt(x.n)} (${Math.round(x.c.value)})`).join(', ');
   return { word: 'Market by market', say: `Against its own past year, the expected daily move is highest in ${say(r.slice(0, 3))} and lowest in ${say(r.slice(-3).reverse())}.`, asOf: iso(r[0].c.asOf),
-    parts: r.slice(0, 8).concat(r.slice(-8)).filter((x, i, a) => a.indexOf(x) === i).map(x => ({ name: x.n, val: `${Math.round(x.c.value)} out of 100${fin(x.m?.hlMedian) ? ` · expected day, high to low, ${x.m.hlMedian.toFixed(2)}%` : ''}`, bar: x.c.value, asOf: iso(x.c.asOf), window: '' })), note: 'The number is the share of the last 252 days with a smaller expected move than today. The eight highest and eight lowest are listed. It is about size, not direction. The S&P 500 here can sit high while the VIX sits low: this is our own estimate, built from how far the market has actually been moving, and the VIX is what option buyers pay for the next 30 days.' }; };
+    parts: r.slice(0, 8).concat(r.slice(-8)).filter((x, i, a) => a.indexOf(x) === i).map(x => ({ name: mkt(x.n), val: `${Math.round(x.c.value)} out of 100${fin(x.m?.hlMedian) ? ` · expected day, high to low, ${x.m.hlMedian.toFixed(2)}%` : ''}`, bar: x.c.value, asOf: iso(x.c.asOf), window: '' })), note: 'The number is the share of the last 252 days with a smaller expected move than today. The eight highest and eight lowest are listed. It is about size, not direction. The S&P 500 here can sit high while the VIX sits low: this is our own estimate, built from how far the market has actually been moving, and the VIX is what option buyers pay for the next 30 days.' }; };
 const horRow = e => { const r = (e.data.items ?? []).filter(i => i.state).sort((a, b) => b.score - a.score), n = w => r.filter(i => i.state === w).length;
   if (!r.length) return { off: 'no market read' };
   const S = { yield: 'yields', dollar: 'the dollar', risk: 'risk mood' };
   // 2026-12-29: the row was headed "to 28 Dec" and led with GBP/USD, whose reading stops on 17 Dec with the gilt yield. "Clearest" now names markets read to date only.
-  const newest = iso(r.map(i => i.asOf).sort().at(-1)), old = i => Date.parse(newest) - Date.parse(iso(i.asOf)) >= 5 * 864e5, late = r.filter(old);
+  const newest = iso(r.map(i => i.asOf).sort().at(-1)), old = i => Date.parse(newest) - Date.parse(iso(i.asOf)) >= 7 * 864e5, late = r.filter(old);
   return { word: `${n('driver-led')} of ${r.length} driver-led`, say: `Clearest: ${r.filter(i => !old(i)).slice(0, 2).map(i => `${i.name}${S[i.lead] ? ` (${S[i.lead]})` : ''}`).join(', ')}. Mostly noise in ${n('noise')}. The full table is below.`, asOf: newest, warn: late.length ? `${late.map(i => `${i.name} from ${day(iso(i.asOf))}`).join(', ')}` : '',
     parts: markOld(r.map(i => ({ name: i.name, val: `${i.score.toFixed(1)}, ${Math.round(i.explainedPct)}% explained`, asOf: iso(i.asOf), window: '' }))) }; };
 
