@@ -54,7 +54,7 @@ test('each release row gets a drill button tied to its event; opening it shows t
 });
 test('every source failing: the cards say so in words, the rows still get their buttons, nothing throws', async () => {
   const c = setup({ fail: true }); await open(c); c.m.decorate();
-  assert.match(c.doc.getElementById('cal-drills').innerHTML, /No big-company earnings/); assert.match(c.doc.getElementById('cal-drills').innerHTML, /No release scorecard yet/);
+  assert.match(c.doc.getElementById('cal-drills').innerHTML, /earnings schedule could not be read, so this is not "none"/); assert.match(c.doc.getElementById('cal-drills').innerHTML, /No release scorecard yet/);
   c.doc.querySelector('.cd-btn').click(); assert.ok(c.doc.querySelector('.cd-det').innerHTML.includes('What this release has done before'));
   assert.ok(!c.doc.querySelector('.cd-det').innerHTML.includes('Nowcast gap'), 'no nowcast, no gap');
 });

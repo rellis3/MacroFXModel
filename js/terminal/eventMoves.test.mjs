@@ -74,7 +74,7 @@ test('the board on the fixture: NFP has both numbers; Canadian, Australian and S
     assert.ok(e.note, e.events[0]);
     for (const m of e.markets) { assert.equal(m.realised, null); assert.match(m.text, /no release history held/); }
   }
-  assert.match(cellText({ label: 'X', implied: null, realised: { session: { med: 0.2, p80: 0.5, n: 9 } }, ratio: null }, null), /^X no options read · med 0\.20% · p80 0\.50% \(n 9\)$/);
+  assert.match(cellText({ label: 'X', implied: null, realised: { session: { med: 0.2, p80: 0.5, n: 9 } }, ratio: null }, null), /^X no options read · past median 0\.20% · p80 0\.50% \(n 9\)$/);
   // the yen's 1w expiry of 4 Dec spans Ueda's speech and NFP: the row says how many share it; EUR/USD's spans NFP alone among the week's rows
   assert.equal(nfp.markets[1].implied.sharedWith, 1); assert.equal(nfp.markets[0].implied.sharedWith, 0);
   assert.equal(B.sources.options.asOf, FIX.skew.asOf);

@@ -77,7 +77,7 @@ export function earningsByDay(rows, { now = Date.now(), perDay = 6, days = 7 } =
  * One card (from /api/release-calls scorecards) as plain lines, never HTML (the view escapes). owner=false drops the owner's private call.
  * { head, lines:[...], call? }
  */
-export function scorecardLines(card, { owner = false, rowOf = null, policyOf = null } = {}) {
+export function scorecardLines(card, { owner = false, rowOf = null, policyOf = null, measuredOf = null } = {}) {
   // the card is written 30 to 60 minutes after the print and never again, so an actual that landed later is read from the one calendar (rowOf(country, event, ms))
   // the ECB row on the calendar is the main refinancing rate; everywhere else the site's ECB policy rate is the deposit rate, 15 bp lower. The row says both (2026-12-29).
   const refi = p => (/main refinancing|refi(nancing)? rate/i.test(p.event ?? '') && /^(EU|EUR|EMU|Euro)/i.test(card?.country ?? '') ? ` (this is the refinancing rate; the deposit rate, which the site calls the ECB policy rate, is ${Number.isFinite(+policyOf?.('EUR')?.rate) ? `${(+policyOf('EUR').rate).toFixed(2)}%` : '15bp lower'})` : '');
@@ -87,6 +87,8 @@ export function scorecardLines(card, { owner = false, rowOf = null, policyOf = n
     const bk = r.book ? ` (the book: ${r.book.spike}× on ${r.book.n} prints)` : '';
     return `${String(r.name).replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2')} moved ${amt} ${r.dir} in 30 min${r.ratio != null ? `, ${r.ratio}× a normal half-hour${bk}, ${sizeWord(r.ratio, r.book)}` : ''}`;
   });
+  // a card written before the bars were in has no reaction; the release tracker measured the same release (the table under "After the print"), so its moves are printed (2026-12-29)
+  if (!lines.length) for (const m of (measuredOf?.(card?.country, card?.ms)?.markets ?? []).filter(x => fin(x.m30)).slice(0, 4)) lines.push(`${m.label} moved ${m.m30 > 0 ? '+' : ''}${(+m.m30).toFixed(2)}${m.unit ?? '%'} in 30 min (from the release tracker, not sized against a normal half-hour)`);
   const out = { head: `${card?.country ?? ''} · ${prints.join(' · ')}`, lines, ms: card?.ms ?? null, key: card?.key ?? null };
   if (owner && card?.call) out.call = `Your call: ${card.call.call} (${card.call.result === 'hit' ? 'right' : card.call.result === 'miss' ? 'wrong' : card.call.result === 'push' ? 'in line, a push' : 'not scored'})`;
   return out;

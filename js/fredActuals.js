@@ -67,6 +67,10 @@ export const FRED_ACTUALS = {
   'Factory Orders m/m':              { id: 'AMTMNO',           kind: 'pct_mom',   ref: 'm2' },
   'Business Inventories m/m':        { id: 'BUSINV',           kind: 'pct_mom',   ref: 'm2' },
   'Trade Balance':                   { id: 'BOPGSTB',          kind: 'level_b',   ref: 'm2' },
+  // added 2026-12-29: the advance goods balance sat "awaiting" a day after the headline (-162.7B); FRED carries only its latest month, which is what a live fill needs.
+  // Checked against that headline and the store's Case-Shiller prints of July to September 2026 (within a tick, revised data).
+  'Goods Trade Balance':             { id: 'AITGCBS',          kind: 'level_b',   ref: 'm1' },
+  'S&P/CS Composite-20 HPI y/y':     { id: 'SPCS20RNSA',       kind: 'pct_yoy',   ref: 'm2' },
   'Building Permits':                { id: 'PERMIT',           kind: 'level_m',   ref: 'm1', dp: 2 },
   'Housing Starts':                  { id: 'HOUST',            kind: 'level_m',   ref: 'm1', dp: 2 },
   'New Home Sales':                  { id: 'HSN1F',            kind: 'level_k',   ref: 'm1' },

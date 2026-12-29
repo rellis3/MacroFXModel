@@ -149,12 +149,13 @@ const pc = v => (fin(v) ? `${v.toFixed(2)}%` : '–');
 /** One market in words: "EUR/USD: implied ±0.37% (1w ATM 6.5, day 1/5) · past session median 0.31%, p80 0.52% (n 28) · options price 0.8× the typical move". */
 export function marketText({ label, real, imp, ratio }) {
   const i = imp ? `implied ±${pc(imp.move)} (${imp.tenor} ATM ${imp.atm}${imp.premium?.eventDayMove != null ? `, event day vs ${imp.premium.baseline}` : `, day ${imp.share}`})` : 'no options read';
-  const r = real?.session ? `past session median ${pc(real.session.med)}, p80 ${pc(real.session.p80)} (n ${real.session.n})` : 'no release history held';
+  const r = real?.session ? `past session median ${pc(real.session.med)}, p80 ${pc(real.session.p80)} (n ${real.session.n})` : real?.hour ? `no session history held; past hour median ${pc(real.hour.med)} (n ${real.hour.n})` : 'no release history held';
   return `${label}: ${i} · ${r}${ratio ? ` · ${ratio.text}` : ''}`;
 }
 /** The grid column's short text for an event's headline market. */
 export function cellText(m, note) {
   if (!m) return note ? 'no history, no options read' : '';
-  const i = m.implied ? `±${pc(m.implied.move)}` : 'no options read', r = m.realised?.session ? `med ${pc(m.realised.session.med)} · p80 ${pc(m.realised.session.p80)} (n ${m.realised.session.n})` : 'no history';
-  return `${m.label} ${i} · ${r}${m.ratio ? ` · ${m.ratio.x}×` : ''}`;
+  // 2026-12-29: the implied figure is one standard deviation and the past figure a median; side by side with no word a reader divided them and got 1.2, not 0.8
+  const i = m.implied ? `options ±${pc(m.implied.move)} (1σ, median ${pc(m.implied.move * MED_NORMAL)})` : 'no options read', r = m.realised?.session ? `past median ${pc(m.realised.session.med)} · p80 ${pc(m.realised.session.p80)} (n ${m.realised.session.n})` : m.realised?.hour ? `past hour only: median ${pc(m.realised.hour.med)} (n ${m.realised.hour.n})` : 'no history';
+  return `${m.label} ${i} · ${r}${m.ratio ? ` · ${m.ratio.x.toFixed(1)}×` : ''}`;
 }

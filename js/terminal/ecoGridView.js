@@ -22,21 +22,26 @@ export function rowHtml(r, { drill = false, moves = null } = {}) {
   const rev = r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
   const sur = r.held ? `<span class="chip" title="${esc(r.heldWhy)}">held back</span>${r.surpriseText ? ` <span class="muted mono">${esc(r.surpriseText)}</span>` : ''}`
     : r.surpriseText && r.actual ? `<b class="mono eco-s">${esc(r.surpriseText)}</b>` : r.noSurprise ? `<span class="muted" title="${esc(r.noSurprise)}">–</span>` : '';
-  const z0 = r.held ? '' : fin(r.z) ? `<span class="mono eco-z${Math.abs(r.z) >= 2 ? ' eco-zbig' : ''}" title="The core surprise z, against ${r.zN} earlier surprises of this release; + = a stronger economy than expected">${zTxt(r.z)}</span>` : r.noZ ? `<span class="muted" title="${esc(r.noZ)}">n/a</span>` : '';
+  // one empty mark in the column (2026-12-29: "n/a", "–" and blank stood for the same thing): blank = not out yet, a dash = out and not scored, with the reason on hover
+  const zDash = why => `<span class="muted" title="${esc(why)}">–</span>`;
+  const z0 = r.held || r.status !== 'released' ? '' : fin(r.z) ? `<span class="mono eco-z${Math.abs(r.z) >= 2 ? ' eco-zbig' : ''}" title="The core surprise z, against ${r.zN} earlier surprises of this release; + = a stronger economy than expected">${zTxt(r.z)}</span>` : zDash(r.noZ ?? r.noSurprise ?? 'no consensus is held for this print, so there is no surprise to scale');
   const z = z0;
-  const st = r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : r.certainty === 'expected' ? ` <span class="chip" title="${esc(r.note)}">expected, ±${esc(r.marginDays)}d</span>` : r.timeTentative ? ` <span class="chip" title="${esc(r.note)}">time not set</span>` : '';
+  const st0 = r.oddWhy ? ` <span class="chip gold" title="${esc(r.oddWhy)}">unusual, not checked</span>` : '';
+  const st = r.noPrint ? ` <span class="chip" title="${esc(`This was due at ${r.london ?? timeLondon(r.ms)}. None of the free feeds the desk reads has carried its number since, so it is probably out and we do not hold it. The News tab may have the headline.`)}">out, number not held</span>` : r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : r.certainty === 'expected' ? ` <span class="chip" title="${esc(r.note)}">expected, ±${esc(r.marginDays)}d</span>` : r.timeTentative ? ` <span class="chip" title="${esc(r.note)}">time not set</span>` : '';
   return `<tr class="eco-r${r.held ? ' eco-held' : ''}${r.status === 'upcoming' ? ' eco-up' : ''}${drill ? ' eco-click' : ''}" data-key="${esc(r.key)}"${drill ? ' tabindex="0" title="Open the release drill"' : ''}>
-<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev">${esc(r.event)}${st}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
-<td class="n">${esc(r.estimate ?? '')}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted">${esc(r.prev ?? '')}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td>${moves ? movesTd(r, moves) : ''}</tr>`;
+<td class="n" title="${esc(r.sourceLabel ?? r.source ?? '')}">${r.certainty === 'expected' ? '~' : ''}${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev"${r.label || r.aka?.length ? ` title="${esc(`On the feeds as: ${[r.event, ...(r.aka ?? [])].join('; ')}`)}"` : ''}>${esc(r.label ?? r.event)}${st}${st0}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
+<td class="n">${r.estimate ? esc(r.estimate) : noCons(r)}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted"${r.prevNote ? ` title="${esc(r.prevNote)}"` : ''}>${esc(r.prev ?? '')}${r.prevNote ? '*' : ''}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td>${moves ? movesTd(r, moves) : ''}</tr>`;
 }
 
+/** The consensus cell with nothing in it. A top release weeks ahead has none on any free feed: the forward lists carry dates and previous values only. */
+const noCons = r => (r.numberless || r.kind === 'decision' || r.kind === 'auction' || r.kind === 'fiscal' || r.kind === 'document' || r.status !== 'upcoming' ? '' : '<span class="muted" title="No free source gives a consensus this far ahead. It appears when the release reaches the current week\'s file, and some releases never get one.">–</span>');
 const movesTd = (r, moves) => { const m = r.status === 'upcoming' && r.impact === 'high' ? moves.get(r.key) : null; return `<td class="eco-mv muted" style="font-size:11px;white-space:nowrap"${m?.title ? ` title="${esc(m.title)}"` : ''}>${m ? esc(m.text) : ''}</td>`; };
 
 /** now: when given, the grid opens at today (London): the earlier days fold into one button (`past` = true shows them) and today always has its heading,
  *  even with nothing on it. When every matching row is in the past (the Released filter on a quiet day) nothing is folded. */
 /** all (2026-12-29): the same rows before the impact filter (country and status filters applied). With it, a day the filter empties says so: "Tuesday 29 Dec:
  *  Nothing today matches these filters" did not say whether the feed held nothing or four lower-tier releases were hidden, and 31 Dec did not appear at all. */
-export function gridHtml(rows, { drill = false, moves = null, now = null, past = false, all = null, impacts = null } = {}) {
+export function gridHtml(rows, { drill = false, moves = null, now = null, past = false, later = true, all = null, impacts = null } = {}) {
   const shown = new Set(rows.map(r => r.key)), hiddenBy = new Map();
   for (const r of all ?? []) if (!shown.has(r.key)) { const k = dayKey(r.ms); hiddenBy.set(k, [...(hiddenBy.get(k) ?? []), r]); }
   const tierWord = impacts?.size ? [...impacts].join('- or ') + '-impact' : 'matching';
@@ -51,17 +56,21 @@ export function gridHtml(rows, { drill = false, moves = null, now = null, past =
   const haveDay = new Set(rows.map(r => dayKey(r.ms)));
   const gaps = today ? [...hiddenBy.entries()].filter(([k]) => k > today && !haveDay.has(k)).map(([k, h]) => ({ gap: k, ms: h[0].ms })) : [];
   const emptyToday = () => out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(today) ?? (all ? 'No release on the calendar today: the feed holds none for this date.' : 'Nothing today matches these filters.')}</td></tr>`);
+  // 2026-12-29: the list ran to April by default (4,600 px). Past two weeks it folds into one button; nothing is dropped.
+  const farKey = today ? dayKey(now + 14 * 864e5) : null, far = farKey ? rows.filter(r => dayKey(r.ms) > farKey) : [];
   for (const r of [...rows, ...gaps].sort((a, b) => a.ms - b.ms)) {
     const k = r.gap ?? dayKey(r.ms);
+    if (!later && farKey && k > farKey) continue;
     if (fold && k < today && !past) continue;
     if (!seen && k >= today) { todayHead(); if (k > today) emptyToday(); day = today; }
     if (k !== day) { day = k; out.push(head(r.ms, k === today ? ' · today' : '')); }
     if (r.gap) { out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(k)}</td></tr>`); continue; }
     out.push(rowHtml(r, { drill, moves }));
   }
+  if (far.length) { const hi = far.filter(r => r.impact === 'high').length; out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-later aria-expanded="${later}">${later ? 'Hide' : 'Show'} the days after ${esc(dayLondon(now + 14 * 864e5))} (${far.length} releases and decisions, ${hi} high impact, to ${esc(dayLondon(far.at(-1).ms))})</button></div></td></tr>`); }
   // every matching row is before today: today still gets its heading and its reason
   if (!seen && today && !fold && rows.every(r => dayKey(r.ms) < today)) { todayHead(); emptyToday(); }
-  return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the core surprise z: the surprise against the spread of this release's earlier surprises; + = a stronger economy than expected">z</th>${moves ? '<th title="upcoming high-impact rows: the options-implied 1-day move against the median and 80th percentile of the session move after past releases (n), /api/event-moves">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
+  return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n" title="The consensus on the calendar's own list (ForexFactory, or Nasdaq where that is the only one). A headline on the News tab may quote a different poll. A dash: no free source gives one yet">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the core surprise z: the surprise against the spread of this release's earlier surprises; + = a stronger economy than expected">z</th>${moves ? '<th title="Upcoming high-impact rows: the 1-day move options imply (one standard deviation, and the median that goes with it) against the median and 80th percentile of the 4-hour move after past releases (n). The ratio divides median by median.">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
 }
 
 export function filtersHtml(data, f) {
@@ -72,6 +81,7 @@ export function filtersHtml(data, f) {
 <div class="filters" role="group" aria-label="Country">${btn('data-eco-ctry', '*', 'Any country', !f.countries.size)}${cs.map(c => btn('data-eco-ctry', c, c, f.countries.has(c))).join('')}</div>`;
 }
 
+const dmy = s => (s ? new Date(`${s}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 /** The one calendar (the core envelope) as this card reads it: { ok, rows, countries, counts, note }. A failed answer keeps its error. */
 export function fromCore(env) {
   const rows = env?.data?.rows; if (!Array.isArray(rows)) return { ok: false, error: env?.error ?? 'no calendar' };
@@ -79,7 +89,7 @@ export function fromCore(env) {
   const R = rows.filter(r => r.kind !== 'holiday').map(r => ({ ...r, impact: r.impact ?? 'low' })), c = env.data.coverage ?? {}, far = Object.entries(c.countries ?? {}).filter(([, x]) => x.confirmedTo).map(([k, x]) => `${k} to ${x.confirmedTo.slice(8)}/${x.confirmedTo.slice(5, 7)}`).join(', ');
   return { ok: R.length > 0, rows: R, holidays: hol, countries: [...new Set(R.map(r => r.country))].sort(), at: env.builtAt, asOfText: env.builtAt ? timeLondon(Date.parse(env.builtAt)) : null,
     counts: { released: R.filter(r => r.status === 'released').length, upcoming: R.filter(r => r.status === 'upcoming').length, held: R.filter(r => r.held).length, expected: R.filter(r => r.certainty === 'expected').length },
-    note: `One calendar for the whole site: ${c.from ?? ''} to ${c.to ?? ''}. Published top releases reach ${far || 'this week only'}; a row marked expected has its date worked out from its own past dates. Surprise = actual minus consensus; z is the core surprise z (+ = a stronger economy than expected). A row held back is shown but not scored. Description, not a forecast.` };
+    note: `One calendar for the whole site: releases from ${dmy(c.from)} to ${dmy(c.to)}${c.decisionsTo ? `, and rate decisions as far as the banks have published them (to ${dmy(c.decisionsTo)})` : ''}. Impact is ForexFactory's own rating, unchanged, so US jobless claims read low when it rates them low. Consensus comes with each week's own file: no free source gives it further ahead, so later rows show a dash. Published top releases reach ${far || 'this week only'}; a row marked expected has its date worked out from its own past dates. A star beside a previous value: the two calendar lists disagree on it (hover for the other). Surprise = actual minus consensus; z is the core surprise z (+ = a stronger economy than expected). A row held back is shown but not scored. Description, not a forecast.` };
 }
 
 /**
@@ -98,12 +108,12 @@ export function shutHtml(data, now) {
   return `<p class="muted eco-shut" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early, today to ${esc(lab(to))}:</b> ${[...byDay.entries()].sort().map(([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.join('; '))}</span>`).join(' · ')}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists. A country with no entry may still be shut.">ⓘ</span></p>`;
 }
 
-export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false } = {}) {
+export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false, later = true } = {}) {
   if (!data?.ok) return `<div class="card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span></div>${globalThis.loadFail?.html('The calendar', data, { inline: true }) ?? '<p class="muted">The calendar could not load.</p>'}</div>`;
   const rows = filterEco(data.rows, f), c = data.counts ?? {};
   const src = Object.entries(data.sources ?? {}).map(([k, v]) => `<span class="chip" title="${esc(v?.label ?? k)}">${esc(k)} ${esc(v?.at ? new Date(v.at).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : v?.asOf ?? '–')}</span>`).join(' ');
-  return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.expected ? ` · ${c.expected} expected dates` : ''}${c.held ? ` · ${c.held} held back` : ''} · times London${data.asOfText ? ` · read ${esc(data.asOfText)}` : ''} <button type="button" class="btn" style="padding:3px 8px;margin-left:6px" onclick="globalThis.setCalView?.('list')" title="The same events as a list by day, each date marked confirmed or expected, with debt auctions and fiscal dates">day-by-day list ›</button></span></div>
-${now != null ? shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
+  return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span> <span class="chip" title="Dates, consensus and what past releases did. It never says which way a release will go">description, not a forecast</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.expected ? ` · ${c.expected} expected dates` : ''}${c.held ? ` · ${c.held} held back` : ''} · times London${data.asOfText ? ` · read ${esc(data.asOfText)}` : ''} <button type="button" class="btn" style="padding:3px 8px;margin-left:6px" onclick="globalThis.setCalView?.('list')" title="The same events as a list by day, each date marked confirmed or expected, with debt auctions and fiscal dates">day-by-day list ›</button></span></div>
+${now != null ? shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, later, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }
 
@@ -114,8 +124,8 @@ const saveF = f => { try { localStorage.setItem(LS, JSON.stringify({ status: f.s
 
 /** Draw into `host`; filters are kept per browser. `drillOn()` says whether the release drill (a preview surface) may open. */
 export function mountEcoGrid(host, { drillOn = () => false } = {}) {
-  let data = null, moves = null, past = false; const f = loadF();   // past is not kept: the calendar opens at today every time
-  const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn(), moves, now: Date.now(), past }); };
+  let data = null, moves = null, past = false, later = false; const f = loadF();   // past is not kept: the calendar opens at today every time
+  const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn(), moves, now: Date.now(), past, later }); };
   const toggle = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); };
   async function openDrill(tr) {
     const next = tr.nextElementSibling;
@@ -126,11 +136,12 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
     const ev = { country: r.country, event: r.event, ms: r.ms, impact: r.impact, estimate: r.estimate, prev: r.prev, actual: r.actual };
     d.innerHTML = `<td colspan="${moves ? 11 : 10}"><div class="cd-det">${m.drillHtml(ev, null)}<div class="cd-sec cd-hist"><div class="cd-l muted">Loading the past prints…</div></div></div></td>`;
     tr.after(d);
-    try { const res = await fetch(`/api/release-history?country=${encodeURIComponent(r.country)}&event=${encodeURIComponent(r.event)}&n=12`, { credentials: 'same-origin' }); const h = res.ok ? await res.json() : null; const el = d.querySelector('.cd-hist'); if (el) el.innerHTML = m.historyHtml(h); } catch { /* the drill already says what it has */ }
+    try { const res = await fetch(`/api/release-history?country=${encodeURIComponent(r.country)}&event=${encodeURIComponent(r.aka?.[0] ?? r.event)}&n=12`, { credentials: 'same-origin' }); const h = res.ok ? await res.json() : null; const el = d.querySelector('.cd-hist'); if (el) el.innerHTML = m.historyHtml(h); } catch { /* the drill already says what it has */ }
   }
   host.addEventListener('click', e => {
     const st = e.target.closest?.('[data-eco-st]'), im = e.target.closest?.('[data-eco-imp]'), ct = e.target.closest?.('[data-eco-ctry]');
     if (e.target.closest?.('[data-eco-past]')) { past = !past; draw(); host.querySelector('[data-eco-past]')?.focus({ preventScroll: true }); return; }
+    if (e.target.closest?.('[data-eco-later]')) { later = !later; draw(); host.querySelector('[data-eco-later]')?.focus({ preventScroll: true }); return; }
     if (e.target.closest?.('[data-eco-showall]')) { f.impacts = new Set(IMPACTS); saveF(f); draw(); return; }
     if (st) f.status = st.dataset.ecoSt;
     else if (im) toggle(f.impacts, im.dataset.ecoImp);

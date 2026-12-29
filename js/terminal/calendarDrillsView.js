@@ -18,37 +18,45 @@ const squash = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const ownText = cell => { const first = cell?.childNodes?.[0]; if (first) return squash(first.textContent); return squash(cell?.text) || squash(cell?.kids?.[0]?.textContent); };
 const cellsOf = tr => [...(tr?.children ?? tr?.kids ?? [])].filter(c => c.tag ? /^t[dh]$/.test(c.tag) : /^T[DH]$/.test(c.tagName ?? ''));
 
-export function earningsCardHtml(rows, now) {
+export function earningsCardHtml(rows, now, { read = true } = {}) {
   const days = earningsByDay(rows, { now });
-  if (!days.length) return '<div class="ch"><span class="lbl">Earnings ahead</span></div><p class="muted">No big-company earnings on the schedule this week (or the schedule is not available).</p>';
+  if (!days.length) return `<div class="ch"><span class="lbl">Earnings ahead</span><span class="r muted">${read ? 'none of the big companies reports in the next seven days (the schedule was read and is empty)' : 'the earnings schedule could not be read, so this is not "none"'}</span></div>`;
   return `<div class="ch"><span class="lbl">Earnings ahead</span><span class="r muted">the big companies this week; a schedule, not a forecast</span></div>${days.map(d => `<div class="cd-day"><b class="mono">${esc(d.label)}</b><span class="cd-chips">${d.items.map(i => `<span class="chip${i.tracked ? ' gold' : ''}" title="${esc(`${i.name}${i.capB ? ` · about $${i.capB}bn` : ''}${i.when ? ` · ${i.when}` : ''}`)}">${esc(i.symbol)}<small class="muted"> ${i.when === 'before the open' ? 'am' : i.when === 'after the close' ? 'pm' : ''}</small></span>`).join('')}${d.total > d.items.length ? `<span class="muted"> +${d.total - d.items.length} more</span>` : ''}</span></div>`).join('')}`;
 }
+const whenOf = ms => (Number.isFinite(+ms) ? new Date(+ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 export function scorecardsCardHtml(cards, { owner = false } = {}) {
   const rs = recentScorecards(cards, 6);
   if (!rs.length) return '<div class="ch"><span class="lbl">Recent releases</span></div><p class="muted">No release scorecard yet: one is written 30 to 60 minutes after each high-impact print.</p>';
   return `<div class="ch"><span class="lbl">Recent releases</span><span class="r muted">how big each market moved in the 30 minutes after, against a normal half-hour: size, not direction</span></div>${rs.map(c => {
-    const l = scorecardLines(c, { owner, rowOf: globalThis.deskCalRow, policyOf: globalThis.deskPolicyRate });
-    return `<div class="cd-sc"><div class="cd-h">${esc(l.head)}</div>${l.lines.map(x => `<div class="cd-l">${esc(x)}</div>`).join('') || '<div class="cd-l muted">no market reaction measured</div>'}${l.call ? `<div class="cd-l muted">${esc(l.call)}</div>` : ''}</div>`;
+    const l = scorecardLines(c, { owner, rowOf: globalThis.deskCalRow, policyOf: globalThis.deskPolicyRate, measuredOf: globalThis.deskReactionAt });
+    return `<div class="cd-sc"><div class="cd-h"><span class="mono muted">${esc(whenOf(c.ms))}</span> ${esc(l.head)}</div>${l.lines.map(x => `<div class="cd-l">${esc(x)}</div>`).join('') || '<div class="cd-l muted">no market reaction measured</div>'}${l.call ? `<div class="cd-l muted">${esc(l.call)}</div>` : ''}</div>`;
   }).join('')}`;
 }
 const sgn = v => (v == null || !Number.isFinite(+v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v)}`);
+/** A surprise in the units its own actual is printed in: −98000 beside "132K" reads −98K. */
+export function inUnits(v, like) {
+  if (v == null || !Number.isFinite(+v)) return '–';
+  const u = String(like ?? '').trim().match(/([KMBT%])$/i)?.[1]?.toUpperCase(), d = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 }[u];
+  return d ? `${sgn(+(v / d).toFixed(2))}${u}` : sgn(v);
+}
 const dayWord = iso => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' });
 /** A strip of the surprises' z, oldest to newest: up for above forecast, down for below, height = how big against that release's own typical surprise (capped at 3). Neutral colour: which way it went is not a signal. */
 export function zStripSvg(rows) {
   const zs = [...rows].reverse().map(r => r.z).filter(z => z != null && Number.isFinite(z));
   if (zs.length < 2) return '';
   const W = Math.max(120, zs.length * 22), H = 46, mid = H / 2, bw = 14;
-  const bars = zs.map((z, i) => { const h = Math.min(3, Math.abs(z)) / 3 * (mid - 3), x = 6 + i * 22; return `<rect x="${x}" y="${(z >= 0 ? mid - h : mid).toFixed(1)}" width="${bw}" height="${Math.max(1.5, h).toFixed(1)}" rx="2" fill="var(--pur2)" opacity="${(0.45 + Math.min(1, Math.abs(z) / 3) * 0.55).toFixed(2)}"><title>${esc(sgn(z))}σ</title></rect>`; }).join('');
-  return `<svg class="cd-z" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Surprise size of the last ${zs.length} prints, oldest to newest"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--line2)" stroke-dasharray="3 3"/>${bars}</svg>`;
+  const dated = [...rows].reverse().filter(r => r.z != null && Number.isFinite(r.z));
+  const bars = zs.map((z, i) => { const h = Math.min(3, Math.abs(z)) / 3 * (mid - 3), x = 6 + i * 22; return `<rect x="${x}" y="${(z >= 0 ? mid - h : mid).toFixed(1)}" width="${bw}" height="${Math.max(1.5, h).toFixed(1)}" rx="2" fill="var(--pur2)" opacity="${(0.45 + Math.min(1, Math.abs(z) / 3) * 0.55).toFixed(2)}"><title>${esc(dated[i]?.date ? dayWord(dated[i].date) : '')} ${esc(sgn(z))}σ</title></rect>`; }).join('');
+  return `<svg class="cd-z" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Surprise size of the last ${zs.length} prints, oldest to newest"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--line2)" stroke-dasharray="3 3"/>${bars}</svg><div class="cd-l muted" style="font-size:11px">Each bar is one print, ${esc(dated[0]?.date ? dayWord(dated[0].date) : 'oldest')} on the left to ${esc(dated.at(-1)?.date ? dayWord(dated.at(-1).date) : 'newest')} on the right: up = above forecast, down = below, full height = 3σ or more.</div>`;
 }
 /** The "past prints" drawer for one release (js/releaseHistory.js -> /api/release-history). Always says what it is missing; never a lean. */
 export function historyHtml(h) {
   const head = '<div class="cd-h">Past prints of this release <span class="chip" title="A bigger surprise widens the next 30 minutes (validated, FX and gold); not the whole session (null). Which way the next one lands is not predictable from the series.">size, not direction</span></div>';
   if (!h || h.ok === false || !h.found || !Array.isArray(h.rows) || !h.rows.length) return `${head}<div class="cd-l muted">${esc(h?.note ?? 'No past prints of this release are held yet, so there is nothing to show.')}</div>`;
   const sm = h.summary ?? {};
-  const line = `${h.printed} prints held since ${esc(dayWord(h.first))}${h.matched === 'normalised' ? ' (matched by title without its period tag)' : ''}. ${sm.withForecast ? `Against the forecast: ${sm.above} above, ${sm.inline} in line, ${sm.below} below. ` : 'No forecast is stored for these prints. '}${sm.medianAbsZ != null ? `A typical surprise is ${esc(sm.medianAbsZ)}σ of this release's own surprises, the largest ${esc(sm.maxAbsZ)}σ.` : esc(sm.zNote ?? '')}`;
+  const line = `${h.printed} prints held since ${esc(dayWord(h.first))}${h.matched === 'normalised' ? ' (matched by title without its period tag)' : ''}. ${sm.withForecast ? `Against the forecast: ${sm.above} above, ${sm.inline} in line, ${sm.below} below. ` : 'No forecast is stored for these prints. '}${sm.medianAbsZ != null ? `A typical surprise is ${esc(sm.medianAbsZ)}σ of this release's own surprises, the largest ${sm.maxAbsZ > 20 ? `over 20σ (${esc(sm.maxAbsZ)}σ: one print from the 2020 shutdown months or a similar break, far outside the scale)` : `${esc(sm.maxAbsZ)}σ`}.` : esc(sm.zNote ?? '')}`;
   const gapMark = r => (r.gapBefore ? ` <span class="muted" title="${esc(`No print held from ${r.gapBefore.since} to here (about ${r.gapBefore.missing} missing): the row below is not the previous release`)}">· gap</span>` : '');
-  const rows = h.rows.map(r => `<tr><td class="mono">${esc(dayWord(r.date))}${gapMark(r)}</td><td class="n mono">${esc(r.forecast ?? '–')}</td><td class="n mono">${esc(r.actual)}</td><td class="n mono muted">${esc(r.previous ?? '–')}</td><td class="n mono">${r.beat ? `${r.beat === 'above' ? '▲' : r.beat === 'below' ? '▼' : '='} ${esc(sgn(r.surprise))}` : '–'}</td><td class="n mono">${r.z != null ? `${esc(sgn(r.z))}σ` : '–'}</td><td class="n mono muted">${r.revised != null ? esc(r.revised) : r.revision ? esc(`${r.revision.was ?? '?'} → ${r.revision.now ?? '?'}`) : '–'}</td></tr>`).join('');
+  const rows = h.rows.map(r => `<tr><td class="mono">${esc(dayWord(r.date))}${gapMark(r)}</td><td class="n mono">${esc(r.forecast ?? '–')}</td><td class="n mono">${esc(r.actual)}</td><td class="n mono muted">${esc(r.previous ?? '–')}</td><td class="n mono">${r.beat ? `${r.beat === 'above' ? '▲' : r.beat === 'below' ? '▼' : '='} ${esc(inUnits(r.surprise, r.actual))}` : '–'}</td><td class="n mono">${r.z != null ? `${esc(sgn(r.z))}σ` : '–'}</td><td class="n mono muted">${r.revised != null ? esc(r.revised) : r.revision ? esc(`${r.revision.was ?? '?'} → ${r.revision.now ?? '?'}`) : '–'}</td></tr>`).join('');
   const zNote = h.rows.some(r => r.z != null) ? '<div class="cd-l muted">"vs its own history" is the surprise against the usual surprise of this release (its median), in units of its typical spread, so an in-line print can read a little above or below zero when the release usually beats or misses.</div>' : '';
   const miss = Array.isArray(h.missing) && h.missing.length ? `<div class="cd-l muted">Not available: ${h.missing.map(esc).join('; ')}.</div>` : '';
   const ev = h.evidence ? `<div class="cd-l" style="margin-top:6px">${chipFor(h.evidence.id, '')} <span class="muted">${esc(h.evidence.say)}</span></div>` : '';
@@ -67,7 +75,7 @@ export function mountCalendarDrills({ doc = document, win = window, getEvents = 
   if (!root || !host || host.dataset.cdMounted) return null;
   host.dataset.cdMounted = '1';
   let data = { earn: null, cards: null, nowcast: null }, open = false, timer = null, scheduled = false;
-  const drawTop = () => { host.innerHTML = `<div class="card cd-card" data-surface="panel.cal.drills">${earningsCardHtml(data.earn?.rows, now())}</div><div class="card cd-card" data-surface="panel.cal.drills">${scorecardsCardHtml(data.cards?.scorecards, { owner })}</div>`; };
+  const drawTop = () => { host.innerHTML = `<div class="card cd-card" data-surface="panel.cal.drills">${earningsCardHtml(data.earn?.rows, now(), { read: !!data.earn })}</div><div class="card cd-card" data-surface="panel.cal.drills">${scorecardsCardHtml(data.cards?.scorecards, { owner })}</div>`; };
   // put a drill button in the event cell of each row and tie the row to its event by time, country and name
   function decorate() {
     scheduled = false;

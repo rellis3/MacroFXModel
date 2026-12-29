@@ -66,6 +66,18 @@ assert.equal(EC.compare(c, { ...feed, ahead: [] }, now).summary.differ, 1);
   assert.equal(new Set(R.map(r => r.key)).size, R.length, 'each release once'); assert.equal(env.data.coverage.countries.GB.expected, 1); assert.equal(env.data.coverage.countries.US.confirmedTo, '2027-01-08'); assert.equal(env.data.coverage.withActual, 1);
   assert.deepEqual(env.data.impact, {});
 }
+// settleRows (2026-12-29): one release is one row, rows that measure different things say what, an old "awaiting" says the number is not held
+{
+  const ms = Date.parse('2026-12-27T23:50:00Z'), now = Date.parse('2026-12-29T12:00:00Z'), r = (o, src = 'store') => EC.calRow({ country: 'JP', impact: 'high', ms, source: src, actualFrom: o.actual ? 'store' : null, ...o, status: o.actual ? 'released' : 'awaiting' }, now);
+  const rows = [r({ event: 'Retail Sales', actual: '2.2%', estimate: '2.7%', prev: '3.7%', z: -0.51 }), r({ event: 'Retail Sales y/y', estimate: '2.7%', prev: '3.6%', impact: 'low' }, 'forexfactory'), r({ event: 'Goods Trade Balance', country: 'US', estimate: '-145.7B' }, 'forexfactory'),
+    r({ event: 'GDP', country: 'CA', estimate: '0.2%', actual: '0.2%', prev: '-0.2%' }), r({ event: 'GDP m/m', country: 'CA', estimate: '0.2%', actual: '0.2%', prev: '-0.3%' }), r({ event: 'GDP', country: 'CA', actual: '-0.1%', prev: '0.2%', ms: ms + 60_000 })];
+  const out = EC.settleRows(rows, now), jp = out.filter(x => x.country === 'JP'), ca = out.filter(x => x.country === 'CA');
+  assert.equal(jp.length, 1); assert.equal(jp[0].event, 'Retail Sales y/y'); assert.equal(jp[0].actual, '2.2%'); assert.equal(jp[0].status, 'released'); assert.equal(jp[0].impact, 'low'); assert.equal(jp[0].prev, '3.7%'); assert.match(jp[0].prevNote, /3\.6%/); assert.equal(jp[0].z, -0.51); assert.deepEqual(jp[0].aka, ['Retail Sales']);
+  assert.equal(ca.length, 2); assert.equal(ca.find(x => x.event === 'GDP m/m').label, 'GDP m/m'); assert.match(ca.find(x => x.event === 'GDP').label, /first estimate for the following month/);
+  assert.equal(out.find(x => x.country === 'US').noPrint, true);
+  // different numbers under the same words are never folded
+  assert.equal(EC.settleRows([r({ event: 'CPI', country: 'CH', actual: '1.4%' }), r({ event: 'CPI m/m', country: 'CH', actual: '-0.3%' })], now).length, 2);
+}
 console.log('core event-calendar: ok');
 // 25 Dec 2026 review: previous values from a stale name, the flash CPI rated as the final one, and the documents and surveys the lists lack
 {
