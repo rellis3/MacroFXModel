@@ -50,3 +50,13 @@ test('the board: own surface, stale skew flagged, nulls and the range-not-direct
   assert.match(boardHtml({ ok: false, error: 'the market state document is not built yet' }), /not built yet/);
   assert.doesNotThrow(() => boardHtml(buildVolBoard({ skew: moreFixtures.vol(NOW).skew, now: NOW })));
 });
+
+// 2026-12-29: the Fear complex measured "20d" over 20 calendar days (VIX -32%) beside Insight's 20 sessions (-45%). One window: 20 of the series' own closes.
+test('change20 measures over 20 prints of the series and names the date it starts from', async () => {
+  const { change20, buildVolBoard } = await import('./volBoardCore.js');
+  const sp = []; for (let i = 0; i < 30; i++) sp.push([`2026-11-${String(i + 1).padStart(2, '0')}`, i === 29 ? 14.82 : i === 9 ? 26.8 : 20]);
+  const m = change20(sp); assert.equal(m.from, '2026-11-10'); assert.equal(m.fromValue, 26.8); assert.equal(Math.round(m.pct * 10) / 10, -44.7);
+  assert.equal(change20(sp.slice(0, 20)), null);
+  const vb = buildVolBoard({ state: { history: { long: [{ id: 'VIX', ctx: { last: 14.82, asOf: '2026-11-30', chg20: -5, chg20Pct: -31.6, spark: sp } }] } } });
+  assert.equal(vb.gauges[0].chg20Pct, -44.7); assert.equal(vb.gauges[0].chg20Window, '20 sessions'); assert.equal(vb.gauges[0].chg20From, '2026-11-10');
+});

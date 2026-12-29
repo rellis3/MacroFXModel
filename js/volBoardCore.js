@@ -24,14 +24,28 @@ export const GAUGES = [
 
 const every = (a, k) => a.filter((_, i) => (a.length - 1 - i) % k === 0);
 
+/**
+ * The change over 20 PRINTS of the series' own closes (2026-12-29). The state document's context measures "20d" as 20 calendar days, about 14 prints;
+ * Insight and the rest of the site measure 20 sessions, so the Fear complex read VIX -32% beside Insight's -45% for the same index on the same day.
+ * This board now uses the site's window and carries the date it measures from. spark = the context's [date, value] closes, oldest first.
+ */
+export function change20(spark) {
+  const p = (spark ?? []).filter(x => fin(x?.[1]));
+  if (p.length < 21) return null;
+  const a = p.at(-21), b = p.at(-1);
+  return { chg: b[1] - a[1], pct: a[1] ? (b[1] / a[1] - 1) * 100 : null, from: a[0], fromValue: a[1], to: b[0] };
+}
+
 export function buildVolBoard({ state, skew = null, now = Date.now() } = {}) {
   const long = state?.history?.long ?? [];
   const by = Object.fromEntries(long.map(x => [x.id, x]));
   const gauges = GAUGES.map(([id, label, what]) => { const c = by[id]?.ctx; if (!c) return null;
-    return { id, label, what, last: r2(c.last), asOf: c.asOf, pct5y: c.pct5y ?? null, pctAll: c.pctAll ?? null, z5y: r2(c.z5y), chg20: r2(c.chg20), chg20Pct: r1(c.chg20Pct), since: c.since ?? null,
+    const m = change20(c.spark);
+    return { id, label, what, last: r2(c.last), asOf: c.asOf, pct5y: c.pct5y ?? null, pctAll: c.pctAll ?? null, z5y: r2(c.z5y), chg20: r2(m ? m.chg : c.chg20), chg20Pct: r1(m ? m.pct : c.chg20Pct),
+      chg20Window: m ? '20 sessions' : '20 calendar days', chg20From: m?.from ?? null, chg20FromValue: m ? r2(m.fromValue) : null, since: c.since ?? null,
       high: c.high ?? null, low: c.low ?? null, spark: every((c.spark ?? []).map(p => p[1]).filter(fin), 3) }; }).filter(Boolean);
-  const t = by.VIX_TERM?.ctx;
-  const term = t ? { ratio: r2(t.last), asOf: t.asOf, pct5y: t.pct5y ?? null, chg20: r2(t.chg20), spark: every((t.spark ?? []).map(p => p[1]).filter(fin), 3), inverted: t.last >= 1 } : null;
+  const t = by.VIX_TERM?.ctx, tm = change20(t?.spark);
+  const term = t ? { ratio: r2(t.last), asOf: t.asOf, pct5y: t.pct5y ?? null, chg20: r2(tm ? tm.chg : t.chg20), chg20From: tm?.from ?? null, spark: every((t.spark ?? []).map(p => p[1]).filter(fin), 3), inverted: t.last >= 1 } : null;
   const rv = (state?.layers?.vol?.rows ?? []).filter(r => fin(r.volPct)).map(r => ({ sym: r.sym, pct: r.volPct, ann: r2(r.volAnnual), stale: !!r.stale })).sort((a, b) => b.pct - a.pct);
   const sk = (skew?.ok ? skew.rows ?? [] : []).filter(r => fin(r.pairRr ?? r.rr)).map(r => ({ pair: r.pair ?? r.label, rr: r2(r.pairRr ?? r.rr), bf: r2(r.bf), atm: r2(r.atm), slope: r2(r.slope), lean: r.lean ?? null, data: r.data ?? null }));
   if (!gauges.length && !rv.length && !sk.length) return { ok: false, error: 'the market state document is not built yet' };

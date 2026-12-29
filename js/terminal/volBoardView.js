@@ -18,10 +18,10 @@ const sg = (v, d = 1) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}
 
 function radarCard(vb) {
   const axes = vb.gauges.filter(g => g.pct5y != null).map(g => ({ label: g.label, pct: g.pct5y }));
-  const rows = vb.gauges.map(g => `<tr title="${esc(g.what)}"><td><b>${esc(g.label)}</b></td><td class="n mono">${g.last}</td><td class="n mono ${g.pct5y >= 90 ? 'gold' : ''}">${g.pct5y ?? '–'}</td><td class="n mono">${sg(g.chg20Pct, 0)}%</td></tr>`).join('');
+  const rows = vb.gauges.map(g => `<tr title="${esc(g.what)}"><td><b>${esc(g.label)}</b></td><td class="n mono">${g.last}</td><td class="n mono ${g.pct5y >= 90 ? 'gold' : ''}">${g.pct5y ?? '–'}</td><td class="n mono" title="${esc(g.chg20From ? `from ${g.chg20FromValue} on ${g.chg20From} to ${g.last} on ${g.asOf}: 20 of its own closes, the window Insight uses` : `over ${g.chg20Window ?? '20 calendar days'}, to ${g.asOf ?? ''}`)}">${sg(g.chg20Pct, 0)}%</td><td class="n mono muted" style="font-size:11px">${esc(String(g.asOf ?? '').slice(5))}</td></tr>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Where each reading sits in its own history</span><span class="r muted">radius = five-year percentile</span></div>
 <div class="bv-two" style="grid-template-columns:minmax(240px,320px) minmax(0,1fr);align-items:start"><div>${radar({ axes })}</div>
-<div class="scroll"><table><thead><tr><th>Reading</th><th class="n">Now</th><th class="n" title="percentile of five years">Pct</th><th class="n">20d</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+<div class="scroll"><table><thead><tr><th>Reading</th><th class="n">Now</th><th class="n" title="percentile of five years">Pct</th><th class="n" title="the change over 20 of each index's own closes (20 sessions), the same window as Insight; a board still on the older 20-calendar-day window says so here. Hover a figure for its dates">${vb.gauges.every(g => g.chg20Window === '20 sessions') ? '20 sessions' : '20 cal. days'}</th><th class="n" title="the date of the close in the Now column">close</th></tr></thead><tbody>${rows}</tbody></table></div></div>
 <p class="muted bv-note">The dashed ring is the middle of each reading's own five-year range (the 50th percentile); a gold vertex is past the 90th. Dear is not a sell and cheap is not a buy: this says how much protection costs against its own past, nothing about what happens next. retired: CME CVOL feed frozen since 21 Aug 2026 (the EUR/USD implied vol and skew export; its last print is dated 2026-08-20). It is not used on this board.</p></div>`;
 }
 
