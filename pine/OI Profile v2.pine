@@ -7,7 +7,7 @@
 //            and the vanna/charm flips when ticked. Strength = the wall's gamma against the biggest in its book (the export's number).
 //   CONE     ±1σ (filled) and ±2σ (edges) from the last close, out N trading days, from the ATM IV term structure in the paste (the
 //            T row; one ATM IV or the day's σ when there is no term row). A ruler for "is that wall in reach this week", not a forecast.
-//   HUD      regime (PIN = dealers long gamma, moves damped; BREAKOUT = short gamma, moves amplified), ATM IV, the day's σ, skew, book.
+//   HUD      regime (PIN = dealers estimated long gamma, BREAKOUT = estimated short, on the 0–3 day book; assumes dealers own calls and sold puts; RR = put IV minus call IV), ATM IV, the day's σ, skew, book.
 //
 //   IV PANE  (the indicator's own pane, under the chart) IV rank from the Cboe vol index for the market, IV vs the chart's realised vol (red fill =
 //            options rich, green = cheap), Cboe SKEW on SPX, and a HUD with the paste's CME ATM IV, risk reversal and term structure. Everything
@@ -89,6 +89,8 @@ cAcc  = theme == "Classic" ? #4aa8ff : theme == "Ice" ? #a5f3fc : #00e5ff
 // ── Parsed data ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 var string mName = ""
 var string mRegime = ""
+var string mRegBook = ""
+var string mZgBook = ""
 var string mBook = ""
 var string mSaved = ""
 var string mTerms = "spot"
@@ -251,6 +253,10 @@ if barstate.isfirst
                                     mBinw := str.tonumber(val)
                                 else if key == "sig"
                                     mSig := str.tonumber(val)
+                                else if key == "regbook"
+                                    mRegBook := val == "-" ? "" : val
+                                else if key == "zgbook"
+                                    mZgBook := val == "-" ? "" : val
                         else if tag == "O"
                             array.push(oP, f_num(p, 1))
                             array.push(oV, f_num(p, 2))
@@ -522,16 +528,16 @@ if barstate.islast
             table.cell(hud, 0, 0, "◢ OI PROFILE v2", text_color=cAcc, text_size=size.small, text_halign=text.align_left, text_font_family=font.family_monospace)
             table.cell(hud, 1, 0, mName + (mTerms != "spot" ? " · " + mTerms : ""), text_color=cText, text_size=size.small, text_halign=text.align_right, text_font_family=font.family_monospace)
             table.cell(hud, 0, 1, "REGIME", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
-            table.cell(hud, 1, 1, pin ? "PIN · long γ · damped" : mRegime == "" ? "–" : "BREAKOUT · short γ · amplified", text_color=rc, bgcolor=color.new(rc, 85), text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+            table.cell(hud, 1, 1, (pin ? "PIN · est. long γ" : mRegime == "" ? "–" : "BREAKOUT · est. short γ") + (mRegBook != "" and mRegime != "" ? " · " + mRegBook : ""), text_color=rc, bgcolor=color.new(rc, 85), text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
             table.cell(hud, 0, 2, "ATM IV", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
             table.cell(hud, 1, 2, na(mIv) ? "–" : str.tostring(mIv, "0.0") + "%", text_color=cText, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
             table.cell(hud, 0, 3, "DAY σ", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
             table.cell(hud, 1, 3, na(mSig) ? "–" : "±" + str.tostring(mSig, format.mintick) + "  (" + str.tostring(mSig / close * 100, "0.00") + "%)", text_color=cText, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
             table.cell(hud, 0, 4, "SKEW RR", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
-            table.cell(hud, 1, 4, na(mRr) ? "–" : (mRr >= 0 ? "+" : "") + str.tostring(mRr, "0.0") + (mRr >= 0 ? "  calls bid" : "  puts bid"), text_color=na(mRr) ? cText : mRr >= 0 ? cCall : cPut, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+            table.cell(hud, 1, 4, na(mRr) ? "–" : (mRr >= 0 ? "+" : "") + str.tostring(mRr, "0.0") + (mRr >= 0 ? "  puts bid" : "  calls bid"), text_color=na(mRr) ? cText : mRr >= 0 ? cPut : cCall, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
             table.cell(hud, 0, 5, "BOOK", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
             table.cell(hud, 1, 5, mBook + (na(mBookPct) ? "" : " · " + str.tostring(mBookPct, "#") + "% of γ"), text_color=cText, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
-            table.cell(hud, 0, 6, "ZERO γ", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+            table.cell(hud, 0, 6, "ZERO γ" + (mZgBook != "" ? " " + mZgBook : ""), text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
             table.cell(hud, 1, 6, na(mZg) ? "–" : str.tostring(mZg, format.mintick) + "  " + (mZg >= close ? "+" : "−") + str.tostring(math.abs(mZg - close) / sig, "0.0") + "σ", text_color=cZero, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
             table.cell(hud, 0, 7, "SAVED", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
             table.cell(hud, 1, 7, mSaved == "" ? "–" : mSaved, text_color=cDim, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
@@ -685,7 +691,7 @@ if barstate.islast and showIvHud
     table.cell(ivHud, 0, 5, "CME ATM IV", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
     table.cell(ivHud, 1, 5, na(mIv) ? "– (paste)" : str.tostring(mIv, "0.0") + "%" + (na(mSig) ? "" : "  · day σ " + str.tostring(mSig, format.mintick)), text_color=cText, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
     table.cell(ivHud, 0, 6, "SKEW RR", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
-    table.cell(ivHud, 1, 6, na(mRr) ? "– (paste)" : (mRr >= 0 ? "+" : "") + str.tostring(mRr, "0.0") + (mRr >= 0 ? "  calls bid" : "  puts bid"), text_color=na(mRr) ? cText : mRr >= 0 ? cPut : cCall, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 6, na(mRr) ? "– (paste)" : (mRr >= 0 ? "+" : "") + str.tostring(mRr, "0.0") + (mRr >= 0 ? "  puts bid" : "  calls bid"), text_color=na(mRr) ? cText : mRr >= 0 ? cPut : cCall, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
     table.cell(ivHud, 0, 7, "TERM", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
     table.cell(ivHud, 1, 7, termTxt + (na(fr) or na(bk) ? "" : "  " + str.tostring(fr, "0.0") + " / " + str.tostring(bk, "0.0")), text_color=termCol, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
     table.cell(ivHud, 0, 8, "SKEW IDX", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)

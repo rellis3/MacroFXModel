@@ -216,7 +216,7 @@ if barstate.islast and showHud
     table.cell(hud, 0, 5, "CME ATM IV", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
     table.cell(hud, 1, 5, na(mIv) ? "– (paste)" : str.tostring(mIv, "0.0") + "%" + (na(mSig) ? "" : "  · day σ " + str.tostring(mSig, format.mintick)), text_color=cText, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
     table.cell(hud, 0, 6, "SKEW RR", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
-    table.cell(hud, 1, 6, na(mRr) ? "– (paste)" : (mRr >= 0 ? "+" : "") + str.tostring(mRr, "0.0") + (mRr >= 0 ? "  calls bid" : "  puts bid"), text_color=na(mRr) ? cText : mRr >= 0 ? cCheap : cRich, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 6, na(mRr) ? "– (paste)" : (mRr >= 0 ? "+" : "") + str.tostring(mRr, "0.0") + (mRr >= 0 ? "  puts bid" : "  calls bid"), text_color=na(mRr) ? cText : mRr >= 0 ? cCheap : cRich, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
     table.cell(hud, 0, 7, "TERM", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
     table.cell(hud, 1, 7, termTxt + (na(fr) or na(bk) ? "" : "  " + str.tostring(fr, "0.0") + " / " + str.tostring(bk, "0.0")), text_color=termCol, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
     table.cell(hud, 0, 8, "SKEW IDX", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
