@@ -30,7 +30,7 @@ export function sectionHtml(s) {
 }
 
 export function sourcesHtml(data) {
-  const src = (data?.sources ?? []).map(s => `<span class="chip${s.stale ? ' gold' : ''}" title="${esc(s.label)}${s.fetchedAt ? `; read ${esc(s.fetchedAt.slice(11, 16))} UTC` : ''}">${esc(s.id === 'oanda' ? 'OANDA' : s.id === 'yields' ? 'Yields' : 'Fed broad $')} ${esc(s.asOf ? dayLabel(s.asOf).replace(/ \d{4}$/, '') : '–')}${s.stale ? ' · stale' : ''}</span>`).join(' ');
+  const src = (data?.sources ?? []).map(s => `<span class="chip${s.stale ? ' gold' : ''}" title="${esc(s.label)}${s.fetchedAt ? `; read ${esc(s.fetchedAt.slice(11, 16))} UTC` : ''}">${esc(s.id === 'oanda' ? 'OANDA' : s.id === 'yields' ? 'Yields' : 'Fed broad $')} ${esc(s.asOf ? dayLabel(s.asOf).replace(/ \d{4}$/, '') : '–')}${s.stale ? ' · stale' : ''}</span>${s.older ? ` <span class="muted" style="font-size:11px" title="${esc(`These rows have not printed up to that date and carry their own date in the As of column: ${(s.olderRows ?? []).join(', ')}`)}">${s.older} row${s.older === 1 ? '' : 's'} older</span>` : ''}`).join(' ');
   const miss = data?.missing?.length ? `<span class="muted" title="${esc(data.missing.map(m => `${m.key}: ${m.why}`).join('; '))}">${data.missing.length} not loaded</span>` : '';
   return `${src} ${miss}`;
 }

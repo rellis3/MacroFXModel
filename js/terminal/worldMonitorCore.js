@@ -122,7 +122,12 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
     { id: 'fx', label: 'FX majors', unit: 'pct', rows: fx },
   ];
   const all = sections.flatMap(s => s.rows).filter(r => r.ok);
-  const src = (id, label, rows, fetched) => { const d = rows.map(r => r.asOf).sort(); return { id, label, asOf: d.at(-1) ?? null, oldest: d[0] ?? null, stale: rows.some(r => r.stale), fetchedAt: fetched ?? null, n: rows.length }; };
+  // 2026-12-29: a SOURCE is stale when its own newest close is behind, never because one row is. On Tuesday 29 Dec at 07:59 the chip read "OANDA 28 Dec · stale":
+  // Monday's close is the last finished close until Tuesday's exists, and the flag came from one row (the Australian index, shut on Monday). The newest date is
+  // judged by the same rule as a row (weekdays that should have had a close, strictly between it and today: weekends, 25 December and 1 January skipped), and
+  // the rows that are older than the source's newest are counted and named beside it (older / olderRows), each still carrying its own age chip.
+  const src = (id, label, rows, fetched) => { const d = rows.map(r => r.asOf).sort(), newest = d.at(-1) ?? null, late = rows.filter(r => r.stale && r.asOf < newest);
+    return { id, label, asOf: newest, oldest: d[0] ?? null, stale: newest ? weekdaysBehind(newest, today) > (STALE_AFTER[id] ?? 0) : false, older: late.length, olderRows: late.map(r => r.label).slice(0, 12), fetchedAt: fetched ?? null, n: rows.length }; };
   const sources = [
     src('oanda', 'OANDA daily closes (17:00 New York)', all.filter(r => r.source === 'oanda' || r.source === 'dxy'), fetchedAt.oanda),
     src('yields', 'Government yields (US Treasury and FRED, ECB, Bundesbank, Bank of England and the other issuers\' own files)', all.filter(r => r.source === 'yields'), fetchedAt.yields),

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { weekdaysBehind, moveZ, seriesRow, dxySeries, buildWorldMonitor, OANDA_OF, EQUITY, COMMODITIES, FX, YIELDS, londonDay } from './worldMonitorCore.js';
 import { shiftDate, cleanBars } from './fxPerfCore.js';
-import { worldMonitorHtml, asOfHtml, bp } from './worldMonitorView.js';
+import { worldMonitorHtml, asOfHtml, bp, sourcesHtml } from './worldMonitorView.js';
 import { dxyFrom } from '../dxyIce.js';
 
 // weekday series ending on `end`, value = f(i)
@@ -86,4 +86,17 @@ test('the payload: five sections, labelled dollar rows, UK yield labelled 5y, so
   assert.ok(h.includes('1 not loaded'));
   assert.ok(!/wm-z[^"]*(up|dn)/.test(h), 'the z is never green or red');
   assert.ok(worldMonitorHtml({ ok: false, error: 'x' }).includes('x'));
+});
+
+// 2026-12-29: "OANDA 28 Dec · stale" on Tuesday morning. The last finished close is not stale before the next one exists, and one row behind does not make its source stale.
+test('a source is stale only when its newest close is behind; one older row is counted beside it', () => {
+  const tue = Date.parse('2026-12-29T07:59:00Z'), bars = Object.fromEntries(Object.keys(OANDA_OF).map(n => [n, series('2026-12-28')]));
+  bars.AU200 = series('2026-12-24');
+  const o = buildWorldMonitor({ bars, yields: {}, broad: null, errors: {}, now: tue }).sources.find(s => s.id === 'oanda');
+  assert.equal(o.asOf, '2026-12-28'); assert.equal(o.stale, false); assert.equal(o.older, 1); assert.match(sourcesHtml({ sources: [o] }), /1 row older/); assert.doesNotMatch(sourcesHtml({ sources: [o] }), /stale/);
+  // a weekend and Christmas Day between: Thursday's close on Saturday is still the last close
+  const sat = buildWorldMonitor({ bars: Object.fromEntries(Object.keys(OANDA_OF).map(n => [n, series('2026-12-24')])), yields: {}, broad: null, errors: {}, now: Date.parse('2026-12-26T10:00:00Z') }).sources[0];
+  assert.equal(sat.stale, false);
+  // a close really missed: Monday's close still the newest on Wednesday
+  assert.equal(buildWorldMonitor({ bars, yields: {}, broad: null, errors: {}, now: Date.parse('2026-12-30T10:00:00Z') }).sources[0].stale, true);
 });
