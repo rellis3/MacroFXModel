@@ -9,7 +9,7 @@
 // site's level as it stands now is said beside it, from the core option book the Options tab reads (js/optionLevels.js).
 //
 // PURE: no DOM, no fetch. It never rewrites a sentence and never adds one. A sentence it cannot judge is left alone.
-import { levelsOf, namedAt } from '../optionLevels.js';
+import { levelsOf, namedAt, headlineRows } from '../optionLevels.js';
 const fin = Number.isFinite, num = s => parseFloat(String(s).replace(/,/g, '').replace('\u2212', '-'));
 const sentences = t => String(t ?? '').match(/[^.!?]+(?:\.(?=\d)[^.!?]*)*[.!?]*\s*/g) ?? [];
 
@@ -75,7 +75,7 @@ let OPT_BOOK = null;
 export function setOptionBook(core, idOf = k => k) { const ms = core?.data?.markets ?? core?.markets; OPT_BOOK = ms ? new Map(Object.values(ms).filter(m => m && !m.withheld).map(m => [idOf(m.key), m])) : null; return !!OPT_BOOK; }
 /** The headline option levels of one market from the same book, for the level list ([] when it is withheld or not loaded): the names are the Options tab's. */
 export function optionLevels(inst, last = globalThis.liveLayer?.last?.(inst) ?? null) {
-  return levelsOf(OPT_BOOK?.get(inst)).filter(l => l.headline && Number.isFinite(l.price)).map(l => ({ price: l.price, label: namedAt(l, last).name, kind: 'option' }));
+  return headlineRows(OPT_BOOK?.get(inst), last);
 }
 const quoteWords = (text, inst) => { const m = OPT_BOOK?.get(inst), px = globalThis.liveLayer?.last?.(inst) ?? null; return optionQuotes(text).map(q => optionQuoteNow(q, m, px)).filter(Boolean).map(r => r.text); };
 /** The live line beside a text that names an option price: '' when it names none. Filled now when the book is loaded, else by fillOptionQuotes once it is. */

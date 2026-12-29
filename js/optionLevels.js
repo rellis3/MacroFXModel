@@ -69,6 +69,10 @@ export function levelsOf(m) {
 }
 export const levelOf = (m, kind, book) => levelsOf(m).find(l => l.kind === kind && (!book || l.book === book)) ?? null;
 
+/** The headline levels of one core market as rows for a level list ([{ price, label, kind: 'option' }]), named for the price: the Pair page's list, its tiles, the Monitor and the
+ *  morning sheet all take them from here. */
+export const headlineRows = (m, last = null) => levelsOf(m).filter(l => l.headline && fin(l.price)).map(l => ({ price: l.price, label: namedAt(l, last).name, kind: 'option' }));
+
 // ── the OI Profile's lines (the live gamma chart, Level orders, OI Replay) ──
 const GROUP = t => { const s = String(t ?? '').replace(/[–-]/g, '-').replace(/\s*(DTE|d)\b.*$/i, ''); return /^0-1/.test(s) ? 'd0_1' : /^2-7/.test(s) ? 'd2_7' : /^8-45/.test(s) ? 'd8_45' : /^46/.test(s) ? 'd46p' : null; };
 export const groupId = GROUP;

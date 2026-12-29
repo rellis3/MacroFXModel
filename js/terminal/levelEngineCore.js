@@ -314,7 +314,7 @@ export function levelCard({ sym, fc, bars, weekBars = null, nowMs, level, level2
  *  touches already made, and shown as today's chance it put >99% on a level further off than one given 75% (review 2026-12-29). It stays on the card in its own row. */
 export const horizonRead = card => card?.reach?.[card.horizon === 'EOW' ? 'EOWnow' : card.horizon] ?? null;
 /** What the reader is told in place of a chance the model does not give: the level is inside the range already traded, or out of the model's reach. */
-const noChance = c => (c.horizon !== 'ROS' ? null : c.alreadyTouched ? 'inside today\'s range' : c.notes?.some(n => /more than 3 sigma/.test(n)) ? 'too far to model' : c.notes?.some(n => /within 0.05 sigma/.test(n)) ? 'at the price' : null);
+export const noChance = c => (c.horizon !== 'ROS' ? null : c.alreadyTouched ? 'inside today\'s range' : c.notes?.some(n => /more than 3 sigma/.test(n)) ? 'too far to model' : c.notes?.some(n => /within 0.05 sigma/.test(n)) ? 'at the price' : null);
 export function headline(card) {
   if (!card?.ok) return null;
   const x = horizonRead(card);
