@@ -42601,7 +42601,25 @@ async function _pcRun() {
   // What moved and why must rank every market the live layer shows (2026-12-29: it said "nothing unusual" while platinum and palladium, which it did not hold,
   // were up over 4% on the tile above it). The universe is a pure list, so this costs one read of the live layer.
   const mlv = await soft('market-live'), mwIds = new Set(_mwUniverse().map(m => m.id)), mwMiss = Object.keys(mlv?.markets ?? {}).filter(k => !mwIds.has(k));
+  // option levels (site review 2026-12-29): one list feeds the option lines, the live gamma chart, the day ahead, the Chart tab and the Pair card (js/optionLevels.js). Its four
+  // headline levels are held against the core's own fields, its main-expiry flips and strikes against today's OI Replay capture, and the turned risk reversal against the skew board.
+  const { levelOf, rrSite } = await import('./js/optionLevels.js'), [skb, hpl] = await Promise.all(['options-skew', 'hedging-plan-oi'].map(soft)), rrBad = [], RR_ID = { 'EUR/USD': 'EUR', 'GBP/USD': 'GBP', 'USD/JPY': 'JPY', 'AUD/USD': 'AUD', 'USD/CAD': 'CAD', 'USD/CHF': 'CHF', 'XAU/USD': 'GOLD', NAS100_USD: 'NQ', SPX500_USD: 'ES' };
+  for (const m of Object.values(coi?.data?.markets ?? {})) {
+    if (!m || m.withheld || !Array.isArray(m.levels)) continue;
+    for (const [f, kind, book, lab] of [['callWall', 'call_wall', 'main', 'call wall'], ['putWall', 'put_wall', 'main', 'put wall'], ['maxPain', 'max_pain', 'main', 'max pain'], ['switchPrice', 'gamma_switch', 'whole', 'gamma sign change']]) {
+      const l = m.levels.find(x => x.kind === kind && x.book === book && x.headline) ?? levelOf(m, kind, book);
+      if (l) same.push({ key: `lv:${m.key}:${kind}`, label: `${m.key} ${lab} (the shared level list)`, pctTol: 0.0005, items: [{ route: '/api/core/oi levels', value: l.price }, { route: '/api/core/oi', value: f === 'switchPrice' ? m.gamma?.switchPrice : m[f] }] }); }
+    // the stored risk reversal is put minus call at the 3% wings; turned round it must not point the other way from the skew board's 25-delta call minus put when both are clearly off zero
+    const sr = (skb?.rows ?? []).find(r => r.id === RR_ID[m.key]), a = rrSite(m.riskReversal), b = sr?.pairRr;
+    if (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) >= 0.5 && Math.abs(b) >= 0.5 && Math.sign(a) !== Math.sign(b)) rrBad.push(`${m.key} ${a.toFixed(2)} on The read's own-book line, ${b.toFixed(2)} on the skew board`);
+  }
+  // OI Replay's newest day: the same capture, so the main expiry's re-priced flip is the core's (both in spot terms; the gap to the future is re-read through the day, hence 0.1%)
+  for (const key of ['XAU/USD', 'EUR/USD']) { const m = coi?.data?.markets?.[key], j = m ? await soft(`oi-replay?pair=${encodeURIComponent(key)}&from=${day}&to=${day}`) : null, d = j?.days?.[day];
+    if (d && d.savedAtMs === Date.parse(m.savedAt)) same.push({ key: `lv:${key}:replay`, label: `${key} main-expiry flip, re-priced`, pctTol: 0.001, items: [{ route: '/api/core/oi', value: m.gexFlip }, { route: '/api/oi-replay', value: d.flips?.main?.gexFlip }] }); }
+  const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   const rules = [
+    { id: 'rr-sign', ok: skb?.rows && coi?.data?.markets ? rrBad.length === 0 : null, text: `The risk reversal points opposite ways on two panels: ${rrBad.join('; ')}` },
+    { id: 'level-orders-record', ok: hpl?.ok && hpl.record && !hpl.record.unread && wdL >= 1 && wdL <= 5 && ldnH >= 9 ? !!hpl.record.snapshotAt : null, text: 'Level orders has no stored plan for today, so the card can only show the redrawn one and the record will have a missing day' },
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },
     { id: 'flags-count', ok: rfl?.flags ? rfl.available === readable && (rfl.total ?? rfl.flags.length) === rfl.flags.length : null, text: `/api/risk-flags counts ${rfl?.available} readable of ${rfl?.total} flags; its own list has ${readable} readable of ${rfl?.flags?.length}` },
     { id: 'drift-alerts', ok: dal?.alerting && sdr?.banks ? driftOn.length === 0 : null, text: `Desk alerts hold a speech-drift alert the statements board does not show: ${driftOn.join(', ')}` },
