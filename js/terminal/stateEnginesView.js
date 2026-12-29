@@ -29,10 +29,12 @@ const SB = {
 export function stockBondRow(sb) {
   const q = 'Shares against bonds, 20 days';   // a market pattern, not the macro regime word (site review 2026-12-28)
   if (!sb?.held || !SB[sb.state]) return { id: 'stock-bond', q, off: sb?.why ?? 'not served yet' };
-  const [word, why] = SB[sb.state], L = sb.lasts, moves = fin(sb.stocksPct) && fin(sb.bondsPct) ? `Shares ${sg(sb.stocksPct)}, long US bonds ${sg(sb.bondsPct)} over 20 days: ` : '';
+  const [word, why] = SB[sb.state], L = sb.lasts, moves = fin(sb.stocksPct) && fin(sb.bondsPct) ? `Shares (the SPY fund) ${sg(sb.stocksPct)}, long US bonds (the TLT fund) ${sg(sb.bondsPct)} over 20 sessions: ` : '';
   return { id: 'stock-bond', q, word, say: cap(`${moves}${why}.`), asOf: sb.asOf,
     parts: [{ name: 'How closely they moved', val: `${sb.corr > 0 ? '+' : '−'}${Math.abs(sb.corr).toFixed(2)} (+1 always together, −1 always opposite)`, asOf: sb.asOf, window: sb.window }],
-    note: `Counted as together at +${sb.flag} or more and opposite at −${sb.flag} or less; anything between is too weak to call. A move under ${sb.move}% is too small to name a fear. It is the usual reading of the pattern, not proof of the cause.${L ? ` Since ${L.since}, spells of the two moving the same way (any such reading, not only strong ones) usually lasted about ${L.medianSessions} sessions, and one in four lasted ${L.p75Sessions} or more. What comes after them is not known: too few cases to say.` : ''}` };
+    // 2026-12-29: the row is measured on the two funds, so its share figure is SPY's, not the S&P 500 index's 20-session change printed on the Chain and
+    // Bigger-day signals (+1.4% here beside +1.7% there): the fund's own closes and dividends make a small difference, and the row now says which it is
+    note: `Measured on two exchange-traded funds, SPY for shares and TLT for long US bonds, so the share figure can differ a little from the S&P 500 index's own 20-session change printed on the Chain. Counted as together at +${sb.flag} or more and opposite at −${sb.flag} or less; anything between is too weak to call. A move under ${sb.move}% is too small to name a fear. It is the usual reading of the pattern, not proof of the cause.${L ? ` Since ${L.since}, spells of the two moving the same way (any such reading, not only strong ones) usually lasted about ${L.medianSessions} sessions, and one in four lasted ${L.p75Sessions} or more. What comes after them is not known: too few cases to say.` : ''}` };
 }
 
 // ONE S&P 20-DAY FIGURE (2026-12-29). The risk score's equity input is the bias engine's own: 20 OANDA daily bars, and OANDA prints a short bar for each

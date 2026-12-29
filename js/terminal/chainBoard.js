@@ -67,7 +67,13 @@ export function chainVals(inputs = {}, win = 20) {
   for (const [node, key] of Object.entries({ bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', tp10: 'tp10', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' })) out[node] = d(fred[key], node);
   for (const node of Object.keys(CHAIN_OHLC)) out[node] = d(ohlc[node], node);
   const fs = fundingSpread(fred); out.funding = fs.length ? d(fs, 'funding') : null;
-  for (const [node, key] of [['giltgap', 'gb10y'], ['bundgap', 'de10y'], ['jgbgap', 'jp10y']]) { const g = gapSeries(intl?.[key], fred.us10y); out[node] = g.length ? d(g, node) : null; }
+  // 2026-12-29: in a holiday week the gap's own "5 prints back" is too far away to be a week (the Bund did not print on 24 or 25 Dec, so five prints back from
+  // 28 Dec is 17 Dec) and the node read "no data" while the Live layer showed Bund 10y 3.33 of 28 Dec. When the series exists but its own count is refused,
+  // the gap is measured between the two dates the US 10-year's window covers (each end the last print on or before it), so it covers the same days as the
+  // US chip beside it. A series whose last print is older than the window's start (a gilt 12 days old) still has nothing to say.
+  const usW = typeof win === 'number' ? d(fred.us10y, 'us10y') : null;
+  for (const [node, key] of [['giltgap', 'gb10y'], ['bundgap', 'de10y'], ['jgbgap', 'jp10y']]) { const g = gapSeries(intl?.[key], fred.us10y);
+    out[node] = g.length ? d(g, node) ?? (usW?.refDate && usW?.asOf ? nodeBetween(g, CHAIN_NODES[node], usW.refDate, usW.asOf) : null) : null; }
   for (const node of CHAIN_EXTRA) { const pts = extra?.[node]; out[node] = Array.isArray(pts) && pts.length > 20 ? d(pts, node) : null; }
   out.crack = d(crack, 'crack');
   return out;

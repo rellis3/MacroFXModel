@@ -18,7 +18,8 @@ envs.chain = { ok: true, asOf: '2026-12-24', data: { links: [lk('q', 'quiet', en
 const R = Object.fromEntries(rowsOf(envs, now).map(r => [r.id, r])), h = panelHtml(envs, { now });
 assert.deepEqual(Object.keys(R), ['state-risk', 'stock-bond', 'state-policy', 'state-liquidity', 'state-catalyst', 'state-vol', 'chain', 'state-horizon']);
 assert.equal(R['state-risk'].word, 'Risk-on'); assert.match(R['state-risk'].say, /^The VIX calm; shares neutral\./); assert.equal(R['state-risk'].changed, 'since 24 Dec, was neutral');
-assert.equal(R['stock-bond'].word, 'Inflation fear'); assert.match(R['stock-bond'].say, /Shares −4\.0%, long US bonds −2\.0%/); assert.match(R['stock-bond'].note, /not proof of the cause/);
+assert.equal(R['stock-bond'].word, 'Inflation fear'); // 2026-12-29: the row names the two funds it is measured on (SPY, TLT), so its share figure is not taken for the S&P 500 index's
+assert.match(R['stock-bond'].say, /Shares \(the SPY fund\) −4\.0%, long US bonds \(the TLT fund\) −2\.0% over 20 sessions/); assert.match(R['stock-bond'].note, /not proof of the cause/);
 for (const w of STOCK_BOND.words) assert.ok(stockBondRow({ held: true, state: w, corr: 0.1, flag: 0.3, move: 1 }).word, `every engine word has a line: ${w}`);
 assert.equal(R['state-policy'].warn, 'BoE from 17 Dec'); assert.match(R['state-policy'].say, /Hike priced: Fed\. Hike possible: BoE/);
 assert.equal(R['state-catalyst'].word, 'Not listed yet', 'an empty list past the end of the calendar is not a quiet day');
