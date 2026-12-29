@@ -207,6 +207,12 @@ textarea:focus{outline:none;border-color:var(--pur)}
 .mx-fold[open]>.mx-fold-b{margin-top:10px}
 .mx-fold-b>.card:first-child,.mx-fold-b>div:first-child>.card:first-child{margin-top:0}
 .mx-fold-note{font-size:12px;margin:10px 0 0}
+.mx-index{position:sticky;top:var(--mxtop,0px);z-index:6;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:thin;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--bgrgb),.92);backdrop-filter:blur(8px)}
+.mx-index .lbl{flex:0 0 auto;margin-right:4px}
+.mx-index button{flex:0 0 auto;white-space:nowrap;cursor:pointer;background:var(--bg1);border:1px solid var(--line);color:var(--tx2);padding:4px 10px;border-radius:999px;font:500 11px var(--sans)}
+.mx-index button:hover{border-color:var(--pur2);color:var(--tx)}
+.mx-fold-p{flex:1 1 320px;min-width:0;font-size:12px;color:var(--tx2);text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-fold[open]>summary .mx-fold-p{white-space:normal}
 .cbs-card tr.click{cursor:pointer}
 /* Overview: "More on the day" (2026-11-29 declutter): everything below the top five blocks, closed by default, remembered per viewer */
 .ov-more{margin-top:14px}
@@ -1150,9 +1156,32 @@ function mxFoldToggled(ev) {
 const mxUnwrap = (id, h) => { const open = `<div class="sfc" data-surface="${id}">`; return h.startsWith(open) && h.endsWith('</div>') ? h.slice(open.length, -6) : h; };
 // the summary row per bank (js/terminal/cbSummaryCore.js), from the numbers the folded boards draw. The ~3m and ~12m columns read the core pricing store
 // (js/core/cbPricing.js over the /api/cb-pricing body this page already holds, the same answer as /api/core/cb-pricing; switched 2026-12-03 from /api/cb-expectations)
+const mxBankRows = () => { const C = globalThis.cbSummary; return C.rows({ ccys: CCYS, policy: c => (pol(c) ? { text: polTxt(c), asOf: pol(c).asOf ?? null } : null), board: E?.['cb-board'] ?? null, core: C.coreBanksOf?.(E?.['cb-pricing'], Date.now()) ?? null, bankName: BANKSHORT, priced: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.nextPriced?.(E['cb-pricing']) : null, priced12: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.m12Priced?.(E['cb-pricing']) : null }); };
 function mxBankSummary() {
   const C = globalThis.cbSummary; if (!C) return '';
-  try { return C.summaryHtml(C.rows({ ccys: CCYS, policy: c => (pol(c) ? { text: polTxt(c), asOf: pol(c).asOf ?? null } : null), board: E?.['cb-board'] ?? null, core: C.coreBanksOf?.(E?.['cb-pricing'], Date.now()) ?? null, bankName: BANKSHORT, priced: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.nextPriced?.(E['cb-pricing']) : null, priced12: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.m12Priced?.(E['cb-pricing']) : null }), { flag: FLAG }); } catch (e) { console.warn('bank summary', e); return ''; }
+  try { return C.summaryHtml(mxBankRows(), { flag: FLAG }); } catch (e) { console.warn('bank summary', e); return ''; }
+}
+// One live line for each folded board of Rates & central banks (site review 2026-12-29: 15 fold bars read alike, with nothing to say what was inside). Every line is
+// read from the numbers the board itself draws (the summary rows above, or the board's own feed), so a bar can never disagree with its board. No line where the
+// feed has not landed.
+function mxFoldPreviews() {
+  const P = {}, bpS = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v))}bp`, dm = d => { const t = Date.parse(`${d}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : String(d ?? ''); };
+  const safe = (id, fn) => { try { const t = fn(); if (t) P[id] = t; } catch { /* no line for this board */ } };
+  let R = []; try { R = globalThis.cbSummary ? mxBankRows() : []; } catch { R = []; }
+  safe('cbpricing', () => { const nx = R.filter(r => r.next?.date && r.nextPriced?.text).sort((a, b) => (a.next.days ?? 999) - (b.next.days ?? 999)).slice(0, 2); return nx.length ? `next: ${nx.map(r => `${r.bank} ${dm(r.next.date)}, ${r.nextPriced.text}`).join(' · ')}` : ''; });
+  safe('cbcards', () => R.filter(r => r.rate && r.rate !== '–').map(r => `${r.bank} ${r.rate}`).join(' · '));
+  safe('cbboard', () => { const by = new Map(); for (const r of R) { const k = r.stance ?? 'no read'; by.set(k, [...(by.get(k) ?? []), r.bank]); } return [...by.entries()].map(([k, v]) => `${String(k).toLowerCase()}: ${v.join(', ')}`).join(' · '); });
+  safe('cbfutures', () => { const xs = R.filter(r => Number.isFinite(r.m12)); return xs.length ? `priced over 12 months: ${xs.map(r => `${r.bank} ${bpS(r.m12)}`).join(' · ')}` : ''; });
+  safe('ratediff', () => { const xs = CCYS.map(c => [c, pol(c)?.rate]).filter(x => Number.isFinite(x[1])).sort((a, b) => b[1] - a[1]); return xs.length > 1 ? `highest ${xs[0][0]} ${pct(xs[0][1])} · lowest ${xs.at(-1)[0]} ${pct(xs.at(-1)[1])} · ${(xs[0][1] - xs.at(-1)[1]).toFixed(2)} points apart` : ''; });
+  safe('pathdiff', () => { const rows = (E?.['policy-extra']?.pathDiff?.rows ?? []).filter(r => Number.isFinite(r.m12)).sort((a, b) => Math.abs(b.m12) - Math.abs(a.m12)).slice(0, 3); return rows.length ? `widest 12-month path gaps: ${rows.map(r => `${r.pair} ${bpS(r.m12)}`).join(' · ')}` : ''; });
+  safe('ratesboard', () => { const ts = (E?.['rates-board']?.tenors ?? []).filter(t => Number.isFinite(t.level)).slice(0, 4); return ts.length ? `US yields ${ts.map(t => `${t.k} ${t.level.toFixed(2)}%`).join(' · ')} · ${dm(E['rates-board'].asOf)}` : ''; });
+  safe('fedyields', () => { const u = R.find(r => r.ccy === 'USD'), t2 = (E?.['rates-board']?.tenors ?? []).find(t => t.k === '2y'); return u && Number.isFinite(u.m12) ? `Fed ${bpS(u.m12)} priced over 12 months${Number.isFinite(u.m3) ? `, ${bpS(u.m3)} in about 3` : ''}${t2 && Number.isFinite(t2.level) ? ` · US 2-year ${t2.level.toFixed(2)}%` : ''}` : ''; });
+  safe('boepath', () => { const b = E?.['cb-path/boe'], m = b?.meetings?.[0]; return b?.ok && m ? `next meeting ${dm(m.date)}: ${Math.round((m.pMove ?? 0) * 100)}% chance of a ${m.dir === 'cut' ? 'cut' : 'hike'} · curve of ${dm(b.asOf)}${b.curveAgeDays > 3 ? ` (${b.curveAgeDays} days old)` : ''}` : ''; });
+  safe('ratecycle', () => { const wr = E?.['world-rates']; return wr?.ok ? `${wr.summary.hiking} banks hiking · ${wr.summary.cutting} cutting · ${wr.summary.onHold} on hold · BIS, to ${wr.asOf}` : ''; });
+  safe('fomcstrip', () => { const m = E?.['policy-extra']?.fomc?.next; return m ? `next FOMC ${dm(m.date)}: statement ${m.statementLondon}, press conference ${m.pressLondon} London` : ''; });
+  safe('speakers', () => { const now = Date.now(), xs = (D.ev ?? []).filter(e => /speaks|testifies|press conference|hearing/i.test(e.event ?? e.title ?? '')).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time)) })).filter(e => e.ms > now && e.ms < now + 7 * 864e5).sort((a, b) => a.ms - b.ms); return xs.length ? `${xs.length} scheduled in the next 7 days · next: ${lt(xs[0].ms)}, ${String(xs[0].event ?? xs[0].title ?? '').slice(0, 60)}` : 'none scheduled in the next 7 days'; });
+  safe('speechdrift', () => { const bs = Object.values(E?.['speech-drift']?.banks ?? {}), big = bs.filter(b => b.big && b.drift != null); return !bs.length ? '' : big.length ? ['more hawkish', 'more dovish'].map(w => { const xs = big.filter(b => (b.drift > 0) === (w === 'more hawkish')).map(b => b.bank); return xs.length ? `${w} than the last statement: ${xs.join(', ')}` : ''; }).filter(Boolean).join(' · ') : 'every bank close to its last statement'; });
+  return P;
 }
 // CORE BRAIN (2026-12-03): the core central-bank pricing store's banks (js/core/cbPricing.js over the /api/cb-pricing body this page holds; the same answer as
 // /api/core/cb-pricing data.banks). Read by the statements board's ~6 month column, the futures card and the Fed path against the yields. null until it lands.
@@ -1162,7 +1191,8 @@ function mxSection(sub) {
   const fp = E['fed-path'], more = k => globalThis.macroMoreBoard?.(k, E) ?? '', paper = k => globalThis.paperBoardById?.(k, E) ?? '', grid = h => (h.trim() ? `<div class="grid g2" style="margin-top:14px">${h}</div>` : '');
   const BB = boardBlocks(), DB = driverBlocks(), OB = macroOwnBlocks();
   // Rates & central banks (2026-11-29 declutter): one summary row per bank first, then every board folded under its title (closed by default, remembered per viewer)
-  const fo = mxFoldsOpen(), fd = (id, title, h) => globalThis.macroSubs?.foldHtml?.(id, title, h, fo) ?? h;
+  let PV = null;
+  const fo = mxFoldsOpen(), fd = (id, title, h) => globalThis.macroSubs?.foldHtml?.(id, title, h, fo, (PV ??= mxFoldPreviews())[id] ?? '') ?? h;
   if (sub === 'policy') return sf('panel.macro.cbsummary', mxBankSummary()) + sf('panel.macro.cbpricing', fd('cbpricing', 'Meeting by meeting, all eight banks: implied rate and the chance of a 25bp move (WIRP style)', globalThis.cbPricing?.panelHtml?.(E['cb-pricing'], { call: c => COR()?.callOfCcy(numOrNull(D.ccy?.[c]?.bias)) ?? null, flag: FLAG, now: Date.now() }) ?? '')) + `<p class="muted mx-fold-note">Every board below is folded: tap a title to open it (the page remembers which you keep open).</p>` + sf('panel.macro.taylor', fd('taylor', MM()?.taylorSummary?.(E['taylor-board']) ?? 'Taylor rule (a rule of thumb)', MM()?.taylor?.(E['taylor-board']) ?? '')) + sf('panel.macro.cbcards', fd('cbcards', 'Central banks: the eight cards (policy rate, stance, real yield)', mxCards())) + sf('panel.macro.cbboard', fd('cbboard', 'Central-bank statements board (tone, vote, next meeting)', globalThis.cbBoardHtml?.(E['cb-board'], { cbx: coreCbp() }) ?? '')) + sf('panel.macro.cbfutures', fd('cbfutures', 'What the futures price (3, 6 and 12 months, meeting by meeting)', cbExpectCard())) + sf('panel.macro.ratediff', fd('ratediff', 'Policy-rate differential (every pair)', mxRateDiff())) + sf('panel.macro.pathdiff', fd('pathdiff', 'The priced policy path, pair by pair', paper('panel.macro.pathdiff'))) + sf('panel.macro.ratesboard', fd('ratesboard', 'Rates and policy board', globalThis.ratesBoardHtml?.(E['rates-board'], fp, E['global-yields'], coreCbp()) ?? '')) + sf('panel.macro.fedyields', fd('fedyields', 'The Fed path against the yields', mxUnwrap('panel.macro.fedyields', globalThis.fedYieldsHtml?.(fp, E['rates-board'], E['term-premium'], coreCbp()) ?? ''))) + sf('panel.macro.boepath', fd('boepath', 'The Bank of England priced path', globalThis.boePathHtml?.(E['cb-path/boe']) ?? '')) + sf('panel.macro.ratecycle', fd('ratecycle', "The world's rate cycle", mxRateCycle())) + sf('panel.macro.fomcstrip', fd('fomcstrip', 'FOMC day, the two windows', paper('panel.macro.fomcstrip'))) + sf('panel.macro.speakers', fd('speakers', 'Central-bank speakers this week', speakersHtml())) + sf('panel.macro.speechdrift', fd('speechdrift', 'Speech drift', speechDriftHtml())) + mxNote();
   if (sub === 'rates') return sf('panel.macro.ratesnight', `<div data-rr-host="panel.macro.ratesnight" style="margin-bottom:14px">${globalThis.ratesRead?.inner?.('panel.macro.ratesnight') ?? ''}</div>`) + sf('panel.macro.legchart', globalThis.ttLegChartHtml?.() ?? '') + more('curve-board') + sf('panel.macro.globalyields', BB.globalyields) + sf('panel.macro.realyields', globalThis.realYieldsHtml?.(E['real-yields']) ?? '') + grid(sf('panel.macro.termprem', BB.termprem)) + sf('panel.macro.jgb', paper('panel.macro.jgb')) + sf('panel.macro.inflation', paper('panel.macro.inflation')) + sf('panel.macro.fiscalauct', paper('panel.macro.fiscalauct'));
   if (sub === 'economy') return (globalThis.headlineWordsHtml?.(['growth'], { rb: E['regime-board'], mb: E['macro-engines-board'] }) ?? '') + (globalThis.ccyMacro?.countryTableHtml?.({ st: E.state?.data, lab: E['labor-market'], mb: E['macro-engines-board'], el: E['core/econ-levels']?.data }, { flag: FLAG }) ?? '') + sf('panel.macro.engines', globalThis.ttMacroBoardHtml?.(E['macro-engines-board']) ?? '') + sf('panel.macro.scorecard', mxScorecard()) + grid(sf('panel.macro.cli', DB.cli) + sf('panel.macro.nowcasts', OB.nowcasts)) + more('releases-board');
@@ -1184,6 +1214,24 @@ function paintMacro() {
   wire($('macro'));
   try { globalThis.ttAnalogueMount?.($('macro')); globalThis.ttLegChartMount?.($('macro')); } catch (e) { console.warn('legchart', e); }
   if (had && MSUB) ensureMacroFeeds(MSUB);
+  mxIndex(); clearTimeout(mxIndex.t1); clearTimeout(mxIndex.t2); mxIndex.t1 = setTimeout(mxIndex, 1500); mxIndex.t2 = setTimeout(mxIndex, 5000);
+}
+// A long Macro section gets an index of its boards (site review 2026-12-29: Markets & FX is 13,000 px and 47 cards with no way to reach a board but the scrollbar).
+// It is built from the boards on screen, so a board switched off for this login or still loading is not listed; it stays in view while the page scrolls.
+function mxIndex() {
+  const host = $('msub'); if (!host || $('macro').hidden) return;
+  const box = b => (getComputedStyle(b).display === 'contents' ? b.firstElementChild : b);   // a surface wrapper has no box of its own
+  const blocks = [...host.querySelectorAll('[data-surface^="panel.macro."]')].filter(b => !b.parentElement?.closest('#msub [data-surface^="panel.macro."]') && (box(b)?.offsetHeight ?? 0) > 8);
+  const name = b => { const t = b.querySelector('.sec h2, .ch .lbl, summary .lbl, .hhead .lbl, .tt-head h2, h2, h3, .lbl'); return String(t?.textContent ?? '').split(/[·(]|: /)[0].trim().replace(/\s+/g, ' ').slice(0, 36); };
+  const items = blocks.map(b => [b.dataset.surface, name(b)]).filter(x => x[1]);
+  const sig = items.length < 8 ? '' : items.map(x => x.join('=')).join('|'), old = host.querySelector('.mx-index');
+  if ((old?.dataset.sig ?? '') === sig) return;
+  old?.remove(); if (!sig) return;
+  const nav = document.createElement('nav'); nav.className = 'mx-index'; nav.dataset.sig = sig; nav.setAttribute('aria-label', 'Jump to a board in this section');
+  nav.style.setProperty('--mxtop', `${document.querySelector('header')?.offsetHeight ?? 0}px`);
+  nav.innerHTML = `<span class="lbl">Jump to</span>${items.map(([id, n]) => `<button type="button" data-mx-jump="${esc(id)}">${esc(n)}</button>`).join('')}`;
+  nav.addEventListener('click', ev => { const b = ev.target.closest('[data-mx-jump]'); if (!b) return; const el = box(host.querySelector(`[data-surface="${b.dataset.mxJump}"]`) ?? host); if (!el || el === host) return; const y = el.getBoundingClientRect().top + window.scrollY - (document.querySelector('header')?.offsetHeight ?? 0) - nav.offsetHeight - 10; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); });
+  host.insertBefore(nav, host.firstChild);
 }
 // the feeds only one section reads load the first time it opens (and refresh while it is the section on screen, every five minutes): not on page load
 async function ensureMacroFeeds(sub) {
@@ -1401,7 +1449,7 @@ function wireCard(items, title = 'The wire', limit = 14) {
   // grouped by story, as the News tab is (js/terminal/newsStories.js, 2026-12-29): a story shows its latest headline, the rest fold under it
   const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' });
   const groups = globalThis.newsStories ? globalThis.newsStories(items) : items.map(x => ({ story: false, latest: x, items: [x] }));
-  const more = g => (g.story ? `<details class="nw-story" style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;text-transform:none;letter-spacing:0"><span class="chip gold">story</span> <b>${esc(g.label)}</b> <span class="muted">${g.count} headlines since ${esc(hm(g.firstMs))} · show the other ${g.count - 1}</span></summary>${g.items.slice(1).map(x => `<div style="font-size:12px;padding:3px 0;border-top:1px solid var(--line)"><span class="mono muted">${esc(hm(x.ms))}</span> <a href="${esc(x.link ?? '#')}" target="_blank" rel="noopener" style="color:var(--tx2);text-decoration:none">${esc(x.title)}</a></div>`).join('')}</details>` : '');
+  const more = g => (g.story ? `<details class="nw-story" style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;text-transform:none;letter-spacing:0"><span class="chip gold">story</span> <b>${esc(g.label)}</b> <span class="muted">${g.count} headlines since ${esc(lt(g.firstMs))} · show the other ${g.count - 1}</span></summary>${g.items.slice(1).map(x => `<div style="font-size:12px;padding:3px 0;border-top:1px solid var(--line)"><span class="mono muted">${esc(hm(x.ms))}</span> <a href="${esc(x.link ?? '#')}" target="_blank" rel="noopener" style="color:var(--tx2);text-decoration:none">${esc(x.title)}</a></div>`).join('')}</details>` : '');
   return `<div class="card">${head}${groups.slice(0, limit).map(g => { const h = g.latest, t = h.read?.tier ?? h.tier, src = (h.sources?.length ? h.sources : [h.source]);
     return `<div class="nwi"><div><span class="mono muted" style="font-size:11px">${new Date(h.ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })}</span><br><span class="chip ${t === 1 ? 'gold' : ''}" style="margin-top:4px">T${t}</span></div>
 <div style="min-width:0"><a href="${esc(h.link ?? '#')}" target="_blank" rel="noopener" style="color:var(--tx);text-decoration:none;font-weight:600;overflow-wrap:anywhere">${esc(h.title)}</a><div class="drv" style="margin:5px 0 0">${impactChips(h)}${globalThis.newsPrintChip?.(h) ?? ''}<span>${esc(src.slice(0, 3).join(', '))}${src.length > 3 ? ` +${src.length - 3}` : ''}</span></div>${h.read?.why ? `<div class="muted">${esc(h.read.why)}${globalThis.newsMixedRead?.(h.read.why) ? ' <span class="chip dn">read contradicts itself</span>' : ''}</div>` : ''}${pairChips(h)}${reactTxt(h)}${globalThis.newsBookNote ? globalThis.newsBookNote(h) : ''}${more(g)}</div></div>`; }).join('')}<p class="muted">Arrows are the first reaction the headline implies, read by the news analyst; markets show base minus quote, and whether that is for or against today's card. The reaction is the move after 5 and 30 minutes in typical moves. Context, never a signal.</p></div>`;

@@ -150,3 +150,9 @@ test('folds: closed by default, remembered as a sorted list, junk storage is non
   assert.equal(foldHtml('cbcards', 'T', '  '), '');
   assert.match(foldHtml('a', 'Rates & <b>', 'x'), /Rates &amp; &lt;b&gt;/);
 });
+
+test('a fold bar carries a one-line preview when it is given one (2026-12-29)', async () => {
+  const { foldHtml } = await import('./macroSubtabs.js');
+  assert.match(foldHtml('cbcards', 'The eight cards', '<div>x</div>', new Set(), 'Fed 4.00–4.25% · ECB 2.75% <b>'), /<span class="lbl">The eight cards<\/span><span class="mx-fold-p">Fed 4\.00–4\.25% · ECB 2\.75% &lt;b&gt;<\/span><\/summary>/);
+  assert.doesNotMatch(foldHtml('cbcards', 'T', 'x'), /mx-fold-p/);
+});

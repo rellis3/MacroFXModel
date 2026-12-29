@@ -44,7 +44,7 @@ const TERMS = [
   [/\b(rates_cb)(?:'s)?\b/g, "the rates and central-bank analyst's"], [/\b(yields_curve)(?:'s)?\b/g, "the yields analyst's"], [/\b(global_market\/global-read|global_market)(?:'s)?\b/g, "the global-market analyst's"],
   [/\b(macro_economy)(?:'s)?\b/g, "the economy analyst's"], [/\b(cot_positioning)(?:'s)?\b/g, "the positioning analyst's"], [/\b(credit_funding)(?:'s)?\b/g, "the credit and funding analyst's"],
   [/\b(vol_iv)(?:'s)?\b/g, "the volatility analyst's"], [/\b(events_news)(?:'s)?\b/g, "the events analyst's"], [/\b(options_oi)(?:'s)?\b/g, "the options analyst's"], [/\b(evidence_memory)(?:'s)?\b/g, "the evidence analyst's"],
-  [/\bcard-σ\b/g, 'usual-day units'], [/\bglobal-read\b/g, 'global read'],
+  [/\bcard-σ\b/g, 'usual-day units'], [/\bglobal-read\b/g, 'global read'], [/\bmacro-scorecard\b/g, 'macro scorecard'],
   // site review 2026-12-29: the forecast file's field names and a route printed as the source of a number
   [/\s*\((?:ladder_flat\.hl_p50|range_line\.ladder\.hl\.p50)\)/g, ''], [/\bladder_flat\.hl_p50\b/g, 'the fitted median range'], [/\bhl_median\b/g, 'the older median range'], [/\bhl_p50\b/g, 'the fitted median range'],
   [/\(\/api\/cb-pricing,\s*/g, '('], [/\s*\(\/api\/[a-z0-9/_-]+\)/g, ''],
@@ -260,12 +260,13 @@ export const CSS = `.ct-strip{position:sticky;top:calc(var(--top-h, 0px) + 6px);
 // the page script and the call-of-record module (classic scripts) print desk text too: one tidy for all of them
 // ── names of sources, on their own (a chip, a "from" label): site review 2026-12-29 ───────────────────────────────────────────────
 /** "rates_cb/fomc", "credit_funding credit-board", "rates_cb analyst, point 2 (evidence: cb-expectations, fed-path)" in a reader's words. Anything else is returned tidied. */
+const feedName = f => FEED_LABEL[f] ?? FEED_LABEL[`${f}/latest`] ?? prettyFeed(f);
 export function plainSource(s) {
   const raw = String(s ?? '').trim();
   const m = /^([a-z]+_[a-z_]+)(?:\s*[/ ]\s*([A-Za-z0-9][\w./:-]*))?$/.exec(raw);
   if (m && !/^analyst$/i.test(m[2] ?? '')) return `${analystLabel(m[1])}${m[2] ? ` · ${FEED_LABEL[m[2]] ?? FEED_LABEL[`${m[2]}/latest`] ?? prettyFeed(m[2])}` : ''}`;
   const a = /^([a-z]+_[a-z_]+) analyst\b(.*)$/.exec(raw);
-  if (a) return `${analystLabel(a[1])} analyst${a[2].replace(/\(evidence:\s*([^)]*)\)/, (_, list) => `(from: ${list.split(/,\s*/).map(x => prettyFeed(x.trim())).join(', ')})`)}`;
+  if (a) return `${analystLabel(a[1])} analyst${a[2].replace(/\(evidence:\s*([^)]*)\)/, (_, list) => `(from: ${list.split(/,\s*/).map(x => feedName(x.trim())).join(', ')})`)}`;
   return tidyText(raw);
 }
 /** One driver line of the desk's regime ruling, "global_market/global-read: risk score +0.5 ...": the analyst and the feed by name, the text tidied. */

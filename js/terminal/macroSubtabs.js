@@ -100,7 +100,9 @@ export function nextFolds(open, id, isOpen) {
   return [...s].sort();
 }
 /** One folded board: '' when the board drew nothing (so the section never shows an empty fold). `open` is the set of open ids. */
-export function foldHtml(id, title, html, open = new Set()) {
+// `preview` (2026-12-29): one live line of what is inside, on the fold's own bar, so the folded page reads as a summary. Plain text; it never replaces the title.
+export function foldHtml(id, title, html, open = new Set(), preview = '') {
   if (!String(html ?? '').trim()) return '';
-  return `<details class="card mx-fold" data-fold="${esc(id)}"${open.has(id) ? ' open' : ''}><summary class="mx-fold-s"><span class="lbl">${esc(title)}</span></summary><div class="mx-fold-b">${html}</div></details>`;
+  const pv = String(preview ?? '').trim();
+  return `<details class="card mx-fold" data-fold="${esc(id)}"${open.has(id) ? ' open' : ''}><summary class="mx-fold-s"><span class="lbl">${esc(title)}</span>${pv ? `<span class="mx-fold-p">${esc(pv)}</span>` : ''}</summary><div class="mx-fold-b">${html}</div></details>`;
 }
