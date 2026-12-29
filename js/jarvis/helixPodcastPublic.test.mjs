@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { publicEpisodes, readHiddenIds, publicRss, PUBLIC_PARTS } from './helixPodcastPublic.js';
-import { readChapters, validateEpisode } from './helixBroadcastCore.js';
+import { readChapters, validateEpisode, readTranscript } from './helixBroadcastCore.js';
 
 const at = d => `2026-11-${d}T10:00:00.000Z`;
 const EPISODES = [
@@ -186,3 +186,29 @@ test('the podcast schedule: public leaves out the diary, the owner sees it, and 
   A.equal(linkedEpisode(new URL(d).search), '2026-12-16-podcast-diary');
   A.equal(linkedEpisode('?ep=<script>'), ''); A.equal(linkedEpisode(''), '');
 }
+
+test('the transcript with speakers: sent after the episode, marked on its row, served for public episodes only, and not overwritten without the owner (2026-12-29)', async () => {
+  const v = readTranscript({ id: '2026-11-26-podcast-flash-cpi', cues: [{ t: 9.26, s: 'Tom', x: ' Second.\n' }, { t: 4, s: 'Sophie', x: 'First.' }, { t: -1, s: 'Tom', x: 'no' }, { t: 5, s: '<b>', x: 'no' }, { t: 6, s: 'Tom', x: '' }] });
+  assert.deepEqual(v.cues, [{ t: 4, s: 'Sophie', x: 'First.' }, { t: 9.26, s: 'Tom', x: 'Second.' }]);
+  assert.equal(readTranscript({ id: 'x', cues: [] }).ok, false); assert.equal(readTranscript({ id: '2026-11-26-podcast-flash-cpi', cues: [{ t: 1, s: 'Tom', x: 'one' }] }).ok, false);
+  const s = await server();
+  const post = body => fetch(`${s.base}/api/helix/podcast/transcript`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const cues = [{ t: 4, s: 'Sophie', x: 'First.' }, { t: 9.26, s: 'Tom', x: 'Second.' }];
+  try {
+    const none = await fetch(`${s.base}/api/helix/podcast/public/transcript/2026-11-26-podcast-flash-cpi`); assert.equal(none.status, 404); await none.arrayBuffer();
+    const gone = await post({ id: '2026-11-01-podcast-weekly', cues }); assert.equal(gone.status, 404); await gone.arrayBuffer();
+    const ok = await post({ id: '2026-11-26-podcast-flash-cpi', cues }); assert.equal(ok.status, 200); assert.equal((await ok.json()).cues, 2);
+    const priv = await post({ id: '2026-11-27-morning', cues }); assert.equal(priv.status, 200); await priv.arrayBuffer();
+    assert.deepEqual(s.r2.json.get('helix/podcast/transcript/2026-11-26-podcast-flash-cpi.json').cues, cues);
+    const again = await post({ id: '2026-11-26-podcast-flash-cpi', cues: [{ t: 1, s: 'Tom', x: 'Vandal.' }, { t: 2, s: 'Tom', x: 'Vandal.' }] }); assert.equal(again.status, 409); await again.arrayBuffer();
+  } finally { s.close(); }
+  const s2 = await server();      // a fresh list (the public list is cached for a minute)
+  try {
+    const j = await (await fetch(`${s2.base}/api/helix/podcast/public/episodes`)).json();
+    assert.equal(j.episodes.find(e => e.id === '2026-11-26-podcast-flash-cpi').transcript, true); assert.equal(j.episodes.find(e => e.id === '2026-11-27-podcast-weekly').transcript, undefined);
+    s2.r2.json.set('helix/podcast/transcript/2026-11-26-podcast-flash-cpi.json', { cues }); s2.r2.json.set('helix/podcast/transcript/2026-11-27-morning.json', { cues });
+    const r = await fetch(`${s2.base}/api/helix/podcast/public/transcript/2026-11-26-podcast-flash-cpi`); assert.equal(r.status, 200); assert.match(r.headers.get('x-robots-tag'), /noindex/);
+    assert.deepEqual((await r.json()).cues, cues);
+    for (const id of ['2026-11-27-morning', '2026-11-27-podcast-weekly', 'nope-not-there']) { const x = await fetch(`${s2.base}/api/helix/podcast/public/transcript/${id}`); assert.equal(x.status, 404, id); await x.arrayBuffer(); }
+  } finally { s2.close(); }
+});

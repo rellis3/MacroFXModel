@@ -164,6 +164,25 @@ export function readChapters(v) {
   return out.length ? out.slice(0, CHAPTERS_MAX) : null;
 }
 
+/**
+ * An episode's TRANSCRIPT WITH SPEAKERS (owner 2026-12-29: "subtitles ... which shows who is talking like Spotify does"): body { id, cues: [{ t, s, x }] } from
+ * jarvis_broadcast/podcast_cues.py. t = seconds into the MP3, s = who is speaking, x = the sentence as written in the script. Bad rows are dropped, the rest sorted.
+ */
+export const CUES_MAX = 3000;
+export function readTranscript(body) {
+  const id = String(body?.id ?? '').trim(); if (!EP_ID.test(id)) return { ok: false, error: 'id must be 6-64 letters, digits, - or _' };
+  if (!Array.isArray(body?.cues)) return { ok: false, error: 'cues must be a list' };
+  const cues = [];
+  for (const c of body.cues.slice(0, CUES_MAX * 2)) {
+    const t = Number(c?.t), s = plain(c?.s, 24), x = plain(c?.x, 400);
+    if (!x || !Number.isFinite(t) || t < 0 || t >= 4 * 3600 || !/^[A-Za-z][A-Za-z '\-]*$/.test(s)) continue;
+    cues.push({ t: Math.round(t * 100) / 100, s, x });
+  }
+  cues.sort((a, b) => a.t - b.t);
+  if (cues.length < 2) return { ok: false, error: 'no usable cues' };
+  return { ok: true, id, cues: cues.slice(0, CUES_MAX) };
+}
+
 /** A podcast episode the laptop uploads: query { id, title, part, seconds, chapters? }. */
 /** Host names from 'A,B,C' or an array: letters, spaces, apostrophes and hyphens only, at most 6 names of 24 characters; null when none. */
 export function readHosts(v) {

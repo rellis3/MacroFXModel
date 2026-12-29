@@ -35,9 +35,10 @@ from broadcast_core import is_stock_story, loudnorm_measured  # noqa: E402
 try:
     import podcast_vv  # noqa: E402
     import podcast_cb  # noqa: E402
+    import podcast_cues  # noqa: E402
     LOAD_ERROR = None
 except ImportError as _e:   # 22 and 23 Dec 2026: numpy was not in this Python, so three shows died on this line with no log line and no message
-    podcast_vv, podcast_cb, LOAD_ERROR = None, None, f'{_e} (install jarvis_broadcast/requirements.txt into this Python: {sys.executable})'
+    podcast_vv, podcast_cb, podcast_cues, LOAD_ERROR = None, None, None, f'{_e} (install jarvis_broadcast/requirements.txt into this Python: {sys.executable})'
 
 BASE = os.environ.get('JARVIS_SITE', 'https://macrofxmodel-production.up.railway.app')
 OUT = HERE / 'out'
@@ -254,7 +255,13 @@ def assemble(ff: str, clips: list[Path], segs: list[dict], work: Path, out_mp3: 
     m = loudnorm_measured(r.stderr)
     (work / 'chapters.txt').write_text(pc.ffmetadata(plan['chapters'], title), encoding='utf-8')
     run(pc.cmd_final(ff, f'{w}/mixed.wav', f'{w}/chapters.txt', str(out_mp3), m))
-    return {'seconds': round(wav_len(Path(f'{w}/mixed.wav')), 1), 'chapters': plan['chapters'], 'lufs': m.get('input_i') if m else None}
+    cues = None
+    try:      # the transcript with speakers (podcast_cues): made from what is already here, and never the reason an episode fails
+        cues = podcast_cues.episode_cues(plan['items'], segs, [podcast_cues.lead_trim(c) if str(c).lower().endswith('.wav') else 0.0 for c in clips])
+        (work / 'cues.json').write_text(json.dumps(cues, ensure_ascii=False), encoding='utf-8')
+    except Exception as e:
+        log(f'transcript with speakers: not made ({e})')
+    return {'seconds': round(wav_len(Path(f'{w}/mixed.wav')), 1), 'chapters': plan['chapters'], 'lufs': m.get('input_i') if m else None, 'cues': cues}
 
 
 def main(argv=None) -> int:
@@ -391,6 +398,9 @@ def main(argv=None) -> int:
         if not up or not up.get('ok'):
             raise RuntimeError(f"upload failed: {(up or {}).get('error', 'no answer')}")
         marker.write_text(json.dumps({'id': ep, 'at': datetime.now().isoformat(timespec='seconds')}), encoding='utf-8')
+        if res.get('cues'):      # after the episode is up, and never a failure of it: the player shows who is speaking, line by line
+            tr = helix_notify.upload_transcript(a.base, ep, res['cues'], log=log)
+            log(f"transcript with speakers: {len(res['cues'])} lines {'sent' if tr and tr.get('ok') else 'NOT sent (' + str((tr or {}).get('error', 'no answer')) + ')'}")
         log(f"{'replaced' if up.get('replaced') else 'published'} {ep} on the podcast feed{' (already there: use --replace to overwrite)' if up.get('duplicate') else ''}")
         return 0
     except Exception as e:

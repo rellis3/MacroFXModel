@@ -20,7 +20,7 @@
 // Description only: the notes say a video is up or a run failed, nothing else.
 import { readForWrite } from './readForWrite.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { KV_KEY, readStore, addItem, addFailure, validatePublished, validateFailed, publishedText, failedText, specialsDue, validateEpisode, podcastRss } from './helixBroadcastCore.js';
+import { KV_KEY, readStore, addItem, addFailure, validatePublished, validateFailed, publishedText, failedText, specialsDue, validateEpisode, podcastRss, readTranscript } from './helixBroadcastCore.js';
 import { DEFAULT_PUBLIC_BASE, episodePage } from './helixPodcastPublic.js';
 import { weekDates, buildDigest, digestText, digestHtml } from './helixDigestCore.js';
 import { factsPrompt, correctFields, correctionNote, consistencyRecord } from './helixConsistency.js';
@@ -318,6 +318,30 @@ export async function mount(app, deps) {
       const player = /^podcast-/.test(ep.part) ? episodePage(ep, { publicBase: process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE, site: origin(req) }) : `${base}/feed.xml`;
       const sent = r.capped ? false : await send(publishedText({ ...r.item, url: player }));
       res.status(201).json({ ok: true, sent, feed: `${base}/feed.xml` });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+
+  // THE TRANSCRIPT WITH SPEAKERS (owner 2026-12-29): the laptop sends it after the episode; R2 helix/podcast/transcript/<id>.json, and the episode's row is marked
+  // so the player knows to ask. A REPLACED episode loses the mark (its row is rebuilt above) until its own transcript arrives, so old words never sit under new audio.
+  // Open like the episode upload, but bounded: without the owner's token only an episode that has no transcript yet can be given one.
+  app.post('/api/helix/podcast/transcript', express.json({ limit: '600kb' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!pushOk(req.get('X-Auth-Token'), secret(), true)) return res.status(401).json({ ok: false, error: 'bad X-Auth-Token for KV_WRITE_SECRET' });
+    if (!deps.r2?.configured?.()) return res.status(503).json({ ok: false, error: 'R2 is not configured on the server' });
+    const v = readTranscript(req.body); if (!v.ok) return res.status(400).json(v);
+    try {
+      const r = await update(async () => {
+        const idx = await readForWrite(deps.r2, `${R2_PREFIX}index.json`);
+        const ep = (idx?.episodes ?? []).find(e => e.id === v.id);
+        if (!ep) return { status: 404, error: 'no such episode' };
+        if (ep.transcript && !ownerToken(req.get('X-Auth-Token'))) return { status: 409, error: 'this episode already has a transcript' };
+        await deps.r2.putJSON(`${R2_PREFIX}transcript/${v.id}.json`, { v: 1, id: v.id, at: new Date().toISOString(), cues: v.cues });
+        ep.transcript = v.cues.length;
+        await deps.r2.putJSON(`${R2_PREFIX}index.json`, idx);
+        return { status: 200 };
+      });
+      if (r.status !== 200) return res.status(r.status).json({ ok: false, error: r.error });
+      res.json({ ok: true, cues: v.cues.length });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 

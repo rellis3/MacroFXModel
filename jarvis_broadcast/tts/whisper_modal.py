@@ -29,7 +29,9 @@ def transcribe_many(audios: list) -> list:
     for i, audio in enumerate(audios):
         open(f"/tmp/a{i}.wav", "wb").write(audio)
         segs, _ = m.transcribe(f"/tmp/a{i}.wav", language="en", vad_filter=True, beam_size=5, condition_on_previous_text=False, word_timestamps=True)
-        res.append([{"start": round(s.start, 1), "end": round(s.end, 1), "text": s.text.strip(), "p": round(min((w.probability for w in s.words), default=1), 2)} for s in segs])
+        # "words" ([start, end, word]) are for the player's transcript with speakers (podcast_cues, 2026-12-29); the check itself reads only "text"
+        res.append([{"start": round(s.start, 1), "end": round(s.end, 1), "text": s.text.strip(), "p": round(min((w.probability for w in s.words), default=1), 2),
+                     "words": [[round(w.start, 2), round(w.end, 2), w.word.strip()] for w in s.words]} for s in segs])
     vol.commit()
     return res
 

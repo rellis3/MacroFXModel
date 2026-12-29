@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 
 import podcast_audio as PA
+import podcast_cues as PQ
 import podcast_pace as PP
 import podcast_speak as PS
 import podcast_vv as V
@@ -53,7 +54,7 @@ def parts(segs: list[dict]) -> list[dict]:
     for c in chs:
         for ls in V._split_even(c['lines'], V.MAX_PART_WORDS):
             out.append({'chapter': c['chapter'], 'speaker': ls[0][0], 'text': ' '.join(t for _, t in ls),
-                        'lines': [[who, PS.speakable(t)] for who, t in ls]})
+                        'lines': [[who, PS.speakable(t)] for who, t in ls], 'written': [[who, t] for who, t in ls]})
     return out
 
 
@@ -169,6 +170,7 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
                 q2 = {**V.check(ps[i]['text'], h2[k]), 'bursts': _bursts(r2['clips'][k])}
                 if pick(qa[i], q2) == 'second':
                     clips[i] = r2['clips'][k]
+                    heard[i] = h2[k]
                     qa[i] = {**q2, 'revoiced': True}
                 else:
                     qa[i] = {**qa[i], 'revoice_kept_first': True}
@@ -179,11 +181,21 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
     if still:
         log(f"Chatterbox: {len(still)} chapter(s) still not as written; the episode stays on Chatterbox with the better take of each")
     (work / 'cb_qa.json').write_text(json.dumps(qa, indent=1, ensure_ascii=False), encoding='utf-8')
-    return clips, _segs(ps), {'engine': 'chatterbox', 'checked': True, 'still': [ps[i]['chapter'] for i in still]}
+    return clips, _segs(ps, heard), {'engine': 'chatterbox', 'checked': True, 'still': [ps[i]['chapter'] for i in still]}
 
 
-def _segs(ps):
-    return [{'speaker': p['speaker'], 'chapter': p['chapter'], 'text': p['text']} for p in ps]
+def _segs(ps, heard=None):
+    """The takes as the mixer wants them. 'lines' is who says what in the take, as written; 'cues' (when the take was heard) is when each
+    sentence starts in it: the transcript with speakers on the player (podcast_cues). A take whose cues cannot be made still goes out."""
+    out = []
+    for i, p in enumerate(ps):
+        g = {'speaker': p['speaker'], 'chapter': p['chapter'], 'text': p['text'], 'lines': p.get('written') or [[p['speaker'], p['text']]]}
+        try:
+            cues = PQ.part_cues(g['lines'], heard[i]) if heard and i < len(heard) else None
+        except Exception:
+            cues = None
+        out.append({**g, 'cues': cues} if cues else g)
+    return out
 
 
 def voice_line(text: str, speaker: str, out: Path, tts_dir: Path, log=print, timeout: int = 1800) -> Path:

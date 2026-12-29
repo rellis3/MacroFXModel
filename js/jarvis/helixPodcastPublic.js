@@ -4,6 +4,7 @@
 //
 //   GET  /api/helix/podcast/public/episodes   no auth: the public episodes [{ id, title, part, label, seconds, at, chapters?, desc?, hosts? }], newest first (cached 60 s)
 //   GET  /api/helix/podcast/public/<id>.mp3   no auth: one public episode's MP3 (HTTP Range: 206 / 416; Cache-Control public)
+//   GET  /api/helix/podcast/public/transcript/<id>   no auth: a public episode's transcript with speakers { cues: [{ t, s, x }] } when it has one (2026-12-29)
 //   GET  /api/helix/podcast/public/feed.xml   no auth: the public RSS feed (Apple Podcasts, Pocket Casts); enclosures point at the STANDALONE site's MP3 path
 //   POST /api/helix/podcast/hide { id, hidden?: false }  owner only: take an episode off (or back onto) the public list (R2 helix/podcast/hidden.json)
 //
@@ -102,7 +103,7 @@ export function publicEpisodes(episodes, hidden = new Set()) {
       return { id: e.id, title: plain(e.title, 120) || `${SHOW_TITLE} · ${PART_LABEL[e.part]}`, part: e.part, label: PART_LABEL[e.part], seconds: secsOf(e.seconds), at: new Date(Date.parse(e.at)).toISOString(), v: (Date.parse(e.rev ?? e.at) || 0).toString(36),      // v: the audio's version, new on a replace (2026-12-28)
         ...(+e.bytes > 0 ? { bytes: +e.bytes } : {}), ...(chapters.length ? { chapters } : {}),
         ...(plain(e.desc, 600) ? { desc: plain(e.desc, 600) } : {}), ...(hostsOf(e.hosts) ? { hosts: hostsOf(e.hosts) } : {}),
-        ...(castOf(e) ? { cast: castOf(e) } : {}), ...(plain(e.audience, 200) ? { audience: plain(e.audience, 200) } : {}) };
+        ...(castOf(e) ? { cast: castOf(e) } : {}), ...(plain(e.audience, 200) ? { audience: plain(e.audience, 200) } : {}), ...(+e.transcript > 0 ? { transcript: true } : {}) };
     })
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 120);
 }
@@ -166,6 +167,24 @@ export async function mount(app, deps) {
     } catch (e) { res.status(500).end(); }
   });
 
+  // The transcript with speakers of one PUBLIC episode that has one (the row's mark, set when the laptop sent it): { ok, id, cues: [{ t, s, x }] }. Never a private show's.
+  const scripts = new Map();                                          // id -> { at, j }: at most 8, ten minutes
+  app.get('/api/helix/podcast/public/transcript/:id', async (req, res) => {
+    const id = String(req.params.id); if (!EP_ID.test(id)) return res.status(404).end();
+    if (!r2On()) return res.status(503).end();
+    try {
+      if (!(await rows()).some(e => e.id === id && e.transcript)) return res.status(404).json({ ok: false, error: 'no transcript' });
+      let hit = scripts.get(id);
+      if (!hit || Date.now() - hit.at > MP3_TTL) {
+        const j = await r2.getJSON(`helix/podcast/transcript/${id}.json`).catch(() => null);
+        if (!Array.isArray(j?.cues) || !j.cues.length) return res.status(404).json({ ok: false, error: 'no transcript' });
+        hit = { at: Date.now(), j: { ok: true, id, cues: j.cues.map(c => ({ t: +c.t, s: plain(c.s, 24), x: plain(c.x, 400) })) } };
+        scripts.set(id, hit); while (scripts.size > 8) scripts.delete(scripts.keys().next().value);
+      }
+      res.set({ 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex, nofollow' }).json(hit.j);
+    } catch (e) { res.status(500).json({ ok: false, error: 'could not read the transcript' }); }
+  });
+
   app.get('/api/helix/podcast/public/:file', async (req, res) => {
     const m = /^([A-Za-z0-9][A-Za-z0-9_-]{5,63})\.mp3$/.exec(req.params.file); if (!m) return res.status(404).end();
     if (!r2On()) return res.status(503).end();
@@ -189,7 +208,7 @@ export async function mount(app, deps) {
       const cur = readHiddenIds(await readForWrite(r2, PODCAST_HIDDEN_KEY));
       for (const id of ids) { if (req.body?.hidden === false) cur.delete(id); else cur.add(id); }
       await r2.putJSON(PODCAST_HIDDEN_KEY, { v: 1, updatedAt: new Date().toISOString(), ids: [...cur] });
-      list = null; for (const id of ids) mp3s.delete(id);
+      list = null; for (const id of ids) { mp3s.delete(id); scripts.delete(id); }
       res.json({ ok: true, hidden: [...cur] });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });

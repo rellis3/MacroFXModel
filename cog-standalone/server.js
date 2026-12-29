@@ -271,6 +271,7 @@ function cleanEpisodes(j) {
     ...(Array.isArray(e.hosts) && e.hosts.length ? { hosts: e.hosts.slice(0, 6).map(h => String(h).slice(0, 24)) } : {}),
     ...(Array.isArray(e.cast) && e.cast.length ? { cast: e.cast.slice(0, 8).map(c => ({ name: String((c && c.name) || '').slice(0, 24), role: String((c && c.role) || '').slice(0, 40), bio: String((c && c.bio) || '').slice(0, 240) })) } : {}),
     ...(e.audience ? { audience: String(e.audience).slice(0, 200) } : {}),
+    ...(e.transcript ? { transcript: true } : {}),                                                 // it has a transcript with speakers to ask for (2026-12-29)
   }));
 }
 app.get('/api/podcast/episodes', async (_req, res) => {
@@ -297,6 +298,27 @@ app.get('/api/podcast/feed.xml', async (req, res) => {
     });
     res.set({ 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(rewriteFeed(xml, hostOrigin(req)));
   } catch (e) { res.status(502).type('text/plain').send('feed not available right now'); }
+});
+
+// The transcript with speakers of one episode (2026-12-29): who is talking and when, shown under the episode like subtitles. Only these three fields go out.
+const scripts = new Map();                                   // id -> { at, cues }: at most 12, five minutes
+app.get('/api/podcast/transcript/:id', async (req, res) => {
+  res.set('X-Robots-Tag', NOINDEX);
+  const id = String(req.params.id); if (!EP_ID.test(id)) return res.status(404).type('text/plain').send('Not found');
+  try {
+    let hit = scripts.get(id);
+    if (!hit || Date.now() - hit.at > 5 * 60_000) {
+      const r = await upstream(`transcript/${id}`);
+      if (r.status === 404) { await r.arrayBuffer().catch(() => {}); return res.status(404).json({ ok: false, error: 'no transcript' }); }
+      if (!r.ok) throw new Error(`upstream ${r.status}`);
+      const j = await r.json();
+      const cues = (Array.isArray(j && j.cues) ? j.cues : []).slice(0, 3000).filter(c => c && Number.isFinite(+c.t) && +c.t >= 0 && c.x)
+        .map(c => ({ t: +c.t, s: String(c.s || '').slice(0, 24), x: String(c.x).slice(0, 400) }));
+      if (!cues.length) return res.status(404).json({ ok: false, error: 'no transcript' });
+      hit = { at: Date.now(), cues }; scripts.set(id, hit); while (scripts.size > 12) scripts.delete(scripts.keys().next().value);
+    }
+    res.set('Cache-Control', 'public, max-age=300').json({ ok: true, id, cues: hit.cues });
+  } catch (e) { res.status(502).json({ ok: false, error: 'the transcript is not available right now' }); }
 });
 
 const { Readable } = require('stream');

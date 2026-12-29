@@ -17,6 +17,8 @@
   Data: /api/podcast/episodes (the public list), /api/podcast/<id>.mp3 (Range), /api/podcast/feed.xml (subscribe by URL).
   Views (2026-12-26, one at a time, the player bar stays put across all of them): /podcast (Listen), #episodes, #episodes/<show part>, #shows, #hosts, #schedule,
   and one episode at /podcast?ep=<id>[&t=<seconds>] (the deep link Telegram notes, the feed and shares use).
+  An episode whose row says transcript: true has a transcript with speakers at /api/podcast/transcript/<id> ([{ t, s, x }]): shown under the episode with the line
+  being spoken lit, and as a subtitle above the player (2026-12-29).
   Colours are the desk terminal's default theme (desk-terminal.html :root). Artwork and host portraits are drawn here as inline SVG: no image requests.
 -->
 <style>
@@ -24,11 +26,11 @@
   --bg:#070a17; --bg1:#0c1124; --bg2:#111833; --bg3:#18203f; --line:#1f2950; --line2:#2c3866; --line3:#3a4677;
   --tx:#eef0fb; --tx2:#a9b0d0; --tx3:#8f97bd; --pur:#8b7cf6; --pur2:#b4a9ff; --gold:#e8b85a; --up:#2fd39a; --dn:#ff5d78;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --sans:Inter,ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --r:12px; --bar:84px; --nav:0px;
+  --r:12px; --bar:84px; --nav:0px; --cap:0px;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-body { margin: 0; color: var(--tx); font: 15px/1.55 var(--sans); min-height: 100vh; padding-bottom: calc(var(--bar) + var(--nav) + env(safe-area-inset-bottom) + 16px);
+body { margin: 0; color: var(--tx); font: 15px/1.55 var(--sans); min-height: 100vh; padding-bottom: calc(var(--bar) + var(--cap) + var(--nav) + env(safe-area-inset-bottom) + 16px);
   background: radial-gradient(1200px 600px at 80% -10%, rgba(139,124,246,.10), transparent 60%), radial-gradient(900px 500px at -10% 10%, rgba(232,184,90,.05), transparent 60%), var(--bg); }
 a { color: var(--pur2); }
 button { font: inherit; color: inherit; }
@@ -117,6 +119,29 @@ main:focus { outline: none; }
 .who .av { width: 48px; height: 48px; }
 .who em { font-style: normal; color: var(--gold); font-size: 13.5px; display: block; }
 .who p { color: var(--tx2); font-size: 14px; }
+/* the transcript with speakers: who is talking, line by line, the line being spoken lit */
+[data-s] { --sc: #a9b0d0; } [data-s="Sophie"] { --sc: #b4a9ff; } [data-s="Tom"] { --sc: #5fd0c9; } [data-s="Hannah"] { --sc: #e8b85a; } [data-s="Graham"] { --sc: #7aa2ff; } [data-s="Helix"] { --sc: #2fd39a; }
+.tr { margin-top: 32px; }
+.tr .th { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 12px; }
+.tr .th h2 { font-size: 18px; } .tr .th p { color: var(--tx3); font-size: 13.5px; margin-right: auto; }
+.tr .th .btn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+.trs { position: relative; max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain; background: var(--bg1); border: 1px solid var(--line); border-radius: 16px; padding: 8px 18px; scrollbar-color: var(--line3) transparent; }
+.turn { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 12px 0; }
+.turn + .turn { border-top: 1px solid var(--line); }
+.turn .av { width: 40px; height: 40px; opacity: .55; }
+.turn .hd { display: flex; align-items: baseline; gap: 10px; }
+.turn .hd b { color: var(--sc); font-size: 14px; }
+.turn .hd button { border: 0; background: transparent; padding: 2px 4px; margin: -2px 0; font: 12px var(--mono); color: var(--tx3); cursor: pointer; border-radius: 6px; } .turn .hd button:hover { color: var(--tx); background: var(--bg3); }
+.turn p { color: var(--tx2); font-size: 16px; line-height: 1.65; max-width: 72ch; }
+.turn p span { cursor: pointer; border-radius: 5px; padding: 1px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .turn p span:hover { color: var(--tx); }
+.turn.live .av { opacity: 1; box-shadow: 0 0 0 2px var(--sc); }
+.turn p span.on { color: var(--tx); background: color-mix(in srgb, var(--sc) 26%, transparent); box-shadow: -3px 0 0 color-mix(in srgb, var(--sc) 26%, transparent), 3px 0 0 color-mix(in srgb, var(--sc) 26%, transparent); }
+/* the same line as a subtitle above the player, on every view */
+.cap { display: flex; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto; padding: 8px 20px 0; min-height: var(--cap); }
+.cap .av { width: 26px; height: 26px; box-shadow: 0 0 0 2px var(--sc); }
+.cap b { color: var(--sc); font-size: 13.5px; white-space: nowrap; }
+.cap span.x { color: var(--tx); font-size: 14.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; min-width: 0; }
+.cap .ib { width: 30px; height: 30px; margin-left: auto; } .cap .ib svg { width: 16px; height: 16px; }
 .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
 .pn a { border: 1px solid var(--line); border-radius: var(--r); padding: 12px 16px; text-decoration: none; color: var(--tx); font-weight: 600; min-width: 0; }
 .pn a:hover { border-color: var(--pur); } .pn span { display: block; color: var(--tx3); font-size: 13px; font-weight: 400; } .pn a:last-child { text-align: right; grid-column: 2; }
@@ -204,7 +229,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px;
 input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: #fff; }
 
 .skel { height: 340px; border-radius: 18px; background: var(--bg1); }
-.toast { position: fixed; left: 50%; bottom: calc(var(--bar) + var(--nav) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); width: calc(100% - 32px); max-width: 520px; background: var(--tx); color: #0c1124; padding: 12px 16px; border-radius: 12px; font-size: 14px; z-index: 40; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--bar) + var(--cap) + var(--nav) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); width: calc(100% - 32px); max-width: 520px; background: var(--tx); color: #0c1124; padding: 12px 16px; border-radius: 12px; font-size: 14px; z-index: 40; }
 .toast input { width: 100%; margin-top: 8px; padding: 8px; border-radius: 8px; border: 1px solid #a9b0d0; font: inherit; }
 footer { max-width: 1120px; margin: 24px auto 0; padding: 18px 20px; color: var(--tx3); font-size: 13px; border-top: 1px solid var(--line); }
 footer p { max-width: 90ch; margin: 3px 0; }
@@ -240,6 +265,8 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
   .barin { padding: 6px 12px 0; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
   .mid { display: flex; } .ctl { gap: 4px; } .np .art { width: 44px; }
   .sk { position: absolute; top: -12px; left: 0; right: 0; display: block; } .sk span { display: none; }
+  .trs { padding: 4px 12px; max-height: 58vh; } .turn { grid-template-columns: 32px 1fr; gap: 10px; } .turn .av { width: 32px; height: 32px; } .turn p { font-size: 15.5px; }
+  .cap { padding: 12px 12px 0; } .cap span.x { font-size: 13.5px; }
   .barin { gap: 6px; } .xt { display: none; }
   .hide-phone { display: none; }
 }
@@ -331,7 +358,10 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
   <p class="hide-phone">Keys: <kbd>Space</kbd> play / pause, <kbd>←</kbd> <kbd>→</kbd> 15 seconds, <kbd>↑</kbd> <kbd>↓</kbd> volume.</p>
 </footer>
 
-<section class="bar" id="bar" aria-label="Player" hidden><div class="barin">
+<section class="bar" id="bar" aria-label="Player" hidden>
+<div class="cap" id="cap" hidden><span id="cap-av"></span><b id="cap-who"></b><span class="x" id="cap-x"></span>
+  <button class="ib" id="cap-off" type="button" aria-label="Hide the subtitles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="barin">
   <a class="np" id="np" href="/podcast" data-go></a>
   <div class="mid">
     <div class="ctl">
@@ -494,7 +524,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
     seek.style.setProperty('--fill', `${d ? Math.min(100, (t / d) * 100) : 0}%`);
     $('elapsed').textContent = clock(t); $('remaining').textContent = `-${clock(Math.max(0, d - t))}`;
     seek.setAttribute('aria-valuetext', `${clock(t)} of ${clock(d)}`);
-    markChapter(t);
+    markChapter(t); markCue(t);
     const here = $('here'); if (here) here.hidden = !(current && viewed === current && t >= 5);
   }
   function select(ep, { autoplay = false, at = null } = {}) {
@@ -505,7 +535,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
     const np = $('np'); np.textContent = ''; np.href = epPath(ep.id); np.setAttribute('aria-label', `Open ${short(ep)}`);
     np.append(art(ep), el('span', {}, [el('b', { text: short(ep) }), el('small', { text: [ep.label, fmtDay.format(new Date(ep.at))].filter(Boolean).join(' · ') })]));
     const slot = $('play-slot'); slot.textContent = ''; slot.append(playBtn(ep));
-    $('bar').hidden = false;
+    $('bar').hidden = false; capIdx = -2; loadScript(ep);
     paintPlay(); paintSeek(); mediaSession(ep);
     if (autoplay) play();
   }
@@ -568,6 +598,64 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
     else if (e.key === 'ArrowRight') { e.preventDefault(); skip(15); }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); if (e.key === 'ArrowUp') audio.muted = false; audio.volume = Math.max(0, Math.min(1, audio.volume + (e.key === 'ArrowUp' ? 0.1 : -0.1))); store.set('helix-vol', audio.volume.toFixed(2)); }
   });
+
+  // ── the transcript with speakers: who is talking, line by line (owner 2026-12-29: "subtitles ... like Spotify does") ──
+  // /api/podcast/transcript/<id> gives [{ t, s, x }]: the second a sentence starts, who says it, the sentence. Asked for only when the episode's row says it has one.
+  const scripts = new Map();                         // id -> cues, null (none), or the request in flight
+  const CAP_KEY = 'helix-cap';
+  let capOn = store.get(CAP_KEY) !== '0', capIdx = -2, lineIdx = -2, follow = true;
+  function loadScript(ep) {
+    if (!ep.transcript) return Promise.resolve(null);
+    if (!scripts.has(ep.id)) scripts.set(ep.id, fetch(`/api/podcast/transcript/${encodeURIComponent(ep.id)}`).then(r => (r.ok ? r.json() : null)).then(j => {
+      const cues = j && Array.isArray(j.cues) && j.cues.length ? j.cues : null; scripts.set(ep.id, cues);
+      if (viewed === ep) renderScript(ep); if (current === ep) paintSeek(); return cues;
+    }).catch(() => { scripts.delete(ep.id); return null; }));
+    return Promise.resolve(scripts.get(ep.id));
+  }
+  const cuesOf = ep => { const c = ep && scripts.get(ep.id); return Array.isArray(c) ? c : null; };
+  /** The cue being spoken at second t (the last one that has started), or -1 before the first. */
+  function cueAt(cues, t) { let lo = 0, hi = cues.length - 1, i = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (cues[m].t <= t + 0.15) { i = m; lo = m + 1; } else hi = m - 1; } return i; }
+  /** A line stays up while it is plausibly still being said: to the next line, but not across a long gap (the music between chapters). */
+  const spoken = (cues, i, t) => i >= 0 && t - cues[i].t < Math.max(4, cues[i].x.split(' ').length * 0.6 + 2.5);
+  function playFrom(ep, t) { if (!current || current.id !== ep.id) select(ep, { at: t, autoplay: true }); else { seekTo(t); if (audio.paused) play(); } }
+  function renderScript(ep) {
+    const sec = $('tr'), box = $('tr-box'); if (!sec || !box) return;
+    const cues = cuesOf(ep); sec.hidden = !cues; box.textContent = ''; lineIdx = -2; follow = true; $('tr-follow').hidden = true;
+    if (!cues) return;
+    let turn = null, p = null;
+    cues.forEach((c, i) => {
+      if (!turn || cues[i - 1].s !== c.s) {
+        p = el('p');
+        turn = el('div', { class: 'turn', 'data-s': c.s }, [avatar(c.s), el('div', {}, [el('div', { class: 'hd' }, [el('b', { text: c.s }), el('button', { type: 'button', text: clock(c.t), 'aria-label': `Play from ${clock(c.t)}, ${c.s}`, on: () => playFrom(ep, c.t) })]), p])]);
+        box.append(turn);
+      }
+      p.append(el('span', { 'data-i': String(i), text: c.x, on: () => { follow = true; $('tr-follow').hidden = true; playFrom(ep, c.t); } }), ' ');
+    });
+    box.scrollTop = 0;
+    if (current === ep) markCue(pendingSeek != null ? pendingSeek : audio.currentTime);
+  }
+  function markCue(t) {
+    const cues = cuesOf(current), i = cues ? cueAt(cues, t) : -1;
+    // the subtitle above the player
+    const show = capOn && !!cues && spoken(cues, i, t), k = show ? i : -1;
+    if (k !== capIdx) {
+      capIdx = k; $('cap').hidden = !(capOn && cues);
+      document.documentElement.style.setProperty('--cap', capOn && cues ? '46px' : '0px');
+      const c = show ? cues[i] : null; $('cap').dataset.s = c ? c.s : '';
+      $('cap-av').textContent = ''; if (c) $('cap-av').append(avatar(c.s));
+      $('cap-who').textContent = c ? c.s : ''; $('cap-x').textContent = c ? c.x : '';
+    }
+    // the lit line in the transcript being read
+    const box = $('tr-box'); if (!box || !cues || viewed !== current || i === lineIdx) return;
+    lineIdx = i;
+    for (const n of box.querySelectorAll('.on, .live')) n.classList.remove('on', 'live');
+    const sp = i >= 0 ? box.querySelector(`span[data-i="${i}"]`) : null; if (!sp) return;
+    sp.classList.add('on'); sp.closest('.turn').classList.add('live');
+    if (follow) { const top = sp.offsetTop - box.clientHeight / 3; if (Math.abs(top - box.scrollTop) > 24) box.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  }
+  function setCaptions(on) { capOn = on; store.set(CAP_KEY, on ? '1' : '0'); capIdx = -2; paintSeek(); for (const b of document.querySelectorAll('[data-cap]')) paintCapBtn(b); }
+  function paintCapBtn(b) { b.textContent = capOn ? 'Subtitles in the player: on' : 'Subtitles in the player: off'; b.setAttribute('aria-pressed', String(capOn)); }
+  $('cap-off').addEventListener('click', () => { setCaptions(false); toast('Subtitles hidden. Turn them back on from an episode\'s transcript.'); });
 
   // ── chapters (of the episode being read) ──
   let curCh = -2;
@@ -648,7 +736,7 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
 
   // ── pieces the views share ──
   const head = (tag, text, href, more) => el('div', { class: 'vh' }, [el(tag, { text }), href ? link(href, { text: more }) : null]);
-  const meta = (ep, withShow = true) => el('div', { class: 'meta' }, [withShow ? el('span', { class: 'tag', 'data-part': ep.part, text: ep.label || 'Episode' }) : null, el('span', { text: fmtDay.format(new Date(ep.at)) }), ep.seconds ? el('span', { text: mins(ep.seconds) }) : null]);
+  const meta = (ep, withShow = true) => el('div', { class: 'meta' }, [withShow ? el('span', { class: 'tag', 'data-part': ep.part, text: ep.label || 'Episode' }) : null, el('span', { text: fmtDay.format(new Date(ep.at)) }), ep.seconds ? el('span', { text: mins(ep.seconds) }) : null, ep.transcript ? el('span', { text: 'Transcript' }) : null]);
   const progress = ep => { const s = savedPos(ep.id); return s && ep.seconds ? el('span', { class: 'prog' }, el('i', { style: `width:${Math.min(100, (s / ep.seconds) * 100).toFixed(1)}%` })) : null; };
   const card = ep => el('li', { class: 'card' }, [el('div', { class: 'pic' }, [link(epPath(ep.id), { tabindex: '-1', 'aria-hidden': 'true' }, art(ep)), playBtn(ep)]), el('span', { class: 'tag', 'data-part': ep.part, text: ep.label }), link(epPath(ep.id), { class: 't', text: short(ep) }), meta(ep, false), progress(ep)]);
   const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>';
@@ -726,6 +814,9 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
             el('a', { class: 'btn', href: `${mp3Url(ep.id, ep.v)}${ep.v ? '&' : '?'}download=1`, download: `${ep.id}.mp3`, svg: `${DOWN}<span>Download</span>` }), el('button', { type: 'button', class: 'rate only-phone', style: 'height:42px', 'data-rate': true })])])]),
         el('div', { class: 'cols' }, [el('section', { hidden: true }, [el('h2', { text: 'Chapters' }), el('ol', { class: 'chs', id: 'ch-list' })]),
           cast.length ? el('section', {}, [el('h2', { text: 'On this episode' }), el('ul', { class: 'who' }, cast.map(c => el('li', {}, [avatar(c.name), el('div', {}, [el('b', { text: c.name }), c.role ? el('em', { text: c.role }) : null, c.bio ? el('p', { text: c.bio }) : null])])))]) : null]),
+        ep.transcript ? el('section', { class: 'tr', id: 'tr', hidden: true }, [el('div', { class: 'th' }, [el('h2', { text: 'Transcript' }), el('p', { text: 'Who is speaking, line by line. Press a line to play from there.' }),
+          el('button', { type: 'button', class: 'btn', id: 'tr-follow', hidden: true, text: 'Back to the line being spoken', on: e => { follow = true; e.currentTarget.hidden = true; lineIdx = -2; markCue(audio.currentTime); } }),
+          el('button', { type: 'button', class: 'btn', 'data-cap': true, on: () => setCaptions(!capOn) })]), el('div', { class: 'trs', id: 'tr-box', tabindex: '0', role: 'region', 'aria-label': 'Transcript' })]) : null,
         newer || older ? el('nav', { class: 'pn', 'aria-label': `More ${labelOf(ep.part)} episodes` }, [older ? link(epPath(older.id), {}, [el('span', { text: 'Previous' }), document.createTextNode(short(older))]) : null, newer ? link(epPath(newer.id), {}, [el('span', { text: 'Next' }), document.createTextNode(short(newer))]) : null]) : null];
     },
   };
@@ -738,6 +829,12 @@ kbd { font: 12px var(--mono); padding: 0 5px; border: 1px solid var(--line2); bo
     const tab = viewed ? 'episode' : ['episodes', 'shows', 'hosts', 'schedule'].includes(name) ? name : 'listen';
     view.textContent = ''; view.removeAttribute('aria-busy'); view.append(...VIEWS[tab](viewed || arg || '').filter(Boolean));
     if (viewed) { renderChapters(viewed); if (!viewed.chapters?.length) id3Chapters(viewed); }
+    if (viewed && $('tr-box')) {
+      for (const b of document.querySelectorAll('[data-cap]')) paintCapBtn(b);
+      const stop = () => { if (follow && current === viewed && playing) { follow = false; $('tr-follow').hidden = false; } };      // reading ahead by hand: stop following until asked back
+      for (const ev of ['wheel', 'touchmove', 'keydown']) $('tr-box').addEventListener(ev, stop, { passive: true });
+      if (cuesOf(viewed)) renderScript(viewed); else loadScript(viewed);
+    }
     for (const a of $('tabs').children) { if (a.dataset.tab === (viewed ? 'episodes' : tab)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     document.title = viewed ? `${short(viewed)} · ${SITE}` : tab === 'listen' ? SITE : `${tab[0].toUpperCase()}${tab.slice(1)} · ${SITE}`;
     paintRates(); paintPlay(); paintSeek();

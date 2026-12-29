@@ -13,13 +13,15 @@ before(async () => {
   const main = express();
   main.use((req, _res, next) => { seen.push(req.path); next(); });
   main.get('/api/helix/podcast/public/episodes', (_q, res) => res.json({ ok: true, episodes: [
-    { id: '2026-11-27-podcast-weekly', title: 'Weekly', part: 'podcast-weekly', label: 'Weekly deep-dive', seconds: 900, at: '2026-11-27T10:00:00Z', chapters: [{ title: 'Open', start: 0 }], secret: 'x' },
+    { id: '2026-11-27-podcast-weekly', title: 'Weekly', part: 'podcast-weekly', label: 'Weekly deep-dive', seconds: 900, at: '2026-11-27T10:00:00Z', chapters: [{ title: 'Open', start: 0 }], secret: 'x', transcript: true },
     { id: '../bad', title: 'bad', at: '2026-11-27T10:00:00Z' },
   ], schedule: [{ part: 'podcast-weekly', label: 'Weekly deep-dive', day: 7, time: '18:50', secret: 'x' }, { part: 'podcast-diary', label: 'Research diary', day: 3, time: '19:30', private: true }] }));
   main.get('/api/helix/podcast/public/feed.xml', (_q, res) => res.type('application/rss+xml').send(
     '<?xml version="1.0"?><rss><channel><link>https://coghostorical-volitility-production.up.railway.app/podcast</link><itunes:block>Yes</itunes:block>'
     + '<itunes:image href="https://coghostorical-volitility-production.up.railway.app/podcast/cover.png"/>'
     + '<item><enclosure url="https://coghostorical-volitility-production.up.railway.app/api/podcast/2026-11-27-podcast-weekly.mp3" length="5000" type="audio/mpeg"/></item></channel></rss>'));
+  main.get('/api/helix/podcast/public/transcript/:id', (req, res) => (req.params.id === '2026-11-27-podcast-weekly'
+    ? res.json({ ok: true, id: req.params.id, cues: [{ t: 4, s: 'Sophie', x: 'Welcome.', secret: 'x' }, { t: 'bad', s: 'Tom', x: 'dropped' }, { t: 6.5, s: 'Tom', x: 'Thanks.' }] }) : res.status(404).json({ ok: false })));
   main.get('/api/helix/podcast/public/:file', (req, res) => {
     if (req.params.file !== '2026-11-27-podcast-weekly.mp3') return res.status(404).end();
     res.set({ 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' });
@@ -68,6 +70,13 @@ test('episodes are proxied and re-checked (only known fields, bad ids dropped)',
   const j = await (await fetch(`${base}/api/podcast/episodes`)).json();
   assert.equal(j.episodes.length, 1); assert.equal(j.episodes[0].secret, undefined); assert.deepEqual(j.episodes[0].chapters, [{ title: 'Open', start: 0 }]);
   assert.deepEqual(j.schedule, [{ part: 'podcast-weekly', label: 'Weekly deep-dive', day: 7, time: '18:50' }], 'the schedule goes out, a private show does not');
+});
+
+test('the transcript with speakers is proxied and re-checked; an episode without one, or a bad id, is 404', async () => {
+  const j = await (await fetch(`${base}/api/podcast/episodes`)).json(); assert.equal(j.episodes[0].transcript, true);
+  const r = await fetch(`${base}/api/podcast/transcript/2026-11-27-podcast-weekly`); assert.equal(r.status, 200); assert.match(r.headers.get('x-robots-tag'), /noindex/);
+  assert.deepEqual((await r.json()).cues, [{ t: 4, s: 'Sophie', x: 'Welcome.' }, { t: 6.5, s: 'Tom', x: 'Thanks.' }]);
+  for (const p of ['/api/podcast/transcript/2026-11-20-podcast-daily', '/api/podcast/transcript/..%2Fx', '/api/podcast/transcript']) { const m = await fetch(base + p); assert.equal(m.status, 404, p); await m.arrayBuffer(); }
 });
 
 test('the feed: enclosure, page and cover addresses rewritten to this host; itunes:block kept', async () => {

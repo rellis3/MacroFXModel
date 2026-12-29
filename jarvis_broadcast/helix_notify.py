@@ -138,6 +138,15 @@ def upload_podcast(base: str, mp3: Path, ep_id: str, title: str, part: str, seco
     return call(base, f'/api/helix/podcast/episode?{q}', data=Path(mp3).read_bytes(), ctype='audio/mpeg', timeout=180, **kw)
 
 
+def upload_transcript(base: str, ep_id: str, cues: list, **kw) -> dict | None:
+    """The episode's transcript with speakers: [{t, s, x}] (seconds into the MP3, who is speaking, the sentence), from podcast_cues. Sent after the
+    episode itself; the server keeps it beside the MP3 (R2 helix/podcast/transcript/<id>.json) and the player shows it under the episode."""
+    rows = [{'t': round(float(c['t']), 2), 's': str(c['s'])[:24], 'x': str(c['x'])[:400]} for c in (cues or [])[:3000] if c.get('x')]
+    if not rows:
+        return None
+    return call(base, '/api/helix/podcast/transcript', body={'id': ep_id, 'cues': rows}, timeout=60, retries=kw.pop('retries', 3), **kw)
+
+
 def published_ids(base: str, **kw) -> set | None:
     """The ids already on the podcast feed (GET /api/helix/podcast/public/episodes, no auth), or None when the list could not be read."""
     j = call(base, '/api/helix/podcast/public/episodes', retries=kw.pop('retries', 3), **kw)

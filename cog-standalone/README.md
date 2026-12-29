@@ -52,6 +52,10 @@ Hosts, Schedule, and one episode at `/podcast?ep=<id>`) over a player bar that k
 are inline SVG in the page: a new subject is a line in `DRAW` / `SUBJECT`, a new host a `<symbol id="av-Name">` (without one, an initial).
 Bios, shows and the schedule come from the main app (`js/jarvis/helixPodcastPublic.js`), so they are edited there.
 
+An episode can carry a transcript with speakers (2026-12-29): `/api/podcast/transcript/<id>` proxies the main app's public transcript route and the page shows it
+under the episode, the line being spoken lit, and as a subtitle above the player. The laptop makes it at build time (`jarvis_broadcast/podcast_cues.py`): the
+script says who speaks each line and the voice check's Whisper pass says when.
+
 `server.test.mjs` checks the allow-list (everything else 404s and never reaches the main app) and the proxies.
 
 ## Required env vars

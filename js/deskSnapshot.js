@@ -261,6 +261,7 @@ export const FULL_EXCLUDED = [
   { path: 'helix/letter', why: 'owner POST: one Helix Letter edition built by the broadcast at air time into R2 helix/letter/<id>.json; a write, nothing to snapshot' },
   { path: 'helix/podcast/public/episodes', why: 'public read-only list of the public podcast episodes, a filtered copy of R2 helix/podcast/index.json; the index is the record' },
   { path: 'helix/podcast/public/feed.xml', why: 'public RSS feed for podcast apps, rendered from R2 helix/podcast/index.json on request; XML, not a terminal feed' },
+  { path: 'helix/podcast/public/transcript/:id', why: 'public read-only transcript with speakers of one public podcast episode, a copy of R2 helix/podcast/transcript/<id>.json; the script and the MP3 are the record' },
   { path: 'helix/podcast/hide', why: 'owner-only POST that takes an episode off the public list (R2 helix/podcast/hidden.json); a write, nothing to snapshot' },
 ];
 /** Feeds that carry trade levels or the owner's own record: stored in FULL for the owner, removed from a desk viewer's copy. */
