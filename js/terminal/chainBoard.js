@@ -224,7 +224,8 @@ export function chainSvg(links, { win = 20, nodeSel = null, linkSel = null, show
     // an inverted chip's arrow points the way the named thing went ("+1.6% · EM FX ↓": the index up, EM currencies down)
     const behind = newest && e?.asOf && String(e.asOf).slice(0, 10) < newest ? String(e.asOf).slice(0, 10) : null;
     const val0 = e?.delta == null ? 'no data' : stale ? `${e.text} · last print` : moved && CHIP_INVERTED[k] ? `${e.text} · ${CHIP_INVERTED[k]} ${arrow(cdir)}` : `${e.text} ${moved ? arrow(e.dir) : '· quiet'}`;
-    const val = behind && e?.delta != null ? `${e.text}${moved ? ` ${arrow(CHIP_INVERTED[k] ? cdir : e.dir)}` : ''} to ${dm(behind)}` : val0;
+    // no arrow on a dated chip: the ring already shows the direction, and the date has to fit inside the chip
+    const val = behind && e?.delta != null ? `${e.text} to ${dm(behind)}` : val0;
     return `<g class="cg-n ${ring}${stale || behind ? ' stale' : ''}${nodeSel === k ? ' sel' : ''}"${tint != null ? ` style="--s:${tint.toFixed(2)}"` : ''} data-node="${k}" tabindex="0" role="button" aria-label="${esc(`${n.label}: ${val}`)}"><rect class="cg-chip" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="23"/><circle class="cg-ring" cx="${x + 23}" cy="${y + BH / 2}" r="${R}"/><g class="cg-ic" transform="translate(${x + 23 - 8},${y + BH / 2 - 8}) scale(0.667)">${CHAIN_ICON[k] ?? CHAIN_ICON._}</g><text class="cg-nl" x="${x + 44}" y="${y + 19}">${esc(shortLabel(n))}</text><text class="cg-nv ${moved ? dirCls : ''}" x="${x + 44}" y="${y + 35}">${esc(val)}</text></g>`;
   }).join('');
   const defs = `<defs><filter id="cg-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>${['hold', 'broke', 'quiet', 'none'].map(c => `<marker id="cg-ah-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 Z" class="cg-ah ${c}"/></marker>`).join('')}</defs>`;
