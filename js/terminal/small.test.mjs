@@ -67,7 +67,7 @@ test('economiesHtml: every reading shows its period, and one more than two relea
 });
 test('economiesHtml: eight tiles, arrows with words, the bank stance and inverted curve chips, a no-feed line, levels-not-trends wording, no hard-coded colours, escaped', () => {
   const h = economiesHtml(world(), '2026-11-15');
-  assert.equal((h.match(/class="in-gcard"/g) ?? []).length, 8); assert.match(h, /▲/); assert.match(h, /▼/); assert.match(h, /no feed/); assert.match(h, /bank: hawkish/); assert.match(h, /curve inverted/);
+  assert.equal((h.match(/class="in-gcard"/g) ?? []).length, 8); assert.match(h, /▲/); assert.match(h, /▼/); assert.match(h, /no feed/); assert.match(h, /bank, last statement: hawkish/);   /* wording 2026-12-29: the chip is the last statement's tone, not what is priced */ assert.match(h, /curve inverted/);
   assert.match(h, /not whether it is getting better or worse/); assert.ok(!/#[0-9a-f]{6}\b/i.test(h)); assert.ok(!/\b(buy|sell|go long|go short|stop loss|take profit)\b/i.test(h.replace(/<[^>]+>/g, ' ')));
   assert.match(economiesHtml({ rows: [] }), /No economy data/);
 });
