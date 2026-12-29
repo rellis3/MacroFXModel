@@ -74,3 +74,9 @@ test('the range replay offers market and session, reloads for either, says what 
   const m = mountReplayViz({ doc: d2, win: makeWin(d2, { matchMedia: () => ({ matches: false }), requestAnimationFrame: undefined }), fetchJson });
   assert.equal(d2.querySelectorAll('[data-rpviz="range"]').length, 1, 'one button, on the Vol clock label only'); m.destroy();
 });
+
+// review 2026-12-29: Monday's file carries Sunday evening's bars; the session and its open begin at 00:00 London
+test('rangeFrames: bars from before the session are left out of the open and the steps', () => {
+  const d = dayDoc(), early = [[d.win.start - 3600e3, 90, 90, 90, 90], [d.win.start - 1800e3, 91, 91, 91, 91]];
+  const r = rangeFrames({ ...d, bars: [...early, ...d.bars] }); assert.equal(r.open.price, 100); assert.deepEqual(r.frames, rangeFrames(d).frames);
+});

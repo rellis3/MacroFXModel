@@ -42647,6 +42647,14 @@ async function _pcRun() {
   // the calendar, the surprise log and the reactions table hold the same releases (2026-12-29)
   const [calS, wkE, rsS, rrS] = await Promise.all(['core/event-calendar', 'events', 'release-surprises?n=30', 'release-reactions'].map(soft));
   const calC = PC.calendarChecks({ cal: calS?.data, week: Array.isArray(wkE) ? wkE : null, surprises: rsS?.log, reactions: rrS?.live, now });
+  // the EM corporate and CCC spreads: the Assets tiles (/api/chain-extra) and the credit board print one level and one 20-print change (2026-12-29)
+  const [cxP, cbdP] = await Promise.all(['chain-extra', 'credit-board'].map(soft));
+  for (const [k, id, lab] of [['emoas', 'BAMLEMCBPIOAS', 'The EM corporate spread (bp)'], ['ccc', 'BAMLH0A3HYC', 'The CCC spread (bp)']]) {
+    const s = (cxP?.series?.[k] ?? []).filter(x => Number.isFinite(x?.value)), a = s.at(-1), b = s.at(-21), r = (cbdP?.rows ?? []).find(x => x.id === id);
+    if (!a || !r || a.date !== r.asOf) continue;
+    same.push({ key: `credit:${k}`, label: lab, tol: 0.6, items: [{ route: '/api/chain-extra', value: a.value * 100, date: a.date }, { route: '/api/credit-board', value: r.oas, date: r.asOf }] });
+    if (b) same.push({ key: `credit:${k}:20d`, label: `${lab.replace(' (bp)', '')} change over 20 prints (bp)`, tol: 1.1, items: [{ route: '/api/chain-extra', value: (a.value - b.value) * 100, date: a.date }, { route: '/api/credit-board', value: r.chg20d, date: r.asOf }] });
+  }
   same.push(...calC.same);
   const rules = [
     ...calC.rules,

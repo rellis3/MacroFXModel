@@ -213,15 +213,16 @@ export function worldStress(i = {}) {
   const tiles = [];
   // asOf (2026-12-29): the date of the print behind the tile, where the board carries one. The strip read as current with a 24 Dec credit print on it.
   const add = (id, label, level, detail, asOf = null) => { if (level) tiles.push({ id, label, level, detail, ...(asOf ? { asOf: String(asOf).slice(0, 10) } : {}) }); };
-  if (i.risk?.level) add('risk', 'Risk flags', i.risk.level === 'RISK_OFF' ? 'stress' : i.risk.level === 'CAUTION' ? 'watch' : 'ok', `${i.risk.active ?? 0} of ${i.risk.available ?? 0} flags on`);
+  if (i.risk?.level) add('risk', 'Risk flags', i.risk.level === 'RISK_OFF' ? 'stress' : i.risk.level === 'CAUTION' ? 'watch' : 'ok', `${i.risk.active ?? 0} of ${i.risk.available ?? 0} market flags on`);
   // every tile prints the number that set its colour (2026-12-22): credit went amber on a 1-year percentile while its text showed only a 20-day change
   // that was tightening; the basis went amber on a currency its text did not show
   if (i.credit?.state) { const lvl = i.credit.state === 'stress' ? 'stress' : i.credit.state === 'widening' ? 'watch' : 'ok';
     add('credit', 'Credit', lvl, (() => { const h = i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2'); if (!h) return '';
       const base = `HY ${h.oas}bp (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)`, pc = h.pctile1y != null ? `${ordinal(h.pctile1y)} percentile of 1 year` : null;
+      const easing = h.chg20d < 0 ? `, ${Math.abs(h.chg20d)}bp tighter` : `, ${h.chg20d >= 0 ? '+' : ''}${h.chg20d}`;
       const byLevel = lvl !== 'ok' && !(h.chg20d >= (lvl === 'stress' ? 75 : 30));   // the colour came from the level against the year, not from the 20-day move
-      return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })(), i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2')?.asOf); }
-  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} plumbing flag${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => i.funding.items.find(x => x.id === id)?.label ?? String(id)).join('; ')}` : 'plumbing quiet'); }
+      return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc}${easing} in 20d` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })(), i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2')?.asOf); }
+  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} funding warning${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => i.funding.items.find(x => x.id === id)?.label ?? String(id)).join('; ')}` : 'plumbing quiet'); }
   if (i.basis?.state) { const lvl = i.basis.state === 'dollar squeeze' ? 'stress' : i.basis.state === 'dollars dear' ? 'watch' : 'ok', b = i.basis;
     const shown = [b.eur != null ? `EUR ${b.eur}bp` : '', b.jpy != null ? `JPY ${b.jpy}bp` : ''].filter(Boolean);
     // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour

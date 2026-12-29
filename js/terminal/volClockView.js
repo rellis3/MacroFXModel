@@ -113,7 +113,7 @@ ${fin(r.expect) ? `<path d="M${x(r.expect).toFixed(1)},${y - 7}l4,7l-4,7l-4,-7z"
 export function rangeUsedNote(vc) {
   const r = vc?.rangeUsed; if (!r?.definition && !r?.check?.text) return '';
   const fd = r.forecastDate ? ` Forecast of ${esc(r.forecastDate)}.` : '';
-  const f = r.check?.fitted, chk = fin(f?.share) ? ` <span class="chip" title="over ${f.n?.toLocaleString?.('en-GB') ?? '?'} market-days, ${esc(r.check.from ?? '')} to ${esc(r.check.to ?? '')}">check: forecast median passed on ${Math.round(f.share * 100)}% of days, target ${Math.round((r.check.target ?? 0.5) * 100)}%</span>` : '';
+  const f = r.check?.fitted, chk = fin(f?.share) ? ` <span class="chip" style="white-space:normal" title="over ${f.n?.toLocaleString?.('en-GB') ?? '?'} market-days, ${esc(r.check.from ?? '')} to ${esc(r.check.to ?? '')}">check: forecast median passed on ${Math.round(f.share * 100)}% of days, target ${Math.round((r.check.target ?? 0.5) * 100)}%</span>` : '';
   return `<details class="muted bv-note" data-ru-note data-fold="ru"><summary style="cursor:pointer">What range used means${chk}</summary><b>Range used</b>, the one definition on this site: ${esc((globalThis.deskTidy ?? (t => t))(r.definition ?? ''))}.${vc.closed ? ' While the market is shut each dial shows the last finished session against that day\'s forecast median.' : fd}${r.check?.text ? ` <span data-ru-check>${esc((globalThis.deskTidy ?? (t => t))(r.check.text[0].toUpperCase() + r.check.text.slice(1)))}.</span>` : ''}</details>`;
 }
 export function boardHtml(vc) {

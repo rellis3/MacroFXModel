@@ -17,7 +17,7 @@ test('credit: high against its year while TIGHTENING is "wide vs 1 year", never 
   assert.match(b.stateWhy, /percentile of the past year/); assert.match(b.stateWhy, new RegExp(`${r.oas}bp`));
   const t = worldStress({ credit: b }).tiles.find(x => x.id === 'credit');
   assert.equal(t.level, 'watch');
-  assert.match(t.detail, new RegExp(`^wide vs 1 year: HY ${r.oas}bp at the ${ordinal(r.pctile1y)} percentile of 1 year \\(${r.chg20d} in 20d\\)$`), 'the tile prints the percentile that set the colour, beside the 20-day change');
+  assert.match(t.detail, new RegExp(`^wide vs 1 year: HY ${r.oas}bp at the ${ordinal(r.pctile1y)} percentile of 1 year, ${Math.abs(r.chg20d)}bp tighter in 20d$`), 'the tile prints the percentile that set the colour, beside the 20-day change');
 });
 test('ordinals: a percentile on screen read "93th"', () => { assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 93, 99, 100].map(ordinal), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '93rd', '99th', '100th']); });
 test('credit: a 20-day rise is "widening" and the tile says so with the move', () => {

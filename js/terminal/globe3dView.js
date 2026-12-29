@@ -15,6 +15,7 @@ const CSS = `
 #g3d .g3d-note{font-size:12px;color:var(--tx2)}
 #g3d .g3d-open{margin-left:auto;font:600 10px var(--mono);letter-spacing:.12em;color:var(--tx3)}
 #g3d[open] .g3d-open::after{content:"HIDE"}#g3d:not([open]) .g3d-open::after{content:"SHOW"}
+#g3d-rates{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-top:10px;font:12.5px var(--mono)}
 #g3d-stage{position:relative;height:min(72vh,680px);min-height:420px;margin-top:10px;border-radius:10px;overflow:hidden;background:black;--jvtop:1px;touch-action:pan-y}
 #g3d-stage canvas.g3d-2d{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 #g3d-stage canvas.g3d-2d:active{cursor:grabbing}
@@ -31,12 +32,18 @@ export function hitAt(hits, x, y, reach = 26) {
   return best;
 }
 
+/** The eight policy rates in words above the globe. rows = [[ccy, 'x.xx%', asOf], ...] from the page's policy-rate read. */
+export function ratesRow(rows) {
+  const r = (rows ?? []).filter(x => x[1] && x[1] !== '–'); if (!r.length) return '';
+  const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  return `<span class="lbl">Policy rates</span> ${r.map(([c, t, d]) => `<span${d ? ` title="as of ${e(d)}"` : ''}><b>${e(c)}</b> ${e(t)}</span>`).join(' ')} <span class="g3d-note">Pillars stop at 20%: a bank above that is marked "above 20%" and is not drawn to scale.</span>`;
+}
 export function mountGlobe3d({ doc = document, win = window } = {}) {
   if (!on('widget.globe3d') || doc.getElementById('g3d')) return false;
   const anchor = doc.getElementById('wstrip'); if (!anchor) return false;
   const style = doc.createElement('style'); style.id = 'globe3dStyle'; style.textContent = CSS; doc.head.appendChild(style);
   let open = false; try { open = win.localStorage.getItem(LS) === '1'; } catch (e) { open = false; }
-  anchor.insertAdjacentHTML('afterend', `<details class="card" id="g3d" data-surface="widget.globe3d" style="padding:10px 14px"><summary><span class="lbl">The money globe · 3D</span><span class="g3d-note">policy rates, bank credit and rate gaps on a live Earth: day and night, who is open, who is strong today</span><span class="g3d-open"></span></summary><div id="g3d-stage"><canvas class="g3d-2d" aria-label="The money globe: drag to turn, click a country or a button"></canvas><div id="g3d-msg"></div></div></details>`);
+  anchor.insertAdjacentHTML('afterend', `<details class="card" id="g3d" data-surface="widget.globe3d" style="padding:10px 14px"><summary><span class="lbl">The money globe · 3D</span><span class="g3d-note">policy rates, bank credit and rate gaps on a live Earth: day and night, who is open, who is strong today</span><span class="g3d-open"></span></summary><div id="g3d-rates"></div><div id="g3d-stage"><canvas class="g3d-2d" aria-label="The money globe: drag to turn, click a country or a button"></canvas><div id="g3d-msg"></div></div></details>`);
   const box = doc.getElementById('g3d'), stage = doc.getElementById('g3d-stage'), cv = stage.querySelector('canvas.g3d-2d'), ctx = cv.getContext('2d'), msgEl = doc.getElementById('g3d-msg');
   const say = t => { msgEl.textContent = t || ''; };
   const tok = (n, d) => win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim() || d;
@@ -79,7 +86,9 @@ export function mountGlobe3d({ doc = document, win = window } = {}) {
     } catch (e) { failed = true; say(`The globe stopped: ${e?.message ?? e}`); return; }
     raf = win.requestAnimationFrame(frame);
   }
-  const kick = () => { if (box.open && !raf && !failed) build().then(() => { if (box.open && H && !raf) raf = win.requestAnimationFrame(frame); }); };
+  // the rates wanted first stay in view whichever way the globe is turned (review 2026-12-29: USD and JPY sat on the far side); the site's one policy-rate read
+  const pin = () => { const el = doc.getElementById('g3d-rates'); if (el) el.innerHTML = ratesRow(win.deskPolicyRow?.() ?? []); };
+  const kick = () => { if (box.open) pin(); if (box.open && !raf && !failed) build().then(() => { if (box.open && H && !raf) raf = win.requestAnimationFrame(frame); }); };
 
   // drag to turn; a press that does not move is a click on the nearest button, pillar or label
   let down = null;

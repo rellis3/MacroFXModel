@@ -14,7 +14,7 @@ let n = 0;
 export function rangeStage(frames, i, extra, { w = 560, reduced = false } = {}) {
   const f = frames?.[i]; if (!f || !extra?.open) return '<p class="muted">Nothing to draw for this step.</p>';
   const d = f.data, fc = extra.fc, open = extra.open.price, win = extra.win, id = `rrr${++n}`;
-  const L = 52, R = 12, T = 14, ph = 170, pw = w - L - R, S = oneSided(fc);   // each side against its own usual reach, never against the whole day's high-low
+  const L = 92, R = 20, T = 14, ph = 170, pw = w - L - R, S = oneSided(fc);   // each side against its own usual reach, never against the whole day's high-low
   const useFc = !!(S && d.known);
   const seen = extra.path.filter(p => p[0] <= f.t);
   let half = Math.max(d.up, d.dn, 0.05); for (const fr of frames) half = Math.max(half, fr.data.up, fr.data.dn);
@@ -40,11 +40,11 @@ export function rangeStage(frames, i, extra, { w = 560, reduced = false } = {}) 
     return `<text x="${L - 5}" y="${y0 + 11}" text-anchor="end" font-size="10" fill="var(--tx2)">${label}</text><rect x="${L}" y="${y0}" width="${pw}" height="${gh}" rx="4" fill="var(--bg3)"/>${fill}
 <text x="${w - R}" y="${y0 + 11}" text-anchor="end" font-size="10.5" fill="var(--tx)" font-family="var(--mono)">${pct.toFixed(2)}%${u != null ? ` · ${Math.round(u * 100)}% of p50` : ''}</text>`;
   };
-  const H = gy + 66;
+  const H = gy + 78;
   return `<svg class="rpv-svg" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="${esc(extra.label)} through the London session: ${d.up.toFixed(2)} percent above the open and ${d.dn.toFixed(2)} percent below it at this step"><defs><filter id="${id}"><feGaussianBlur stdDeviation="3"/></filter></defs>
 <rect x="${L}" y="${T}" width="${pw}" height="${ph}" rx="4" fill="none" stroke="var(--line2)" stroke-opacity=".5"/>${lines}${hours}
 <path d="${path}" fill="none" stroke="var(--pur2)" stroke-width="2" stroke-linejoin="round"/>
 ${reduced ? '' : `<circle cx="${f1(hx)}" cy="${f1(hy)}" r="9" fill="var(--pur2)" fill-opacity=".4" filter="url(#${id})"/>`}<circle cx="${f1(hx)}" cy="${f1(hy)}" r="4.5" fill="var(--pur2)" stroke="var(--bg1)" stroke-width="1.5"/>
 ${gauge('up from open', d.up, 0)}${gauge('down from open', d.dn, 1)}
-<text x="${L}" y="${H - 4}" font-size="9.5" fill="var(--tx3)">gold mark = how far a day usually gets on that side (forecast median), dashed = 75th percentile · London time · size of the move, not its direction</text></svg>`;
+<text x="8" y="${H - 16}" font-size="9.5" fill="var(--tx3)">gold mark = how far a day usually gets on that side (forecast median), dashed = 75th percentile</text><text x="8" y="${H - 4}" font-size="9.5" fill="var(--tx3)">London time · size of the move, not its direction</text></svg>`;
 }
