@@ -30,7 +30,8 @@ test('the page draws each block in the section that lists it', () => {
     const line = src.split('\n').find(l => l.includes(`sub === '${s.id}'`));
     assert.ok(line, `mxSection has no branch for '${s.id}'`);
     for (const b of s.blocks) {
-      const needle = BOARD_KEY[b] ?? `sf('${b}'`;
+      // 2026-12-29: some boards are now handed fold lines, more('curve-board', { ... }), so the closing bracket is left off the needle
+      const needle = (BOARD_KEY[b] ?? `sf('${b}'`).replace(/^(more\('[a-z-]+')\)$/, '$1');
       assert.ok(line.includes(needle), `${b} should be drawn in the '${s.id}' section (looked for ${needle})`);
     }
   }
@@ -106,8 +107,8 @@ test('pills: a tablist with the active one selected and keyboard stepping that w
 });
 
 test('feeds a section still needs, and block lookup by short id', () => {
-  assert.deepEqual(missingFeeds('rates', {}), SUB_FEEDS.rates);
-  assert.deepEqual(missingFeeds('rates', { 'curve-board': { ok: false } }), ['term-premium', 'rates-extra', 'real-yields']);
+  assert.deepEqual(missingFeeds('rates', {}), [...SUB_FEEDS.rates, 'rates-board']);
+  assert.deepEqual(missingFeeds('rates', { 'curve-board': { ok: false } }), ['term-premium', 'rates-extra', 'real-yields', 'rates-board'], 'since 2026-12-29 the section leads with the curve part of the rates board, a feed it shares with Rates & central banks');
   assert.deepEqual(missingFeeds('policy', { 'speech-drift': {}, 'policy-extra': {} }), ['rates-board', 'cb-path/boe', 'cb-pricing', 'taylor-board', 'term-premium'], 'the Fed path board also reads the term premium (SUB_FEEDS_ALSO)');
   assert.deepEqual(missingFeeds('credit', { 'funding-read': null }).includes('funding-read?spark=0'), false, 'a failed feed (null) is landed, not missing');
   assert.equal(subOfBlock('fedyields'), 'policy');
@@ -123,11 +124,13 @@ test('the shell keeps what the Macro tab needs: pills row, tabpanel, hash and re
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(html.slice(html.indexOf('.msub-pills{'), html.indexOf('.msub-pills{') + 400)), 'the pill CSS must use theme tokens only');
 });
 
-test('Rates & central banks: the nine central-bank boards in one section, the summary row first', () => {
+test('Rates & central banks: the central-bank boards in one section, the summary row first', () => {
   const pol = MACRO_SUBS.find(s => s.id === 'policy');
   assert.equal(pol.label, 'Rates & central banks');
   assert.equal(pol.blocks[0], 'panel.macro.cbsummary', 'the summary row per bank leads');
-  for (const b of ['cbcards', 'cbboard', 'cbfutures', 'ratediff', 'pathdiff', 'fedyields', 'boepath', 'ratecycle', 'ratesboard']) assert.equal(subOfBlock(b), 'policy', `${b} sits in Rates & central banks`);
+  for (const b of ['cbcards', 'cbboard', 'cbfutures', 'ratediff', 'pathdiff', 'fedyields', 'boepath', 'ratecycle']) assert.equal(subOfBlock(b), 'policy', `${b} sits in Rates & central banks`);
+  // 2026-12-29: the rates board carries the curve and the 10-year gaps, so it leads Curve & yields; its two Fed-path cards stay in this section, inside the Fed path fold
+  assert.equal(subOfBlock('ratesboard'), 'rates');
   // on the page every board of the section is folded (a fold per block, the summary excepted)
   const src = html.slice(html.indexOf('function mxSection(sub)'), html.indexOf('function paintMacro()'));
   const line = src.split('\n').find(l => l.includes("sub === 'policy'"));
@@ -155,4 +158,24 @@ test('a fold bar carries a one-line preview when it is given one (2026-12-29)', 
   const { foldHtml } = await import('./macroSubtabs.js');
   assert.match(foldHtml('cbcards', 'The eight cards', '<div>x</div>', new Set(), 'Fed 4.00–4.25% · ECB 2.75% <b>'), /<span class="lbl">The eight cards<\/span><span class="mx-fold-p">Fed 4\.00–4\.25% · ECB 2\.75% &lt;b&gt;<\/span><\/summary>/);
   assert.doesNotMatch(foldHtml('cbcards', 'T', 'x'), /mx-fold-p/);
+});
+
+test('a fold that is open by default stores the exception, that the reader shut it (2026-12-29)', async () => {
+  const { foldHtml, foldKey, nextFolds } = await import('./macroSubtabs.js');
+  assert.equal(foldKey('realyields', true), 'realyields.shut');
+  assert.equal(foldKey('jgb'), 'jgb');
+  const draw = open => foldHtml('realyields', 'T', 'x', new Set(open), '', { openByDefault: true });
+  assert.match(draw([]), /data-default="open" open>/);
+  assert.doesNotMatch(draw(nextFolds([], foldKey('realyields', true), true)), / open>/);
+});
+
+test('fold lines: a feed that has not landed gives no line, a landed one gives its reading and date, never NaN (2026-12-29)', async () => {
+  const { foldLines, FOLD_LINE_IDS } = await import('./macroFoldLines.js');
+  assert.ok(FOLD_LINE_IDS.length > 15);
+  assert.deepEqual(Object.values(foldLines({}, {})).filter(Boolean), []);
+  const E = { 'rates-board': { slopes: [{ k: '2s10s', bp: 61, asOf: '2026-12-28' }] }, 'term-premium': { ok: true, value: 0.72, chg20d: null, pctile5y: 91 } };
+  const l = foldLines(E, {});
+  assert.match(l.usslopes, /2s10s .*61.*28 Dec/);
+  assert.match(l.termprem, /0\.72% of the 10-year/);
+  for (const v of Object.values(l)) assert.doesNotMatch(String(v), /NaN|undefined|null/);
 });

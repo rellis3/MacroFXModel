@@ -52,7 +52,8 @@ export function paint(doc = globalThis.document) {
       // its date": the two stood side by side as "basis pulled just now" and "check its date". The age chip is the date, and it goes amber and red by itself.
       if (n.kind === 'laptop' && el.querySelector('.dage')) continue;
       // a folded board (Macro > Rates & central banks) carries the chip on its title, so it shows while the fold is closed
-      const host = el.querySelector('details.mx-fold > summary') ?? el.querySelector('.card .ch .r, .card .ch, .sec, .card') ?? el;
+      // (its own fold only, 2026-12-29: a board can hold folded reference cards of its own, and the chip is not theirs)
+      const own = [...el.children].find(c => c.matches?.('details.mx-fold')), host = own?.querySelector('summary') ?? el.querySelector('.card .ch .r, .card .ch, .sec, .card') ?? el;
       host.insertAdjacentHTML(host.tagName === 'SUMMARY' || host.classList.contains('r') || host.classList.contains('ch') || host.classList.contains('sec') ? 'beforeend' : 'afterbegin', ` ${chipHtml(n)}`);
       added++;
     }

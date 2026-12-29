@@ -29,8 +29,10 @@ export function sourceWords(s) {
   return { text: raw, tip: '' };
 }
 const srcHtml = s => { const w = sourceWords(s); return `<span${w.tip ? ` title="${esc(w.tip)}"` : ''}>${esc(w.text)}</span>`; };
-export function boardHtml(ry, { open = false } = {}) {
+// bare (2026-12-29): the page folds the board itself (remembered, with a preview line), so the board comes without its own fold
+export function boardHtml(ry, { open = false, bare = false } = {}) {
   if (ry === undefined) return '';
+  if (bare) return boardHtml(ry, { open: true }).replace(/<details open><summary>.*?<\/summary>/, '<div>').replace(/<\/details><\/div>$/, '</div></div>');
   const head = `<summary><span class="lbl">Real-yield layer</span> <span class="muted">TIPS, breakevens and Australia's indexed bond</span></summary>`;
   if (!ry?.ok) return `<div class="card"><details${open ? ' open' : ''}>${head}<p class="muted">${esc(ry?.error ?? 'The real-yield series did not load')}. The nominal boards above stand on their own.</p></details></div>`;
   const rows = ry.rows.map(r => r.missing

@@ -14,6 +14,7 @@ import { arcGauge, glowLine, pctRails, esc, fin, uid, clamp, smoothPath } from '
 import { clipWords } from './cardTidy.js';
 import { chipFor, untestedChip } from './corrEvidence.js';
 import { ownerLink } from './links.js';
+import { cardFold } from './macroSubtabs.js';
 
 const sg = (v, d = 1) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
 const f1 = v => (Math.round(v * 10) / 10).toString();
@@ -109,7 +110,8 @@ export function inflationCard(rx) {
 
 // ── Fiscal events + Treasury auctions ───────────────────────────────────────────────────────────────────────────
 const KIND = { budget: 'Budget', refunding: 'Refunding', spring: 'Spring', autumn: 'Autumn statement' };
-export function fiscalAuctionCard(rx) {
+// line = the fold bar's preview (js/terminal/macroFoldLines.js); the past results are folded under the next auctions, so the card with one line in it no longer stands as tall as the budgets
+export function fiscalAuctionCard(rx, E = null, line = '') {
   if (!rx) return '';
   const fe = (rx.fiscal ?? []).slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map(e => `<tr><td class="mono" style="white-space:nowrap">${esc(e.date)}</td><td><b>${esc(e.country)}</b> ${esc(e.title)}${e.status ? ` <span class="chip">${esc(e.status)}</span>` : ''}${e.headline ? `<div class="muted" style="font-size:11.5px">${esc(clipWords(e.headline, 420))}</div>` : ''}</td><td class="muted" style="font-size:11.5px">${(e.rows ?? []).slice(0, 2).map(r => `${esc(r.label)}: <b class="mono">${esc(r.value)}</b>${r.change ? ` (${esc(r.change)})` : ''}`).join('<br>')}</td></tr>`).join('');
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), lonT = ms => (fin(ms) ? `${new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` : '');
@@ -120,11 +122,10 @@ export function fiscalAuctionCard(rx) {
 <td><div class="pb-bar" title="bid-to-cover ${r.bidToCover ?? '–'}"><i style="width:${clamp((r.bidToCover ?? 0) / maxBtc * 100, 0, 100).toFixed(0)}%"></i></div><span class="mono" style="font-size:11px">${fin(r.bidToCover) ? r.bidToCover.toFixed(2) : '–'}${fin(r.dBidToCover) ? ` <span class="muted">${sg(r.dBidToCover, 2)}</span>` : ''}</span></td>
 <td class="n mono" style="font-size:11.5px">${fin(r.indirectPct) ? r.indirectPct.toFixed(0) : '–'} / ${fin(r.directPct) ? r.directPct.toFixed(0) : '–'} / ${fin(r.dealerPct) ? r.dealerPct.toFixed(0) : '–'}</td></tr>`).join('');
   return wrap('panel.macro.fiscalauct', 'Fiscal events and Treasury auctions', 'budgets and refundings read, the next auctions, and how recent auctions went',
-    `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Budgets and refundings</span><span class="r muted">read from the documents</span></div>${fe ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Event</th><th>Key lines</th></tr></thead><tbody>${fe}</tbody></table></div>` : '<p class="muted">No fiscal events in the store.</p>'}
+    `<div class="grid g2" style="align-items:start"><div class="card"><div class="ch"><span class="lbl">Budgets and refundings</span><span class="r muted">read from the documents</span></div>${fe ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Event</th><th>Key lines</th></tr></thead><tbody>${fe}</tbody></table></div>` : '<p class="muted">No fiscal events in the store.</p>'}
 <p class="muted bv-note">${ownerLink('fiscal-events.html', 'Fiscal Events page (the full read)')}</p></div>
-<div class="card"><div class="ch"><span class="lbl">Next Treasury auctions</span><span class="r muted">notes and bonds</span></div>${up ? `<div class="scroll"><table><thead><tr><th>Bidding close</th><th>Security</th><th class="n">Size</th></tr></thead><tbody>${up}</tbody></table></div>` : '<p class="muted">No coupon auctions announced yet.</p>'}</div></div>
-<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">How recent auctions went</span><span class="r muted">change is against the previous auction of the same term</span></div>${resRows ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Security</th><th class="n">High yield</th><th>Bid-to-cover</th><th class="n" title="share of competitive awards: indirect / direct / primary dealers">Indirect / direct / dealers %</th></tr></thead><tbody>${resRows}</tbody></table></div>` : `<p class="muted">${esc(rx.errors?.auctions ?? 'Auction results not loaded yet.')}</p>`}
-<p class="muted bv-note">A tail needs the when-issued yield at the bid deadline, which TreasuryDirect does not publish, so no tail is shown: the high yield's change against the last auction of the same term, the bid-to-cover and who took the issue are the readable parts. A weak auction is a description of that auction, not a forecast.</p></div>`,
+<div><div class="card"><div class="ch"><span class="lbl">Next Treasury auctions</span><span class="r muted">notes and bonds</span></div>${up ? `<div class="scroll"><table><thead><tr><th>Bidding close</th><th>Security</th><th class="n">Size</th></tr></thead><tbody>${up}</tbody></table></div>` : '<p class="muted">No coupon auctions announced yet.</p>'}</div>${cardFold('auctions', 'How recent auctions went', `<div class="card"><div class="ch"><span class="lbl">How recent auctions went</span><span class="r muted">change is against the previous auction of the same term</span></div>${resRows ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Security</th><th class="n">High yield</th><th>Bid-to-cover</th><th class="n" title="share of competitive awards: indirect / direct / primary dealers">Indirect / direct / dealers %</th></tr></thead><tbody>${resRows}</tbody></table></div>` : `<p class="muted">${esc(rx.errors?.auctions ?? 'Auction results not loaded yet.')}</p>`}
+<p class="muted bv-note">A tail needs the when-issued yield at the bid deadline, which TreasuryDirect does not publish, so no tail is shown: the high yield's change against the last auction of the same term, the bid-to-cover and who took the issue are the readable parts. A weak auction is a description of that auction, not a forecast.</p></div>`, line)}</div></div>`,
     untestedChip('The Evidence Book does not test auction results against yields. Shown as context.'));
 }
 
@@ -299,11 +300,11 @@ export const MARKETS_BOARDS = { 'panel.macro.rangecoverage': coverageCard, 'pane
 export const BOARD_FEED = { 'policy-extra': POLICY_BOARDS, 'rates-extra': RATES_BOARDS, 'markets-extra': MARKETS_BOARDS };
 
 /** One board by its surface id, drawn from its feed payload ('' while the feed has not landed or if the drawer throws). */
-export function boardById(surface, E) {
+export function boardById(surface, E, line = '') {
   for (const [feed, boards] of Object.entries(BOARD_FEED)) {
     const draw = boards[surface]; if (!draw) continue;
     if (!E || E[feed] === undefined) return '';
-    try { return draw(E[feed], E); } catch (e) { console.warn('board', surface, e); return ''; }
+    try { return draw(E[feed], E, line); } catch (e) { console.warn('board', surface, e); return ''; }
   }
   return '';
 }

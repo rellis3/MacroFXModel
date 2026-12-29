@@ -8,6 +8,7 @@ import { chipFor } from './corrEvidence.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { dailyChip } from './timeframePills.js';
 import { ordinal } from './ordinal.js';
+import { cardFold } from './macroSubtabs.js';
 
 const dMon = d => (/^\d{4}-\d\d-\d\d/.test(String(d ?? '')) ? new Date(`${String(d).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 const sg = (v, d = 0) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
@@ -26,7 +27,7 @@ function slopesCard(cb) {
   return `<div class="card"><div class="ch"><span class="lbl">Where each slope sits in its own history</span><span class="r muted">${esc(cb.asOf)}</span></div>
 ${pctRails(rows, { w: 520 })}
 <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Slope</th><th class="n">Now</th><th class="n">1D</th><th class="n">5D</th><th class="n">20D</th><th class="n">3y range</th></tr></thead><tbody>${table}</tbody></table></div>
-<p class="muted bv-note">The marker is the 3-year percentile; the dashed tick is the 5-year one. Changes are basis points over 1, 5 and 20 trading sessions${cb.slopes[0]?.from20d ? ` (5D from ${esc(cb.slopes[0].from5d ?? '')}, 20D from ${esc(cb.slopes[0].from20d)}, to ${esc(cb.slopes[0].asOf)})` : ''}: the site's one 5D and 20D for yields, the same windows as the Chain chips and the Rates overnight card. ${(s => (s && [s.pct1y, s.pct3y, s.pct5y].every(fin) ? `A percentile depends on how far back it looks: 2y–10y is ${ordinal(Math.round(s.pct1y))} of one year, ${ordinal(Math.round(s.pct3y))} of three (the marker here) and ${ordinal(Math.round(s.pct5y))} of five; the Rates & policy board prints the one- and five-year figures. ` : ''))(cb.slopes.find(s => s.k === '2s10s'))}The fed funds–2y gap is the market's priced policy path in one number; its fed funds leg is the effective rate, so it steps on the day after a decision.</p></div>`;
+<p class="muted bv-note">The marker is the 3-year percentile; the dashed tick is the 5-year one. Changes are basis points over 1, 5 and 20 trading sessions${cb.slopes[0]?.from20d ? ` (5D from ${esc(cb.slopes[0].from5d ?? '')}, 20D from ${esc(cb.slopes[0].from20d)}, to ${esc(cb.slopes[0].asOf)})` : ''}: the site's one 5D and 20D for yields, the same windows as the Chain chips and the Rates overnight card. ${(s => (s && [s.pct1y, s.pct3y, s.pct5y].every(fin) ? `A percentile depends on how far back it looks: 2y–10y is ${ordinal(Math.round(s.pct1y))} of one year, ${ordinal(Math.round(s.pct3y))} of three (the marker here) and ${ordinal(Math.round(s.pct5y))} of five; the slopes fold under the US curve card prints the one- and five-year figures. ` : ''))(cb.slopes.find(s => s.k === '2s10s'))}The fed funds–2y gap is the market's priced policy path in one number; its fed funds leg is the effective rate, so it steps on the day after a decision.</p></div>`;
 }
 
 function memoryCard(cb) {
@@ -43,21 +44,22 @@ ${strip}${ends}<div class="bv-legend"><span><i class="bv-dot" style="background:
 }
 
 const STATE_CLS = { coupled: 'gold', confirmed: 'gold', decoupled: '', divergent: 'pur' };
-function couplingCard(cb) {
+function couplingCard(cb, lines = {}) {
   const c = cb.coupling, e = cb.episodes; if (!c && !e) return '';
   const row = (l, x) => (x ? `<tr><td><b>${esc(l)}</b><br><span class="muted" style="font-size:11px">${esc(x.label ?? '')}</span></td><td class="n mono">${fin(x.coincident) ? sg(x.coincident, 2) : '–'}</td><td class="n mono">${fin(x.regimeCorr) ? sg(x.regimeCorr, 2) : '–'}</td><td><span class="chip ${STATE_CLS[x.state] ?? ''}">${esc(x.state ?? '–')}</span></td></tr>` : '');
   const t = e?.tally4;
   return `<div class="card"><div class="ch"><span class="lbl">Do yields and prices move together right now?</span><span class="r muted">${esc(c?.asOf ? String(c.asOf).slice(0, 10) : '')}</span></div>
 ${c ? `<div class="scroll"><table><thead><tr><th>${esc(c.fx)} against</th><th class="n" title="5-minute bars over the last five days">Last 5 days</th><th class="n" title="the last 60 five-minute bars">Last 5 hours</th><th title="read from the last five hours, not the five days">State, last 5 hours</th></tr></thead><tbody>${row('10Y spread', c.ten)}${row('2Y yield', c.two)}</tbody></table></div>
 <p class="muted bv-note">How closely the yield line has tracked the pair over the last week of 5-minute bars (z-scored), and over the last 60 of them, which is five hours. The state is read from the five-hour figure only: under 0.35 either way is "decoupled"; from 0.35 it is "confirmed" when price went the way the yields point over the last hour and "divergent" when it went against them. So a link that held all week can still read decoupled this afternoon. It is a description of those hours, not a prediction.</p>` : ''}
-${e ? `<div class="bv-cap">The SOFR − Euribor spread turn log</div><div class="bv-stats"><div><span class="lbl">Spread</span><div class="mono bv-kv">${e.spread != null ? `${e.spread}bp` : '–'}</div></div><div><span class="lbl">20-bar link to Nasdaq</span><div class="mono bv-kv">${e.link20 != null ? sg(e.link20, 2) : '–'}</div></div><div><span class="lbl">Turns logged</span><div class="mono bv-kv">${e.n}</div></div><div><span class="lbl" title="Four hours after each confirmed turn: the Nasdaq moved against / with the direction their recent link pointed to, by at least half of its own usual four-hour move">4h later: against / with</span><div class="mono bv-kv">${t.revert} / ${t.follow}</div></div></div>
-<p class="muted bv-note">${e.stale ? 'The laptop feed is stale: ' : ''}${(() => { const C = n => { const m = /^(?:SR3|I)([HMUZ])(\d)$/.exec(n ?? ''); return m ? `${{ H: 'Mar', M: 'Jun', U: 'Sep', Z: 'Dec' }[m[1]]}2${m[2]}` : null; }, u = C(e.legs?.usd), r = C(e.legs?.eur); return u && r ? `SOFR ${u} minus Euribor ${r}` : 'The second quarterly SOFR contract minus the second quarterly Euribor contract'; })()} in basis points (rolled as each contract nears expiry), with every confirmed turn logged forward. The level steps when the contracts change (mid-March, June, September and December), so compare it only with readings since the last change. ${(o => (o > 0 ? `Of the ${e.n} turns, ${t.revert} were followed by a Nasdaq move against the direction the link pointed to and ${t.follow} by one with it; the other ${o} moved less than half their usual amount in four hours, or are not four hours old yet. ` : ''))(e.n - t.revert - t.follow)}The forward record is small: read the tally as a count, not an edge.</p>` : '<p class="muted bv-note">The SOFR − Euribor spread turn log did not load with this board; it returns on the next refresh.</p>'}</div>`;
+${e ? `<details style="margin-top:8px" data-fold="turnlog"><summary class="muted" style="cursor:pointer;font-size:12px">Research: the SOFR − Euribor spread turn log${lines.turnlog ? ` · ${esc(lines.turnlog)}` : ''}</summary><div class="bv-stats"><div><span class="lbl">Spread</span><div class="mono bv-kv">${e.spread != null ? `${e.spread}bp` : '–'}</div></div><div><span class="lbl">20-bar link to Nasdaq</span><div class="mono bv-kv">${e.link20 != null ? sg(e.link20, 2) : '–'}</div></div><div><span class="lbl">Turns logged</span><div class="mono bv-kv">${e.n}</div></div><div><span class="lbl" title="Four hours after each confirmed turn: the Nasdaq moved against / with the direction their recent link pointed to, by at least half of its own usual four-hour move">4h later: against / with</span><div class="mono bv-kv">${t.revert} / ${t.follow}</div></div></div>
+<p class="muted bv-note">${e.stale ? 'The laptop feed is stale: ' : ''}${(() => { const C = n => { const m = /^(?:SR3|I)([HMUZ])(\d)$/.exec(n ?? ''); return m ? `${{ H: 'Mar', M: 'Jun', U: 'Sep', Z: 'Dec' }[m[1]]}2${m[2]}` : null; }, u = C(e.legs?.usd), r = C(e.legs?.eur); return u && r ? `SOFR ${u} minus Euribor ${r}` : 'The second quarterly SOFR contract minus the second quarterly Euribor contract'; })()} in basis points (rolled as each contract nears expiry), with every confirmed turn logged forward. The level steps when the contracts change (mid-March, June, September and December), so compare it only with readings since the last change. ${(o => (o > 0 ? `Of the ${e.n} turns, ${t.revert} were followed by a Nasdaq move against the direction the link pointed to and ${t.follow} by one with it; the other ${o} moved less than half their usual amount in four hours, or are not four hours old yet. ` : ''))(e.n - t.revert - t.follow)}The forward record is small: read the tally as a count, not an edge.</p></details>` : '<p class="muted bv-note">The SOFR − Euribor spread turn log did not load with this board; it returns on the next refresh.</p>'}</div>`;
 }
 
-/** The whole board. cb = /api/curve-board. */
-export function boardHtml(cb) {
+/** The whole board. cb = /api/curve-board. extra.sayAbove: the sentence already leads the section (the US curve card above); extra.lines = the fold bars' previews. */
+export function boardHtml(cb, extra = {}) {
+  const lines = extra.lines ?? {};
   const head = `<div class="sec"><h2>The curve through time</h2><span class="lbl">five slopes against their own history · the shape's memory · yield-to-price coupling · context, not a signal</span></div>`;
-  if (!cb?.ok) return `<div class="sfc" data-surface="panel.macro.curve">${head}<div class="card"><p class="muted">${esc(cb?.error ?? 'not loaded yet')}. The Rates &amp; policy board above stands on its own.</p></div></div>`;
+  if (!cb?.ok) return `<div class="sfc" data-surface="panel.macro.curve">${head}<div class="card"><p class="muted">${esc(cb?.error ?? 'not loaded yet')}. The US curve card above stands on its own.</p></div></div>`;
   const say = describeCurve(cb);
   const ev = [
     chipFor('curve-inversion', 'An inverted 2s10s and what stocks did next: ten episodes in fifty years, no separation from a matched control.'),
@@ -68,8 +70,8 @@ export function boardHtml(cb) {
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Context, not a signal: the shape of the curve and the coupling are described as they are; none of the tests found that either predicts what comes next.</span></div>`;
   const links = ownerOnly(` ${ownerLink('yield-curve.html', 'Yield curve page')} · ${ownerLink('yield-coupling.html', 'Yield coupling page')} · ${ownerLink('spread-episodes.html', 'Spread episodes page')}.`);
   return `<div class="sfc" data-surface="panel.macro.curve">${head}
-${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
-<div class="grid g2" style="margin-top:14px">${ridgeCard(cb)}${slopesCard(cb)}</div>
-<div class="grid g2" style="margin-top:14px">${memoryCard(cb)}${couplingCard(cb)}</div>
+${say && !extra.sayAbove ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
+<div class="grid g2" style="margin-top:14px;align-items:start">${slopesCard(cb)}${couplingCard(cb, lines)}</div>
+${cardFold('curvememory', 'The curve month by month: three years of its shape, and the weeks it was inverted', `<div class="grid g2" style="align-items:start">${ridgeCard(cb)}${memoryCard(cb)}</div>`, lines.curvememory ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div>`;
 }

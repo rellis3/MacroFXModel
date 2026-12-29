@@ -12,15 +12,17 @@ export const MACRO_SUBS = [
   // so old #macro/policy links and the remembered section still land here. The summary row per bank leads; every board below it is FOLDED (foldHtml), closed
   // by default and remembered per viewer (FOLD_LS).
   { id: 'policy', alias: 'policy', label: 'Rates & central banks',
-    blocks: ['panel.macro.cbsummary', 'panel.macro.cbpricing', 'panel.macro.taylor', 'panel.macro.cbcards', 'panel.macro.cbboard', 'panel.macro.cbfutures', 'panel.macro.ratediff', 'panel.macro.pathdiff', 'panel.macro.ratesboard', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.ratecycle', 'panel.macro.fomcstrip', 'panel.macro.speakers', 'panel.macro.speechdrift'] },
+    // 2026-12-29 (page order): pricing (the meeting board, then the same figures drawn other ways), pairs, tone, reference
+    blocks: ['panel.macro.cbsummary', 'panel.macro.cbpricing', 'panel.macro.cbfutures', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.pathdiff', 'panel.macro.ratediff', 'panel.macro.cbboard', 'panel.macro.speakers', 'panel.macro.speechdrift', 'panel.macro.cbcards', 'panel.macro.taylor', 'panel.macro.ratecycle', 'panel.macro.fomcstrip'] },
   { id: 'rates', alias: 'rates', label: 'Curve & yields',
-    blocks: ['panel.macro.ratesnight', 'panel.macro.legchart', 'panel.macro.curve', 'panel.macro.globalyields', 'panel.macro.realyields', 'panel.macro.termprem', 'panel.macro.jgb', 'panel.macro.inflation', 'panel.macro.fiscalauct'] },
+    // 2026-12-29: the US curve board (ratesboard) moved here from Rates & central banks; its two Fed-path cards are still drawn there, inside the Fed path fold
+    blocks: ['panel.macro.ratesboard', 'panel.macro.ratesnight', 'panel.macro.globalyields', 'panel.macro.realyields', 'panel.macro.inflation', 'panel.macro.termprem', 'panel.macro.curve', 'panel.macro.legchart', 'panel.macro.jgb', 'panel.macro.fiscalauct'] },
   { id: 'economy', alias: 'economy', label: 'Economy',
-    blocks: ['panel.macro.engines', 'panel.macro.scorecard', 'panel.macro.nowcasts', 'panel.macro.cli', 'panel.macro.releases'] },
+    blocks: ['panel.macro.nowcasts', 'panel.macro.engines', 'panel.macro.scorecard', 'panel.macro.releases', 'panel.macro.cli'] },
   { id: 'credit', alias: 'credit', label: 'Credit & liquidity',
-    blocks: ['panel.macro.creditliq', 'panel.macro.fci', 'panel.macro.creditspreads', 'panel.macro.creditcycle', 'panel.macro.fedliq', 'panel.macro.plumbing', 'panel.macro.xccy', 'panel.macro.bankcredit'] },
+    blocks: ['panel.macro.fci', 'panel.macro.plumbing', 'panel.macro.fedliq', 'panel.macro.creditspreads', 'panel.macro.xccy', 'panel.macro.creditliq', 'panel.macro.creditcycle', 'panel.macro.bankcredit'] },
   { id: 'markets', alias: 'markets', label: 'Markets & FX',
-    blocks: ['panel.macro.states', 'panel.macro.signalnoise', 'panel.macro.analogues', 'panel.macro.regime', 'panel.macro.vol', 'panel.macro.livelayer', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.carry', 'panel.macro.commodfx', 'panel.macro.copper', 'panel.macro.tot', 'panel.macro.gpr', 'panel.macro.rangecoverage', 'panel.macro.connected', 'panel.macro.coupling', 'panel.macro.uncertainty', 'panel.macro.skewhist', 'panel.macro.trendbasket', 'panel.macro.walls'] },
+    blocks: ['panel.macro.states', 'panel.macro.livelayer', 'panel.macro.regime', 'panel.macro.connected', 'panel.macro.signalnoise', 'panel.macro.vol', 'panel.macro.carry', 'panel.macro.copper', 'panel.macro.tot', 'panel.macro.commodfx', 'panel.macro.coupling', 'panel.macro.trendbasket', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.analogues', 'panel.macro.gpr', 'panel.macro.uncertainty', 'panel.macro.walls', 'panel.macro.rangecoverage', 'panel.macro.skewhist'] },
 ];
 
 /** panel.macro.carryside is a column inside the carry block, not a block of its own. */
@@ -42,7 +44,7 @@ export const SUB_FEEDS = {
 };
 
 /** Feeds a section also reads that another section owns (each feed is listed once in SUB_FEEDS): the Fed path board reads the term premium. */
-export const SUB_FEEDS_ALSO = { policy: ['term-premium'], credit: ['regime-board'], economy: ['regime-board'], markets: ['credit-board', 'nowcast'] };   // the headline-word strip reads the regime stack's credit frame and quadrant
+export const SUB_FEEDS_ALSO = { policy: ['term-premium'], rates: ['rates-board'], credit: ['regime-board'], economy: ['regime-board'], markets: ['credit-board', 'nowcast'] };   // the headline-word strip reads the regime stack's credit frame and quadrant
 export const feedsFor = sub => [...(SUB_FEEDS[sub] ?? []), ...(SUB_FEEDS_ALSO[sub] ?? [])];
 
 export const subById = id => MACRO_SUBS.find(s => s.id === id) ?? null;
@@ -99,10 +101,16 @@ export function nextFolds(open, id, isOpen) {
   if (isOpen) s.add(id); else s.delete(id);
   return [...s].sort();
 }
+/** The open folds from this browser ('' in a private window or under Node: every fold in its default state). */
+export function readFolds() { try { return parseFolds(globalThis.localStorage?.getItem(FOLD_LS)); } catch { return new Set(); } }
+/** A fold inside a board's own HTML (2026-12-29), remembered like the page's folds: the view modules call it with their reference cards. */
+export const cardFold = (id, title, html, preview = '', o = {}) => foldHtml(id, title, html, readFolds(), preview, o);
+/** The id a fold is stored under. A fold that is OPEN by default stores the exception, that the reader shut it: "<id>.shut". */
+export const foldKey = (id, openByDefault = false) => (openByDefault ? `${id}.shut` : id);
 /** One folded board: '' when the board drew nothing (so the section never shows an empty fold). `open` is the set of open ids. */
 // `preview` (2026-12-29): one live line of what is inside, on the fold's own bar, so the folded page reads as a summary. Plain text; it never replaces the title.
-export function foldHtml(id, title, html, open = new Set(), preview = '') {
+export function foldHtml(id, title, html, open = new Set(), preview = '', { openByDefault = false } = {}) {
   if (!String(html ?? '').trim()) return '';
-  const pv = String(preview ?? '').trim();
-  return `<details class="card mx-fold" data-fold="${esc(id)}"${open.has(id) ? ' open' : ''}><summary class="mx-fold-s"><span class="lbl">${esc(title)}</span>${pv ? `<span class="mx-fold-p">${esc(pv)}</span>` : ''}</summary><div class="mx-fold-b">${html}</div></details>`;
+  const pv = String(preview ?? '').trim(), isOpen = openByDefault ? !open.has(foldKey(id, true)) : open.has(id);
+  return `<details class="card mx-fold" data-fold="${esc(id)}"${openByDefault ? ' data-default="open"' : ''}${isOpen ? ' open' : ''}><summary class="mx-fold-s"><span class="lbl">${esc(title)}</span>${pv ? `<span class="mx-fold-p">${esc(pv)}</span>` : ''}</summary><div class="mx-fold-b">${html}</div></details>`;
 }

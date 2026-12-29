@@ -95,6 +95,10 @@ import * as RYV from './realYieldsView.js';   // the real-yield layer beside the
 import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
+import { foldLines as macroFoldLines, releasesSay } from './macroFoldLines.js';   // the one-line answer on each folded Macro board (page order, 2026-12-29)
+import { describeCurve } from '../curveBoardCore.js';
+import { describe as describeCredit } from '../creditLiquidityCore.js';
+import { sayHtml as creditSayHtml } from './creditLiquidityView.js';
 import * as CbSummary from './cbSummaryCore.js';
 import { bpWhole } from './bpRound.js';
 import { curveAgeText, waitReason } from './boeCurveNote.js';
@@ -1537,10 +1541,10 @@ globalThis.acBoardHtml = ACV.boardHtml;
 globalThis.llGridHtml = LLV.gridHtml;
 // the Macro tab's Rates & policy board (desk-terminal.html enrichMacro): the curve, its slopes, the priced Fed path beside them
 // CORE BRAIN (2026-12-03): core = /api/core/cb-pricing data.banks; the policy-path card reads the core's Fed path (fpWithCore); core null = no path card
-globalThis.ratesBoardHtml = (rb, fp, gy, core) => { try { return RBV.boardHtml(rb, core === undefined ? fp : fpWithCore(fp, core), gy, { esc, spk, sgn }); } catch (e) { console.warn('rates board', e); return ''; } };
+globalThis.ratesBoardHtml = (rb, fp, gy, core, o = {}) => { try { return RBV.boardHtml(rb, core === undefined ? fp : fpWithCore(fp, core), gy, { esc, spk, sgn, ...o }); } catch (e) { console.warn('rates board', e); return ''; } };
 // ...and the Fed path against the yields (js/fedPathYieldsCore.js): the priced path, the 2Y / 2s10s / 10Y and the Atlanta window odds, same dates
 // the real-yield layer (js/terminal/realYieldsView.js): TIPS, breakevens and the AU indexed bond beside the nominal boards, behind a toggle
-globalThis.realYieldsHtml = ry => { try { return RYV.boardHtml(ry); } catch (e) { console.warn('real yields', e); return ''; } };
+globalThis.realYieldsHtml = (ry, o = {}) => { try { return RYV.boardHtml(ry, o); } catch (e) { console.warn('real yields', e); return ''; } };
 globalThis.macroMoreHtml = (E, extra) => macroMoreHtml(E, extra);
 globalThis.macroMoreBoard = (key, E, extra) => macroMoreBoard(key, E, extra);
 globalThis.plumbingChainHtml = pl => {
@@ -1553,6 +1557,9 @@ globalThis.headlineWordsHtml = (which, inputs) => {
   return headlineWordsHtml(which, inputs);
 };
 globalThis.macroSubs = MacroSubs;
+globalThis.macroFoldLines = macroFoldLines;
+// the sentences that lead a section, each one its own board's words: the board leaves its copy out when the section prints it (extra.sayAbove)
+globalThis.macroSay = { curve: cb => { try { return cb?.ok ? describeCurve(cb) : null; } catch { return null; } }, releases: releasesSay, creditHtml: (cl, cb) => { try { const s = cl?.ok ? describeCredit(cl, cb?.ok ? cb : null) : null; return s ? creditSayHtml(s) : ''; } catch { return ''; } } };
 globalThis.cbSummary = CbSummary;
 globalThis.bpWhole = bpWhole;
 globalThis.boeCurveAgeText = curveAgeText;
@@ -1564,7 +1571,7 @@ globalThis.sessionsBehindToday = d => sessionsBehind(d, ldnDay());
 globalThis.closuresNear = now => { const x = [...new Set(closuresBetween(ldnDay(now - 3 * 864e5), ldnDay(now + 7 * 864e5)).filter(c => /closed|holiday/.test(c.kind)).map(c => c.name))]; return x.length ? `Holidays around now: ${x.join(', ')}` : ''; };
 globalThis.cbPricing = CbPricing;   // Macro > Rates & central banks: meeting-by-meeting pricing, all eight banks (/api/cb-pricing)
 globalThis.riskFlagRetired = flagRetired;                       // a risk light retired from the boards (js/riskFlagStripCore.js): the Overview risk card leaves it out                                // Macro > Rates & central banks: the summary row per bank
-globalThis.paperBoardById = (surface, E) => paperBoardById(surface, E);                // the paper-ideas boards (js/terminal/paperBoardsView.js): FOMC day, path gap, JGB, inflation, auctions, coverage, connectedness ...
+globalThis.paperBoardById = (surface, E, line = '') => paperBoardById(surface, E, line);                // the paper-ideas boards (js/terminal/paperBoardsView.js): FOMC day, path gap, JGB, inflation, auctions, coverage, connectedness ...
 globalThis.volClockHtml = VCV.boardHtml;                           // the Assets tab's vol clock board (js/terminal/volClockView.js)
 globalThis.volClockMount = VCV.mount;
 globalThis.overviewMoreHtml = overviewMoreHtml;                   // the Overview's live currency strength slot

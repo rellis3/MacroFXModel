@@ -12,6 +12,7 @@ import { arcGauge, stateStrip, esc, fin, uid } from './boardViz.js';
 import { chipFor } from './corrEvidence.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { rangeLineRecord } from './paperBoardsView.js';
+import { cardFold } from './macroSubtabs.js';
 
 const sg = (v, d = 2) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
 
@@ -27,10 +28,10 @@ export function quadrantSvg(q) {
 <text x="${x + cw / 2}" y="${y + ch / 2 - 2}" text-anchor="middle" font-size="${on ? 14 : 12}" font-weight="${on ? 700 : 500}" fill="${on ? 'var(--tx)' : 'var(--tx3)'}">${esc(name)}</text>
 <text x="${x + cw / 2}" y="${y + ch / 2 + 14}" text-anchor="middle" font-size="9" fill="${on ? 'var(--tx2)' : 'var(--tx3)'}">${esc(sub)}</text></g>`;
   };
-  return `<svg class="bv-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:290px" role="img" aria-label="Growth and inflation quadrant: ${esc(q.name)}"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  return `<svg class="bv-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:380px" role="img" aria-label="Growth and inflation quadrant: ${esc(q.name)}"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
 ${CELLS.map(cell).join('')}
-<text x="${L - 8}" y="${T + ch + 2}" text-anchor="middle" font-size="9" fill="var(--tx3)" transform="rotate(-90 ${L - 8} ${T + ch + 2})">growth high · low</text>
-<text x="${L + cw + 2}" y="${H - 5}" text-anchor="middle" font-size="9" fill="var(--tx3)">inflation low · high</text></svg>`;
+<text x="${L - 8}" y="${T + ch + 2}" text-anchor="middle" font-size="10.5" fill="var(--tx3)" transform="rotate(-90 ${L - 8} ${T + ch + 2})">growth high · low</text>
+<text x="${L + cw + 2}" y="${H - 5}" text-anchor="middle" font-size="10.5" fill="var(--tx3)">inflation low · high</text></svg>`;
 }
 
 // every light prints its number with its unit and the line that turns it on (2026-12-29: "-18" and "0.12" had neither)
@@ -48,13 +49,13 @@ function topTiles(rb, E = null) {
   const q = rb.quadrant, c = rb.corr, r = rb.risk;
   const corrG = c && fin(c.z) ? arcGauge({ value: Math.max(-3, Math.min(3, c.z)), min: -3, max: 3, label: 'Correlation regime', sub: `mean |ρ| ${c.mean.toFixed(2)} · ${Math.round(c.highShare * 100)}% of pairs above 0.7`, w: 260,
     zones: [{ from: -3, to: -1, tone: 'gold' }, { from: -1, to: 1, tone: 'flat' }, { from: 1, to: 3, tone: 'dn' }], ticks: [{ v: -2, label: 'low' }, { v: 0, label: '0' }, { v: 2, label: 'high' }] }) : '';
-  return `<div class="bv-g3">
-<div class="card"><div class="ch"><span class="lbl">US growth × inflation: levels now</span><span class="r"><span class="chip gold">${esc(q?.name ?? 'not available')}</span></span></div>${quadrantSvg(q)}<p class="muted bv-note">${esc(q?.why ?? 'not available')}${nowcastAsOf(E)}. This word and the risk word answer different questions: this one is where growth and inflation stand, the risk word in the header is what markets are buying. They often differ. This compares today's levels with fixed lines. The monthly regime elsewhere on the site asks whether growth and inflation are improving or fading, so the two can carry different names. A description of the macro backdrop; the theory's expected asset moves are not shown (tested only as a descriptor).</p></div>
+  const quad = `<div class="card"><div class="ch"><span class="lbl">US growth × inflation: levels now</span><span class="r"><span class="chip gold">${esc(q?.name ?? 'not available')}</span></span></div>${quadrantSvg(q)}<p class="muted bv-note">${esc(q?.why ?? 'not available')}${nowcastAsOf(E)}. This word and the risk word answer different questions: this one is where growth and inflation stand, the risk word in the header is what markets are buying. They often differ. This compares today's levels with fixed lines. The monthly regime elsewhere on the site asks whether growth and inflation are improving or fading, so the two can carry different names. A description of the macro backdrop; the theory's expected asset moves are not shown (tested only as a descriptor).</p></div>`;
+  return { quad, now: `<div class="grid g2" style="align-items:start">
 <div class="card"><div class="ch"><span class="lbl">Correlation regime</span><span class="r">${c ? `<span class="chip ${c.state === 'HIGH' ? 'dn' : c.state === 'LOW' ? 'gold' : ''}">all markets: ${esc(c.state.toLowerCase())}</span>${c.asOf ? ` <span class="muted">${esc(dayMon(c.asOf))}</span>` : ''}` : ''}</span></div>${corrG ? `${corrG}<div class="muted" style="font-size:11px;text-align:center">the dial is a z-score: 0 = each pair's own five-year normal</div>` : '<p class="muted">The pair correlations are not built yet.</p>'}
 <p class="muted bv-note">Mean absolute correlation across ${c?.n ?? '–'} tracked pair combinations against each one's own five-year normal. High means several setups are really one bet and hedges hedge less; it is a sizing fact, not a direction. Two other cards measure something else: <b>Correlation of the majors</b> is seven dollar pairs over the last five days (the one to read before holding several FX positions at once), and <b>Who is moving whom</b> is how much of each market's swings come from the others.</p></div>
 <div class="card"><div class="ch"><span class="lbl" title="One-sided alarms on daily closes. Calm means no alarm is on, not risk-on. The site's risk word is the core risk state on the header chip.">Daily stress flags</span><span class="r">${r ? `<span class="chip ${LVL[r.level] ?? ''}">${r.level === 'CALM' ? 'calm: no alarm on' : esc(String(r.level).replace('_', ' ').toLowerCase())}</span> <span class="muted">${r.active} of ${r.available} on${r.flags?.length > r.available ? `, ${r.flags.length - r.available} not counted` : ''}</span>` : ''}</span></div>${lights(r)}
 ${r?.move ? `<div class="bv-stats" style="margin-top:8px"><div><span class="lbl">Bond vol (MOVE)</span><div class="mono bv-kv">${r.move.level}</div></div><div><span class="lbl">1y percentile</span><div class="mono bv-kv">${ordinal(r.move.pct1y ?? '–')}</div></div><div><span class="lbl">20 days</span><div class="mono bv-kv">${sg(r.move.chg20, 1)}</div></div></div>` : ''}
-<p class="muted bv-note">${esc(r?.note ?? '')} Lit flags are the alarms that are on. They count trouble only: the risk-on or risk-off word is the core risk state in the header, a different measure.${r?.move ? ' Bond vol is ranked against one year here and against five years on the fear complex below.' : ''}</p></div></div>`;
+<p class="muted bv-note">${esc(r?.note ?? '')} Lit flags are the alarms that are on. They count trouble only: the risk-on or risk-off word is the core risk state in the header, a different measure.${r?.move ? ' Bond vol is ranked against one year here and against five years on the fear complex below.' : ''}</p></div></div>` };
 }
 
 function lensesCard(rb, E = null) {
@@ -104,10 +105,10 @@ function edgesCard(rb, cov) {
 
 /** The whole board. rb = /api/regime-board. */
 export function boardHtml(rb, extra = {}) {
-  const E = extra?.E ?? null;
-  const head = `<div class="sec"><h2>Where the market is</h2><span class="lbl">the regime stack: seven lenses, the correlation regime, the daily stress flags and which markets are quiet or active · descriptions, not directions</span></div>`;
+  const E = extra?.E ?? null, lines = extra?.lines ?? {};
+  const head = `<div class="sec"><h2>Where the market is</h2><span class="lbl">the conditions tested to change the size of the day, the correlation regime and the daily stress flags; the reference lenses are folded below · descriptions, not directions</span></div>`;
   if (!rb?.ok) return `<div class="sfc" data-surface="panel.macro.regime">${head}<div class="card"><p class="muted">${esc(rb?.error ?? 'not loaded yet')}.</p></div></div>`;
-  const say = describeRegime(rb);
+  const say = describeRegime(rb), top = topTiles(rb, E);
   const ev = [
     chipFor('gr-hmm-trend-direction', 'The two-state label as a next-day call: tested, null; it describes the last fortnight.', undefined, { name: 'Quiet or active as a next-day call' }),
     chipFor('vix-inversion', 'VIX above VIX3M and the next week: wider, not directional.', undefined, { name: 'VIX curve inverted, next week' }),
@@ -118,8 +119,8 @@ export function boardHtml(rb, extra = {}) {
   const links = ownerOnly(` ${ownerLink('regime.html', 'Regime page')} · ${ownerLink('state.html', 'Market State page')}.`);
   return `<div class="sfc" data-surface="panel.macro.regime">${head}
 ${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
-<div style="margin-top:14px">${topTiles(rb, E)}</div>
-<div class="grid g2" style="margin-top:14px;align-items:start">${lensesCard(rb, E)}${hmmCard(rb)}</div>
 <div style="margin-top:14px">${edgesCard(rb, E?.['markets-extra']?.coverage)}</div>
+<div style="margin-top:14px">${top.now}</div>
+${cardFold('quietactive', 'Quiet or active today, market by market', hmmCard(rb), lines.quietactive ?? '')}${cardFold('quadrant', 'US growth × inflation: levels now', top.quad, lines.quadrant ?? '')}${cardFold('lenses', 'Seven lenses on where the market is (reference: textbook names)', lensesCard(rb, E), lines.lenses ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div>`;
 }

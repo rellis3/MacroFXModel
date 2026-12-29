@@ -12,6 +12,7 @@ import { arcGauge, pctRails, glowLine, esc as vEsc, fin } from './boardViz.js';
 import { chipFor } from './corrEvidence.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { dailyChip } from './timeframePills.js';
+import { cardFold } from './macroSubtabs.js';
 
 const sg = (v, d = 2) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`);
 
@@ -47,8 +48,8 @@ function csiCard(cl, ice) {
 <div class="bv-two"><div>${gauge}</div><div>
 ${zBar('Quality slope (Baa − Aaa)', k.quality, { title: 'How much more investment-grade-low companies pay than the best' })}${zBar('Credit spread (Baa − 10Y)', k.credit, { title: 'What a Baa company pays over the 10-year Treasury' })}${zBar('Equity fear (VIX), 1 year', k.vix, { title: 'The VIX against its last 252 days here. The Financial conditions card reads the same VIX against three years, so its number differs.' })}
 <div class="bv-zrow" style="margin-top:6px"><span class="bv-zl"><b>Credit legs only</b></span><span class="mono bv-zv">${sg(cr)}</span></div>
-${drv === 'vix' ? '<p class="bv-note"><b>The VIX leg drives this reading.</b> The two credit legs sit below a normal year; the index is above it because of the VIX.</p>' : ''}${iceTop.length && cr != null && cr < 0 ? `<p class="bv-note">The ICE option-adjusted spreads on the Credit spreads card below are at the top of their year (${esc2(iceTop.join(', '))}); the Moody's Baa measures here are not. The two families disagree; the ICE spreads are the credit read used on this page.</p>` : ''}
-<p class="muted bv-note">A stress index with an equity-fear leg, not a pure credit measure. Each bar is a z-score over the last 252 days on which all three were known, about 15 months of calendar time (0 = the average of that window). The Moody's yields count from two days after they print and the VIX from the day after, so the latest VIX in the index is the previous close; the index is their equal-weight average. Past 1 is stretched, past 2 is stressed. Not tested here as a signal.</p></div></div>
+${drv === 'vix' ? '<p class="bv-note"><b>The VIX leg drives this reading.</b> The two credit legs sit below a normal year; the index is above it because of the VIX.</p>' : ''}${iceTop.length && cr != null && cr < 0 ? `<p class="bv-note">The ICE option-adjusted spreads on the Credit spreads card above are at the top of their year (${esc2(iceTop.join(', '))}); the Moody's Baa measures here are not. The two families disagree; the ICE spreads are the credit read used on this page.</p>` : ''}
+<p class="muted bv-note">A stress index with an equity-fear leg, not a pure credit measure. Past 1 is stretched, past 2 is stressed. Not tested here as a signal.</p><details data-fold="csimethod"><summary class="muted" style="cursor:pointer;font-size:12px">How it is worked out</summary><p class="muted bv-note">Each bar is a z-score over the last 252 days on which all three were known, about 15 months of calendar time (0 = the average of that window). The Moody's yields count from two days after they print and the VIX from the day after, so the latest VIX in the index is the previous close; the index is their equal-weight average.</p></details></div></div>
 ${line ? `<div class="bv-cap">Three years, about weekly · the dashed line is 0, the average of the year before each point</div>${line}` : ''}</div>`;
 }
 const esc2 = vEsc;
@@ -64,7 +65,7 @@ function spreadCard(cl) {
   return `<div class="card"><div class="ch"><span class="lbl">Baa over the 10-year Treasury</span><span class="r muted">${dailyChip('daily data')} ${esc2(s.asOf)}</span></div>
 <div class="bv-big"><span class="mono">${s.bp}bp</span><span class="mono ${s.chg20d > 0 ? 'dn' : s.chg20d < 0 ? 'up' : ''}">${s.chg20d != null ? `${sg(s.chg20d, 0)}bp / 20d` : ''}</span><span class="mono muted">${s.chg5d != null ? `${sg(s.chg5d, 0)}bp / 5d` : ''}</span></div>
 ${rails}${line ? `<div class="bv-cap">One year, weekly</div>${line}` : ''}
-<p class="muted bv-note">Moody's Baa yield minus the 10-year Treasury, daily back to the 1980s: a long-history stand-in for credit spreads (the ICE option-adjusted series on the Credit spreads card below only reaches 2023). The dashed tick is the 20-year percentile where the 5-year one is drawn. This is the Moody's family: it can sit low in its history while the ICE high-yield spread on the Credit spreads card is wide for the year. Not tested here as a signal on its own.</p></div>`;
+<p class="muted bv-note">Moody's Baa yield minus the 10-year Treasury, daily back to the 1980s: a long-history stand-in for credit spreads (the ICE option-adjusted series on the Credit spreads card above only reaches 2023). The dashed tick is the 20-year percentile where the 5-year one is drawn. This is the Moody's family: it can sit low in its history while the ICE high-yield spread on the Credit spreads card is wide for the year. Not tested here as a signal on its own.</p></div>`;
 }
 
 const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD', 'CNY', 'XAU'];
@@ -75,11 +76,11 @@ function globalCard(cl, lb = null) {
   const shown = g?.perCcy ? CCYS.filter(c => fin(g.perCcy[c])) : [], meas = shown.filter(c => !implied.has(c)), imp = shown.filter(c => implied.has(c));
   const per = meas.map(bar).join('') + (imp.length ? `<div class="bv-cap">* Not data for these currencies: the global number × an assumed beta, untested, drawn grey</div>${imp.map(bar).join('')}` : '');
   const p5 = lb?.items?.find(i => /^Net liquidity/.test(i.label))?.pctile, down = meas.filter(c => g.perCcy[c] < 0), up = meas.filter(c => g.perCcy[c] > 0);
-  const why = g && down.length && fin(g.impulse) && g.impulse < 0 ? `Falling because ${down.map(c => `${c} ${sg(g.perCcy[c])}`).join(' and ')} ${down.length > 1 ? 'are' : 'is'} shrinking in dollar terms${up.length ? `, which outweighs ${up.map(c => `${c} ${sg(g.perCcy[c])}`).join(' and ')}` : ''}. The Fed alone is a different question: see Fed liquidity below.` : '';
+  const why = g && down.length && fin(g.impulse) && g.impulse < 0 ? `Falling because ${down.map(c => `${c} ${sg(g.perCcy[c])}`).join(' and ')} ${down.length > 1 ? 'are' : 'is'} shrinking in dollar terms${up.length ? `, which outweighs ${up.map(c => `${c} ${sg(g.perCcy[c])}`).join(' and ')}` : ''}. The Fed alone is a different question: see Fed liquidity above.` : '';
   return `<div class="card"><div class="ch"><span class="lbl">Global liquidity</span><span class="r">${g?.phase ? `<span class="chip ${/fall/i.test(g.phase) ? 'dn' : /ris/i.test(g.phase) ? 'up' : ''}">four central banks: ${esc2(String(g.phase).toLowerCase())}</span>` : ''} <span class="muted">${esc2(g?.asOf ?? '')}</span></span></div>
 ${g ? `<div class="bv-stats"><div><span class="lbl">Level</span><div class="mono bv-kv">${sg(g.level)}</div></div><div><span class="lbl">Impulse</span><div class="mono bv-kv">${sg(g.impulse)}</div></div><div title="Where the four-bank total stands in its cycle, from 0 to 1. It combines the level with its recent slope: near 0 = high and flat, 0.25 = falling, 0.5 = low and flat, 0.75 = rising."><span class="lbl">Cycle, 0 to 1</span><div class="mono bv-kv">${fin(g.cycle) ? (+g.cycle).toFixed(2) : '–'}</div></div><div title="The Fed's net liquidity ranked two ways: over the last five years and over its whole history. The five-year rank is the one the Fed liquidity card and the state rows use."><span class="lbl">Fed net liquidity</span><div class="mono bv-kv">${p5 != null ? ordinal(p5) : '–'}</div><div class="muted" style="font-size:10.5px">of 5 years${n?.pct != null ? ` · ${ordinal(n.pct)} ${n.pctSince ? `since ${esc2(String(n.pctSince).slice(0, 4))}` : 'of all years held'}` : ''}</div></div></div>${line}
 ${why ? `<p class="bv-note">${esc2(why)}</p>` : ''}<div class="bv-cap">By central bank (standardised: 0 = its own normal)</div>${per}` : '<p class="muted">Global liquidity is not loaded yet.</p>'}
-<p class="muted bv-note">Fed, ECB, BoJ and a PBoC proxy, converted to dollars and standardised. Level = how much liquidity there is; impulse = how fast it is changing. Net liquidity (the Fed's balance sheet less the Treasury's cash and reverse repo) sits on the Fed liquidity card below${n?.chg13w != null ? `: ${sg(n.chg13w, 0)}bn in 13 weeks` : ''}.</p></div>`;
+<p class="muted bv-note">Fed, ECB, BoJ and a PBoC proxy, converted to dollars and standardised. Level = how much liquidity there is; impulse = how fast it is changing. Net liquidity (the Fed's balance sheet less the Treasury's cash and reverse repo) sits on the Fed liquidity card above${n?.chg13w != null ? `: ${sg(n.chg13w, 0)}bn in 13 weeks` : ''}.</p></div>`;
 }
 
 function gateCard(cl, gy = null) {
@@ -91,8 +92,14 @@ ${p ? `<div class="bv-cap">The TGA / reverse-repo settlement pulse</div><div cla
 <p class="muted bv-note">The change in Treasury cash and reverse repo on settlement days against Nasdaq: correlations near zero and a next-day hit rate of about a coin flip. Tested, no effect: it does not predict the next day.</p>` : ''}</div>`;
 }
 
+/** The board's sentence with its verdict in bold and the parts one to a line (2026-12-29: it was one 90-word paragraph). The words are describe()'s own. */
+export function sayHtml(say) {
+  const [lead, ...rest] = String(say).split(/(?<=\.) (?=[A-Z])|; (?=Baa over|global central)/), up = s => s.charAt(0).toUpperCase() + s.slice(1);
+  return `<div class="card bv-say"><p style="margin:0"><b>${esc2(lead)}</b></p>${rest.length ? `<ul style="margin:6px 0 0 16px;padding:0;font-size:12.5px;line-height:1.55">${rest.map(s => `<li>${esc2(up(s.replace(/\.$/, '')))}.</li>`).join('')}</ul>` : ''}</div>`;
+}
 /** The whole board. cl = /api/credit-liquidity. h = { esc } (unused: kept for the call shape the other boards use). */
 export function boardHtml(cl, extra = {}) {
+  const lines = extra.lines ?? {};
   const head = `<div class="sec"><h2>Stress index, Baa and global liquidity</h2><span class="lbl">how stretched credit is and how much central-bank liquidity there is · long history · context, not a signal</span></div>`;
   if (!cl?.ok) return `<div class="sfc" data-surface="panel.macro.creditliq">${head}<div class="card"><p class="muted">${esc2(cl?.error ?? 'not loaded yet')}. The other credit and liquidity cards stand on their own.</p></div></div>`;
   const say = describe(cl, extra.E?.['credit-board']?.ok ? extra.E['credit-board'] : null);
@@ -104,8 +111,8 @@ export function boardHtml(cl, extra = {}) {
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Context, not a signal: these describe how tight money is today. None of them has been shown to call the next move, so none is turned into a lean.</span></div>`;
   const links = ownerOnly(` ${ownerLink('credit-stress.html', 'Credit stress page')} · ${ownerLink('liquidity-pulse.html', 'Liquidity pulse page')} · ${ownerLink('global-liquidity.html', 'Global liquidity page')}.`);
   return `<div class="sfc" data-surface="panel.macro.creditliq">${head}
-${say ? `<div class="card bv-say"><p>${esc2(say)}</p></div>` : ''}
+${say && !extra.sayAbove ? sayHtml(say) : ''}
 <div class="grid g2" style="margin-top:14px;align-items:start">${csiCard(cl, extra.E?.['credit-board']?.ok ? extra.E['credit-board'] : null)}${spreadCard(cl)}</div>
-<div class="grid g2" style="margin-top:14px;align-items:start">${globalCard(cl, extra.E?.['liquidity-board']?.ok ? extra.E['liquidity-board'] : null)}${gateCard(cl, extra.E?.['global-yields']?.ok ? extra.E['global-yields'] : null)}</div>
+${cardFold('globalliq', 'Global liquidity: four central banks together', globalCard(cl, extra.E?.['liquidity-board']?.ok ? extra.E['liquidity-board'] : null), lines.globalliq ?? '')}${cardFold('liqgate', 'Liquidity conditions and the settlement pulse', gateCard(cl, extra.E?.['global-yields']?.ok ? extra.E['global-yields'] : null), lines.liqgate ?? '')}
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div>`;
 }
