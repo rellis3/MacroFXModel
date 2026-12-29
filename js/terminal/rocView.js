@@ -6,12 +6,14 @@
 // the verdicts are read live from the Evidence Book (roc-stall-50d-*) and shown next to what was said. Nothing is worded as a view on direction.
 // Theme tokens only (roc.css); the SVG uses CSS variables, so a theme change repaints it without a redraw. Motion is off under prefers-reduced-motion.
 import { SERIES, GROUPS as SERIES_GROUPS } from './insightSeries.js';
-import { rankAll, walk, runs, caption, nth, fmtChange, simplePct, evidenceFor, EVIDENCE_IDS, RELATED_IDS, MIN_HIST, N_LOOK } from './rocCore.js';
+import { rankAll, onUsSessions, speedWord, walk, runs, caption, nth, fmtChange, simplePct, evidenceFor, EVIDENCE_IDS, RELATED_IDS, MIN_HIST, N_LOOK } from './rocCore.js';
 import { esc } from './boardViz.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 
 const LS = 'deskRoc:v1';
-const W = 720, H1 = 150, H2 = 130, M = { l: 52, r: 16, t: 12, b: 22 };
+// the page draws a chart at most 1.45 times its own width, so a wide screen gets a wider drawing (2026-12-29: it stopped short of the card's right edge)
+let W = 720;
+const H1 = 150, H2 = 130, M = { l: 52, r: 16, t: 12, b: 22 };
 const f1 = n => (Number.isFinite(n) ? n.toFixed(1) : '0');
 export const WINDOWS = { '1y': 252, '3y': 756, '6y': 0 };
 const WIN_LABEL = { '1y': 'Last year', '3y': 'Last 3 years', '6y': 'All we hold' };
@@ -24,11 +26,20 @@ export const chipHtml = e => `<span class="chip rc-v rc-v-${esc(e.verdict)}" tit
 const EV_LABEL = { 'roc-stall-50d-top20': 'Stall after a run: next 20 sessions', 'roc-stall-50d-top60': 'Stall after a run: next 60 sessions', 'roc-stall-50d-topvol': 'Stall after a run: riskier month',
   'roc-stall-50d-bottom20': 'Stall after a fall (the mirror)', 'roc-accel-down-20': 'Rate of change falling hard: next 20 sessions', 'roc-accel-down-vol': 'Rate of change falling hard: riskier month' };
 
+const firstSentence = s => { const m = /^[\s\S]*?[.!?](?=\s|$)/.exec(String(s ?? '').trim()); return m ? m[0] : `${String(s ?? '').trim()}.`; };
+/** One plain sentence on what the test of the stall idea found, only while the Evidence Book still says it did not hold. */
+export function foundLine(book = DESK_EVIDENCE) {
+  const [e20, e60] = evidenceFor(book, ['roc-stall-50d-top20', 'roc-stall-50d-top60']);
+  if (!e20 || !e60) return 'The idea that a stalled run means weakness ahead is still being tested.';
+  if ([e20, e60].some(e => e.verdict === 'validated')) return 'The idea that a stalled run means weakness ahead was tested; the verdicts are below.';
+  return 'Tested on 30 markets over 13 years: a stall after a run was not followed by the weakness the idea claims, over the next 20 or 60 sessions.';
+}
+
 /** The "what they say against what we found" card, all from the Evidence Book. */
 export function foundHtml(book = DESK_EVIDENCE) {
   const mine = evidenceFor(book, EVIDENCE_IDS), rel = evidenceFor(book, RELATED_IDS);
   if (!mine.length) return `<p class="rc-none">The test of this idea is running and is not in the Evidence Book yet. Until it is, the board only describes where each series stands.</p>`;
-  return `<ul class="rc-found">${mine.map(e => `<li><div class="rc-found-row">${chipHtml(e)}<b>${esc(EV_LABEL[e.id] ?? e.id)}</b></div><p>${esc(e.result.split('. ').slice(0, 2).join('. '))}.</p></li>`).join('')}</ul>
+  return `<ul class="rc-found">${mine.map(e => `<li><div class="rc-found-row">${chipHtml(e)}<b>${esc(EV_LABEL[e.id] ?? e.id)}</b></div><p>${esc(firstSentence(e.use || e.claim))}</p><details class="in-fold"><summary>The study's own wording</summary><p>${esc(e.result)}</p></details></li>`).join('')}</ul>
 ${rel.length ? `<p class="rc-rel muted">Nearby tests: ${rel.map(e => `${chipHtml(e)} ${esc(e.claim.split(':')[0].slice(0, 90))}`).join(' · ')}</p>` : ''}`;
 }
 
@@ -41,8 +52,8 @@ export function trackHtml(r) {
 const arrow = r => (r.pacc == null ? '' : r.accDown ? '↘' : r.accUp ? '↗' : r.pacc < 0.35 ? '↘' : r.pacc > 0.65 ? '↗' : '→');
 export const stateChip = r => r.stall === 'top' ? '<span class="chip rc-st rc-st-top" title="Its 50-session move was in its top fifth 50 sessions ago and is now about zero: a strong run that has stalled.">stalled run</span>'
   : r.stall === 'bottom' ? '<span class="chip rc-st rc-st-bot" title="Its 50-session move was in its bottom fifth 50 sessions ago and is now about zero: a fall that has stopped.">stalled fall</span>'
-  : r.accDown ? '<span class="chip rc-st rc-st-dn" title="Its 50-session move has fallen hard over the last 20 sessions (bottom tenth of its own history).">decelerating</span>'
-  : r.accUp ? '<span class="chip rc-st rc-st-up" title="Its 50-session move has risen hard over the last 20 sessions (top tenth of its own history).">accelerating</span>' : '';
+  : r.accDown ? `<span class="chip rc-st rc-st-dn" title="Its 50-session move has fallen hard over the last 20 sessions (bottom tenth of its own history).">${speedWord(r)}</span>`
+  : r.accUp ? `<span class="chip rc-st rc-st-up" title="Its 50-session move has risen hard over the last 20 sessions (top tenth of its own history). It can still be down over 50 sessions.">${speedWord(r)}</span>` : '';
 
 // ── the hero chart: price on top, the 50-session rate of change below with its history band and the stall episodes shaded ──
 export function heroSvg(def, dates, vals, kind, win) {
@@ -84,15 +95,18 @@ export function heroHtml(row, bundle, win) {
   return `<div class="rc-hero" role="region" aria-label="${esc(row.def.label)} in detail">
 <p class="rc-cap">${esc(caption(row))}</p>
 <div class="card rc-card"><div class="ch"><span class="lbl">${esc(row.def.label)}</span><span class="r in-pills" role="group" aria-label="Window">${pills}</span></div>${heroSvg(row.def, dates, vals, row.kind, win)}</div>
-<p class="rc-trust muted">${row.n.toLocaleString('en-GB')} closes since ${esc(row.from)}; the percentile is against this record only${row.short ? ' (too short to rank: it needs about ' + (MIN_HIST + N_LOOK) + ' sessions)' : ''}. ${esc(row.kind === 'rate' ? '' : 'The 50-session move is shown as an ordinary percent change; the ranking uses its logarithm, which gives the same order. The windows overlap, so the record holds far fewer separate 50-session moves than closes.')}</p></div>`;
+<p class="rc-trust muted">${row.n.toLocaleString('en-GB')} closes since ${esc(row.from)}; the percentile is against this record only${row.short ? ' (too short to rank: it needs about ' + (MIN_HIST + N_LOOK) + ' sessions)' : ''}. ${esc(row.kind === 'rate' ? '' : 'The 50-session move is shown as an ordinary percent change; the ranking uses its logarithm, which gives the same order. US indices are counted on the days the US market held a session, so they line up with the US funds. The windows overlap, so the record holds far fewer separate 50-session moves than closes.')}</p></div>`;
 }
 
+const dm = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+/** The columns, named. */
+const HEAD = '<div class="in-row rc-row rc-hd"><span>market</span><span>place in its own history</span><span>rank</span><span>50-session move</span><span>change in speed, 20 sessions</span><span>state</span></div>';
 function rowHtml(r, open, bundle, win) {
   const unit = r.def.unit ?? '';
   return `<li class="in-li rc-li"><button type="button" class="in-row rc-row" data-key="${esc(r.def.key)}" aria-expanded="${open ? 'true' : 'false'}">
 <span class="in-nm"><b>${esc(r.def.label)}</b><i class="in-gr">${esc(SERIES_GROUPS[r.def.group] ?? r.def.group)}${r.short ? ' · short record' : ''}</i></span>
 ${trackHtml(r)}<span class="rc-pc">${r.pct50 == null ? '–' : nth(r.pct50)}</span>
-<span class="in-val">${esc(fmtChange(r.roc50, r.kind, unit))}</span><span class="rc-ac" title="change in the 50-session move over the last 20 sessions">${arrow(r)} ${r.pacc == null ? '' : nth(r.pacc)}</span>
+<span class="in-val" title="${esc(`close of ${r.start} to close of ${r.date}`)}">${esc(fmtChange(r.roc50, r.kind, unit))}<i class="rc-from">since ${esc(dm(r.start))}</i></span><span class="rc-ac" title="change in the 50-session move over the last 20 sessions">${arrow(r)} ${r.pacc == null ? '' : nth(r.pacc)}</span>
 <span class="rc-chips">${stateChip(r)}</span></button>${open ? heroHtml(r, bundle, win) : ''}</li>`;
 }
 
@@ -103,19 +117,21 @@ export function ladderHtml(rank, st, bundle) {
   const by = { move: (a, b) => (b.pct50 ?? -1) - (a.pct50 ?? -1), accel: (a, b) => (a.pacc ?? 9) - (b.pacc ?? 9), stall: (a, b) => (b.stall ? 1 : 0) - (a.stall ? 1 : 0) || (b.pct50 ?? -1) - (a.pct50 ?? -1) };
   list = [...list].sort(by[st.sort] ?? by.move);
   const gp = [`<button type="button" class="in-pill" data-group="all" aria-pressed="${st.group === 'all'}">All <b>${rows.length}</b></button>`, ...groups.map(g => `<button type="button" class="in-pill" data-group="${esc(g)}" aria-pressed="${st.group === g}">${esc(SERIES_GROUPS[g])} <b>${rows.filter(r => r.def.group === g).length}</b></button>`)].join('');
-  const sp = [['move', 'Strongest 50-session move'], ['accel', 'Decelerating hardest'], ['stall', 'Stalled first']].map(([k, t]) => `<button type="button" class="in-pill" data-sort="${k}" aria-pressed="${st.sort === k}">${t}</button>`).join('');
+  const sp = [['move', 'Strongest 50-session move'], ['accel', 'Losing speed fastest'], ['stall', 'Stalled first']].map(([k, t]) => `<button type="button" class="in-pill" data-sort="${k}" aria-pressed="${st.sort === k}">${t}</button>`).join('');
   return `<div class="rc-tools"><div class="in-pills" role="group" aria-label="Filter by group">${gp}</div><div class="in-pills" role="group" aria-label="Sort">${sp}</div></div>
 <div class="rc-scale muted" aria-hidden="true"><span>left: bottom of its own history</span><span>right: top · the faint tick is where it stood 50 sessions ago</span></div>
-<ol class="in-list rc-list">${list.map(r => rowHtml(r, st.open === r.def.key, bundle, st.hw)).join('')}</ol>`;
+${HEAD}<ol class="in-list rc-list">${list.map(r => rowHtml(r, st.open === r.def.key, bundle, st.hw)).join('')}</ol>`;
 }
 
 export function listsHtml(rank) {
-  const block = (title, blurb, rows) => `<section class="rc-block"><h4>${esc(title)} <b>${rows.length}</b></h4><p class="muted">${esc(blurb)}</p>${rows.length ? `<ul class="rc-names">${rows.map(r => `<li><button type="button" class="rc-name" data-open="${esc(r.def.key)}"><b>${esc(r.def.label)}</b> <span>${esc(fmtChange(r.roc50, r.kind, r.def.unit))} over 50 sessions</span><i>${r.priorPct != null ? `${nth(r.priorPct)} → ${nth(r.pct50)}` : r.pacc != null ? nth(r.pacc) : ''}</i></button></li>`).join('')}</ul>` : '<p class="rc-none">None right now.</p>'}</section>`;
+  const speed = r => r.was50 == null ? '' : `${fmtChange(r.was50, r.kind, r.def.unit)} 20 sessions ago: ${speedWord(r)}`;
+  const rank50 = r => (r.priorPct != null ? `rank ${nth(r.priorPct)} fifty sessions ago → ${nth(r.pct50)} now` : r.pacc != null ? nth(r.pacc) : '');
+  const block = (title, blurb, rows, note = rank50) => `<section class="rc-block"><h4>${esc(title)} <b>${rows.length}</b></h4><p class="muted">${esc(blurb)}</p>${rows.length ? `<ul class="rc-names">${rows.map(r => `<li><button type="button" class="rc-name" data-open="${esc(r.def.key)}"><b>${esc(r.def.label)}</b> <span>${esc(fmtChange(r.roc50, r.kind, r.def.unit))} over 50 sessions</span><i>${esc(note(r))}</i></button></li>`).join('')}</ul>` : '<p class="rc-none">None right now.</p>'}</section>`;
   return `<div class="rc-lists">
-${block('Stalled leaders', 'A strong 50-session run (top fifth of its own history) 50 sessions ago, and about zero now: price has gone nowhere for 50 sessions.', rank.stalledLeaders)}
-${block('Stalled laggards', 'A hard fall (bottom fifth) 50 sessions ago, and about zero now: the fall has stopped.', rank.stalledLaggards)}
-${block('Decelerating hardest', 'The 50-session move has fallen into the bottom tenth of its own 20-session changes.', rank.deceleratingHardest)}
-${block('Accelerating hardest', 'The 50-session move has risen into the top tenth of its own 20-session changes.', rank.acceleratingHardest)}</div>`;
+${block('Stalled runs', 'A strong 50-session run (top fifth of its own history) 50 sessions ago, and about zero now: price has gone nowhere for 50 sessions.', rank.stalledLeaders)}
+${block('Stalled falls', 'A hard fall (bottom fifth) 50 sessions ago, and about zero now: the fall has stopped.', rank.stalledLaggards)}
+${block('Losing speed fastest', 'The 50-session move is much lower than it was 20 sessions ago (bottom tenth of its own such changes): a run fading, or a fall getting faster.', rank.deceleratingHardest, speed)}
+${block('Gaining speed fastest', 'The 50-session move is much higher than it was 20 sessions ago (top tenth of its own such changes): a rise getting faster, or a fall easing. A market here can still be down.', rank.acceleratingHardest, speed)}</div>`;
 }
 
 // ── mount ──────────────────────────────────────────────────────────────────────────
@@ -132,10 +148,10 @@ export function mountRoc(host, ctx) {
   if (!(st.hw in WINDOWS)) st.hw = '3y';
   const save = () => { try { store()?.setItem(LS, JSON.stringify({ view: st.view, group: st.group, sort: st.sort, hw: st.hw })); } catch { /* private window */ } };
   let bundle = null, rank = null, alive = true;
-  const frame = body => `<div class="rc-head"><p class="in-asof">${rank ? `Where each price series' 50-session rate of change stands against its own history, as at the close of <b>${esc(rank.refDate)}</b>. ${rank.rows.length} series from the daily market bundle (about six years).` : ''} It describes state: the idea that a stalled run means weakness ahead was tested and is shown below.</p>
-<details class="rc-said"><summary>What the educator says, and what we found</summary><blockquote class="rc-q">“Rate of change just means a rolling percentage performance over the last 50 days. If something gets to 100 and 50 days later it's at 100, it just went to zero in terms of rate of change. When that second derivative changes ... people are getting frustrated.”<footer>an educator in the informational lane (source clip not located in the stored notes)</footer></blockquote>${foundHtml()}</details></div>
+  const frame = body => `<div class="rc-head"><p class="in-asof">${rank ? `Where each price series' 50-session rate of change stands against its own history, as at the close of <b>${esc(rank.refDate)}</b>. ${rank.rows.length} series from the daily market bundle (about six years).` : ''} It describes state. ${esc(foundLine())}</p>
+<details class="rc-said"><summary>What the educator says, and what we found</summary><blockquote class="rc-q">“Rate of change just means a rolling percentage performance over the last 50 days. If something gets to 100 and 50 days later it's at 100, it just went to zero in terms of rate of change. When that second derivative changes ... people are getting frustrated.”<footer>an educator whose clips the desk keeps notes on; the clip itself was not found again</footer></blockquote>${foundHtml()}</details></div>
 <div class="in-pills rc-views" role="tablist" aria-label="Momentum views">${[['ladder', 'Ladder'], ['lists', 'Stalled and turning']].map(([k, t]) => `<button type="button" role="tab" class="in-tab" data-view="${k}" aria-selected="${st.view === k}">${t}</button>`).join('')}</div>${body}`;
-  const draw = () => { if (!bundle) return; host.innerHTML = frame(st.view === 'lists' ? listsHtml(rank) : ladderHtml(rank, st, bundle)); };
+  const draw = () => { if (!bundle) return; W = (host.clientWidth || 0) > 1090 ? Math.min(1100, Math.ceil(host.clientWidth / 1.45)) : 720; host.innerHTML = frame(st.view === 'lists' ? listsHtml(rank) : ladderHtml(rank, st, bundle)); };
   const onClick = e => {
     const t = e.target.closest?.('button'); if (!t || !host.contains(t)) return;
     const d = t.dataset;
@@ -151,7 +167,7 @@ export function mountRoc(host, ctx) {
   Promise.resolve(ctx.getBundle()).then(b => {
     if (!alive) return;
     if (!b?.ok) { host.innerHTML = `<div class="in-empty">${esc(b?.error || 'The daily market bundle is not available.')}</div>`; return; }
-    bundle = b; rank = rankAll(b, DEFS); draw();
+    bundle = onUsSessions(b); rank = rankAll(bundle, DEFS); draw();
     const want = win.deskRocWant; if (want) { delete win.deskRocWant; st.view = 'ladder'; st.group = 'all'; st.open = want; save(); draw(); }
   });
   win.deskRoc = { open(key) { if (!DEFS.some(s => s.key === key)) return false; st.view = 'ladder'; st.group = 'all'; st.open = key; save(); draw(); return true; }, keys: () => DEFS.map(s => s.key) };

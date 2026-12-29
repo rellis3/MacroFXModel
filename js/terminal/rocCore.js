@@ -66,6 +66,17 @@ export function runs(flags) {
   return out;
 }
 
+/** The US index prices also print on US holidays (a short futures session), so their 50 sessions reached back fewer cash days than the ETFs' did: the S&P 500 and its own ETF
+ * read two ways on one board (2026-12-29). Every US index is counted on the days the US market held a session, taken from SPY's own closes. */
+export const US_INDEX = ['spx', 'nq', 'r2k'];
+export function onUsSessions(bundle) {
+  const spy = bundle?.series?.spy; if (!Array.isArray(spy)) return bundle;
+  const first = spy.findIndex(fin), last = spy.findLastIndex(fin); if (first < 0) return bundle;
+  const series = { ...bundle.series };
+  for (const k of US_INDEX) if (Array.isArray(series[k])) series[k] = series[k].map((v, i) => (i > first && i < last && !fin(spy[i]) ? null : v));
+  return { ...bundle, series };
+}
+
 /** One series' reading at an index (default: the last close). Returns null when there is not enough history. */
 export function read(dates, vals, kind = 'ratio', asOf = vals.length - 1) {
   const i = Math.min(asOf, vals.length - 1);
@@ -75,7 +86,8 @@ export function read(dates, vals, kind = 'ratio', asOf = vals.length - 1) {
   const stall = w.top[i] ? 'top' : w.bottom[i] ? 'bottom' : null;
   return {
     date: dates[i], index: i, n: i + 1, kind,
-    roc20: r20[i], roc50: w.roc50[i], roc100: r100[i],
+    start: dates[i - N_LOOK], roc20: r20[i], roc50: w.roc50[i], roc100: r100[i],
+    was50: i >= ACCEL_LAG && fin(w.roc50[i - ACCEL_LAG]) ? w.roc50[i - ACCEL_LAG] : null,
     pct50: ok ? pct : null, priorPct: i >= N_LOOK && fin(w.pct[i - N_LOOK]) ? w.pct[i - N_LOOK] : null,
     accel: fin(w.accel[i]) ? w.accel[i] : null, pacc: fin(w.pacc[i]) ? w.pacc[i] : null,
     sd50: fin(w.sd[i]) ? w.sd[i] : null, flat: fin(w.sd[i]) ? Math.abs(w.roc50[i]) <= BAND_SD * w.sd[i] : null,
@@ -101,6 +113,8 @@ export function rankAll(bundle, defs, asOf = null) {
     deceleratingHardest: rows.filter(r => r.accDown).sort((a, b) => a.pacc - b.pacc), acceleratingHardest: rows.filter(r => r.accUp).sort((a, b) => b.pacc - a.pacc) };
 }
 
+/** What a hard change in speed means for this market: improving momentum on a market still down is a fall that is easing, not a rise. */
+export const speedWord = r => r.accUp ? (r.roc50 < 0 ? 'fall easing' : 'rising faster') : r.accDown ? (r.roc50 < 0 ? 'falling faster' : 'run fading') : '';
 export const nth = p => { const n = Math.round(p * 100), t = n % 100; return `${n}${t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th')}`; };
 /** The stored move of a price is 100 x ln(ratio): that is what the study ranked. On screen it is the ordinary percent change (a log move of -52 is a fall of 41%). */
 export const simplePct = v => 100 * (Math.exp(v / 100) - 1);
@@ -119,8 +133,8 @@ export function caption(row) {
   let s = `${nm} has moved ${mv} over the last 50 sessions, the ${nth(row.pct50)} percentile of its own history.`;
   if (row.stall === 'top') s += ` Fifty sessions ago the same 50-session move stood at the ${nth(row.priorPct)} percentile, and it has since gone back to about zero: a strong run that has stalled.`;
   else if (row.stall === 'bottom') s += ` Fifty sessions ago the same 50-session move stood at the ${nth(row.priorPct)} percentile, and it has since gone back to about zero: a fall that has stopped.`;
-  if (row.accDown) s += ` Its rate of change has fallen hard over the last 20 sessions (${nth(row.pacc)} percentile of its own 20-session changes): it is decelerating.`;
-  else if (row.accUp) s += ` Its rate of change has risen hard over the last 20 sessions (${nth(row.pacc)} percentile): it is accelerating.`;
+  if (row.accDown) s += ` Its rate of change has fallen hard over the last 20 sessions (${nth(row.pacc)} percentile of its own 20-session changes): it is decelerating (${speedWord(row)}).`;
+  else if (row.accUp) s += ` Its rate of change has risen hard over the last 20 sessions (${nth(row.pacc)} percentile): ${row.roc50 < 0 ? 'it is still down, and the fall is easing' : 'it is accelerating'}.`;
   return s;
 }
 

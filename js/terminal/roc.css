@@ -20,6 +20,8 @@
 /* a ladder row: name, the percentile track, percentile, the 50-session move, the acceleration, the state chip */
 .in-row.rc-row { grid-template-columns: minmax(150px, 1.2fr) minmax(150px, 2fr) 46px 78px 70px minmax(90px, 1fr); min-width: 0; }
 .rc-row > * { min-width: 0; }
+.in-row.rc-hd { cursor: default; font: 600 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); background: none; border: 0; padding-bottom: 2px; align-items: end; }
+.rc-from { display: block; font: 500 10px var(--mono); font-style: normal; color: var(--tx3); }
 .rc-pc { font: 700 12px var(--mono); color: var(--tx); }
 .rc-ac { font: 500 11px var(--mono); color: var(--tx2); }
 .rc-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -70,6 +72,7 @@
 .rc-name span, .rc-name i { font: 500 11px var(--mono); color: var(--tx2); font-style: normal; overflow-wrap: anywhere; }
 
 @media (max-width: 720px) {
+  .in-row.rc-hd { display: none; }
   .in-row.rc-row { grid-template-columns: minmax(0, 1fr) 58px; grid-template-areas: "nm pc" "tr tr" "va ac" "cp cp"; row-gap: 6px; }
   .rc-row .in-nm { grid-area: nm; } .rc-row .rc-pc { grid-area: pc; text-align: right; } .rc-row .rc-track { grid-area: tr; }
   .rc-row .in-val { grid-area: va; } .rc-row .rc-ac { grid-area: ac; text-align: right; } .rc-row .rc-chips { grid-area: cp; }
