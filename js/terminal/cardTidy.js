@@ -311,6 +311,13 @@ export function alertChipWords(key, state) {
   if (kind === 'core') return { text: `Core data · ${coreName(id)}`, title: `core dataset ${id}` };
   return null;
 }
+/** A long line cut to about n characters at a word, never inside a bracket it cannot close ("... found (yen-funding-squ" was a cut in the middle of a name), with an ellipsis. */
+export function clipWords(text, n = 260) {
+  const s = String(text ?? ''); if (s.length <= n) return s;
+  let cut = /\s/.test(s[n]) ? s.slice(0, n) : s.slice(0, n).replace(/\s+\S*$/, '');
+  const open = cut.lastIndexOf('('); if (open > cut.lastIndexOf(')')) cut = cut.slice(0, open);
+  return `${cut.replace(/[\s,;:(]+$/, '')}…`;
+}
 /** One line of the Chain tab's "Data problems" list: a feed by a readable name and its state in words; page names and service switches are not the reader's concern. */
 export function plainProblem(p) {
   const raw = String(p ?? ''), f = /^feed ([\w:.-]+): (\w+)$/.exec(raw);

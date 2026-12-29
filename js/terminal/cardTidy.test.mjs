@@ -170,3 +170,11 @@ test('sweep 2026-12-29: the Chain tab data problems, an Evidence Book bracket, a
   assert.equal(tidyText('a mark-to-market loss (like-for-like)'), 'a mark-to-market loss (like-for-like)');
   assert.equal(alertLogText('FRED dashboard cache (worst leg: aud_usd), last 2026-12-18'), 'FRED dashboard cache (worst leg: AUD/USD), last 2026-12-18');
 });
+
+test('clipWords: a long line is cut at a word, never inside an open bracket', async () => {
+  const { clipWords } = await import('./cardTidy.js');
+  assert.equal(clipWords('short line', 20), 'short line');
+  assert.equal(clipWords('Tested: no forward link to squeeze size found (yen-funding-squeeze, underpowered); context only.', 62), 'Tested: no forward link to squeeze size found…');
+  assert.equal(clipWords('one two three four five six', 14), 'one two three…');
+  assert.equal(clipWords('the gap (as of Friday) widened by a long way today', 30), 'the gap (as of Friday) widened…');
+});
