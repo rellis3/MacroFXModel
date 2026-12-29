@@ -77,9 +77,11 @@ export function earningsByDay(rows, { now = Date.now(), perDay = 6, days = 7 } =
  * One card (from /api/release-calls scorecards) as plain lines, never HTML (the view escapes). owner=false drops the owner's private call.
  * { head, lines:[...], call? }
  */
-export function scorecardLines(card, { owner = false, rowOf = null } = {}) {
+export function scorecardLines(card, { owner = false, rowOf = null, policyOf = null } = {}) {
   // the card is written 30 to 60 minutes after the print and never again, so an actual that landed later is read from the one calendar (rowOf(country, event, ms))
-  const prints = (card?.prints ?? []).map(p => { const r = rowOf?.(card.country, p.event, card.ms); return r ? { ...p, actual: r.actual ?? p.actual, estimate: r.estimate ?? p.estimate } : p; }).map(p => `${p.event}: ${p.actual != null ? `${p.actual}, ${surpriseWord(p.actual, p.estimate)}` : isAnnouncement(p) ? 'an announcement, no headline number to score' : 'not on the feed yet'}`);
+  // the ECB row on the calendar is the main refinancing rate; everywhere else the site's ECB policy rate is the deposit rate, 15 bp lower. The row says both (2026-12-29).
+  const refi = p => (/main refinancing|refi(nancing)? rate/i.test(p.event ?? '') && /^(EU|EUR|EMU|Euro)/i.test(card?.country ?? '') ? ` (this is the refinancing rate; the deposit rate, which the site calls the ECB policy rate, is ${Number.isFinite(+policyOf?.('EUR')?.rate) ? `${(+policyOf('EUR').rate).toFixed(2)}%` : '15bp lower'})` : '');
+  const prints = (card?.prints ?? []).map(p => { const r = rowOf?.(card.country, p.event, card.ms); return r ? { ...p, actual: r.actual ?? p.actual, estimate: r.estimate ?? p.estimate } : p; }).map(p => `${p.event}: ${p.actual != null ? `${p.actual}${refi(p)}, ${surpriseWord(p.actual, p.estimate)}` : isAnnouncement(p) ? 'an announcement, no headline number to score' : 'not on the feed yet'}`);
   const lines = (card?.reactions ?? []).filter(Boolean).map(r => {
     const amt = r.unit === '$' ? `$${Math.abs(r.move)}` : `${Math.abs(r.move)} ${r.unit}`;
     const bk = r.book ? ` (the book: ${r.book.spike}× on ${r.book.n} prints)` : '';

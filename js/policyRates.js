@@ -185,7 +185,11 @@ export function overlayDecisions(rates = {}, rows = [], now = Date.now()) {
   for (const d of decisionRows(rows, now)) if (out[d.ccy] && (!latestBy[d.ccy] || better(d, latestBy[d.ccy]))) latestBy[d.ccy] = d;
   for (const [c, d] of Object.entries(latestBy)) {
     const cur = out[c], sRate = c === 'USD' ? (cur.upper ?? cur.rate) : cur.rate, sDate = cur?.asOf ?? null;
-    const rec = decisions[c] = { date: d.day, rate: d.value, prev: d.prev, event: d.event, ...(d.refi ? { from: `main refinancing rate ${d.printed}% less the ${Math.round(ECB_CORRIDOR * 100)} bp corridor` } : {}), status: 'agrees' };
+    // A refi print carries the DEPOSIT rate in rate/prev under the calendar's event name "Main Refinancing Rate" (2026-12-29: the desk run read that as
+    // "main refi 2.50->2.75", which is the deposit rate's move; the refinancing rate went 2.65 to 2.90). rateName and say spell out which rate each figure is.
+    const refiSay = d.refi ? { rateName: 'deposit facility rate', printed: { event: d.event, rate: d.printed, prev: d.prev != null ? r4p(d.prev + ECB_CORRIDOR) : null },
+      say: `ECB deposit facility rate ${d.prev != null ? `${d.prev}% -> ` : ''}${d.value}% on ${d.day} (the site's ECB policy rate). The calendar prints the main refinancing rate, ${d.prev != null ? `${r4p(d.prev + ECB_CORRIDOR)}% -> ` : ''}${d.printed}%: the deposit rate is that less the ${Math.round(ECB_CORRIDOR * 100)} bp corridor. Never call ${d.value}% the main refinancing rate.` } : {};
+    const rec = decisions[c] = { date: d.day, rate: d.value, prev: d.prev, event: d.event, ...(d.refi ? { from: `main refinancing rate ${d.printed}% less the ${Math.round(ECB_CORRIDOR * 100)} bp corridor` } : {}), ...refiSay, status: 'agrees' };
     if (!sDate || !Number.isFinite(sRate) || Math.abs(d.value - sRate) <= DECISION_TOL) continue;
     const ageD = (now - d.ms) / 864e5, atPrev = d.prev != null && Math.abs(d.prev - sRate) <= DECISION_TOL;
     const lay = d.day > sDate ? 'the publisher series is dated before the decision'
