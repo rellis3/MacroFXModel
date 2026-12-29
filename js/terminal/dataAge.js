@@ -22,10 +22,12 @@ export function ageLevel(h, { warnH = 36, badH = 96 } = {}) {
   return h >= badH ? 'bad' : h >= warnH ? 'warn' : 'ok';
 }
 
-/** '5h', '3 days', 'just now'. */
+/** 'just now' (under 5 minutes), '48 min ago', '5h ago', '3 days ago'. 2026-12-29: anything under an hour read "just now", so a book stamped 06:45:40
+ *  said "open interest saved just now" at 07:34. The age is always the data's own time against the clock, never when the page fetched it. */
 export function ageWords(h) {
   if (h == null || !Number.isFinite(h)) return 'age unknown';
-  if (h < 1) return 'just now';
+  if (h < 5 / 60) return 'just now';
+  if (h < 1) return `${Math.round(h * 60)} min ago`;
   if (h < 48) return `${Math.round(h)}h ago`;
   return `${Math.round(h / 24)} days ago`;
 }
@@ -42,6 +44,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 export function ageChip({ asOf = null, ageH = null, what = 'pulled', warnH = 36, badH = 96, now = Date.now(), source = 'laptop pull' } = {}) {
   const h = ageH != null && Number.isFinite(Number(ageH)) ? Number(ageH) : ageHours(asOf, now);
   const lv = ageLevel(h, { warnH, badH });
+  // a stamp that is a date with no time cannot be "just now" or "N min ago": it says its date
+  if (ageH == null && typeof asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(asOf) && h != null && h < 24) return `<span class="chip dage${CLASS[lv]}" data-age="${lv}" title="${esc(`${what}: dated ${asOf}, no time of day on this feed (${source})`)}">${esc(what)} · dated ${esc(asOf)}</span>`;
   const title = lv === 'ok' ? `${what} ${ageWords(h)} (${source})`
     : lv === 'unknown' ? `${what}: no timestamp on this feed (${source})`
       : `${what} ${ageWords(h)}. This tile is fed by a ${source}; if the laptop is off the server keeps showing the last copy.`;

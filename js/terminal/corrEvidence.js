@@ -55,12 +55,16 @@ const WORD = { validated: 'VALIDATED', null: 'TESTED: NULL', underpowered: 'UNDE
 
 /** One chip for an entry id: the verdict word (plus "unconfirmed" when the code audit did not clear it), the claim
  *  and the citable tag in the tooltip. '' for an unknown id. */
-export function chipFor(id, why = '', list = DESK_EVIDENCE) {
+/** opts.word / opts.cls (2026-12-29): the pill's own verdict words where the entry's verdict would overstate it. 'positioning-into-release-direction' is
+ *  banked VALIDATED (it passed as registered) while its own prereg and USE line call it a hypothesis awaiting held-out years: the pill said "VALIDATED"
+ *  beside a paragraph saying exactly that. The entry itself is not changed. */
+export function chipFor(id, why = '', list = DESK_EVIDENCE, opts = {}) {
+  list = list ?? DESK_EVIDENCE;
   const e = list.find(x => x.id === id); if (!e) return '';
   const c = citable(e), unconf = c.audit && c.audit.status !== 'stands' ? ' · unconfirmed' : '';
   const title = `${e.id} (${e.date}): ${e.claim}. ${why ? why + ' ' : ''}${c.tag}. USE: ${e.use ?? ''}`;
   // the pill reads the test in plain words (its id stays in the tooltip and data-ev): review 2026-11-27, "Evidence Book ids on every pill"
-  return `<span class="chip ${CLS[e.verdict] ?? ''} ct-ev" title="${esc(title)}" data-ev="${esc(e.id)}">${esc(WORD[e.verdict] ?? String(e.verdict).toUpperCase())}${esc(unconf)} · ${esc(plainName(e.id, why))}</span>`;
+  return `<span class="chip ${opts.cls ?? CLS[e.verdict] ?? ''} ct-ev" title="${esc(title)}" data-ev="${esc(e.id)}">${esc(opts.word ?? WORD[e.verdict] ?? String(e.verdict).toUpperCase())}${esc(unconf)} · ${esc(plainName(e.id, why))}</span>`;
 }
 /** A short plain name for a test: the lead of its why line up to a colon ("Sizing the hedge"), else its first words, else its id in words. */
 export function plainName(id, why = '') {

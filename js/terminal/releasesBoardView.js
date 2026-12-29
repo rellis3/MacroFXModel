@@ -75,7 +75,7 @@ export function boardHtml(rb) {
   if (!rb?.ok) return `<div class="sfc" data-surface="panel.macro.releases">${head}<div class="card"><p class="muted">${esc(rb?.error ?? 'not loaded yet')}.</p></div></div>`;
   const say = describeReleases(rb);
   const ev = [
-    chipFor('positioning-into-release-direction', 'Price drifted slightly against a crowded book on release days: passed as registered, awaiting held-out years.'),
+    chipFor('positioning-into-release-direction', 'Price drifted slightly against a crowded book on release days: passed as registered, awaiting held-out years.', undefined, { word: 'PASSED ONCE, NOT YET CONFIRMED', cls: 'gold' }),
     chipFor('positioning-into-release-range', 'A crowded book does not make a release day wider.'),
     chipFor('event-impact-map', 'The size of the 30-minute move per release.'),
     chipFor('surprise-size', 'A bigger surprise gives a bigger move.'),

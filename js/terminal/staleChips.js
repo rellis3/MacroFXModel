@@ -48,6 +48,9 @@ export function paint(doc = globalThis.document) {
     const n = staleNote(fam); if (!n) continue;
     for (const el of doc.querySelectorAll(`[data-surface="${sid}"]`)) {
       if (el.querySelector('.stale-src') || !el.textContent.trim()) continue;   // already there, or the board has not drawn yet
+      // 2026-12-29: a laptop-fed board that already prints its data's own age (the .dage chip, js/terminal/dataAge.js) does not also get "laptop feed: check
+      // its date": the two stood side by side as "basis pulled just now" and "check its date". The age chip is the date, and it goes amber and red by itself.
+      if (n.kind === 'laptop' && el.querySelector('.dage')) continue;
       // a folded board (Macro > Rates & central banks) carries the chip on its title, so it shows while the fold is closed
       const host = el.querySelector('details.mx-fold > summary') ?? el.querySelector('.card .ch .r, .card .ch, .sec, .card') ?? el;
       host.insertAdjacentHTML(host.tagName === 'SUMMARY' || host.classList.contains('r') || host.classList.contains('ch') || host.classList.contains('sec') ? 'beforeend' : 'afterbegin', ` ${chipHtml(n)}`);
