@@ -26,18 +26,32 @@ export function tableHtml(t) {
 <p class="in-foot muted">Scores in ${esc(UNIT.name)}: ${esc(UNIT.definition)} "raw" marks a rolling window that is not adjusted for time of day. A leader or laggard is named only past its window's noise floor.${na.length ? ` ${na.map(c => `${esc(pill(c.key))}: ${esc(c.reason)}`).join('. ')}. A window fills in as the bars arrive.` : ''}</p>`;
 }
 
-export function matrixHtml(m, hz, { pills: showPills = true } = {}) {
-  const pills = showPills ? `<div class="in-pills" role="group" aria-label="Window">${KEYS.map(k => `<button type="button" class="in-pill" data-hz="${k}" aria-pressed="${k === hz}" title="${esc(words(k))}">${esc(pill(k))}</button>`).join('')}</div>` : `<p class="in-cap muted" data-fx-follow>Window: <b>${esc(pill(hz))}</b> (${esc(words(hz))}), the window chosen on the board above.</p>`;
+/** The pair behind a cell, in words for its hover: its own move today and the bias system's call on it. `market` = the live row, `call` = callOfRecord's row. '' for what is not held. */
+export function pairWords(inst, market, call) {
+  const out = [], pip = /JPY$/.test(inst) ? 0.01 : 0.0001, mv = Number.isFinite(market?.last) && Number.isFinite(market?.open) ? (market.last - market.open) / pip : null;
+  if (Number.isFinite(market?.chgPct)) out.push(`${inst} itself today: ${market.chgPct > 0 ? '+' : market.chgPct < 0 ? '−' : ''}${Math.abs(market.chgPct).toFixed(2)}%${mv == null ? '' : `, ${mv > 0 ? '+' : mv < 0 ? '−' : ''}${Math.abs(mv).toFixed(0)} pips`}`);
+  if (call?.call) out.push(`the bias system's call on it: ${call.unavailable ? 'unavailable' : call.call === 'NO VIEW' ? 'no view' : call.call.toLowerCase()}${call.grade && call.dir ? ` (${call.grade})` : ''}`);
+  return out.length ? ` ${out.join('; ')}.` : '';
+}
+const liveOf = inst => { try { return globalThis.liveLayer?.move?.(inst) ?? null; } catch { return null; } };
+const callFor = inst => { try { return globalThis.deskCallOf?.(inst) ?? null; } catch { return null; } };
+
+export function matrixHtml(m, hz, { pills: showPills = true, moveOf = liveOf, callOf = callFor } = {}) {
+  const marked = new Set();
+  const pills = showPills ? `<div class="in-pills" role="group" aria-label="Window">${KEYS.map(k => `<button type="button" class="in-pill" data-hz="${k}" aria-pressed="${k === hz}" title="${esc(words(k))}">${esc(pill(k))}</button>`).join('')}</div>` : `<p class="in-cap muted" data-fx-follow>Window: <b>${esc(pill(hz))}</b> (${esc(words(hz))}), the window chosen on the strength board.</p>`;
   if (!m) return `${pills}<div class="in-empty">No data for the ${esc(pill(hz))} window yet.</div>`;
   const head = `<tr><th></th>${m.ccys.map(c => `<th class="in-ch">${esc(c)}</th>`).join('')}</tr>`;
   const rows = m.ccys.map((a, i) => `<tr><th scope="row">${esc(a)}</th>${m.ccys.map((b, j) => {
     const v = m.cells[i][j]; if (v == null) return '<td class="in-cc self"></td>';
-    const p = pairOf(a, b), s = Math.min(1, Math.abs(v) / m.max);
-    return `<td class="in-pm ${v > 0.05 ? 'u' : v < -0.05 ? 'd' : ''}" style="--s:${s.toFixed(2)}"${p ? ` data-go="${esc(p.inst)}" tabindex="0" role="button"` : ''} title="${esc(`${a} against ${b}: ${sg(v)} ${UNIT.name} over ${words(m.hz)}${p ? `. Click to open ${p.inst} on the Pair page.` : ''}`)}">${sg(v)}</td>`;
+    const p = pairOf(a, b), s = Math.min(1, Math.abs(v) / m.max), call = p ? callOf(p.inst) : null;
+    // the corner mark: a pair with a long or short call, turned to read for the currency on the left
+    const side = call?.dir ? call.dir * (p.base === a ? 1 : -1) : 0; if (side) marked.add(p.inst);
+    const mark = side ? `<i class="in-call" aria-label="call: ${side > 0 ? 'long' : 'short'} ${esc(a)}">${side > 0 ? '▲' : '▼'}</i>` : '';
+    return `<td class="in-pm ${v > 0.05 ? 'u' : v < -0.05 ? 'd' : ''}" style="--s:${s.toFixed(2)}"${p ? ` data-go="${esc(p.inst)}" tabindex="0" role="button"` : ''} title="${esc(`${a} against ${b}: ${sg(v)} ${UNIT.name} over ${words(m.hz)}${p ? `. ${pairWords(p.inst, moveOf(p.inst), call)} Click to open ${p.inst} on the Pair page.` : ''}`)}">${sg(v)}${mark}</td>`;
   }).join('')}</tr>`).join('');
   return `${pills}
 <div class="in-tblw"><table class="in-corr in-pmx"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
-<p class="in-foot muted">Each cell is the board's own score for the currency on the left minus the one across the top over ${esc(words(m.hz))}: how far it has out-run (positive) or lagged (negative) it, in ${esc(UNIT.name)} (1.0 is about ${unitOf(m.unitPct)}%). The grid is fitted, so no triangle contradicts itself. It says what has happened over the window; it does not say what happens next. Click a cell to open that pair.</p>`;
+<p class="in-foot muted">Each cell is the board's own score for the currency on the left minus the one across the top over ${esc(words(m.hz))}: how far it has out-run (positive) or lagged (negative) it, in ${esc(UNIT.name)} (1.0 is about ${unitOf(m.unitPct)}%). The grid is fitted, so no triangle contradicts itself. It says what has happened over the window; it does not say what happens next. ${marked.size ? `A corner arrow marks a pair the bias system has a call on (untested unless its card says otherwise): ${esc([...marked].join(', '))}.` : 'No pair on the grid has a long or short call right now; a corner arrow marks one when it does.'} Hover a cell for the pair's own move today and its call; click it to open the pair.</p>`;
 }
 
 export function fxHtml(payload, hz) { return `<h3 class="in-h">The eight currencies by window</h3>${tableHtml(strengthTable(payload))}<h3 class="in-h">Who has out-run whom</h3>${matrixHtml(pairMatrix(payload, hz), hz)}`; }

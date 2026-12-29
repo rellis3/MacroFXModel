@@ -20,6 +20,12 @@ const FLAG_TXT = { unmoved: 'repriced, desk unmoved', moved: 'repriced, desk mov
 
 /** A desk sentence as HTML, with the site's own figure under it where the two differ (js/terminal/liveFigures.js). */
 const live = (t, ccy, a = '', b = '', tail = '') => { const x = globalThis.deskLiveText?.(t ?? '', { ccy, esc: E, tidy: tidyText }) ?? { text: tidyText(t), after: '' }; return `${x.dataLine ? '<span class="chip" title="The desk\'s own sentence did not pass the morning\'s figure check, so the run printed its data in place of a reason.">figures only, no reason written</span> ' : ''}${x.text ? `${a}${E(x.text)}${b}` : ''}${tail}${x.after}`; };
+/** The bank's own words against the market's pricing, when they point opposite ways by 25bp or more over a year: a hawkish last statement with cuts priced, or the reverse. '' otherwise. */
+export function toneGapHtml(p, ccy, regime) {
+  const r = usable(p) ? p.rows.find(x => x.ccy === ccy) : null, v = r?.market?.status === 'priced' ? r.market.m12?.bp : null;
+  const w = regime === 'HAWKISH' && v <= -25 ? 'cuts' : regime === 'DOVISH' && v >= 25 ? 'rises' : null; if (!fin(v) || !w) return '';
+  return `<div class="muted" style="font-size:11.5px;margin-top:4px" title="The tone of the bank's last statement beside what rate futures price over about twelve months. They can differ for months; neither says which is right."><span class="chip gold">words against pricing</span> the ${E(r.bank)}'s last statement read ${E(regime.toLowerCase())} while the market prices ${E(bp(Math.abs(v)).replace('+', ''))} of ${w} over 12 months</div>`;
+}
 /** The one line on a currency's card. '' with no payload or no row. */
 export function ccyLineHtml(p, ccy) {
   if (!usable(p)) return '';
@@ -52,7 +58,7 @@ export function panelHtml(p, { flag = {} } = {}) {
   if (!usable(p)) return '';
   const n = p.rows.filter(r => r.week?.flag === 'unmoved').length;
   const sub = [`desk run ${E(p.deskDate ?? '–')}`, p.prevDate ? `bias compared with ${E(p.prevDate)}` : 'no earlier run held', p.pricingOk ? 'pricing from interest-rate futures' : 'no futures pricing held'].join(' · ');
-  return `<div class="card pvd-card" data-surface="panel.ccy.pricedvsdesk" style="margin-bottom:14px"><div class="ch"><span class="lbl" title="The desk side here is the desk run's currency read (-2..+2): desk commentary, untested, and not the call on any pair. A pair's call is its card, from the kept bias system.">What's priced vs what the desk thinks · the desk side is commentary, untested</span><span class="r muted">${sub}</span></div>
+  return `<div class="card pvd-card" data-surface="panel.ccy.pricedvsdesk" style="margin-bottom:14px"><div class="ch"><span class="lbl" title="The desk side here is the desk run's currency read (-2..+2): desk commentary, untested, and not the call on any pair. A pair's call is its card, from the kept bias system.">What's priced vs what the desk thinks · the desk side is commentary, untested</span><span class="r muted">${sub} · <a href="#macro/policy" title="The market half of each row is the pricing the Rates boards draw meeting by meeting">full pricing boards on Rates →</a></span></div>
 ${n ? `<p style="margin:4px 0 2px;font-size:12px"><span class="chip gold">${n} repriced, desk unmoved</span> <span class="muted">the 12-month pricing moved 10bp or more in a week and the desk's bias did not</span></p>` : p.pricingOk ? '<p class="muted" style="margin:4px 0 2px;font-size:12px">No bank\'s 12-month pricing moved 10bp or more this week with the desk\'s bias unchanged. When one does, its row carries a gold flag. Each quote below is the desk\'s, written on the run date, about the meetings it names; the Market line is the next meeting, live.</p>' : ''}
 ${p.rows.map(r => rowHtml(r, flag, p.deskDate)).join('')}
 <p class="muted" style="font-size:11px;margin:6px 0 0">${E(tidyText(p.method))}</p></div>`;
@@ -64,7 +70,8 @@ export function fill(root = document) {
   if (!P) return;
   const on = typeof globalThis.deskSurfaceOn === 'function' ? globalThis.deskSurfaceOn('panel.ccy.pricedvsdesk') !== false : true;
   root.querySelectorAll?.('[data-pvd-all]').forEach(el => { el.innerHTML = on ? panelHtml(P, { flag: globalThis.deskFlags ?? FLAGS }) : ''; });
-  root.querySelectorAll?.('[data-pvd-ccy]').forEach(el => { el.innerHTML = on ? ccyLineHtml(P, el.dataset.pvdCcy) : ''; });
+  const toneOf = c => { try { return typeof D !== 'undefined' ? D?.sc?.cbSentiment?.[c]?.regime ?? null : null; } catch { return null; } };
+  root.querySelectorAll?.('[data-pvd-ccy]').forEach(el => { const c = el.dataset.pvdCcy; el.innerHTML = on ? ccyLineHtml(P, c) + toneGapHtml(P, c, toneOf(c)) : ''; });
 }
 const FLAGS = { USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CHF: '🇨🇭', CAD: '🇨🇦', AUD: '🇦🇺', NZD: '🇳🇿' };
 async function load(root) {

@@ -16,10 +16,16 @@ export function ccyLineHtml(rec, ccy) {
 }
 /** The benchmark: the same calls answered by always backing the dollar. '' on an older record without the count. */
 const dollarHtml = all => { const w = [dollarWord(all.h1, 1), dollarWord(all.h5, 5)].filter(Boolean); return w.length ? ` Always backing the dollar on the same calls: right ${E(w.join('; '))}.` : ''; };
+/** The desk and always-the-dollar on one 0 to 100% scale with the coin toss marked: two pairs of thin bars. '' on a record without the dollar count. Neutral colours: a record is not a direction. */
+function barsHtml(all) {
+  const bar = (label, n, of, cls) => `<span class="brec-b"><i>${label}</i><span class="brec-k" aria-hidden="true"><u class="${cls}" style="width:${Math.round(n / of * 100)}%"></u></span><b class="mono">${Math.round(n / of * 100)}%</b></span>`;
+  const set = (c, h) => (!c?.n || !Number.isFinite(c.usd) ? '' : `<span class="brec-s"><span class="lbl">${h} session${h === 1 ? '' : 's'} later · ${c.n} calls</span>${bar('desk', c.hits, c.n, 'd')}${bar('always the dollar', c.usd, c.n, 'u')}</span>`);
+  const x = set(all.h1, 1) + set(all.h5, 5); return x ? `<span class="brec-bars">${x}</span>` : '';
+}
 /** The one-line total at the top of the Currencies tab. '' with no record. */
 export function totalLineHtml(rec) {
   if (!usable(rec) || !rec.all) return '';
-  return `<p class="brec-t" style="font-size:13px;line-height:1.5;margin:0 0 12px;padding:9px 13px;border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:8px;background:var(--bg2)" title="${E([rec.startNote, rec.note].filter(Boolean).join('. '))}">Desk bias record since ${E(rec.from ?? '–')}: ${E(recordWord(rec.all.h1, 1))}; ${E(recordWord(rec.all.h5, 5))}.${dollarHtml(rec.all)}</p>`;
+  return `<p class="brec-t" style="font-size:13px;line-height:1.5;margin:0 0 12px;padding:9px 13px;border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:8px;background:var(--bg2)" title="${E([rec.startNote, rec.note].filter(Boolean).join('. '))}">Desk bias record since ${E(rec.from ?? '–')}: ${E(recordWord(rec.all.h1, 1))}; ${E(recordWord(rec.all.h5, 5))}.${dollarHtml(rec.all)}${barsHtml(rec.all)}</p>`;
 }
 
 let REC = null, asked = false;
