@@ -42784,8 +42784,8 @@ async function _pcRun() {
   const [mSh, mOl, mRu, mBc, mCl] = await Promise.all(['core/morning-sheet', 'oi-levels', 'core/range-used', 'core/bias-call', 'core/event-calendar'].map(soft)), mRun = await soft('desk-run');
   const mCk = (await import('./js/jarvis/morningSheetCheck.js')).sheetChecks({ sheet: mSh, run: mRun, oi: coi, live: mlv, used: mRu, levels: mOl, calendar: mCl, calls: mBc, now }); same.push(...mCk.same);
   // the rate gap chart (2026-12-29): its 2-year and 10-year gaps against the pages that print them (js/jarvis/morningPanelsCheck.js)
-  { const { rateGapChecks, openChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
-    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same); }
+  { const { rateGapChecks, openChecks, ccyLineChecks } = await import('./js/jarvis/morningPanelsCheck.js'), P = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD'], got = await Promise.all(P.map(m => soft(`core/rate-gap?market=${m}`)));
+    same.push(...rateGapChecks({ gaps: Object.fromEntries(P.map((m, i) => [m, got[i]])), rr, gy }).same, ...openChecks({ ml: mlv, refs: await soft('core/session-refs') }).same, ...ccyLineChecks({ sz: await soft('core/surprise-z'), cal: await soft('core/event-calendar'), rr, pr: prt }).same); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // site review 2026-12-29 (Correlations and Insight): the correlation tab counted the day in progress and read EUR/USD against USD/JPY at -0.62 beside -0.59 on the Cross-asset
   // board. Both on finished days now, held when the two end on the same close; VIX, and the day the ETF and share closes end on.

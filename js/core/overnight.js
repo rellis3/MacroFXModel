@@ -33,7 +33,7 @@ export function stripOf({ ml, ll, refs, now } = {}) {
       return { id, name, ok: true, bp: true, last: r.implied, chg: shut ? null : r.deltaBp, at: fin(at) ? at : null, from: fin(ref) ? ref : null, shut, asia: null, path: null };
     }
     if (id === 'DXY') { const d = dxyLive(M); return d.ok ? { id, name, ok: true, last: d.last, chg: d.chgPct, at: d.at, stale: now - d.at > STALE_MS, asia: null, path: null } : { id, name, ok: false, why: d.why }; }
-    const m = M[id]; if (!fin(m?.last) || !fin(m?.chgPct)) return { id, name, ok: false, why: 'no live price' };
+    const m = M[id]; if (!fin(m?.last) || !fin(m?.chgPct)) return { id, name, ok: false, why: 'no live price yet' };
     const stale = fin(m.at) && now - m.at > STALE_MS;
     // a price from before today's 00:00 is not a move since 00:00
     if (fin(m.at) && date && lonDate(m.at) !== date) return { id, name, ok: true, last: m.last, chg: null, at: m.at, stale: true, asia: null, path: null };

@@ -3,6 +3,7 @@
  * Pure: the inputs are the routes' own payloads, the output is groups for checkSame (js/jarvis/publishedCheck.js). A route that did not answer is skipped, and two figures are only
  * held against each other when they carry the same date.
  */
+import { CCYS8, lastSurprise } from '../core/ccyLine.js';
 const fin = v => typeof v === 'number' && Number.isFinite(v), RG = '/api/core/rate-gap';
 /** gaps: { PAIR: the rate-gap answer }, rr: core rates-read, gy: /api/global-yields (its 10-year gap is the currency minus the US). */
 export function rateGapChecks({ gaps = {}, rr = null, gy = null } = {}) {
@@ -25,6 +26,21 @@ export function openChecks({ ml = null, refs = null } = {}) {
   for (const [m, r] of Object.entries(refs?.data?.instruments ?? {})) {
     const o = ml?.markets?.[m]?.open; if (!fin(o) || !fin(r?.dayOpen) || r.date !== ml.date) continue;
     same.push({ key: `on:${m}:open`, label: `${m} at 00:00 London`, pctTol: 0.02, items: [{ route: '/api/market-live', value: o, date: ml.date }, { route: '/api/core/session-refs', value: r.dayOpen, date: r.date }] });
+  }
+  return { same };
+}
+
+/**
+ * The one line per currency against the pages it copies: the last surprise's z against the calendar's row for the same print (matched on currency, minute and the two figures, since
+ * the lists name a release differently), and the policy rate in the rates read against the page's policy row (the Fed at its midpoint in one, its upper bound in an older feed: skipped).
+ */
+export function ccyLineChecks({ sz = null, cal = null, rr = null, pr = null } = {}) {
+  const same = [], rows = cal?.data?.rows ?? [];
+  for (const c of CCYS8) {
+    const L = lastSurprise(sz?.data?.releases, c), m = !L ? [] : rows.filter(r => r.ccy === c && r.ms === L.ms && r.actual === L.actual && r.estimate === L.estimate);
+    if (m.length === 1 && fin(L.z) && fin(m[0].z)) same.push({ key: `cl:${c}:z`, label: `${c}'s last surprise, z`, tol: 0.011, items: [{ route: '/api/core/surprise-z', value: L.z }, { route: '/api/core/event-calendar', value: m[0].z }] });
+    const a = rr?.data?.ccys?.[c]?.policy, b = pr?.rates?.[c];
+    if (c !== 'USD' && fin(a?.rate) && fin(b?.rate) && a.asOf === b.asOf) same.push({ key: `cl:${c}:policy`, label: `${c} policy rate`, tol: 0.001, items: [{ route: '/api/core/rates-read', value: a.rate, date: a.asOf }, { route: '/api/policy-rates', value: b.rate, date: b.asOf }] });
   }
   return { same };
 }

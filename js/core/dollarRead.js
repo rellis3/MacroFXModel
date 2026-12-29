@@ -16,7 +16,7 @@ export const AGAINST = [['EUR', 'EURUSD', -1], ['JPY', 'USDJPY', 1], ['GBP', 'GB
 export function dxyLive(markets) {
   const of = k => dxyFrom(Object.fromEntries(DXY_PAIRS.map(p => [p.toLowerCase(), markets?.[p]?.[k]])));
   const last = of('last'), open = of('open'), missing = DXY_PAIRS.filter(p => !fin(markets?.[p]?.last) || !fin(markets?.[p]?.open));
-  if (!fin(last) || !fin(open)) return { ok: false, missing, why: `${missing.length ? missing.join(', ') : 'a pair'} has no live price, and DXY needs all six` };
+  if (!fin(last) || !fin(open)) return { ok: false, missing, why: missing.length === DXY_PAIRS.length ? 'no live price yet' : `no live price for ${missing.join(', ')}, and DXY needs all six pairs` };
   return { ok: true, last, open, chgPct: (last / open - 1) * 100, at: Math.min(...DXY_PAIRS.map(p => markets[p].at).filter(fin)) };
 }
 

@@ -63,7 +63,7 @@ if (typeof document !== 'undefined' && !globalThis.rateGap) {
   let tenor = 2; try { tenor = localStorage.getItem(LS) === '10' ? 10 : 2; } catch { /* private window: the 2-year */ }
   const width = e => Math.max(280, Math.min(1100, Math.floor(e.clientWidth || 640)));
   function draw(e) {
-    const m = e.dataset.rg, x = S.get(m); e.innerHTML = gapHtml(x?.body ?? null, tenor, width(e)); e.dataset.w = String(width(e));
+    const m = e.dataset.rg, x = S.get(m); e.innerHTML = gapHtml(x?.body ?? null, tenor, width(e)); e.dataset.w = String(width(e)); e.classList.toggle('rg-none', !!x?.body && !e.querySelector('.rg-svg'));
     // the Rates card's 10-year row prints this read (both sides on one day), so the card and the chart carry one figure
     const y = x?.body?.read?.y10, row = document.querySelector(`[data-rg10="${m}"]`); if (row && y?.ok) { row.textContent = `${signed(y.bp)} bp`; const lab = document.querySelector(`[data-rg10l="${m}"]`); if (lab) lab.textContent = `10-year gap, as of ${dm(y.date)}`; }
   }
