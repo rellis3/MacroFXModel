@@ -15,7 +15,7 @@ import { boardClosed } from '../marketCalendars.js';
 import * as BV from './bookView.js';
 import { scenarioMatrix, matrixHtml } from './scenarioMap.js';
 import { bookIntel } from './bookIntel.js';
-import { EQUAL_SIZE, callsKey, publishedExposure, publishedWarnings, sidedCalls } from '../publishedBook.js';
+import { EQUAL_SIZE, callsKey, noCallReasons, publishedExposure, publishedWarnings, sidedCalls } from '../publishedBook.js';
 import { rankRows, rankHistory, rankTableHtml, rankHeatHtml, chanceNote } from './rankReality.js';
 
 const h = BV.esc;
@@ -40,10 +40,13 @@ async function drawBookIntel(el) {
   const draw = (risk, scen, factor = null) => {
     const m = scen?.ok ? scenarioMatrix(scen, cards(), { groups: BV.concentration(cards(), risk?.ok ? risk : null) }) : null;
     const x = bookIntel({ run: D.run, cards: cards(), risk, matrix: m, factor });
-    el.innerHTML = `<div class="card bi"><div class="ch"><span class="lbl">Book intelligence</span><span class="r muted">${h(EQUAL_SIZE)} · descriptive, not a forecast</span></div>
+    // under four calls the block is one line carrying the same figures; with more it opens by itself (site review C10-088)
+    const card = `<div class="card bi"><div class="ch"><span class="lbl">Book intelligence</span><span class="r muted">${h(EQUAL_SIZE)} · descriptive, not a forecast</span></div>
 <div class="bi-tiles">${x.tiles.map(t => `<div class="bi-tile"><div class="lbl">${h(t.k)}</div><div class="v ${h(t.tone)}">${h(t.v)}</div><div class="s">${h(t.s)}</div></div>`).join('')}</div>
 <ul class="bi-list">${x.bullets.map(b => `<li>${h(b)}</li>`).join('')}</ul>
 <div class="tt-note">Written by template from the published calls, their daily correlations and the scenario engine. Card-σ: one call at size 1 moving one usual day (one daily σ). No model call.</div></div>`;
+    const t = x.tiles, say = t.length ? `${t.filter(k => k.v && k.v !== '–').map(k => `${k.k.toLowerCase()}: ${k.v}`).join(' · ')}` : 'loading';
+    el.innerHTML = globalThis.memFold ? globalThis.memFold('ov.bookintel', 'The calls as one book', say, card, { open: sidedCalls(cards()).length > 3 }) : card;
   };
   if (!el.innerHTML) draw(null, null);
   const [risk, scen, factor] = await Promise.all([riskRead(), scenRead(), factorRead()]);
@@ -64,7 +67,20 @@ export function exposureHtml(calls, { currencies = true } = {}) {
 }
 function drawExposure(el) {
   if (!el || globalThis.deskSurfaceOn?.('panel.ov.exposure') === false) return;
-  el.innerHTML = `<div class="card"><div class="ch"><span class="lbl">What the calls add up to</span><span class="r muted">${h(EQUAL_SIZE)}</span></div>${exposureHtml(cards())}</div>`;
+  const card = `<div class="card"><div class="ch"><span class="lbl">What the calls add up to</span><span class="r muted">${h(EQUAL_SIZE)}</span></div>${exposureHtml(cards())}</div>`, x = publishedExposure(cards()), sg = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`;
+  const say = x.n ? `same calls, another view: ${x.groups.map(g => `${g.key} ${sg(g.net)} ${dirWord(g.net)}`).join(', ')}${x.currencies.length ? ` · ${x.currencies.slice(0, 3).map(c => `${c.key} ${sg(c.net)}`).join(', ')}` : ''}` : 'no calls to add up';
+  el.innerHTML = globalThis.memFold ? globalThis.memFold('ov.exposure', 'What the calls add up to', say, card) : card;
+}
+/** Under Today's book: why the other markets carry no call, and the three nearest to one (site review C10-072). */
+export function whyNoneHtml(calls) {
+  const r = noCallReasons(calls);
+  if (!r) return '';
+  return `<div class="muted" style="font-size:12.5px;margin-top:8px"><b>Why the others carry none:</b> ${h(r.text)}.${r.near.length ? ` Nearest to a call: ${r.near.map(x => `<span class="click" tabindex="0" data-whynone="${h(x.m)}">${h(x.m)} <b class="mono">${x.score > 0 ? '+' : '−'}${Math.abs(x.score).toFixed(2)}</b></span>`).join(', ')}. These are not calls.` : ''}</div>`;
+}
+function drawWhyNone(el) {
+  if (!el || globalThis.deskSurfaceOn?.('panel.ov.book') === false) return;
+  el.innerHTML = whyNoneHtml(cards());
+  el.querySelectorAll('[data-whynone]').forEach(x => onKey(x, () => openCard(x.dataset.whynone)));
 }
 export function warningsHtml(calls, core = null) {
   const none = !Object.keys(calls ?? {}).length || Object.values(calls).every(c => c.call === 'UNAVAILABLE') ? 'The bias system did not answer, so there are no calls to check.' : sidedCalls(calls).length ? 'Nothing stands out.' : 'No call either way right now, so nothing to warn about.';
@@ -147,6 +163,7 @@ globalThis.drawBookIntel = drawBookIntel;
 globalThis.drawBookFlow = drawBookFlow;
 globalThis.drawScenarioMap = drawScenarioMap;
 globalThis.drawExposure = drawExposure;
+globalThis.drawWhyNone = drawWhyNone;
 globalThis.drawRiskWarnings = drawRiskWarnings;
 globalThis.drawRankReality = drawRankReality;
 /**
@@ -164,4 +181,4 @@ export function rankVerdictHtml(hist, date) {
 }
 // the Overview was drawn before this module loaded
 const ready = () => new Promise(res => { const t0 = Date.now(); const go = () => ((typeof D !== 'undefined' && D.run) || Date.now() - t0 > 30_000 ? res() : setTimeout(go, 150)); go(); });
-ready().then(() => { drawBookIntel(document.getElementById('bkintel')); drawExposure(document.getElementById('ovexposure')); drawRiskWarnings(document.getElementById('ovriskwarn')); if (document.getElementById('flow') && !document.getElementById('flow').innerHTML) drawBookFlow(document.getElementById('flow')); });
+ready().then(() => { drawBookIntel(document.getElementById('bkintel')); drawExposure(document.getElementById('ovexposure')); drawRiskWarnings(document.getElementById('ovriskwarn')); drawWhyNone(document.getElementById('ovwhynone')); if (document.getElementById('flow') && !document.getElementById('flow').innerHTML) drawBookFlow(document.getElementById('flow')); });

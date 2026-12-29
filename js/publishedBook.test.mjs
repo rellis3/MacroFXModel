@@ -54,3 +54,11 @@ test('the routes and the page: ?book=published is built from the kept calls, say
   for (const [name, txt] of [['page', page], ['panels', panels]]) for (const m of txt.matchAll(/getJson\((['"`])(\/api\/(?:desk-risk|book-risk|scenarios)[^'"`]*)/g)) assert.match(m[2], /book=published/, `${name}: ${m[2]} would read the desk run's own paper book`);
   assert.match(page, /book: 'published' \}\) \}\)/, 'the custom scenario runs on the published calls'); assert.doesNotMatch(page, /panel\.ov\.tradewatch|watchBoard/);
 });
+
+test('why the other markets carry no call, with the nearest to one (site review C10-072)', async () => {
+  const { noCallReasons } = await import('./publishedBook.js');
+  const r = noCallReasons({ SILVER: { call: 'SHORT', score: -0.351 }, GOLD: { call: 'FLAT', score: -0.331 }, DE30: { call: 'FLAT', score: 0.286 }, NQ: { call: 'FLAT', score: 0.4 }, WHEAT: { call: 'NO VIEW', score: null } });
+  assert.match(r.text, /^2 score under the 0\.35 a call needs; 1 score past 0\.35 and are still not called \(NQ\); 1 are not covered/);
+  assert.deepEqual(r.near.map(x => x.m), ['GOLD', 'DE30']);
+  assert.equal(noCallReasons({ GOLD: { call: 'UNAVAILABLE' } }), null);
+});

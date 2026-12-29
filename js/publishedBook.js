@@ -60,6 +60,18 @@ export function callsInWords(calls) {
  * never describe another book, name a wrong weekday or turn a sign round. core: the run's core facts ({ credit: { pct, oas, asOf } }), optional.
  * No calls, no lines. Sentences are used in the newsletter too, so they say bullish and bearish, never a position.
  */
+/** Why the other markets carry no call, in words, and the few nearest to one: { text, near: [{ m, score }] } or null when the system did not answer. */
+export function noCallReasons(calls, { nearest = 3 } = {}) {
+  const all = Object.entries(calls ?? {}).filter(([, c]) => c?.call === 'FLAT' || c?.call === 'NO VIEW');
+  if (!all.length || Object.values(calls).every(c => c.call === 'UNAVAILABLE')) return null;
+  const flat = all.filter(([, c]) => c.call === 'FLAT'), below = flat.filter(([, c]) => fin(c.score) && Math.abs(c.score) < CALL_LINE), held = flat.filter(([, c]) => fin(c.score) && Math.abs(c.score) >= CALL_LINE);
+  const none = all.length - below.length - held.length, parts = [];
+  if (below.length) parts.push(`${below.length} score under the ${CALL_LINE} a call needs`);
+  if (held.length) parts.push(`${held.length} score past ${CALL_LINE} and are still not called (${held.map(([m]) => m).slice(0, 4).join(', ')})`);
+  if (none > 0) parts.push(`${none} are not covered by the bias system or have no score`);
+  const near = below.sort((a, b) => Math.abs(b[1].score) - Math.abs(a[1].score)).slice(0, nearest).map(([m, c]) => ({ m, score: c.score }));
+  return { text: parts.join('; '), near };
+}
 export function publishedWarnings(calls, { core = null } = {}) {
   const rows = sidedCalls(calls), out = [], n = rows.length;
   if (!n) return out;

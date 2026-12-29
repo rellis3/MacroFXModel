@@ -97,7 +97,18 @@ export function tapeChip(tape, backdrop, risk = null, ws = null) {
 export function againstHtml(rows, total) {
   if (!total) return '';
   if (!rows.length) return `<div class="lv-row lv-sub muted lv-against"><span class="lv-tag">CALLS</span>${total === 1 ? "the day is not against the one call that has a price today" : `the day is not against any of the ${total} calls that have a price today`}</div>`;
-  return `<div class="card lv-against"><div class="ch"><span class="lbl">Day against the call · ${rows.length} of ${total}</span><span class="r muted">a move of 0.75u or more against the call</span></div><div class="drv">${rows.map(r => `<span class="click" tabindex="0" data-lv-open="${E(r.n)}" title="${E(r.why.join('; '))}">⚠ ${E(r.label)}</span>`).join('')}</div></div>`;
+  // one line under the tape table, not a card of its own: the table's row already carries the "against" mark (site review C10-085)
+  return `<div class="lv-row lv-sub lv-against"><span class="lbl">Day against the call · ${rows.length} of ${total}</span>${rows.map(r => `<span class="click chip dn" tabindex="0" data-lv-open="${E(r.n)}" title="${E(r.why.join('; '))}">⚠ ${E(r.label)}</span>`).join('')}<span class="muted">a move of 0.75u or more against the call</span></div>`;
+}
+/** The dated and live risks to a call (site review C10-097): the next big release for its currencies, and what the day has already done. rows = the tape table's rows. */
+export function callRiskHtml(rows, now = Date.now()) {
+  return (rows ?? []).slice(0, 6).flatMap(r => {
+    const u = fin(r.m?.rangeUsed) ? Math.round(r.m.rangeUsed * 100) : null, out = [];
+    if (r.next) out.push(`${E(r.n)}: ${E(r.next.country)} ${E(r.next.event)}, due in ${mins(r.next.ms - now)}: a release can move it either way.`);
+    if (r.against?.length) out.push(`${E(r.n)}: today is going against the call, ${E(r.against.join('; '))}.`);
+    if (u != null && u >= 100) out.push(`${E(r.n)} has already covered its forecast median day (${u}% used${fin(r.m.nowU) ? `, ${sg(r.m.nowU)}u since the open` : ''}).`);
+    return out;
+  }).map(t => `<li style="margin:6px 0">${t}</li>`).join('');
 }
 /**
  * The first block of the Overview's Today section (review 2026-11-27): the book against the tape, one row per live card. What has tested
@@ -347,6 +358,7 @@ export function patch(doc = document) {
     const CV = { high: 3, medium: 2, low: 1 }, str = c => (c.call ? (c.tag === 'V' ? 1000 : 0) + Math.abs(c.score ?? 0) : Math.abs(DIRN[c.rating] ?? 0) * (/^STRONG/.test(c.rating) ? 2 : 1) * 10 + (CV[c.conviction] ?? 0));
     const bt = called.slice().sort((a, b) => str(b[1]) - str(a[1]) || (+b[1].size || 0) - (+a[1].size || 0)).map(([n, c]) => ({ n, rating: c.rating, grade: c.call ? c.grade ?? null : null, size: tradeOn() && !c.call ? c.size : null, conviction: c.call ? null : c.conviction ?? null, upd: c.update ?? null, m: mk[n], against: againstCall(c.rating, mk[n]),
       plan: tradeOn() ? (globalThis.twChip?.(n) ?? '') : null, next: evs.find(e => ccysOf(n).includes(evCcy(e))) ?? null }));
+    doc.querySelectorAll('[data-lv-callrisk]').forEach(el => set(el, callRiskHtml(bt)));
     doc.querySelectorAll('[data-lv-booktape]').forEach(el => set(el, bookTapeHtml(bt, { at, open: !!LIVE?.open, trade: tradeOn(), ru: LIVE?.rangeUsed ?? null })));
   }
   const favs = (globalThis.assetFav?.fav?.list?.() ?? []).filter(n => cards[n] || mk[n]).map(n => { const c = cards[n], ev = eventHtml(n, globalThis.deskEvents?.(), []); return { n, call: c?.rating, dir: DIRN[c?.rating] ?? 0, m: mk[n], against: againstCall(c?.rating, mk[n]), next: ev ? ev.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '' }; });
@@ -372,7 +384,8 @@ const CSS = `.lv{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .lv-touch{color:var(--gold)}
 .lv-strip{margin-bottom:10px}
 .lv-against,.lv-favs{margin-bottom:14px}
-.lv-against .drv span.click{cursor:pointer}
+.lv-against span.click{cursor:pointer}
+.lv-against.lv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lv-favs td{padding:6px 8px 6px 0;font-size:12.5px}
 .lv-speeds{margin:0 0 14px;font-size:12px}
 .lv-speeds summary{cursor:pointer;color:var(--tx2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}

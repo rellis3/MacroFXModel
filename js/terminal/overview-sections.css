@@ -41,6 +41,17 @@
 .ovs-callslink { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
 .ovs-callslink .btn { margin-left: auto; }
 
+/* the calls, in reading order (site review step 10, 2026-12-29): how fresh the data is, what these calls are, today's book, the call cards, what could go wrong
+   with them, the tape, the bigger-day signals, then the folds (one book, what they add up to, the desk run's own record) and the week. Order only: no block is hidden. */
+#overview.ovs-on[data-ovs-sub="desk"] > [data-lv-speeds] { order: 2; margin-bottom: 10px; }
+#overview.ovs-on[data-ovs-sub="desk"] > .ovs-note { order: 3; }
+#overview.ovs-on[data-ovs-sub="desk"] .ov-more-body > .sfc[data-surface="panel.ov.riskwarn"] > * { order: 6; margin-bottom: 14px; }
+#overview.ovs-on[data-ovs-sub="desk"] .ov-more-body > .sfc[data-surface="panel.ov.booktape"] > *, #overview.ovs-on[data-ovs-sub="desk"] .ov-more-body > [data-lv-against] { order: 7; }
+#overview.ovs-on[data-ovs-sub="desk"] > .sfc[data-surface="panel.ov.sizesignals"] > * { order: 8; }
+#overview.ovs-on[data-ovs-sub="desk"] .ov-more-body > .sfc[data-surface="panel.ov.bookintel"] > * { order: 9; margin-bottom: 0 !important; }
+#overview.ovs-on[data-ovs-sub="desk"] .ov-more-body > .grid.g2 { order: 10; grid-template-columns: minmax(0, 1fr) !important; gap: 0; }
+#overview.ovs-on[data-ovs-sub="desk"] .ov-more-body > .sfc[data-surface="panel.ov.week"] > * { order: 11; }
+
 /* the pinned map: a fold control above it; folded, only the slim strip stays */
 .ovs-herobar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 0 0 6px; min-width: 0; }
 .ovs-herotxt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--tx2); }
