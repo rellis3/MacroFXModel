@@ -89,6 +89,7 @@
 .in-ul { margin: 6px 0 8px; padding-left: 18px; font-size: 12.5px; display: grid; gap: 4px; max-width: 90ch; }
 /* wide screens: the map and its table side by side, so neither leaves half the row empty */
 @media (min-width: 1100px) { .in-rotw { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 12px; align-items: start; } .in-rotw > .in-tblw { margin-top: 8px; } }
+.in-rotw .in-tbl th, .in-rotw .in-tbl td { padding: 6px 8px; white-space: normal; } .in-qc .in-gr { display: block; text-transform: none; letter-spacing: 0; }
 .in-rot { display: block; max-width: 760px; margin: 8px 0 12px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg1); }
 .in-q.leading { fill: rgba(var(--uprgb), .08); } .in-q.improving { fill: rgba(var(--bluergb), .08); } .in-q.weakening { fill: rgba(var(--purrgb), .07); } .in-q.lagging { fill: rgba(var(--dnrgb), .08); }
 .in-axl { stroke: var(--line2); stroke-dasharray: 3 3; }
@@ -116,6 +117,7 @@
 .in-gcard { border: 1px solid var(--line2); border-radius: 12px; background: var(--bg1); padding: 12px 14px; min-width: 0; }
 .in-gcard.wide { grid-column: 1 / -1; }
 @media (min-width: 1000px) { .in-gcard.half { grid-column: span 2; } }
+.in-gcard.half .le-tbl { min-width: 0; } .in-gcard.half .le-tbl th { white-space: normal; }
 .in-gv, .in-vd, .in-ls, .in-chip, .in-tn { overflow-wrap: normal; word-break: normal; }
 .in-light { flex: none; }
 .in-gcard p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; max-width: 90ch; }

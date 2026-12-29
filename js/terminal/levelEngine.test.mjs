@@ -67,7 +67,7 @@ test('reach: M1 from now (with 30 min to 4 h), the session prior, the week and t
   assert.ok(touched.notes.some(n => /already traded at this level today/.test(n))); assert.equal(touched.reach.EOD.p, 1); assert.equal(touched.reach.EOD.touched, true);
   assert.equal(headline(levelCard({ ...base, level: 1.1002, horizon: 'EOD' })).p, 1, 'the headline (and the clickable ladder) say 100% for a level the session already traded');
   const wk = levelCard({ ...base, level: 1.1012 }); assert.equal(wk.reach.EOW.alreadyTouched, true, 'the hourly bars reached 1.1015 earlier this week');
-  assert.equal(headline(near).c, 'm1'); assert.equal(headline(levelCard({ ...base, level: 1.103, horizon: 'EOW' })).c, 'week');
+  assert.equal(headline(near).c, 'm1'); assert.equal(headline(levelCard({ ...base, level: 1.103, horizon: 'EOW' })).c, 'geometry');   // 2026-12-29: the week leads with the from-now chance; the weekly ladder's own number is measured from Monday's open
 });
 
 test('no lookahead: bars after the clock are ignored, so a later spike cannot change the answer; the as-of clock is what counts', () => {
@@ -236,4 +236,22 @@ test('an empty ladder says why: the rest-of-session model stops at 22:00 London,
   assert.match(ladderWhy(late, rows), /No chance for the rest of session.*No from-now chance today.*EOD and EOW/);
   assert.equal(ladderWhy({ ...base, horizon: 'ROS' }), '', 'a ladder with chances carries no reason line');
   assert.equal(ladderWhy({ ...base, fc: { ladder: {} } }), '');
+});
+
+// site review 2026-12-29: the week ladder gave >99% to a level further off than one the card gave 75% (one counted from Monday's open, the other from now)
+test('week ladder: chances are from now, fall with distance on each side, match the card, and a level already reached this week is a fact beside them, not a 100%', () => {
+  const a = { ...base, horizon: 'EOW' }, rows = ladderLevels(a), h = ladderHtml(rows, 'EURUSD', 'EOW');
+  for (const side of ['up', 'down']) for (let i = 1; i < rows.length; i++) assert.ok(rows[i][side].p < rows[i - 1][side].p, `${side} ${rows[i].k}`);
+  for (const r of rows) for (const side of ['up', 'down']) assert.equal(r[side].p, levelCard({ ...a, level: r[side].level }).reach.EOWnow.p);
+  assert.ok(rows.some(r => r.up.touched === 'touched this week' && r.up.p < 0.995), 'the fixture has a level reached earlier this week'); assert.match(h, /touched this week/); assert.match(h, /from now to Friday/);
+  const c = cardHtml(levelCard({ ...a, level: 1.1012 })); assert.match(c, /already been there this week/); assert.doesNotMatch(c, /le-big">touched</);
+});
+test('rest-of-day ladder: a level inside today\'s range says so instead of n/a, and one past the model\'s reach says that', () => {
+  const rows = ladderLevels({ ...base, horizon: 'ROS' }), all = rows.flatMap(r => [r.up, r.down]);
+  for (const x of all) if (x.p == null) assert.ok(x.why, `${x.level} has a reason`);
+  const inside = ladderLevels({ ...base, horizon: 'ROS' }, [0.06]).flatMap(r => [r.up, r.down]).find(x => x.p == null); if (inside) assert.match(ladderHtml([{ k: 0.06, up: inside, down: inside }], 'EURUSD', 'ROS'), /inside today/);
+});
+test('the card names its tests in plain words: the ids are in the tooltip and the fold, and no chip says "null"', () => {
+  const h = cardHtml(levelCard({ ...base, level: 1.104, level2: 1.097 })), seen = h.replace(/<details[^]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ');
+  assert.doesNotMatch(seen, /level-p2-reach|ladder-calibration|live-range-line-race|exhaustion-v2|Brier|Phase 2|\bnull\b/); assert.match(seen, /A fitted model did no better than the simple walk/); assert.match(h, /in-gcard half/);
 });
