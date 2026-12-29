@@ -72,11 +72,11 @@ export function detect(prev, next, seen = {}, now = 0) {
   const tp = prev?.tape?.label, tn = next?.tape?.label;
   if (tn && tp && tn !== tp) ev.push({ id: `tape|${tn}|${now}`, at: now, kind: 'tape', pri: PRI.tape, data: { from: tp, to: tn, legs: next.tape.legs ?? {}, score: next.tape.score ?? null } });
   // the strongest and the weakest currency: said when either changes, at most once in twenty minutes
-  const rank = s => { const r = (s?.ccy ?? []).filter(x => fin(+x?.score)); return r.length >= 4 ? { top: r[0].ccy, bot: r.at(-1).ccy, rows: r } : null; };
+  const rank = s => { const r = (s?.ccy ?? []).filter(x => fin(+x?.score)); return r.length >= 4 ? { ...ccyEnds(r), rows: r } : null; };
   const a = rank(prev), b = rank(next);
   if (a && b && (a.top !== b.top || a.bot !== b.bot) && now - (S.ccyAt ?? -Infinity) >= 20 * 60_000) {
     S.ccyAt = now;
-    ev.push({ id: `ccy|${b.top}|${b.bot}|${now}`, at: now, kind: 'ccy', pri: PRI.ccy, data: { top: b.top, bot: b.bot, wasTop: a.top, wasBot: a.bot, rows: b.rows.map(x => ({ ccy: x.ccy, score: +x.score })) } });
+    ev.push({ id: `ccy|${b.top}|${b.bot}|${now}`, at: now, kind: 'ccy', pri: PRI.ccy, data: { top: b.top, bot: b.bot, text: b.text, wasTop: a.top, wasBot: a.bot, rows: b.rows.map(x => ({ ccy: x.ccy, score: +x.score })) } });
   }
   return { events: ev, seen: S };
 }
@@ -99,6 +99,20 @@ export function detectNews(items, seen = {}, now = 0, { first = false, freshMin 
 export const rankEvents = evs => [...(evs ?? [])].sort((a, b) => (b.pri - a.pri) || (a.at - b.at));
 
 /** The market the screen should cut to for a currency: its biggest mover on the board, the dollar pair first on a tie. */
+/**
+ * THE BOARD'S OWN WORDS for the two ends of the currency ranking (2026-12-29: the Currencies board said "AUD strongest, JPY weakest" while this page said
+ * "USD strongest, JPY weakest on the day"). Both read the core's "today" window (since 00:00 London, on /api/market-live .ccy), but this page named
+ * whoever sat first and last, and the board names an end only when it is past the window's noise floor (the core marks that on the row as `clear`).
+ * Same rule and the same sentence as js/terminal/ccyStrengthRead.js endsOf. rows = strongest first.
+ */
+export function ccyEnds(rows) {
+  const t = rows?.[0], b = rows?.at(-1), top = t && t.clear !== false ? t.ccy : null, bot = b && b.clear !== false ? b.ccy : null;
+  return { top, bot, text: top && bot ? `${top} strongest, ${bot} weakest` : top ? `${top} strongest; no clear weakest` : bot ? `no clear leader; ${bot} weakest` : 'no clear leader or laggard' };
+}
+const ccySay = (top, bot) => (top && bot ? `Since midnight in London ${ccyWord(top)} is the strongest currency, and ${ccyWord(bot)} the weakest.`
+  : top ? `Since midnight in London ${ccyWord(top)} is the strongest currency. None is clearly the weakest.`
+  : bot ? `Since midnight in London no currency clearly leads. ${cap(ccyWord(bot))} is the weakest.`
+  : 'Since midnight in London no currency is clearly the strongest or the weakest: the two ends of the board sit inside its noise.');
 export function focusForCcy(ccy, snap) {
   const rows = Object.entries(mk(snap)).filter(([n, m]) => /^[A-Z]{6}$/.test(n) && n.includes(ccy) && fin(m?.nowU));
   rows.sort((x, y) => (Math.abs(y[1].nowU) - Math.abs(x[1].nowU)) || ((y[0].includes('USD') ? 1 : 0) - (x[0].includes('USD') ? 1 : 0)));
@@ -154,8 +168,9 @@ export function lineFor(ev, snap) {
       say: `The live risk tape has moved from ${d.from} to ${d.to}.${bits.length ? ` Since the open, ${bits.map(([k, w]) => `${w} ${spk(L[k])}`).join(', ')}, in units.` : ''}` };
   }
   if (ev.kind === 'ccy') {
-    return { ...base, focus: focusForCcy(d.top, snap), kicker: 'CURRENCIES', headline: `${d.top} strongest, ${d.bot} weakest on the day`, sub: (d.rows ?? []).map(r => `${r.ccy} ${sg(r.score)}`).join('  '),
-      say: `${cap(ccyWord(d.top))} is now the strongest currency on the day, and ${ccyWord(d.bot)} the weakest.${d.wasTop !== d.top ? ` ${cap(ccyWord(d.wasTop))} led before.` : ''}` };
+    const words = d.text ?? (d.top && d.bot ? `${d.top} strongest, ${d.bot} weakest` : 'no clear leader or laggard');
+    return { ...base, focus: focusForCcy(d.top ?? d.bot ?? d.rows?.[0]?.ccy, snap), kicker: 'CURRENCIES', headline: `${words}, since 00:00 London`, sub: (d.rows ?? []).map(r => `${r.ccy} ${sg(r.score)}`).join('  '),
+      say: `${ccySay(d.top, d.bot)}${d.top && d.wasTop && d.wasTop !== d.top ? ` ${cap(ccyWord(d.wasTop))} led before.` : ''}` };
   }
   if (ev.kind === 'news') {
     const ks = (d.keys ?? []).slice(0, 4), words = ks.map(k => (/^[A-Z]{3}$/.test(k) && k !== 'OIL' ? ccyWord(k) : k.toLowerCase()));
@@ -186,8 +201,9 @@ export function segments(snap, { news = [], now = 0 } = {}) {
       say: `The shape of the day so far, by the desk's rule: ${tk.map(([k, n]) => `${n} ${n === 1 ? 'market' : 'markets'} ${k === 'quiet' ? 'still quiet' : k === 'range' ? 'in a range' : `a ${k}`}`).join(', ')}.` });
   }
   const cc = (snap?.ccy ?? []).filter(r => fin(+r?.score));
-  if (cc.length >= 4) idle('ccy', { focus: focusForCcy(cc[0].ccy, snap), kicker: 'CURRENCIES', headline: `${cc[0].ccy} strongest, ${cc.at(-1).ccy} weakest`, sub: cc.map(r => `${r.ccy} ${sg(+r.score)}`).join('  '),
-    say: `Currency strength since midnight in London: ${ccyWord(cc[0].ccy)} leads, then ${ccyWord(cc[1].ccy)}. ${cap(ccyWord(cc.at(-1).ccy))} is the weakest.` });
+  const ce = cc.length >= 4 ? ccyEnds(cc) : null;
+  if (ce) idle('ccy', { focus: focusForCcy(ce.top ?? ce.bot ?? cc[0].ccy, snap), kicker: 'CURRENCIES', headline: `${ce.text}, since 00:00 London`, sub: cc.map(r => `${r.ccy} ${sg(+r.score)}`).join('  '),
+    say: ccySay(ce.top, ce.bot) });
   if (snap?.tape?.label) {
     const L = snap.tape.legs ?? {};
     idle('tape', { focus: M.NQ ? 'NQ' : M.SPX500 ? 'SPX500' : null, kicker: 'RISK TAPE', headline: `Live risk tape: ${snap.tape.label}`, sub: [['equities', 'equities'], ['havens', 'havens'], ['commodityFx', 'commodity FX'], ['gold', 'gold']].filter(([k]) => fin(L[k])).map(([k, w]) => `${w} ${sg(L[k])}u`).join(' · '),
