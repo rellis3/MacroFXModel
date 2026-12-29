@@ -90,7 +90,7 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
   const sw = stat(P('swaplines'));
   add({ id: 'swaplines', group: 'Dollar shortage', label: 'Fed swap lines drawn', unit: '$bn', stat: sw,
         state: !sw ? null : sw.value >= 5 ? 'stress' : sw.value >= 1 && (sw.change ?? 0) > 0 ? 'watch' : 'quiet',
-        text: sw && `$${sw.value.toFixed(1)}bn drawn${sw.change != null ? ` (${sg(sw.change, 1)} over 4w)` : ''}`
+        text: sw && `${bnTxt(sw.value)} drawn${sw.change != null ? ` (${sg(sw.change, 1)} over 4w)` : ''}`
               + (sw.value >= 5 ? ': foreign central banks are borrowing dollars from the Fed (2008, 2011, 2020 shape)' : ': no offshore dollar shortage showing') });
 
   const spread = diffSeries(P('sofr'), P('iorb'), 100);
@@ -107,7 +107,9 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
         fresh: !!sv && sv.pctile >= 95 && !(svAgoPct >= 95),
         text: sv && `$${(sv.value / 1000).toFixed(2)}tn a day (${ord(sv.pctile)} pct${sv.change != null ? `, ${sg(sv.change)}bn over 4w` : ''})${sv.pctile >= 95 ? ': near the largest repo market on record, i.e. leverage financed overnight' : ''}` });
 
-  const rrPts = P('rrp'), rr = stat(rrPts), rrAgo = rr && valueDaysAgo(rrPts, FRESH_DAYS);
+  // ranked over the last 1,260 daily prints (five years), the same window and count as the Fed liquidity board, the state rows and the macro regime line: this row said 14th
+  // (since 2014) while they said 10th for one daily series (2026-12-29)
+  const rrPts = P('rrp'), rr = stat(rrPts.slice(-1260)), rrAgo = rr && valueDaysAgo(rrPts, FRESH_DAYS);
   add({ id: 'rrp', group: 'Plumbing', label: 'Fed overnight reverse repo (excess cash buffer)', unit: '$bn', stat: rr,
         state: !rr ? null : rr.value < 50 ? 'buffer gone' : 'buffer',
         fresh: !!rr && rr.value < 50 && !(rrAgo && rrAgo.value < 50),
@@ -173,6 +175,11 @@ export function fundingCalendar(date) {
   const day = x.getUTCDate();
   return day >= 14 && day <= 18 ? 'mid-month tax and settlement date' : null;
 }
+/** The same label as a reader should see it: the first two weekdays of a month are the turn of the month, not its end (1 Dec read "month-end"). */
+export function fundingCalendarSays(date) {
+  const c = fundingCalendar(date);
+  return c && /-end$/.test(c) && +String(date).slice(8, 10) <= 7 ? c.replace(/-end$/, '-turn') : c;
+}
 // a balance under $10bn keeps two decimals, rounded half up, the same on every panel (js/marketBoards.js liquidityBoard)
 const bnTxt = v => (Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(2)}tn` : `$${Math.abs(v) < 10 ? (Math.round(v * 100) / 100).toFixed(2) : v.toFixed(0)}bn`);
 const sgBn = v => `${v >= 0 ? '+' : '−'}$${Math.abs(v).toFixed(0)}bn`;
@@ -204,14 +211,14 @@ function plumbingSteps(series, asOf, basis) {
     let since = null;
     if (rrL && rrL.value < 50) for (let i = rr.length - 1; i >= 0; i--) if (rr[i].value >= 50) { since = rr[i + 1]?.date ?? null; break; }
     const state = rsCh == null ? null : rsCh >= 50 ? 'rising' : rsCh <= -50 ? 'falling' : 'flat';
-    out.amount = { state, asOf: rsL.date, text: `Bank reserves ${bnTxt(rsL.value)}${rsCh != null ? `, ${sgBn(rsCh)} over 4 weeks (${state})` : ''}.`
-      + (rrL ? ` The reverse repo pot holds ${bnTxt(rrL.value)}${rrL.value < 50 ? `, used up${since ? ` since ${my(since)}` : ''}` : ''}.` : '') };
+    out.amount = { state, asOf: rsL.date, text: `Bank reserves ${bnTxt(rsL.value)} on ${dm(rsL.date)}${rsCh != null ? `, ${sgBn(rsCh)} over 4 weeks (${state})` : ''}.`
+      + (rrL ? ` The reverse repo pot holds ${bnTxt(rrL.value)}${rrL.date !== rsL.date ? ` on ${dm(rrL.date)}` : ''}${rrL.value < 50 ? ` (all but empty: under $50bn${since ? ` since ${my(since)}` : ''})` : ''}.` : '') };
   }
 
   const fb = P('fedBills'), tg = P('tga'), fbL = fb.at(-1), fbCh = ch4(fb), tgCh = ch4(tg);
   if (fbL && fbCh != null) {
     const state = fbCh >= 5 ? 'adding' : fbCh <= -5 ? 'shrinking' : 'steady';
-    out.fed = { state, asOf: fbL.date, text: `The Fed's Treasury bill holdings ${sgBn(fbCh)} over 4 weeks (${bnTxt(fbL.value)} held).`
+    out.fed = { state, asOf: fbL.date, text: `The Fed's Treasury bill holdings ${sgBn(fbCh)} over 4 weeks (${bnTxt(fbL.value)} held on ${dm(fbL.date)}).`
       + (tgCh != null ? ` The Treasury's cash account ${sgBn(tgCh)} over 4 weeks, which ${tgCh < 0 ? 'adds to' : 'drains'} reserves.` : '') };
   }
 
@@ -219,15 +226,15 @@ function plumbingSteps(series, asOf, basis) {
   if (sp.length >= 10) {
     const l = sp.at(-1), last10 = sp.slice(-10), above = last10.filter(p => p.value >= 1);
     const onCal = above.filter(p => fundingCalendar(p.date)).length, ordinary3 = last10.filter(p => p.value >= 3 && !fundingCalendar(p.date));
-    const a60 = mean(sp.slice(-60).map(p => p.value)), p60 = sp.length >= 120 ? mean(sp.slice(-120, -60).map(p => p.value)) : null, cal = fundingCalendar(l.date);
+    const a60 = mean(sp.slice(-60).map(p => p.value)), p60 = sp.length >= 120 ? mean(sp.slice(-120, -60).map(p => p.value)) : null, cal = fundingCalendarSays(l.date);
     const state = ordinary3.length >= 2 ? 'tight' : ordinary3.length === 1 ? 'firm' : above.length ? 'at the floor' : 'flowing';
-    out.through = { state, asOf: l.date, text: `Overnight borrowing (SOFR) less the rate the Fed pays banks (IORB): ${sg(l.value)}bp on ${dm(l.date)}${cal ? ` (${cal})` : ''}. Last 10 sessions: above the floor on ${above.length}, ${onCal} of them month-end or mid-month dates; 3bp or more above on an ordinary day: ${ordinary3.length}.`
+    out.through = { state, asOf: l.date, text: `Overnight borrowing (SOFR) less the rate the Fed pays banks (IORB): ${sg(l.value)}bp on ${dm(l.date)}${cal ? ` (${cal})` : ''}. Last 10 sessions (${dm(last10[0].date)} to ${dm(l.date)}): above the floor on ${above.length}, ${onCal} of them month-end, month-turn or mid-month dates; 3bp or more above on an ordinary day: ${ordinary3.length}.`
       + (p60 != null ? ` Average ${sg(a60, 1)}bp over the last 60 sessions against ${sg(p60, 1)}bp in the 60 before.` : '') };
   }
 
   const srf = P('srf');
   if (srf.length) {
-    const l = srf.at(-1), w = srf.slice(-20), mx = w.reduce((a, b) => (b.value > a.value ? b : a)), used = w.filter(p => p.value >= 1), cal = fundingCalendar(mx.date);
+    const l = srf.at(-1), w = srf.slice(-20), mx = w.reduce((a, b) => (b.value > a.value ? b : a)), used = w.filter(p => p.value >= 1), cal = fundingCalendarSays(mx.date);
     const state = !used.length ? 'unused' : used.every(p => fundingCalendar(p.date)) ? 'used on calendar dates' : 'used on an ordinary day';
     out.tap = { state, asOf: l.date, text: `Standing Repo Facility: ${bnTxt(l.value)} on ${dm(l.date)}. Largest in the last 20 sessions ${bnTxt(mx.value)} on ${dm(mx.date)}${cal ? ` (${cal})` : ''}.` };
   }
@@ -236,8 +243,8 @@ function plumbingSteps(series, asOf, basis) {
   if (sw || rows.length) {
     const worst = rows.length ? rows.reduce((a, b) => (b.basis < a.basis ? b : a)) : null;
     const state = (sw?.value ?? 0) >= 5 || basis?.state === 'dollar squeeze' ? 'short' : basis?.state === 'dollars dear' ? 'dear' : 'normal';
-    out.offshore = { state, asOf: sw?.date ?? null, text: [sw ? `Fed swap lines ${bnTxt(sw.value)} drawn.` : '',
-      rows.length ? `Dollar basis plus the rate moves the market expects: ${rows.map(r => `${r.ccy} ${sg(r.basis)}`).join(', ')}bp (negative = dollars dearer through the forward, or an expected Fed hike)${basis?.state && basis.state !== 'normal' ? `; the colour comes from the most negative, ${worst.ccy}` : ''}.` : ''].filter(Boolean).join(' ') };
+    out.offshore = { state, asOf: sw?.date ?? null, text: [sw ? `Fed swap lines ${bnTxt(sw.value)} drawn on ${dm(sw.date)}.` : '',
+      rows.length ? `Dollar basis plus the rate moves the market expects${/^\d{4}-/.test(String(basis?.asOf ?? '')) ? ` (pulled ${dm(String(basis.asOf).slice(0, 10))})` : ''}: ${rows.map(r => `${r.ccy} ${sg(r.basis)}`).join(', ')}bp (negative = dollars dearer through the forward, or an expected Fed hike)${basis?.state && basis.state !== 'normal' ? `; the colour comes from the most negative, ${worst.ccy}${worst.ccy === 'CHF' ? ', the one row built on a policy rate standing in for the overnight rate, so read it loosely' : ''}` : ''}.` : ''].filter(Boolean).join(' ') };
   }
   return out;
 }
@@ -265,7 +272,7 @@ export function fundingLine(read) {
   if (!read?.items?.length) return null;
   const g = id => read.items.find(i => i.id === id);
   const parts = [];
-  const sw = g('swaplines'); if (sw) parts.push(`swap lines $${sw.stat.value.toFixed(1)}bn (${sw.state})`);
+  const sw = g('swaplines'); if (sw) parts.push(`swap lines ${bnTxt(sw.stat.value)} (${sw.state})`);
   const sp = g('sofrIorb'); if (sp) parts.push(`SOFR−IORB ${sg(sp.stat.value)}bp`);
   const rr = g('rrp'); if (rr) parts.push(`RRP ${bnTxt(rr.stat.value)}`);
   const rs = g('reserves'); if (rs) parts.push(`reserves $${(rs.stat.value / 1000).toFixed(2)}tn (${sg(rs.stat.change)}bn 4w)`);

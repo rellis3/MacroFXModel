@@ -37,7 +37,7 @@ export function smoothPath(pts, t = 0.5) {
  * A half-dial. value on [min,max]; zones = [{from,to,tone}] (tone: 'up'|'gold'|'dn'|'flat') drawn as the track; ticks = [{v,label}].
  * The needle arc sweeps in from the left (CSS .bv-sweep). tone for the glowing fill follows the zone the value sits in.
  */
-export function arcGauge({ value, min, max, zones = [], ticks = [], label = '', sub = '', w = 260 }) {
+export function arcGauge({ value, min, max, zones = [], ticks = [], label = '', sub = '', w = 260, unit = '' }) {
   if (!fin(value)) return '';
   const R = 96, cx = 130, cy = 118, H = 150, sw = 13;
   const ang = v => Math.PI * (1 - clamp((v - min) / (max - min), 0, 1));                        // pi (left) .. 0 (right)
@@ -59,7 +59,7 @@ ${track}
 <path d="${fill}" fill="none" stroke="${col}" stroke-width="${sw - 5}" stroke-linecap="round" class="bv-sweep" pathLength="1"/>
 ${tk}
 <circle cx="${f1(nx)}" cy="${f1(ny)}" r="6" fill="${col}" stroke="var(--bg1)" stroke-width="2" class="bv-fade"/>
-<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="26" font-weight="700" fill="var(--tx)" font-family="var(--mono)">${value > 0 ? '+' : ''}${f2(value)}</text>
+<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="26" font-weight="700" fill="var(--tx)" font-family="var(--mono)">${value > 0 && min < 0 ? '+' : ''}${f2(value)}${esc(unit)}</text>
 <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10.5" fill="var(--tx2)">${esc(label)}</text>
 ${sub ? `<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="9.5" fill="var(--tx3)">${esc(sub)}</text>` : ''}
 </svg>`;
@@ -106,7 +106,8 @@ export function ridgeCurves({ curves, tenors, w = 560, h = 300, depthX = 0.5, de
 export function pctRails(rows, { w = 520, marks = [25, 50, 75], rightW = 96 } = {}) {
   const rs = (rows ?? []).filter(r => fin(r.pct));
   if (!rs.length) return '';
-  const rowH = 34, L = 108, R = rightW, H = rs.length * rowH + 22, id = uid('bvp');
+  // the label column fits the longest label (2026-12-29): a fixed 108 drew the rail and its dot over "Quality slope, 5 years" and the dates of "Trade policy · 2026-10 (old)"
+  const rowH = 34, L = Math.max(108, Math.min(Math.round(w * 0.42), Math.ceil(Math.max(...rs.map(r => String(r.label ?? '').length)) * 6.3) + 12)), R = rightW, H = rs.length * rowH + 22, id = uid('bvp');
   const x = p => L + (p / 100) * (w - L - R);
   const body = rs.map((r, i) => {
     const y = 18 + i * rowH, extreme = r.pct >= 90 || r.pct <= 10, col = extreme ? (r.pct >= 90 ? 'var(--gold)' : 'var(--pur2)') : 'var(--tx2)';

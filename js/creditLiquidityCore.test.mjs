@@ -61,7 +61,7 @@ test('a reading carried by the VIX leg says so, with the credit-only part; the g
 
 test('global liquidity: beta-implied currencies are labelled illustrative, apart from the measured blocks', () => {
   const html = boardHtml(buildCreditLiquidity({ ...F(), now: NOW }));
-  assert.match(html, /Illustrative: global × assumed beta \(untested\)/);
+  assert.match(html, /Not data for these currencies: the global number × an assumed beta, untested, drawn grey/);
   assert.match(html, /CHF: illustrative, global impulse × an assumed beta/);
   assert.match(html, /USD(&#39;|')s central-bank liquidity impulse/);
   assert.doesNotMatch(html, /CHF(&#39;|')s central-bank liquidity/);

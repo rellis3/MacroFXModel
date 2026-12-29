@@ -13,6 +13,7 @@
  * funding-stress NULL (reopened by code audit, not settled); the TGA/RRP "liquidity pulse" next-day correlation is ~0 (stats below, shown as measured).
  */
 import { pctile, changeBp } from './terminal/ratesBoardCore.js';
+import { creditWords, dayMon } from './creditWords.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 const r1 = v => (fin(v) ? Math.round(v * 10) / 10 : null);
@@ -59,7 +60,7 @@ export function buildCreditLiquidity({ components, csi, state, gate = null, puls
   const inst = gate?.instruments ? (gate.instruments.NAS100_USD ?? Object.values(gate.instruments)[0]) : null;
   return {
     ok: true, builtAt: new Date(now).toISOString(),
-    csi: { value: r2(last.v), asOf: last.d, word: csiWord(last.v), tone: TIER_TONE(last.v), components: { quality: r2(cz.quality), credit: r2(cz.credit), vix: r2(cz.vix) }, series },
+    csi: { value: r2(last.v), asOf: last.d, moodysAsOf: shiftDay(last.d, -LAG_DAYS), word: csiWord(last.v), tone: TIER_TONE(last.v), components: { quality: r2(cz.quality), credit: r2(cz.credit), vix: r2(cz.vix) }, series },
     spread: credit.length ? {
       asOf: shiftDay(credit[credit.length - 1].date, -LAG_DAYS), bp: bpOf(credit), chg20d: changeBp(credit, 28) != null ? Math.round(changeBp(credit, 28)) : null, chg5d: changeBp(credit, 7) != null ? Math.round(changeBp(credit, 7)) : null,
       pct5y: credP.p5.pct, pct20y: credP.p20.pct, spark: every(credit.slice(-260), 4).map(p => Math.round(p.value * 100)),
@@ -67,7 +68,7 @@ export function buildCreditLiquidity({ components, csi, state, gate = null, puls
     } : null,
     g4: g4 ? { asOf: String(g4.asOf) > new Date(now).toISOString().slice(0, 10) ? new Date(now).toISOString().slice(0, 10) : g4.asOf, level: r2(g4.level), impulse: r2(g4.impulse), cycle: r2(g4.cycle), phase: g4.phase ?? null, regime: g4.regime ?? null, perCcy: g4.perCcy ?? null, perCcyImplied: g4.perCcyImplied ?? [],
       history: every((g4.history ?? []).slice(-156), 2).map(p => ({ d: p.date, v: r2(p.value) })) } : null,
-    net: net ? { last: net.last, asOf: net.asOf, chg4w: net.chg4w, chg13w: net.chg13w, chg52w: net.chg52w, pct: net.pctAll, impulse: net.impulse ?? null, tga: net.today?.tga ?? null, rrp: net.today?.rrp ?? null } : null,
+    net: net ? { last: net.last, asOf: net.asOf, chg4w: net.chg4w, chg13w: net.chg13w, chg52w: net.chg52w, pct: net.pctAll, pctSince: net.since ?? null, impulse: net.impulse ?? null, tga: net.today?.tga ?? null, tgaAsOf: net.today?.tgaAsOf ?? null, rrp: net.today?.rrp ?? null } : null,
     gateZ: inst ? { asOf: inst.asOf, netliq: r2(inst.netliqZ), curve: r2(inst.curveZ), credit: r2(inst.creditZ) } : null,
     pulse: pulse?.stats ? { n: pulse.stats.n, corrSameDay: r2(pulse.stats.corrSameDay), corrNextDay: r2(pulse.stats.corrNextDay), hitRateNextDay: r2(pulse.stats.hitRateNextDay), hitRateSettlement: r2(pulse.stats.hitRateSettlement), hitRateNonSettlement: r2(pulse.stats.hitRateNonSettlement) } : null,
   };
@@ -87,7 +88,8 @@ export function describe(cl, ice = null) {
   // the ICE spreads are what the market charges today; when they and the Moody's legs disagree, that comes first (2026-12-25: "credit conditions are easier"
   // over six ICE spreads at the 90th to 97th percentile of their year)
   const clash = creditClash(cl, ice);
-  const lead = clash ? `The credit measures disagree: ${clash.n} of ${clash.of} ICE spreads are in the widest quarter of their past year (${clash.lo === clash.hi ? `${clash.lo}` : `${clash.lo} to ${clash.hi}`} on a 0 to 100 scale), while the Moody's Baa measures are below their one-year average, so credit is not simply easier. ` : '';
+  const cw = creditWords(ice), mDate = cl.csi?.moodysAsOf ?? (cl.csi?.asOf ? shiftDay(cl.csi.asOf, -LAG_DAYS) : null);
+  const lead = clash ? `The credit measures disagree: ${clash.n} of ${clash.of} ICE spreads are in the widest quarter of their past year (${clash.lo === clash.hi ? `${clash.lo}` : `${clash.lo} to ${clash.hi}`} on a 0 to 100 scale), while the Moody's Baa measures${mDate ? ` (yields of ${dayMon(mDate)})` : ''} are below their one-year average. The ICE spreads are market prices from investment grade to high yield, and are the credit read used on this page${cw ? `: ${cw.word}${cw.asOf ? `, close of ${dayMon(cw.asOf)}` : ''}` : ''}. ` : '';
   if (fin(cl.csi?.value)) {
     // the index has a VIX leg: say so when the VIX carries it and the two credit legs point the other way (2026-11-27: +0.61 "tighter" on a VIX z of +2.8
     // with both credit legs below a normal year)
@@ -96,6 +98,6 @@ export function describe(cl, ice = null) {
     parts.push(`The Credit Stress Index (credit spreads plus the VIX) is ${sg(cl.csi.value)}${Math.abs(cl.csi.value).toFixed(2)}: ${vixLed ? `the reading is ${cl.csi.word}, driven by the VIX leg; the credit legs alone are ${sg(cr)}${Math.abs(cr).toFixed(2)}` : `${clash ? 'that index alone reads' : 'credit conditions are'} ${cl.csi.word}`}`);
   }
   if (cl.spread?.bp != null) parts.push(`Baa over the 10-year Treasury is ${cl.spread.bp}bp${cl.spread.pct5y != null ? `, the ${cl.spread.pct5y}th percentile of five years` : ''}${cl.spread.chg20d != null ? `, ${sg(cl.spread.chg20d)}${Math.abs(cl.spread.chg20d)}bp in 20 days` : ''}`);
-  if (cl.g4 && fin(cl.g4.impulse)) parts.push(`global central-bank liquidity is ${cl.g4.phase ? cl.g4.phase.toLowerCase() : (cl.g4.impulse >= 0 ? 'rising' : 'falling')} (impulse ${sg(cl.g4.impulse)}${Math.abs(cl.g4.impulse).toFixed(2)}, level ${sg(cl.g4.level)}${Math.abs(cl.g4.level).toFixed(2)})`);
+  if (cl.g4 && fin(cl.g4.impulse)) parts.push(`global central-bank liquidity is ${cl.g4.phase ? cl.g4.phase.toLowerCase() : (cl.g4.impulse >= 0 ? 'rising' : 'falling')} (impulse ${sg(cl.g4.impulse)}${Math.abs(cl.g4.impulse).toFixed(2)}, level ${sg(cl.g4.level)}${Math.abs(cl.g4.level).toFixed(2)}${cl.g4.asOf ? `, week of ${dayMon(cl.g4.asOf)}` : ''})`);
   return parts.length ? `${lead}${parts.join('; ')}.` : null;
 }

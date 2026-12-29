@@ -4571,6 +4571,8 @@ async function _dailySnapshotTick() {
   // prints with actuals; the live feed rarely supplies them).
   try { const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }); const d0 = Date.parse(day + 'T00:00:00Z'); row.released = (r.events ?? []).filter(e => e.ms >= d0 && e.ms < d0 + 864e5 && e.impact === 'high' && e.ms <= Date.now()).slice(0, 12).map(e => ({ country: e.country, event: e.event, ms: e.ms, estimate: e.estimate ?? null, prev: e.prev ?? null, actual: e.actual ?? null })); } catch { /* skipped */ }
   try { const fp = await _coreMsDash(kv); const f = fp ? (fp?.d ?? fp) : {}; row.levels = Object.fromEntries(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy', 'wti'].map(k => [k, f?.[k]?.value ?? null])); } catch { /* skipped */ }
+  // each market's quiet / active state, recorded here on the server (js/hmmHistory.js): until 2026-12-29 it was kept only when a browser posted the day's plan
+  try { const { compactHmm } = await import('./js/hmmHistory.js'); const h = compactHmm(state.hmmRegimes, BRIEF_HMM_KEYS); if (h) row.hmm = h; } catch { /* skipped */ }
   const i = store.days.findIndex(d => d.day === day);
   if (i >= 0) store.days[i] = { ...store.days[i], ...row }; else store.days.push(row);
   store.days.sort((a, b) => a.day < b.day ? -1 : 1);
@@ -4707,11 +4709,9 @@ app.get('/api/daily-snapshot', async (req, res) => {
 // store on the server so a page never has to download the whole 400KB snapshot for it. Descriptive: the daily snapshot already records this each day.
 app.get('/api/hmm-daily-history', async (_req, res) => {
   try {
-    const st = await _loadSnapStore(), days = (st?.days ?? []).slice(-30), pairs = {};
-    for (const d of days) for (const [name, p] of Object.entries(d.plan?.pairs ?? {})) if (!pairs[name]) pairs[name] = '';
-    for (const name of Object.keys(pairs)) pairs[name] = days.map(d => { const r = d.plan?.pairs?.[name]?.regime; return r === 'RANGE' ? 'q' : r === 'TREND' ? 'a' : '.'; }).join('');
+    const st = await _loadSnapStore(), { hmmHistory } = await import('./js/hmmHistory.js'), h = hmmHistory((st?.days ?? []).slice(-30));
     res.set('Cache-Control', 'public, max-age=900');
-    res.json({ ok: true, days: days.map(d => d.day), pairs, note: 'daily two-state model: q quiet (RANGE), a active (TREND); descriptive, not a forecast of direction' });
+    res.json({ ok: true, ...h, note: 'daily two-state model: q quiet (RANGE), a active (TREND); descriptive, not a forecast of direction' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/daily-snapshot/tick', async (_req, res) => { try { await _dailySnapshotTick(); res.json({ ok: true }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
@@ -25797,7 +25797,7 @@ async function computeRiskFlags() {
       detail: evzPct != null
         ? `EUR/USD implied vol at ${evzPct}th percentile of 5y (flag ≥ 80th)`
         : fxIv
-          ? `EUR/USD implied vol ${fxIv.level}% (${fxIv.source}) — no 5y percentile wired, so this flag is OFF rather than guessed`
+          ? `EUR/USD implied vol ${fxIv.level}% (${fxIv.source}) — no five-year history of this series is held to rank it against, so the flag is not counted`
           : 'EUR/USD implied vol unavailable (EVZ retired 2025-03-11)' },
     { key: 'stock_bond_corr', label: 'Stocks and bond prices moving together (SPY v TLT)',
       on: sbCorr != null ? sbCorr.corr >= 0.3 : null,   // 20 obs: SE ~0.23, so a positive sign alone is noise
@@ -26294,6 +26294,24 @@ async function _ustRows(real, col) {
   const { parseTreasuryCsv } = await import('./js/yield2y.js'), yr = Number(_dpLondonDate(Date.now()).slice(0, 4)), url = real ? _usUrls.treasuryRealCurve : _usUrls.treasuryParCurve, files = [];
   for (const y of [yr - 1, yr]) { try { files.push(await _usFetch(url(y), { headers: { Accept: 'text/csv', 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, maxAgeMs: 3600e3 })); } catch (e) { if (y === yr) throw e; } }
   return files.flatMap(t => { try { return parseTreasuryCsv(t, col); } catch { return []; } }).filter(p => Number.isFinite(p.value)).sort((x, y) => (x.date < y.date ? -1 : 1));
+}
+// THE FEAR COMPLEX ENDS ON CBOE'S NEWEST CLOSE (2026-12-29): the state document's history is the nightly archive, so each morning it stood a session behind the core risk state (VIX
+// 14.82 of 24 Dec beside 15.43 of 28 Dec on one tab). Closes newer than the archive's are added from Cboe's own files, by the rule the VIX already uses (withNewerCloses: only when both
+// agree on the archive's last day; a session still trading in New York is never a close). One read an hour; an index Cboe does not answer for keeps the archive's rows.
+const _CBOE_NEWEST = ['VIX', 'VIX3M', 'VIX9D', 'VVIX', 'SKEW', 'OVX', 'GVZ', 'VXEEM', 'VXTLT'];
+let _cboeNewestMemo = { at: 0, rows: {} };
+async function _cboeNewest(h) {
+  if (!h?.series) return h;
+  try {
+    if (Date.now() - _cboeNewestMemo.at > 3600e3) {
+      const rows = {}; await Promise.all(_CBOE_NEWEST.map(async id => { rows[id] = (await _cboeCsv(id).catch(e => { console.warn(`[history] Cboe ${id}:`, e.message); return null; }))?.slice(-30) ?? null; }));
+      _cboeNewestMemo = { at: Date.now(), rows };
+    }
+    const { withNewerCloses } = await import('./js/core/macroSeries.js'), ny = _nyNow(), before = ny.hour >= 17 ? new Date(Date.parse(`${ny.date}T00:00:00Z`) + 864e5).toISOString().slice(0, 10) : ny.date;
+    const series = { ...h.series };
+    for (const id of _CBOE_NEWEST) if (series[id]?.length && _cboeNewestMemo.rows[id]) series[id] = withNewerCloses(series[id], _cboeNewestMemo.rows[id], { before });
+    return { ...h, series };
+  } catch (e) { console.warn('[history] Cboe top-up:', e.message); return h; }
 }
 async function _vixNewest(id, rows) {
   if (!rows?.length) return rows;
@@ -39809,7 +39827,7 @@ const _stateRoutes = createStateRoutes({ kv, port: PORT, fetchD1: _btFetchD1, re
   fredKeyless: async key => { const id = _FREDHISTORY_SERIES[key]; if (!id || _isBoeSeries(id)) return null; return _fredCsv(id); },   // public CSV, archived as it is read
   yahooDaily: ticker => _fetchYahooDaily(ticker, 500),
   // arrow: _historySources is declared further down (TDZ). MOVE's newest closes come from the one shared series (_moveDaily), so the Fear complex ends on the same close as the risk state
-  history: async () => { const h = await _historySources(), mv = await _moveDaily().catch(() => null); if (!mv?.length || !h?.series?.MOVE) return h; const { mergeByDate } = await import('./js/marketHistory.js'); const ny = _nyNow(); return { ...h, series: { ...h.series, MOVE: mergeByDate(h.series.MOVE, mv).filter(p => p.date < ny.date || (p.date === ny.date && ny.hour >= 17)) } }; },
+  history: async () => { const h = await _cboeNewest(await _historySources()), mv = await _moveDaily().catch(() => null); if (!mv?.length || !h?.series?.MOVE) return h; const { mergeByDate } = await import('./js/marketHistory.js'); const ny = _nyNow(); return { ...h, series: { ...h.series, MOVE: mergeByDate(h.series.MOVE, mv).filter(p => p.date < ny.date || (p.date === ny.date && ny.hour >= 17)) } }; },
   liquidity: () => _stateLiquidityRaw(),
   // Dealer gamma on the ETF and index option chains (Cboe delayed quotes, the parser and ladder the OI page uses for
   // the four indices). QQQ carries ~3x NDX's gamma, so a CME/index-only read misses most of it. Cached 6 h.
@@ -42595,6 +42613,14 @@ async function _pcRun() {
   // behind the core). One ratio at two decimals; the dates-differ fault fires if a route is again a close behind.
   const vtC = risk?.data?.components?.vixTerm, vtF = (rfl?.flags ?? []).find(f => f.key === 'vix_term');
   same.push({ key: 'vix-term', label: 'VIX / VIX3M', tol: 0.011, items: [{ route: '/api/core/risk-state', value: vtC?.ratio, date: vtC?.asOf }, { route: '/api/risk-flags', value: vtF?.value, date: vtF?.asOf }, { route: '/api/vol-board', value: vb?.term?.ratio, date: vb?.term?.asOf }] });
+  // site review 2026-12-29 (credit and markets): the fear complex closed on 24 Dec (VIX 14.82, SKEW 152.37) while the same page carried 28 Dec (15.43, 153.7) elsewhere, and the
+  // junk-bond spread and the reverse repo's percentile each had two answers. One close and one rank per quantity, whichever panel prints it.
+  const [mxB, crB, hmmH] = await Promise.all(['markets-extra', 'credit-board', 'hmm-daily-history'].map(soft)), skG = (vb?.gauges ?? []).find(g => g.id === 'SKEW');
+  const hyB = (crB?.rows ?? []).find(r => r.id === 'BAMLH0A0HYM2');
+  same.push({ key: 'vix-close', label: 'The VIX close', tol: 0.06, items: [{ route: '/api/core/risk-state', value: core.vix?.value, date: core.vix?.date }, { route: '/api/vol-board', value: vxG?.last, date: vxG?.asOf }] },
+    { key: 'skew-close', label: 'The SKEW close', tol: 0.06, items: [{ route: '/api/vol-board', value: skG?.last, date: skG?.asOf }, { route: '/api/markets-extra', value: mxB?.skew?.value, date: mxB?.skew?.asOf }] },
+    { key: 'hy-oas', label: 'The US high-yield spread (bp)', tol: 0.6, items: [{ route: '/api/core/macro-series', value: Number.isFinite(core.hy?.value) ? core.hy.value * 100 : null, date: core.hy?.date }, { route: '/api/credit-board', value: hyB?.oas, date: hyB?.asOf }] });
+  if (rrpL?.asOf && rrpL.asOf === rrpF?.date) same.push({ key: 'rrp-rank', label: 'The reverse repo five-year percentile', tol: 2.1, items: [{ route: '/api/liquidity-board', value: rrpL?.pctile }, { route: '/api/funding-read', value: rrpF?.pctile }] });
   // site review 2026-12-29 (third walk): the US 2y and 10y "20D" read +16/+10bp on the rates read and +11/+11bp on the curve card, the rates board and the Pair
   // card (20 sessions against 28 calendar days), and the "5D" +4 against -1. One window now (20 and 5 trading sessions); each route's figure is held against the
   // rates read's when both start and end on the same dates. /api/rates rounds to a whole bp and is read as held in memory.
@@ -42664,6 +42690,7 @@ async function _pcRun() {
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },
     { id: 'flags-count', ok: rfl?.flags ? rfl.available === readable && (rfl.total ?? rfl.flags.length) === rfl.flags.length : null, text: `/api/risk-flags counts ${rfl?.available} readable of ${rfl?.total} flags; its own list has ${readable} readable of ${rfl?.flags?.length}` },
     { id: 'drift-alerts', ok: dal?.alerting && sdr?.banks ? driftOn.length === 0 : null, text: `Desk alerts hold a speech-drift alert the statements board does not show: ${driftOn.join(', ')}` },
+    { id: 'quiet-active-record', ok: hmmH?.recordedSince && wdL >= 1 && wdL <= 5 && ldnH >= 12 && hmmH.days?.at(-1) === day ? Object.values(hmmH.pairs ?? {}).some(s => s.at(-1) !== '.') : null, text: 'Quiet or active has not recorded today: the server stores each weekday itself, so a missing day means the hourly snapshot or the two-state fits have stopped' },
     { id: 'fci-sources', ok: fci?.regions ? Object.keys(fci.errors ?? {}).length === 0 : null, text: `The financial-conditions board is missing a source: ${Object.entries(fci?.errors ?? {}).map(([k, v]) => `${k} (${String(v).slice(0, 60)})`).join('; ')}` },
   ];
   const panelFaults = [...PC.checkSame(same), ...PC.checkRules(rules)];

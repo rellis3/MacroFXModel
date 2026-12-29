@@ -16,7 +16,7 @@ test('Macro table: verdict label first, every pair a row, a reason for the ones 
   const h = stfvTable(D);
   assert.match(h, /DESCRIPTION ONLY · UNDERPOWERED/);
   assert.match(h, /EURUSD/); assert.match(h, /missing EURJPY prices/);
-  assert.equal((h.match(/<tr>/g) ?? []).length, 1 + D.rows.length);
+  assert.equal((h.match(/<tr[ >]/g) ?? []).length, 1 + D.rows.length);   // 2026-12-29: a weak model's row carries a class
   assert.match(stfvTable({ ok: false, error: 'FRED down' }), /FRED down/); assert.equal(stfvTable(null), '');
 });
 test('Pair card: fair value, gap, z, half-life, betas and the path; other markets get a reason', () => {

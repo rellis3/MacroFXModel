@@ -116,7 +116,9 @@ export function overlayYields({ mvs, official = {} }) {
   let line = null;
   if (shape && shape.key !== 'still') line = `Since the last daily close the US curve has made ${shape.word} (2y ${sgn(by.us2y.deltaBp, 1)}bp, 10y ${sgn(by.us10y.deltaBp, 1)}bp, implied from the bond futures).`;
   else if (shape) line = `The US curve is little changed since the last daily close (2y ${sgn(by.us2y.deltaBp, 1)}bp, 10y ${sgn(by.us10y.deltaBp, 1)}bp, implied).`;
-  return { ok: rows.length > 0, rows, slopes, bundGap: gap, shape, line, basis: 'implied from the bond CFDs through a duration, anchored to the official print (approximate); official prints are unchanged' };
+  return { ok: rows.length > 0, rows, slopes, bundGap: gap, shape, line,
+    // the source named is the one the rows came from: OANDA stopped pricing its bond CFDs on 4 Dec 2026 and the exchange futures took over, and this line still said CFDs
+    basis: `implied from the ${rows.some(r => /future/i.test(r.source ?? '')) ? 'exchange bond futures' : 'bond CFDs'} through a duration, anchored to the official print (approximate); official prints are unchanged` };
 }
 
 // ── how much of the day's range is used ────────────────────────────────────────────────────────────────────────────────────────────────

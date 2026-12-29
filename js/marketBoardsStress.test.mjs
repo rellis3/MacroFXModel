@@ -17,14 +17,15 @@ test('credit: high against its year while TIGHTENING is "wide vs 1 year", never 
   assert.match(b.stateWhy, /percentile of the past year/); assert.match(b.stateWhy, new RegExp(`${r.oas}bp`));
   const t = worldStress({ credit: b }).tiles.find(x => x.id === 'credit');
   assert.equal(t.level, 'watch');
-  assert.match(t.detail, new RegExp(`^wide vs 1 year: HY ${r.oas}bp at the ${ordinal(r.pctile1y)} percentile of 1 year \\(${r.chg20d} in 20d\\)$`), 'the tile prints the percentile that set the colour, beside the 20-day change');
+  // 2026-12-29: level and direction in one phrase (js/creditWords.js), the same words as the Credit section
+  assert.match(t.detail, new RegExp(`^wide, narrowing: HY ${r.oas}bp, ${ordinal(r.pctile1y)} percentile of 1 year \\(${r.chg20d} in 20d\\)$`), 'the tile prints the percentile that set the colour, beside the 20-day change');
 });
 test('ordinals: a percentile on screen read "93th"', () => { assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 93, 99, 100].map(ordinal), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '93rd', '99th', '100th']); });
 test('credit: a 20-day rise is "widening" and the tile says so with the move', () => {
   const b = creditBoard({ BAMLH0A0HYM2: days(300, i => (i < 280 ? 3 + ((i * 7) % 100) * 0.01 : 3.5 + (i - 279) * 0.02)) }), r = b.rows.find(x => x.id === 'BAMLH0A0HYM2');
   assert.ok(r.chg20d >= 30 && r.chg20d < 75, JSON.stringify(r));
   assert.equal(b.state, 'widening'); assert.equal(b.stateName, 'widening');
-  assert.match(worldStress({ credit: b }).tiles[0].detail, /^widening: HY \d+bp \(\+\d+ in 20d\)$/);
+  assert.match(worldStress({ credit: b }).tiles[0].detail, /^wide, widening: HY \d+bp, \d+(st|nd|rd|th) percentile of 1 year \(\+\d+ in 20d\)$/);
   // normal: the plain line, no state word
   const n = creditBoard({ BAMLH0A0HYM2: days(300, i => 3 + ((i * 7) % 100) * 0.01) });
   assert.equal(n.stateName, n.state);

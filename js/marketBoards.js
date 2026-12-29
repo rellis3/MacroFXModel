@@ -6,6 +6,7 @@
  * Pure. Tested in js/marketBoards.test.mjs.
  */
 import { netLiquidityBn } from './netLiquidity.js';
+import { creditWords } from './creditWords.js';
 // "20d" for a yield = 20 trading sessions (prints) to the last print, the core rates read's d20 and the one definition the rates board, the curve card and
 // /api/rates use since 2026-12-29 (ratesBoardCore changeObs); a series that does not print daily falls back to 28 calendar days there.
 import { changeBpSess, changeFromSess } from './terminal/ratesBoardCore.js';
@@ -143,10 +144,12 @@ export function liquidityBoard({ WALCL = [], WTREGEN = [], RRPONTSYD = [], WRESB
   // net liquidity through the one definition (js/netLiquidity.js netLiquidityBn: WALCL $M, WTREGEN $M, RRP $bn), 2026-12-12; was a hand copy
   const net = WALCL.map(p => { const tga = asOf(WTREGEN, p.date), rrp = asOf(RRPONTSYD, p.date); return tga != null && rrp != null ? { date: p.date, value: netLiquidityBn(p.value, tga, rrp) } : null; }).filter(Boolean);
   const chg = (s, n) => (s.length > n ? r1(s.at(-1).value - s.at(-1 - n).value) : null);
+  // a daily series counts its four weeks in days (28), as Dollar plumbing does: 20 prints across Thanksgiving gave +0.5 there and +0.6 here (2026-12-29)
+  const chgDays = (s, d) => { const l = last(s), a = l && asOf(s, new Date(Date.parse(`${l.date}T00:00:00Z`) - d * 864e5).toISOString().slice(0, 10)); return l && a != null ? r1(l.value - a) : null; };
   // ONE ROUNDING FOR A SMALL BALANCE (2026-12-29): the reverse repo balance read "$0.8bn", "0.9 $bn" and "1" on one page, the same 0.85 rounded three ways.
   // A $bn figure under 10 keeps two decimals here and wherever it is printed (js/fundingRead.js bnTxt, the Fed liquidity and Dollar plumbing tables).
   const small = v => (Math.abs(v) < 10 ? Math.round(v * 100) / 100 : r1(v));
-  const item = (label, s, scale = 1, weeks = true) => { const v = s.map(p => ({ date: p.date, value: p.value * scale })), l = last(v); return { label, value: l ? small(l.value) : null, asOf: l?.date ?? null, chg4w: weeks ? chg(v, 4) : chg(v, 20), chg13w: weeks ? chg(v, 13) : chg(v, 65), pctile: pctile(v, weeks ? 260 : 1260), spark: spark(v, weeks ? 52 : 120) }; };
+  const item = (label, s, scale = 1, weeks = true) => { const v = s.map(p => ({ date: p.date, value: p.value * scale })), l = last(v); return { label, value: l ? small(l.value) : null, asOf: l?.date ?? null, chg4w: weeks ? chg(v, 4) : chgDays(v, 28), chg13w: weeks ? chg(v, 13) : chgDays(v, 91), pctile: pctile(v, weeks ? 260 : 1260), spark: spark(v, weeks ? 52 : 120) }; };
   const items = [item('Net liquidity', net), item('Fed balance sheet', WALCL, 1 / 1000), item('Treasury cash (TGA, H.4.1 week average)', WTREGEN, 1 / 1000), item('Reverse repo', RRPONTSYD, 1, false), item('Bank reserves', WRESBAL, 1 / 1000)];
   const n = items[0], state = n.chg4w == null ? null : n.chg4w <= -150 ? 'draining' : n.chg4w >= 150 ? 'adding' : 'steady';
   return { items, state, label: '$bn; net liquidity = Fed assets (Wednesday level) - TGA (H.4.1 week average, WTREGEN) - reverse repo (weekly); percentile = last 5 years' };
@@ -219,6 +222,8 @@ export function worldStress(i = {}) {
   if (i.credit?.state) { const lvl = i.credit.state === 'stress' ? 'stress' : i.credit.state === 'widening' ? 'watch' : 'ok';
     add('credit', 'Credit', lvl, (() => { const h = i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2'); if (!h) return '';
       const base = `HY ${h.oas}bp (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)`, pc = h.pctile1y != null ? `${ordinal(h.pctile1y)} percentile of 1 year` : null;
+      // level and direction in one phrase, the same one the Credit section prints (js/creditWords.js, 2026-12-29)
+      const w = creditWords(i.credit); if (w && lvl === 'watch') return `${w.word}: HY ${h.oas}bp, ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)`;
       const byLevel = lvl !== 'ok' && !(h.chg20d >= (lvl === 'stress' ? 75 : 30));   // the colour came from the level against the year, not from the 20-day move
       return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })(), i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2')?.asOf); }
   if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} plumbing flag${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => i.funding.items.find(x => x.id === id)?.label ?? String(id)).join('; ')}` : 'plumbing quiet'); }

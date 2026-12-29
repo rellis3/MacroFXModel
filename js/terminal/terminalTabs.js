@@ -26,6 +26,8 @@ import { surpriseRollup, rollupHtml, pairStripHtml } from './surpriseRollup.js';
 import { legChartHtml, mountLegChart } from './legChartView.js';
 import { trimInputs } from './jarvisCore.js';
 import { analogueHtml, mountAnalogue } from './analogueView.js';
+import { keepFolds } from './keepFolds.js';
+globalThis.keepFolds = keepFolds;
 import { seasonUsual, seasonNoise } from './boardHistory.js';
 import { reportedHtml } from '../earningsReported.js';
 import { reviewState, stateChip, unreviewedNote } from './reviewState.js';
@@ -112,6 +114,8 @@ import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
 import * as MMV from './macroModelsView.js';
 import './chinaEmView.js';   // the China and emerging markets card under the Overview's EM gauges (sets globalThis.chinaEmHtml)
+import { creditWords } from '../creditWords.js';
+import { glowLine as bvGlowLine } from './boardViz.js';
 import { plumbingChainHtml, PLUMBING_CSS, headlineWordsHtml } from './plumbingView.js';   // Macro > Credit: the five-step plumbing read (2026-12-18)   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
 const el = id => document.getElementById(id);
@@ -1543,6 +1547,7 @@ globalThis.plumbingChainHtml = pl => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return plumbingChainHtml(pl);
 };
+globalThis.creditWords = creditWords; globalThis.bvGlowLine = bvGlowLine;
 globalThis.headlineWordsHtml = (which, inputs) => {
   if (typeof document !== 'undefined' && !document.getElementById('pl-css')) { const st = document.createElement('style'); st.id = 'pl-css'; st.textContent = PLUMBING_CSS; document.head.appendChild(st); }
   return headlineWordsHtml(which, inputs);
