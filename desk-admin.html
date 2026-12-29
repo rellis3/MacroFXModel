@@ -90,7 +90,7 @@ function draw() {
   $('root').innerHTML = `
     <div class="card">
       <div class="bar">
-        <span class="chip ${deskLogin ? 'up' : 'gold'}">${deskLogin ? 'desk login on' : 'desk login off: DESK_PASSWORD is not set'}</span>
+        <span class="chip ${deskLogin ? 'up' : 'gold'}">${deskLogin ? 'desk login on' : 'desk login off: no desk password is set on the server'}</span>
         <span class="chip pur">${onCount} of ${SURFACES.length} visible to the desk login</span>
         ${changed ? `<span class="chip gold">${changed} differ${changed === 1 ? 's' : ''} from the default</span>` : ''}
         <span id="msg"></span>

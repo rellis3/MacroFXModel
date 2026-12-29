@@ -108,8 +108,8 @@
       <p data-who="Quant">The lesson's book has three positions. A is long a hundred thousand dollars, B is long a hundred and fifty thousand, C is short fifty thousand. Their slices come out at about two thousand five hundred and sixty-seven, two thousand six hundred and twenty-one, and one thousand and eighty-four. Add them up and you get six thousand two hundred and seventy-two. To the cent.</p>
       <p data-who="Trader">Why exactly? Most risk splits leave some mystery bit over.</p>
       <p data-who="Quant">Because of a neat piece of calculus. Double every position and, with normal returns, VaR exactly doubles. Any number that scales like that has a property found by Euler: size times sensitivity, summed over everything, gives back the whole. No residual.</p>
-      <p data-who="Trader">C is a short that partly hedges A. Shouldn't its slice be negative?</p>
-      <p data-who="Quant">It could be, and a negative slice would mark a true diversifier. Here it isn't. C still adds about a thousand and eighty-four dollars, just less than its size alone would suggest.</p>
+      <p data-who="Trader">C is a short. Don't shorts hedge the longs? Shouldn't its slice be negative?</p>
+      <p data-who="Quant">A short only hedges what it moves with. C tends to move against A, so being short C adds to A's risk. It offsets a little of B. On balance C adds about a thousand and eighty-four dollars. A negative slice would mark a true hedge, and this isn't one.</p>
       <p data-who="Trader">So if I close C, VaR drops by that much?</p>
       <p data-who="Quant">No, and that's a classic slip. The slice is built from a local slope. Close the whole position and VaR falls to about five thousand six hundred and forty-two, a saving of about six hundred and thirty, not a thousand and eighty-four. That's incremental VaR, a different number.</p>
       <p data-who="Trader">Can I split by theme instead of by trade?</p>

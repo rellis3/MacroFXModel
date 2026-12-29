@@ -22,7 +22,7 @@
   </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — the discretization every Monte Carlo simulation in quantitative finance runs on</span>
-    <span>~14 min read</span>
+    <span>~15 min read</span>
     <span>Prereqs: Existence &amp; Uniqueness of SDE Solutions, Itô's Lemma</span>
   </div>
 
@@ -211,7 +211,7 @@
   </p>
       <div class="tl-math">\[ \mathbb{E}\big[\,|X_N - X(T)|\,\big] \]</div>
       <p>
-    The scheme has strong order \(\gamma\) if this error shrinks like \(\Delta t^\gamma\). It matters when the path matters: a barrier or Asian option, or hedging along a simulated path.
+    The scheme has strong order \(\gamma\) if this error shrinks like \(\Delta t^\gamma\). It matters when each path itself must be right, such as testing a hedge along a simulated path.
   </p>
     </div>
     <div class="tl-compare-card purple">
@@ -230,11 +230,11 @@
     <tr><td>\(X(T)\)</td><td>The true, continuous-time solution's value at the final time \(T\) — generally unknown in closed form, which is the entire reason a numerical scheme is needed.</td></tr>
     <tr><td>\(\Delta t\)</td><td>The fixed step size, \(T/N\) for \(N\) steps — the quantity every convergence order is measured as a power of.</td></tr>
     <tr><td>\(\Delta W_n \sim N(0,\Delta t)\)</td><td>The simulated Brownian increment over one step — a fresh independent Gaussian draw with variance equal to the step size, at every step.</td></tr>
-    <tr><td>Strong order \(\gamma\)</td><td>Pathwise convergence rate: \(\mathbb{E}|X_N-X(T)| = O(\Delta t^\gamma)\). Matters for path-dependent payoffs and hedging.</td></tr>
+    <tr><td>Strong order \(\gamma\)</td><td>Pathwise convergence rate: \(\mathbb{E}|X_N-X(T)| = O(\Delta t^\gamma)\). Matters when each simulated path must be right, such as testing a hedge.</td></tr>
     <tr><td>Weak order \(\beta\)</td><td>Distributional convergence rate: \(|\mathbb{E}[f(X_N)]-\mathbb{E}[f(X(T))]| = O(\Delta t^\beta)\). Matters for plain expectation/pricing problems where only the endpoint distribution is needed.</td></tr>
   </table></div>
   <p>
-    Euler-Maruyama has <strong>strong order \(\gamma=0.5\)</strong> and <strong>weak order \(\beta=1.0\)</strong>. This is the standard result, proved in Kloeden &amp; Platen's reference text (1992). Halve the step and the path error shrinks only about 1.4 times, while the error in averages halves. So a European-option pricer can use a fairly coarse grid. A barrier-option pricer cannot, because its simulated paths must cross the barrier, or not, at realistic moments.
+    Euler-Maruyama has <strong>strong order \(\gamma=0.5\)</strong> and <strong>weak order \(\beta=1.0\)</strong>. This is the standard result, proved in Kloeden &amp; Platen's reference text (1992). Halve the step and the path error shrinks only about 1.4 times, while the error in averages halves. So a European-option pricer can use a fairly coarse grid. A barrier-option pricer cannot. Its price is also an average, but the payoff switches when the barrier is touched, and a grid misses touches between its dates. That error shrinks only like the square root of the step (Gobet, 2000), so halving the step cuts it about 1.4 times.
   </p>
 
   <h3>3. The Milstein scheme — trading complexity for pathwise accuracy</h3>
@@ -415,7 +415,7 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>Pricing a knock-in barrier option vs. a plain vanilla</h3>
     <p>
-    A desk prices two options on the same FX pair. One is a plain European call. The other is a down-and-in call, which only comes alive if spot touches a lower barrier before expiry. For the plain call only the endpoint matters, so Euler-Maruyama on a daily grid is reasonable. For the barrier option the <em>path</em> matters. With too few steps, a path can jump past a barrier touch that a finer path would have caught, and the option is mispriced. The scheme and the model are the same, but the step size that was good enough for one product is not good enough for the other.
+    A desk prices two options on the same FX pair. One is a plain European call. The other is a down-and-in call, which only comes alive if spot touches a lower barrier before expiry. For the plain call only the endpoint matters, so Euler-Maruyama on a daily grid is reasonable. For the barrier option the <em>path</em> matters. With too few steps, a path can jump past a barrier touch that a finer path would have caught, so the knock-in comes out too cheap.<br><br>Our own test, with 10% yearly volatility, no drift, three months to expiry and a barrier 3% below spot: the true chance of a touch is 55.1%. Checking once a day finds 50.4%. Checking four times a day finds 52.8%, so four times the work only halves the error. The usual repair adds, for each step, the chance that the price touched the barrier in between (a Brownian bridge correction). On the same daily grid that gives 55.1%.
   </p>
   </div>
 
@@ -439,7 +439,7 @@
       <div class="tl-icon-badge purple">🎯</div>
       <h4>Upgrading only where path accuracy matters</h4>
       <p>
-    Milstein, or a higher-order scheme, is kept for path-dependent products (barriers, Asians, early exercise) where computing σ' is worth it.
+    Milstein, or a higher-order scheme, is kept for jobs where each path must be accurate, such as hedging tests, and computing σ' is worth it. For barriers, correcting for touches between steps helps more.
   </p>
     </div>
     <div class="tl-icard">
@@ -456,7 +456,7 @@
     <div class="tl-box-label">Common pitfalls</div>
     <h3>Where this gets misapplied</h3>
     <p>
-    <strong>Reusing a step size that was fine for a vanilla option.</strong> A grid that prices a European option well can be far too coarse for a barrier or Asian option, because path error shrinks more slowly.
+    <strong>Reusing a step size that was fine for a vanilla option.</strong> A grid that prices a European option well can be far too coarse for a barrier option. It misses touches between its dates, and that error shrinks only like the square root of the step.
   </p>
     <p>
     <strong>Assuming Milstein is simply better.</strong> It needs \(\sigma'(x,t)\). With several correlated processes (the next lesson) the full scheme also needs the Lévy area, an extra random integral that is expensive to simulate. Many multi-asset engines therefore stay with Euler-Maruyama.
@@ -471,10 +471,10 @@
     <h3>Reusing the vanilla grid for a barrier</h3>
     <p>Your desk prices vanilla FX calls by Monte Carlo with Euler-Maruyama on a daily grid, and the prices have converged nicely. A client now asks for a down-and-in call on the same pair, which only comes alive if spot touches a lower barrier before expiry. A colleague suggests running the barrier through the same engine and the same daily grid. What do you do?</p>
     <ol class="tl-drill-options">
-      <li data-verdict="bad">Use the same grid. It already gives converged vanilla prices.<div class="tl-drill-why">The vanilla only needs the terminal distribution, where Euler-Maruyama is weak order 1.0. The barrier needs the path, where it is only strong order 0.5. A coarse path can step over a touch, so the knock-in probability is mispriced.</div></li>
+      <li data-verdict="bad">Use the same grid. It already gives converged vanilla prices.<div class="tl-drill-why">The vanilla only needs the terminal distribution, where Euler-Maruyama is weak order 1.0. The barrier also depends on what happens between grid dates, and that error shrinks only like the square root of the step. A coarse path can step over a touch, so the knock-in chance comes out too low.</div></li>
       <li data-verdict="bad">Keep the grid and run ten times more paths to be safe.<div class="tl-drill-why">More paths cut Monte Carlo noise, not discretization error. Every path still checks the barrier only once a day, so the bias from missed touches stays exactly where it was.</div></li>
       <li data-verdict="good">Run a convergence study for the barrier: price it on finer and finer grids until the price stops moving, and use that step size.<div class="tl-drill-why">This is the standard check the lesson describes. It measures how much the path-sensitive price depends on the step, instead of borrowing a step size chosen for a different, endpoint-only payoff.</div></li>
-      <li data-verdict="ok">Switch to Milstein on the same daily grid.<div class="tl-drill-why">Milstein improves pathwise accuracy to strong order 1.0, so it helps. But it still only sees the path once a day, so a convergence check on the step size is still needed before you trust the price.</div></li>
+      <li data-verdict="ok">Switch to Milstein on the same daily grid.<div class="tl-drill-why">Milstein makes the values at the grid dates more accurate, but it still only looks once a day. Touches between dates are still missed, so you still need the convergence check or a correction for them.</div></li>
     </ol>
     <div class="tl-drill-outcome"><p><strong>What this teaches.</strong> This drill is illustrative, built on the lesson's own barrier scenario, not a dated episode. The rule it rests on is the lesson's: the same scheme and the same model need a different step size depending on whether the payoff cares about the path or only the endpoint.</p></div>
   </div>
@@ -516,7 +516,7 @@
   <details class="tl-quiz">
     <summary>Q2. A colleague says "our Monte Carlo pricer converged nicely for the vanilla call, so the same step size is fine for the barrier option we're about to add." What's wrong with that reasoning?</summary>
     <div class="tl-answer">
-    The vanilla call only needs the right spread of endpoints. That is weak convergence, where Euler-Maruyama has order 1.0. The barrier option needs the path to cross the barrier, or not, at the right moments. That is strong convergence, where the order is only 0.5, so the same grid can be far too coarse and misprice the chance of the option coming alive.
+    The vanilla call only needs the right spread of endpoints. That is weak convergence, where Euler-Maruyama has order 1.0. The barrier option also depends on whether the price touched the barrier between grid dates, which the grid cannot see. That error shrinks only like the square root of the step, so the same grid can be far too coarse and make the option look less likely to come alive than it is.
   </div>
   </details>
   <details class="tl-quiz">
@@ -550,6 +550,7 @@
     <li>
     Desmond J. Higham, "An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations," <em>SIAM Review</em>, Vol. 43, No. 3, 2001: a readable introduction, with MATLAB code.
   </li>
+      <li>Emmanuel Gobet, "Weak approximation of killed diffusion using Euler schemes," <em>Stochastic Processes and their Applications</em>, Vol. 87, 2000: why barrier errors shrink only like the square root of the step.</li>
     <li>
     <code>sde-existence-uniqueness.html</code> in this Theory Lab: whether a solution exists at all, before you simulate it.
   </li>

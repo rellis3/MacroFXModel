@@ -7,7 +7,7 @@
  * its status (a hypothesis awaiting held-out years), next to the null that a crowded book does not make the day wider.
  */
 import { ordinal } from './ordinal.js';
-import { describeReleases, londonTime, ord, CROWD_HI, CROWD_LO } from '../releasesBoardCore.js';
+import { describeReleases, londonTime, ord, CROWD_HI, CROWD_LO, SITE_CROWD_HI, SITE_CROWD_LO, crowdWord } from '../releasesBoardCore.js';
 import { pctRails, esc, fin } from './boardViz.js';
 import { chipFor } from './corrEvidence.js';
 import { ownerLink, ownerOnly } from './links.js';
@@ -18,16 +18,16 @@ const LAB = { 'in line': '', 'priced in': 'pur', underreaction: 'gold', overreac
 
 function positionCard(rb) {
   if (!rb.positions?.length) return '';
-  const rows = rb.positions.map(p => ({ label: p.ccy, value: p.side ? `crowded ${p.side}` : 'mid-range', pct: p.pct }));
+  const rows = rb.positions.map(p => ({ label: p.ccy, value: p.side ? `${crowdWord(p)} ${p.side}` : 'mid-range', pct: p.pct }));
   return `<div class="card"><div class="ch"><span class="lbl">Who is positioned · leveraged funds, long the currency</span><span class="r muted">COT ${esc(String(rb.cotDate ?? '').slice(0, 10))}</span></div>
 ${pctRails(rows, { w: 560, marks: [CROWD_LO, 50, CROWD_HI], rightW: 150 })}
-<p class="muted bv-note">Each marker is the currency's net position as a share of open interest, ranked against its own history (100 = the most long it has been). A currency counts as crowded past the ${ordinal(CROWD_LO)} or ${ordinal(CROWD_HI)} percentile with the position on that side; the tick marks are those two lines and the middle. "Long" always means long the currency (the yen, Canadian dollar and Swiss franc futures are quoted the other way round).</p></div>`;
+<p class="muted bv-note">Each marker is the currency's net position as a share of open interest, ranked against its own history (100 = the most long it has been). "Crowded" is the site's one rule, the same as the Today tile and the Trader's read: past the ${ordinal(SITE_CROWD_LO)} or ${ordinal(SITE_CROWD_HI)} percentile with the position on that side. A book past the ${ordinal(CROWD_LO)} or ${ordinal(CROWD_HI)} but not that far is "leaning": that wider line is the one the registered release-day study used. The tick marks are the ${ordinal(CROWD_LO)}, the middle and the ${ordinal(CROWD_HI)}. This panel ranks leveraged funds only, so its percentile can differ from the Positioning tab's. "Long" always means long the currency (the yen, Canadian dollar and Swiss franc futures are quoted the other way round).</p></div>`;
 }
 
 function relRow(r) {
   const p = r.pos;
   const prints = r.prints.slice(0, 3).map(x => `${esc(x.event)}${x.actual != null ? ` <b class="mono">${esc(x.actual)}</b>` : ''} <span class="muted mono" style="font-size:11px">${x.estimate != null ? `est ${esc(x.estimate)}` : ''}${x.prev != null ? ` prev ${esc(x.prev)}` : ''}</span>`).join('<br>');
-  const crowd = p?.crowded ? `<span class="chip gold" title="a crowded book: the side that has to act on a surprise against it">${esc(r.ccy)} crowded ${esc(p.side)} · ${ord(p.pct)}</span>` : p ? `<span class="chip" title="not crowded">${esc(r.ccy)} ${ord(p.pct)} pct</span>` : '<span class="muted" style="font-size:11px">no position feed</span>';
+  const crowd = p?.crowded ? `<span class="chip gold" title="${crowdWord(p) === 'crowded' ? 'a crowded book (past the 10th or 90th percentile)' : 'a leaning book (past the 20th or 80th percentile, not past the 10th or 90th the site calls crowded)'}: the side that has to act on a surprise against it">${esc(r.ccy)} ${crowdWord(p)} ${esc(p.side)} · ${ord(p.pct)}</span>` : p ? `<span class="chip" title="not crowded">${esc(r.ccy)} ${ord(p.pct)} pct</span>` : '<span class="muted" style="font-size:11px">no position feed</span>';
   const t = r.typical?.spike ? `<span class="mono">${r.typical.spike.toFixed(1)}×</span> <span class="muted" style="font-size:11px">a normal half-hour${r.typical.events ? `, ${r.typical.events} events` : ''}</span>` : '<span class="muted" style="font-size:11px">no book line</span>';
   return `<tr class="${r.done ? 'bv-done' : ''}"><td class="mono">${esc(londonTime(r.ms))}${r.done ? ' <span class="chip">out</span>' : ''}</td><td><b>${esc(FLAG[r.country] ?? r.country)}</b></td><td>${prints}</td><td>${crowd}</td><td>${t}</td></tr>`;
 }
@@ -75,7 +75,7 @@ export function boardHtml(rb) {
   if (!rb?.ok) return `<div class="sfc" data-surface="panel.macro.releases">${head}<div class="card"><p class="muted">${esc(rb?.error ?? 'not loaded yet')}.</p></div></div>`;
   const say = describeReleases(rb);
   const ev = [
-    chipFor('positioning-into-release-direction', 'Price drifted slightly against a crowded book on release days: passed as registered, awaiting held-out years.'),
+    chipFor('positioning-into-release-direction', 'Price drifted slightly against a crowded book on release days: passed as registered, awaiting held-out years.', undefined, { word: 'PASSED ONCE, NOT YET CONFIRMED', cls: 'gold' }),
     chipFor('positioning-into-release-range', 'A crowded book does not make a release day wider.'),
     chipFor('event-impact-map', 'The size of the 30-minute move per release.'),
     chipFor('surprise-size', 'A bigger surprise gives a bigger move.'),

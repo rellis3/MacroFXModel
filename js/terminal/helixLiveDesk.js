@@ -10,6 +10,7 @@
 import { spokenName, marketName, capStarts, plainCurrency } from './jarvisNames.js';
 import { relItem } from './helixLiveRelease.js';
 import { fmtPx, londonTime, comingUp, inWords, newsTier } from './helixLiveCore.js';
+import { bookExpiry, dteOf, londonDate } from '../optionExpiry.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}` : '–');
@@ -47,10 +48,37 @@ const OI_LABEL = { call_wall: 'call wall', put_wall: 'put wall', max_pain: 'max 
 /** The option book by desk market: { NQ: { ...pair row } }. */
 export const oiBook = oi => Object.fromEntries((oi?.pairs ?? []).map(p => [oiKey(p.pair), p]).filter(([k]) => k));
 /** Every level for a market, nearest first, `dist` in usual days; each says how many OTHER kinds sit with it (within 4% of a usual day). */
-export function levelsFor(inst, scan, oi) {
+/**
+ * 2026-12-29: an option level in an alert carries ITS BOOK. The feed read "Nasdaq moves above the gamma flip at 28020.1" and "above the call wall at 28011.6"
+ * while the Options tab showed the whole-book gamma sign change at 27586.2 and the call wall at 28262.6: the alert's levels are one expiry's lines (its flip
+ * worked out strike by strike, its large strikes), which the Options tab lists in its option-lines table with their days to expiry. So each is named the way
+ * that table names it: "the gamma flip of the 2-day expiry (strike by strike)", "the main call wall (2-day expiry)" for the strike the Options headline
+ * calls the call wall, "a large call strike (2-day expiry)" for the others, "max pain (2-day expiry)". Days are counted from today's date, as that table does.
+ */
+const oiDte = (p, l, now) => { if (!fin(l?.dte)) return null; const cap = fin(p?.gamma?.capturedAt) ? londonDate(p.gamma.capturedAt) : null; if (!cap) return l.dte; const exp = bookExpiry(cap, l.dte, null); return exp ? dteOf(londonDate(now), exp) : l.dte; };
+const expWord = d => (d == null ? 'one expiry' : d === 0 ? "today's expiry" : `${d}-day expiry`);
+export function oiLevelLabel(p, l, now = Date.now()) {
+  const e = expWord(oiDte(p, l, now)), main = (a, b) => fin(a) && fin(b) && Math.abs(a - b) <= Math.abs(b) * 1e-6, of = e === 'one expiry' || /^today/.test(e) ? e : `the ${e}`;
+  // the main expiry is the one the Options headline reads (the row's own dte); a wall of another expiry is named as that expiry's
+  const mainExp = !fin(p?.dte) || !fin(l.dte) || l.dte === p.dte;
+  if (l.type === 'gamma_flip') return `gamma flip of ${of} (strike by strike)`;
+  if (l.type === 'call_wall') return main(l.price, p?.callWall) ? `main call wall (${e})` : mainExp ? `large call strike (${e})` : `call wall of ${of}`;
+  if (l.type === 'put_wall') return main(l.price, p?.putWall) ? `main put wall (${e})` : mainExp ? `large put strike (${e})` : `put wall of ${of}`;
+  if (l.type === 'max_pain') return `max pain (${e})`;
+  return OI_LABEL[l.type] ?? l.type;
+}
+/** What the Options tab's headline holds for the same kind of level, so the alert can set its own beside it: the whole-book sign change for a flip, the main wall for a lesser strike. */
+export function oiLevelBook(p, l) {
+  if (l.type === 'gamma_flip' && fin(p?.gamma?.switchPrice)) return { what: "the whole book's gamma sign change", price: p.gamma.switchPrice };
+  if (l.type === 'call_wall' && fin(p?.callWall) && Math.abs(l.price - p.callWall) > Math.abs(p.callWall) * 1e-6) return { what: 'the main call wall', price: p.callWall };
+  if (l.type === 'put_wall' && fin(p?.putWall) && Math.abs(l.price - p.putWall) > Math.abs(p.putWall) * 1e-6) return { what: 'the main put wall', price: p.putWall };
+  return null;
+}
+export function levelsFor(inst, scan, oi, now = Date.now()) {
   const m = mk(scan)[inst]; if (!m || !(m.adr > 0)) return [];
   const rows = (m.levels ?? []).map(l => ({ ...l, fam: 'level' }));
-  for (const l of oiBook(oi)[inst]?.levels ?? []) if (OI_LABEL[l.type] && fin(l.price)) rows.push({ key: `${l.type}:${l.price}`, kind: l.type, fam: 'oi', label: OI_LABEL[l.type], price: l.price, tier: l.tier ?? null, dist: +((l.price - m.last) / m.adr).toFixed(4) });
+  const P = oiBook(oi)[inst];
+  for (const l of P?.levels ?? []) if (OI_LABEL[l.type] && fin(l.price)) rows.push({ key: `${l.type}:${l.price}`, kind: l.type, fam: 'oi', label: oiLevelLabel(P, l, now), book: oiLevelBook(P, l), price: l.price, tier: l.tier ?? null, dist: +((l.price - m.last) / m.adr).toFixed(4) });
   const out = rows.filter(l => Math.abs(l.dist) <= 1.5).sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist));
   for (const l of out) l.with = [...new Set(out.filter(o => o !== l && o.label !== l.label && Math.abs(o.price - l.price) <= 0.04 * m.adr).map(o => o.label))];
   return out;
@@ -79,7 +107,7 @@ export function detectScan(prev, next, oi, seen = {}, now = 0) {
       if (a >= 1) S[`away|${k}`] = Math.max(S[`away|${k}`] ?? 0, a);   // after the check: a jump straight through VWAP to the far side is a stretch, not a return
     }
     const c = m.ema?.cross; if (c?.at) { const id = `ema|${k}|${c.at}`; if (!(id in S)) { S[id] = now; if (!first && now - c.at < 40 * 60_000) ev.push({ id, at: now, kind: 'ema', fam: 'ema', pri: 48, inst: k, data: { ...c, fast: m.ema.fast, slow: m.ema.slow } }); } }
-    const L = levelsFor(k, next, oi); let said = 0;
+    const L = levelsFor(k, next, oi, now || Date.now()); let said = 0;
     // an option level's price moves a little each time its futures basis is refreshed: within 5% of a usual day it is the same level, not a new one to announce
     const same = (w, l) => { if (l.fam !== 'oi') return l.key; const pre = `${w}|${k}|${l.kind}:`; const id = Object.keys(S).find(q => q.startsWith(pre) && Math.abs(+q.slice(pre.length) - l.price) <= 0.05 * m.adr); return id ? id.slice(`${w}|${k}|`.length) : l.key; };
     for (const l of L) {
@@ -104,6 +132,8 @@ export function detectStocks(prev, next, seen = {}, now = 0) {
 }
 
 const px = (inst, v) => fmtPx(v);
+// a level's label as it is spoken: "main call wall (2-day expiry)" -> "main call wall of the 2-day expiry", and the how-it-is-summed note left to the screen
+const spoken = s => String(s ?? '').replace(' (strike by strike)', '').replace(/ \(([^)]*)\)/g, ' of the $1').replace('of the today\'s', 'of today\'s');
 export function deskLine(e) {
   const d = e.data ?? {}, name = e.inst ? marketName(e.inst) : '', said = e.inst ? spokenName(e.inst) : '', b = { id: e.id, kind: e.kind, fam: e.fam, pri: e.pri, at: e.at, focus: e.inst ?? null, scene: 'chart' };
   if (e.kind === 'stretch') return { ...b, kicker: 'STRETCHED FROM VWAP', headline: `${name} ${Math.abs(d.z).toFixed(1)}σ ${d.side} its VWAP`, sub: `VWAP ${px(e.inst, d.vwap)}`, record: vwapRecord(e.inst, e.at, d.back),
@@ -112,8 +142,8 @@ export function deskLine(e) {
   if (e.kind === 'ema') return { ...b, kicker: 'EMA CROSS', headline: `${name}: 20 EMA crosses ${d.dir === 'up' ? 'above' : 'below'} the 50`, sub: `15-minute candles · ${londonTime(d.at)} London`, record: RECORD.ema.text, say: capStarts(`On ${said}, the 20 period average has crossed ${d.dir === 'up' ? 'above' : 'below'} the 50 on 15 minute candles.`) };
   if (e.kind === 'near' || e.kind === 'through') {
     const l = d.l, w = l.with?.length ? ` · with the ${l.with.slice(0, 2).join(' and ')}` : '', thru = e.kind === 'through', rec = l.fam === 'oi' ? RECORD.oi : l.with?.length ? RECORD.stack : RECORD.level;
-    return { ...b, kicker: l.fam === 'oi' ? (thru ? 'THROUGH AN OPTION LEVEL' : 'NEAR AN OPTION LEVEL') : thru ? 'THROUGH A LEVEL' : 'CLOSE TO A LEVEL', headline: `${name} ${thru ? `moves ${d.dir}` : 'is closing in on'} ${l.kind === 'turn' ? l.label : `the ${l.label}`} at ${px(e.inst, l.price)}`, sub: `${l.kind === 'turn' ? `price turned here on ${l.tests} days in three weeks` : `${Math.abs(l.dist * 100).toFixed(0)}% of a usual day away`}${w}`, record: rec.text,
-      say: capStarts(`${cap(said)} ${thru ? `has moved ${d.dir}` : 'is close to'} ${l.kind === 'turn' ? `a price where it turned on ${l.tests} separate days` : `the ${l.label}`}${l.with?.length ? `, which sits with the ${l.with[0]}` : ''}.`) };
+    return { ...b, kicker: l.fam === 'oi' ? (thru ? 'THROUGH AN OPTION LEVEL' : 'NEAR AN OPTION LEVEL') : thru ? 'THROUGH A LEVEL' : 'CLOSE TO A LEVEL', headline: `${name} ${thru ? `moves ${d.dir}` : 'is closing in on'} ${l.kind === 'turn' ? l.label : `the ${l.label}`} at ${px(e.inst, l.price)}`, sub: `${l.kind === 'turn' ? `price turned here on ${l.tests} days in three weeks` : `${Math.abs(l.dist * 100).toFixed(0)}% of a usual day away`}${w}${l.book ? ` · ${l.book.what} is ${px(e.inst, l.book.price)}` : ''}`, record: rec.text,
+      say: capStarts(`${cap(said)} ${thru ? `has moved ${d.dir}` : 'is close to'} ${l.kind === 'turn' ? `a price where it turned on ${l.tests} separate days` : `the ${spoken(l.label)}`}${l.with?.length ? `, which sits with the ${spoken(l.with[0])}` : ''}.`) };
   }
   if (e.kind === 'stock') { const n = d.news?.[0]; return { ...b, focus: null, scene: 'stocks', kicker: 'STOCK MOVE', headline: `${d.name} ${d.pct > 0 ? 'up' : 'down'} ${Math.abs(d.pct).toFixed(1)}% on the day`, sub: n ? `latest on file: ${n.title}` : (d.idx ?? []).join(' · '), link: n?.link ?? null, say: `${d.name} is ${d.pct > 0 ? 'up' : 'down'} ${Math.abs(d.pct).toFixed(1)} percent on the day.${n ? ` The latest headline on file about it: ${n.title.replace(/[.!?]*$/, '')}.` : ''}` }; }
   return null;
@@ -169,7 +199,7 @@ export function segment(id, x) {
     const B = oiBook(oi), ks = Object.keys(B).filter(k => (B[k].levels ?? []).some(l => OI_LABEL[l.type])); if (!ks.length) return null;
     const k = ks.includes(x.focus) && turn % 2 ? x.focus : ks[turn % ks.length], p = B[k], live = mk(scan)[k]?.last ?? mk(snap)[k]?.last ?? p.spot, rows = p.levels.filter(l => OI_LABEL[l.type] && fin(l.price)).map(l => ({ ...l, label: OI_LABEL[l.type] })).sort((a, b) => b.price - a.price);
     const up = rows.filter(r => r.type === 'call_wall' && r.price > live).at(-1), dn = rows.find(r => r.type === 'put_wall' && r.price < live);
-    return { ...base, focus: k, kicker: 'THE OPTION BOOK', headline: `${marketName(k)} options: ${[dn && `put wall ${px(k, dn.price)}`, up && `call wall ${px(k, up.price)}`].filter(Boolean).join(', ') || `${rows.length} levels in the book`}`, sub: [fin(p.pcRatio) && `put/call ${p.pcRatio.toFixed(2)}`, fin(p.maxPain) && `max pain ${px(k, p.maxPain)}`, p.basisStale && 'levels shifted hours ago, treat as approximate'].filter(Boolean).join(' · '), record: RECORD.oi.text, data: { rows, live, pcRatio: p.pcRatio ?? null, maxPain: p.maxPain ?? null, savedAt: p.savedAt ?? null, stale: !!p.basisStale, inst: k },
+    return { ...base, focus: k, kicker: 'THE OPTION BOOK', headline: `${marketName(k)} options: ${[dn && `nearest large put strike below ${px(k, dn.price)}`, up && `nearest large call strike above ${px(k, up.price)}`].filter(Boolean).join(', ') || `${rows.length} levels in the book`}`, sub: [fin(p.callWall) && fin(p.putWall) && `main expiry: call wall ${px(k, p.callWall)}, put wall ${px(k, p.putWall)}`, fin(p.gamma?.switchPrice) && `whole-book gamma sign change ${px(k, p.gamma.switchPrice)}`, fin(p.pcRatio) && `put/call ${p.pcRatio.toFixed(2)}`, fin(p.maxPain) && `max pain ${px(k, p.maxPain)}`, p.basisStale && 'levels shifted hours ago, treat as approximate'].filter(Boolean).join(' · '), record: RECORD.oi.text, data: { rows, live, pcRatio: p.pcRatio ?? null, maxPain: p.maxPain ?? null, savedAt: p.savedAt ?? null, stale: !!p.basisStale, inst: k },
       say: capStarts(`The option book on ${spokenName(k)}.${dn ? ` The nearest large put strike below is ${px(k, dn.price)}.` : ''}${up ? ` The nearest large call strike above is ${px(k, up.price)}.` : ''}${fin(p.pcRatio) ? ` There are ${p.pcRatio.toFixed(2)} puts open for every call.` : ''}`) };
   }
   if (id === 'stocks') {

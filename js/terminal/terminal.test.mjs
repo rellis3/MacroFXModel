@@ -219,7 +219,8 @@ test('chain stats view: the tap-card block, the breaking-down list, always label
   assert.match(linkStatsHtml({ ok: false, why: 'no daily history for Funding' }), /no daily history/);
   assert.equal(linkStatsHtml(null), '');
   const b = breakingHtml({ ok: true, day: '2026-11-04', note: 'Context, not a signal.', breaking: [{ id: 'real-gold', short: 'real yields → gold', trend: 'breaking down', corr60: -0.05, then60: -0.4, avg60: -0.45 }], divergences: [{ id: 'real-gold', z: 2.6, win: 20, line: 'x <y>', alert: true }] });
-  assert.match(b, /Links breaking down/); assert.match(b, /data-act="link" data-id="real-gold"/); assert.match(b, /x &lt;y&gt;/); assert.match(b, /Diverging today/);
+  assert.match(b, /Links whose correlation is fading/);   // 2026-12-29: named apart from the chain's own "broken" (a different measure)
+  assert.match(b, /data-act="link" data-id="real-gold"/); assert.match(b, /x &lt;y&gt;/); assert.match(b, /Diverging today/);
   assert.equal(breakingHtml(null), '');
 });
 

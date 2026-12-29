@@ -8,7 +8,13 @@ for (const [k, r] of Object.entries(D.RECORD)) for (const [id, v] of Object.entr
 assert.match(by.get('oi-profile-lines-s1').result, /48\.7%.*48\.5%/);
 const T = Date.UTC(2026, 11, 23, 9, 30), MIN = 60e3, m = (last, o = {}) => ({ last, vwap: 100, z: (last - 100) / 1, adr: 10, used: 0.5, sigma: 1, ema: { fast: 1, slow: 1, side: 'above', cross: { at: T - 5 * 3600e3, dir: 'up' } }, levels: [['pdh', 'prior day high', 104], ['poc', 'prior day POC', 101], ['asiah', 'Asia high', 104.2]].map(([kind, label, price]) => ({ key: `${kind}:${price}`, kind, label, price, dist: (price - last) / 10 })), ...o });
 const scan = (o, x) => ({ ok: true, markets: { NQ: m(o, x), EURUSD: m(100.5) } }), oi = { pairs: [{ pair: 'NAS100_USD', spot: 100, pcRatio: 1.2, maxPain: 98, levels: [{ price: 104.1, type: 'call_wall', tier: 'strong' }, { price: 96, type: 'put_wall' }, { price: 98, type: 'max_pain' }] }] };
-const L = D.levelsFor('NQ', scan(100.2), oi); assert.ok(L.some(l => l.fam === 'oi')); assert.deepEqual(L.find(l => l.kind === 'pdh').with.sort(), ['Asia high', 'call wall']); assert.equal(D.levelsFor('ZZ', scan(1), oi).length, 0);
+const L = D.levelsFor('NQ', scan(100.2), oi); assert.ok(L.some(l => l.fam === 'oi')); // 2026-12-29: an option level carries its book (the fixture's level has no expiry or main wall on its row, so it reads "one expiry"); it was the bare "call wall"
+assert.deepEqual(L.find(l => l.kind === 'pdh').with.sort(), ['Asia high', 'large call strike (one expiry)']);
+{ const p = { dte: 2, callWall: 28261.66, putWall: 27761.66, gamma: { switchPrice: 27585.2 } }, lab = l => D.oiLevelLabel(p, l, Date.UTC(2026, 11, 29, 9));
+  assert.equal(lab({ type: 'gamma_flip', price: 28021.7, dte: 2 }), 'gamma flip of the 2-day expiry (strike by strike)');
+  assert.equal(lab({ type: 'call_wall', price: 28261.66, dte: 2 }), 'main call wall (2-day expiry)'); assert.equal(lab({ type: 'call_wall', price: 27961.66, dte: 2 }), 'large call strike (2-day expiry)');
+  assert.equal(lab({ type: 'call_wall', price: 28011.6, dte: 0 }), "call wall of today's expiry"); assert.equal(lab({ type: 'max_pain', price: 27511, dte: 2 }), 'max pain (2-day expiry)');
+  assert.deepEqual(D.oiLevelBook(p, { type: 'gamma_flip', price: 28021.7 }), { what: "the whole book's gamma sign change", price: 27585.2 }); assert.equal(D.oiLevelBook(p, { type: 'call_wall', price: 28261.66 }), null); } assert.equal(D.levelsFor('ZZ', scan(1), oi).length, 0);
 // first pass silent; then each event once
 let r = D.detectScan(null, scan(102.5), oi, {}, T); assert.deepEqual(r.events, []);
 r = D.detectScan(null, scan(100.2), oi, {}, T); const p1 = scan(100.2), p2 = scan(102.4); let q = D.detectScan(p1, p2, oi, r.seen, T + MIN);

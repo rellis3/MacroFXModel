@@ -195,11 +195,30 @@
     var gone = [], facts = { inst: card.market || card.assetKey || card.name || null, layers: card.topLayers || null };
     var chk = function (t) { if (!t || typeof globalThis === 'undefined' || typeof globalThis.deskFactCheck !== 'function') return t; var r = globalThis.deskFactCheck(t, facts); gone = gone.concat(r.removed); return r.text; };
     var ex = tidy(chk(opts.full ? card.explains : firstSentence(card.explains))), agreeWhy = chk(card.agreeWhy), wouldChange = chk(card.wouldChange);
+    // The morning's sentences sit beside live numbers (review 2026-12-29: "about 4% higher" to a level that was 2.4% away by 09:51, "range well below normal"
+    // with 80% of the day's range used). The words stay as written; a dated line beside each says where the live number stands now.
+    var liveNote = '', usedNote = '';
+    try {
+      var LL = typeof globalThis !== 'undefined' ? globalThis.liveLayer : null, liveInst = opts.inst || facts.inst, lastPx = LL && liveInst && typeof LL.last === 'function' ? LL.last(liveInst) : null, mkt = LL && liveInst && typeof LL.move === 'function' ? LL.move(liveInst) : null;
+      var hm = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
+      if (lastPx > 0 && wouldChange) {
+        var nums = String(wouldChange).match(/\d[\d,]*\.\d+|\d{3,}[\d,]*/g) || [];
+        for (var i = 0; i < nums.length; i++) {
+          var lv = parseFloat(nums[i].replace(/,/g, '')), off = lv / lastPx - 1;
+          if (lv > 0 && off !== 0 && Math.abs(off) < 0.15) {
+            var dp = (nums[i].split('.')[1] || '').length;
+            liveNote = ' <span data-wc-live>Live, ' + hm + ' London: price ' + Number(lastPx).toFixed(dp) + ', so ' + nums[i] + ' is ' + Math.abs(off * 100).toFixed(1) + '% ' + (off > 0 ? 'above' : 'below') + ' it now.</span>';
+            break;
+          }
+        }
+      }
+      if (mkt && typeof mkt.rangeUsed === 'number' && isFinite(mkt.rangeUsed) && card.timing && /range/i.test(card.timing)) usedNote = ' <span data-timing-live>Live, ' + hm + ' London: the day has used ' + Math.round(mkt.rangeUsed * 100) + '% of its forecast median range.</span>';
+    } catch (e) { /* no live layer: the dated head line stands alone */ }
     return '<div class="cor-com" data-commentary="yes" style="margin:6px 0 2px;font-size:12.5px;line-height:1.5">' + head + ' ' + ag + since +
       (ex ? '<div class="cor-ex">' + esc(ex) + '</div>' : '') +
       (agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : 'Strongest evidence for') + ':</b> ' + esc(tidy(agreeWhy)) + '</div>' : '') +
-      (wouldChange ? '<div class="muted"><b>What would change it:</b> ' + esc(tidy(wouldChange)) + '</div>' : '') +
-      (card.timing ? '<div class="muted"><b>Timing:</b> ' + esc(tidy(card.timing)) + '</div>' : '') +
+      (wouldChange ? '<div class="muted"><b>What would change it' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(wouldChange)) + liveNote + '</div>' : '') +
+      (card.timing ? '<div class="muted"><b>Timing' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(card.timing)) + usedNote + '</div>' : '') +
       (gone.length && typeof globalThis !== 'undefined' && typeof globalThis.deskFactsNote === 'function' ? globalThis.deskFactsNote(gone, esc) : '') + '</div>';
   }
 
@@ -226,6 +245,18 @@
    * DESK COMMENTARY, untested: it is not the call on any pair (a pair's call is its bias-call row), and the screens label it so.
    */
   function callOfCcy(bias) { return fin(bias) ? { dir: bias > 0 ? 1 : bias < 0 ? -1 : 0, bias: bias, source: 'desk commentary' } : null; }
+
+  /**
+   * A line of desk-run text (the day forecaster's "why") without the desk run's own view words. The site keeps ONE call per market (the kept bias
+   * system); the desk run's ratings are not drawn (owner 2026-12-22). 2026-12-29: the day forecast was written for the first time and printed
+   * "(view SHORT)" on EUR/USD beside a FLAT call. Returns { text, deskBook }: text has every "(view LONG)" style tag removed; deskBook is true when
+   * the text still names a long or short position in its own words (e.g. "the desk's six index longs"), so the screen can say whose that is.
+   */
+  function dayWhy(text) {
+    var s = String(text == null ? '' : text).replace(/\s*\((?:the\s+)?(?:book's\s+|desk's\s+|desk\s+)?(?:view|rating|call)\s*:?\s*(?:STRONG[_ ])?(?:LONG|SHORT|FLAT|NEUTRAL|NO[_ ]VIEW|NO[_ ]CALL)\)/gi, '').replace(/\s+([,;.])/g, '$1').trim();
+    var deskBook = /\b(?:longs?|shorts?)\b(?![- ](?:end|dated|term|run|gamma|line|lines|rates?|maturit|squeeze|way|time|of\b|vol\b))/i.test(s);
+    return { text: s, deskBook: deskBook };
+  }
 
   var SIDE = { 1: 'long', '-1': 'short', 0: 'flat' };
   /** "long", "short", "flat", "no view", "call unavailable": the call in words (never a size). */
@@ -297,6 +328,6 @@
 
   g.callOfRecord = { DIR: DIR, GRADE: GRADE, UNAVAILABLE: UNAVAILABLE, NO_COMMENTARY: NO_COMMENTARY, dirOf: dirOf, dirOfRating: dirOfRating, currentCard: currentCard, currentCards: currentCards,
     callRows: callRows, publicCard: publicCard, publicCards: publicCards, rankCards: rankCards, tallyCalls: tallyCalls, tallyWord: tallyWord, gradeChip: gradeChip, watchChip: watchChip, callChip: callChip, layersText: layersText, callLines: callLines, callLinesHtml: callLinesHtml, commentaryHtml: commentaryHtml,
-    callOf: callOf, callOfCcy: callOfCcy, callWord: callWord,
+    callOf: callOf, callOfCcy: callOfCcy, callWord: callWord, dayWhy: dayWhy,
     relation: relation, evidenceText: evidenceText, evidenceRow: evidenceRow, tally: tally, tallyText: tallyText, sinceText: sinceText, firstSentence: firstSentence };
 })();

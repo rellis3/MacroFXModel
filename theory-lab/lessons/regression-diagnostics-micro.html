@@ -69,6 +69,8 @@
       <p data-who="Quant">Three things, and there is one test for each. Are the misses sticky, so today's miss predicts tomorrow's? That is Durbin-Watson. Does their size fan out in some part of the data? That is Breusch-Pagan. Is their shape lopsided or fat-tailed? That is Jarque-Bera.</p>
       <p data-who="Trader">So run all three on my regression.</p>
       <p data-who="Quant">Say Durbin-Watson comes back at nought point six. Two means no stickiness. Nought point six means today's miss carries about seventy percent into tomorrow.</p>
+      <p data-who="Trader">Are next-day returns ever that sticky?</p>
+      <p data-who="Quant">Hardly ever. You meet it when you regress price levels, or returns over several days that overlap. Take this as a clean example of the arithmetic.</p>
       <p data-who="Trader">Why does that hurt the p-value?</p>
       <p data-who="Quant">Because the formula thinks every day is a fresh, independent piece of evidence. Sticky days mostly repeat each other. With five hundred days and that much stickiness, you have the evidence of about eighty-eight independent days.</p>
       <p data-who="Trader">Eighty-eight out of five hundred.</p>
@@ -250,7 +252,7 @@
       <div class="sl-kicker">Section 8</div>
       <h2 class="sl-h2">A p-value of 0.01 that isn't what it looks like</h2>
       <p class="sl-sub">A researcher regresses next-day FX returns on a yield-spread signal. Two years of daily data. p = 0.01.</p>
-      <div class="sl-quote">Before trusting it, the researcher checks residual diagnostics<!-- DESK:START -->, as the house rule requires<!-- DESK:END -->. Durbin-Watson comes back at DW = 0.6 — squarely in strongly-positive-autocorrelation territory, because a yield-spread signal changes slowly day to day, so a persistent pricing error against it is exactly the kind of slow-moving mis-specification this test is built to catch.</div>
+      <div class="sl-quote">Before trusting it, the researcher checks residual diagnostics<!-- DESK:START -->, as the house rule requires<!-- DESK:END -->. Durbin-Watson comes back at DW = 0.6 — strong positive autocorrelation. Real next-day FX returns usually give a DW near 2; values like 0.6 turn up when you regress price levels or overlapping multi-day returns. The simple setup keeps the arithmetic easy to follow.</div>
       <p class="sl-p">Using the calculator from Section 4: DW = 0.6 implies ρ̂ ≈ 0.7, and with roughly 500 trading days that shrinks the effective sample size to n_eff ≈ 88. The regression's classical standard error was computed as though it had 500 independent observations backing it; the honest number is closer to what 88 would support. Recomputing with Newey-West (HAC) standard errors — which correct for exactly this — the p-value is nowhere near 0.01 once corrected; it's plausibly back in "not distinguishable from noise" territory.</p>
       <div class="sl-callout amber">
         <div class="sl-callout-label">What did NOT happen here</div>

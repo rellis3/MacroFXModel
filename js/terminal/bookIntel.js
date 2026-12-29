@@ -60,7 +60,7 @@ export function bookIntel({ run, cards: shown = null, risk = null, matrix = null
   ];
 
   const bullets = [];
-  if (top) bullets.push(`The largest net currency ${pub ? 'total' : 'position'} is ${sideTxt(top.net, top.key)}, ${n2(Math.abs(top.net))} units across ${top.cards.length} ${callW}${top.cards.length === 1 ? '' : 's'}${priced(top)}${!pub && cap != null && Math.abs(top.net) >= cap - 1e-9 ? `, at the ±${cap} cap` : ''}${!pub && cut ? ` (the cap cut it from ${sgn(cut.net)})` : ''}.`);
+  if (top) bullets.push(`The largest net currency ${pub ? 'total' : 'position'} is ${sideTxt(top.net, top.key)}, ${n2(Math.abs(top.net))} unit${Math.abs(top.net) === 1 ? '' : 's'} across ${top.cards.length} ${callW}${top.cards.length === 1 ? '' : 's'}${priced(top)}${!pub && cap != null && Math.abs(top.net) >= cap - 1e-9 ? `, at the ±${cap} cap` : ''}${!pub && cut ? ` (the cap cut it from ${sgn(cut.net)})` : ''}.`);
   if (vsView.length) bullets.push(`Net exposure against the currency view: ${list(vsView.map(r => `${sideTxt(r.net, r.ccy)} ${n2(Math.abs(r.net))} while the currency ruling is ${biasWord(r.bias)} (${sgn(r.bias)})`))}. The ${callW}s' legs add up the other way to the ruling.`);
   if (flag) bullets.push(`${flag.bets ? 'Tightest cluster' : 'Concentration'}: ${flagText(flag, { days: risk?.days ?? null })}`);
   if (worst) bullets.push(`The largest loss in the scenario set is "${worst.label}": ${sgn(worst.total)} card-σ${worst.totalPct != null ? ` (${sgn(worst.totalPct)}% of the book's gross size)` : ''}${worstCards.length ? `, most from ${list(worstCards)}` : ''}. Today's sensitivities, not a forecast.`);

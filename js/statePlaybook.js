@@ -10,6 +10,7 @@
  * repo) unless a banked test bears on it, in which case the ledger id and its audit status are shown. Nothing here is
  * a forecast or a trade. Pure; tested in js/statePlaybook.test.mjs.
  */
+import { curveShape20 } from './curveBoardCore.js';
 
 const R = (doc, key) => {
   for (const t of [...(doc?.tiers ?? []), doc?.drivers ?? {}]) for (const r of t.readings ?? []) if (r.key === key && !r.missing) return r;
@@ -83,17 +84,21 @@ export function creditCycle(doc) {
 }
 
 /** 4. Vol regime: level × term structure. */
-export function volRegime(doc) {
+export function volRegime(doc, ctx = {}) {
   const hv = doc?.history?.long?.find(r => r.id === 'VIX')?.ctx;
   const vix = R(doc, 'vix') ?? (hv ? { last: hv.last, moved: Math.abs(hv.chg20 ?? 0) >= 3, dir: (hv.chg20 ?? 0) > 0 ? 'up' : 'down' } : null);
-  const term = doc?.history?.long?.find(r => r.id === 'VIX_TERM')?.ctx?.last ?? null;
+  // 2026-12-29 (one answer per quantity): the ratio is the core risk state's when it holds a later close than the long-history archive (Cboe's own file
+  // against a series a session behind: this card read 0.792, the archive's 24 Dec, under a VIX of the 28th beside the risk chip's 0.85). Two decimals, dated.
+  const ht = doc?.history?.long?.find(r => r.id === 'VIX_TERM')?.ctx ?? null, ct = ctx?.coreRisk?.data?.components?.vixTerm ?? null;
+  const cDay = ct?.asOf ? String(ct.asOf).slice(0, 10) : null, useCore = Number.isFinite(ct?.ratio) && cDay && (!ht?.asOf || cDay >= String(ht.asOf).slice(0, 10));
+  const term = useCore ? ct.ratio : ht?.last ?? null, termDay = useCore ? cDay : ht?.asOf ? String(ht.asOf).slice(0, 10) : null;
   if (!vix) return { id: 'vol', name: 'Volatility regime', state: null, why: 'VIX not loaded' };
   const inverted = term != null ? term > 1 : null;
   const state = inverted ? 'Stress (curve inverted)' : vix.last >= 22 ? 'Elevated' : vix.last <= 14 ? 'Calm (compressed)' : 'Normal';
   const rows = state.startsWith('Stress') || state === 'Elevated'
     ? [expect(doc, 'spx', DOWN), expect(doc, 'hy', UP), expect(doc, 'usdjpy', DOWN, 'USD/JPY (carry unwinds)'), expect(doc, 'gold', UP)]
     : [expect(doc, 'spx', UP), expect(doc, 'hy', DOWN), expect(doc, 'audusd', UP, 'AUD/USD (carry works)')];
-  return { id: 'vol', name: 'Volatility regime', state, why: `VIX ${vix.last.toFixed(1)}${term != null ? `, VIX/VIX3M ${term.toFixed(3)}` : ''}`,
+  return { id: 'vol', name: 'Volatility regime', state, why: `VIX ${vix.last.toFixed(1)}${term != null ? `, VIX/VIX3M ${(Math.round(term * 100 + 1e-9) / 100).toFixed(2)}${termDay ? ` (close of ${termDay})` : ''}` : ''}`,
     expectations: rows, conformity: score(rows), evidence: { status: 'stands', ids: ['vix-inversion', 'vol-curve-front', 'forecast-miss-shock-fx'], note: 'Validated here for RANGE: an inverted or dear front means wider ranges ahead. The directional expectations are theory.' } };
 }
 
@@ -102,6 +107,11 @@ export function curveRegime(doc) {
   const s2 = R(doc, 'us2y'), s10 = R(doc, 'us10y');
   if (!s2 || !s10 || s2.d20 == null || s10.d20 == null) return { id: 'curve', name: 'Policy & the curve', state: null, why: '2Y or 10Y not loaded' };
   const slope = s10.d20 - s2.d20, level = (s2.d20 + s10.d20) / 2;
+  // 2026-12-29: the shape word comes from the one rule the curve card uses (js/curveBoardCore.js curveShape20). The quiet band and the four named states
+  // are unchanged; what is new is that a move whose slope changed by under 3bp is a parallel rise or fall (it was named a steepener or flattener by the
+  // sign of a 1bp slope change). The theory map has no expectations for a parallel move, so none are drawn.
+  const shape = curveShape20(s2.d20, s10.d20);
+  if (shape && (shape.key === 'up' || shape.key === 'down')) return { id: 'curve', name: 'Policy & the curve', state: shape.key === 'up' ? 'Parallel rise' : 'Parallel fall', why: `both ends moved together: 2Y ${s2.d20 > 0 ? '+' : ''}${s2.d20.toFixed(0)}bp, 10Y ${s10.d20 > 0 ? '+' : ''}${s10.d20.toFixed(0)}bp over 20d`, expectations: [], conformity: score([]), evidence: { status: 'theory' } };
   if (Math.abs(slope) < 5 && Math.abs(level) < 8) return { id: 'curve', name: 'Policy & the curve', state: 'Quiet curve', why: `2Y ${s2.d20.toFixed(0)}bp, 10Y ${s10.d20.toFixed(0)}bp`, expectations: [], conformity: score([]), evidence: { status: 'theory' } };
   const bull = level < 0, steep = slope > 0;
   const state = `${bull ? 'Bull' : 'Bear'} ${steep ? 'steepener' : 'flattener'}`;

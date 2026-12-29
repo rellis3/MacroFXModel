@@ -4,6 +4,7 @@
 // (above / below consensus is not a call on the currency). Clicking a row opens the release drill (calendarDrillsView.js) when that preview is on.
 import { filterEco, IMPACTS } from './ecoGridCore.js';
 import { esc } from './fxPerfView.js';
+import { closuresBetween } from '../marketCalendars.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 const LONDON = 'Europe/London';
@@ -33,20 +34,33 @@ const movesTd = (r, moves) => { const m = r.status === 'upcoming' && r.impact ==
 
 /** now: when given, the grid opens at today (London): the earlier days fold into one button (`past` = true shows them) and today always has its heading,
  *  even with nothing on it. When every matching row is in the past (the Released filter on a quiet day) nothing is folded. */
-export function gridHtml(rows, { drill = false, moves = null, now = null, past = false } = {}) {
-  if (!rows.length) return '<p class="muted">No release matches these filters.</p>';
+/** all (2026-12-29): the same rows before the impact filter (country and status filters applied). With it, a day the filter empties says so: "Tuesday 29 Dec:
+ *  Nothing today matches these filters" did not say whether the feed held nothing or four lower-tier releases were hidden, and 31 Dec did not appear at all. */
+export function gridHtml(rows, { drill = false, moves = null, now = null, past = false, all = null, impacts = null } = {}) {
+  const shown = new Set(rows.map(r => r.key)), hiddenBy = new Map();
+  for (const r of all ?? []) if (!shown.has(r.key)) { const k = dayKey(r.ms); hiddenBy.set(k, [...(hiddenBy.get(k) ?? []), r]); }
+  const tierWord = impacts?.size ? [...impacts].join('- or ') + '-impact' : 'matching';
+  const hiddenMsg = k => { const h = hiddenBy.get(k) ?? []; return h.length ? `No ${esc(tierWord)} release; ${h.length} lower-tier one${h.length === 1 ? ' is' : 's are'} hidden by the impact filter (${esc(h.slice(0, 3).map(r => `${r.country} ${r.event}`).join(', '))}${h.length > 3 ? ', …' : ''}). <button type="button" class="btn" style="padding:2px 8px" data-eco-showall title="Switch every impact tier on">Show them</button>` : null; };
+  if (!rows.length) { const n = [...hiddenBy.values()].reduce((s, a) => s + a.length, 0); return n ? `<p class="muted">No ${esc(tierWord)} release in the window; ${n} lower-tier one${n === 1 ? ' is' : 's are'} hidden by the impact filter. <button type="button" class="btn" style="padding:2px 8px" data-eco-showall>Show them</button></p>` : '<p class="muted">No release matches these filters.</p>'; }
   const cols = moves ? 11 : 10, today = now == null ? null : dayKey(now), head = (ms, extra = '') => `<tr class="eco-day${extra ? ' eco-today' : ''}"><th colspan="${cols}" scope="rowgroup">${esc(dayLondon(ms))}${extra}</th></tr>`;
   const old = today ? rows.filter(r => dayKey(r.ms) < today) : [], fold = old.length > 0 && old.length < rows.length;
   let day = null, seen = !fold; const out = [];
   if (fold) out.push(`<tr class="eco-past"><td colspan="${cols}"><div class="filters"><button type="button" data-eco-past aria-expanded="${past}">${past ? 'Hide' : 'Show'} earlier days (${old.length} since ${esc(dayLondon(old[0].ms))})</button></div></td></tr>`);
   const todayHead = () => { seen = true; out.push(head(now, ' · today')); };
-  for (const r of rows) {
-    const k = dayKey(r.ms);
+  // a day from today on that holds only filtered-out rows gets its heading and a line saying how many are hidden (placeholders, in time order with the rows)
+  const haveDay = new Set(rows.map(r => dayKey(r.ms)));
+  const gaps = today ? [...hiddenBy.entries()].filter(([k]) => k > today && !haveDay.has(k)).map(([k, h]) => ({ gap: k, ms: h[0].ms })) : [];
+  const emptyToday = () => out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(today) ?? (all ? 'No release on the calendar today: the feed holds none for this date.' : 'Nothing today matches these filters.')}</td></tr>`);
+  for (const r of [...rows, ...gaps].sort((a, b) => a.ms - b.ms)) {
+    const k = r.gap ?? dayKey(r.ms);
     if (fold && k < today && !past) continue;
-    if (!seen && k >= today) { todayHead(); if (k > today) out.push(`<tr><td colspan="${cols}" class="muted">Nothing today matches these filters.</td></tr>`); day = today; }
+    if (!seen && k >= today) { todayHead(); if (k > today) emptyToday(); day = today; }
     if (k !== day) { day = k; out.push(head(r.ms, k === today ? ' · today' : '')); }
+    if (r.gap) { out.push(`<tr><td colspan="${cols}" class="muted">${hiddenMsg(k)}</td></tr>`); continue; }
     out.push(rowHtml(r, { drill, moves }));
   }
+  // every matching row is before today: today still gets its heading and its reason
+  if (!seen && today && !fold && rows.every(r => dayKey(r.ms) < today)) { todayHead(); emptyToday(); }
   return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the core surprise z: the surprise against the spread of this release's earlier surprises; + = a stronger economy than expected">z</th>${moves ? '<th title="upcoming high-impact rows: the options-implied 1-day move against the median and 80th percentile of the session move after past releases (n), /api/event-moves">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
 }
 
@@ -61,10 +75,27 @@ export function filtersHtml(data, f) {
 /** The one calendar (the core envelope) as this card reads it: { ok, rows, countries, counts, note }. A failed answer keeps its error. */
 export function fromCore(env) {
   const rows = env?.data?.rows; if (!Array.isArray(rows)) return { ok: false, error: env?.error ?? 'no calendar' };
+  const hol = rows.filter(r => r.kind === 'holiday').map(r => ({ ms: r.ms, country: r.country, event: r.event }));
   const R = rows.filter(r => r.kind !== 'holiday').map(r => ({ ...r, impact: r.impact ?? 'low' })), c = env.data.coverage ?? {}, far = Object.entries(c.countries ?? {}).filter(([, x]) => x.confirmedTo).map(([k, x]) => `${k} to ${x.confirmedTo.slice(8)}/${x.confirmedTo.slice(5, 7)}`).join(', ');
-  return { ok: R.length > 0, rows: R, countries: [...new Set(R.map(r => r.country))].sort(), at: env.builtAt, asOfText: env.builtAt ? timeLondon(Date.parse(env.builtAt)) : null,
+  return { ok: R.length > 0, rows: R, holidays: hol, countries: [...new Set(R.map(r => r.country))].sort(), at: env.builtAt, asOfText: env.builtAt ? timeLondon(Date.parse(env.builtAt)) : null,
     counts: { released: R.filter(r => r.status === 'released').length, upcoming: R.filter(r => r.status === 'upcoming').length, held: R.filter(r => r.held).length, expected: R.filter(r => r.certainty === 'expected').length },
     note: `One calendar for the whole site: ${c.from ?? ''} to ${c.to ?? ''}. Published top releases reach ${far || 'this week only'}; a row marked expected has its date worked out from its own past dates. Surprise = actual minus consensus; z is the core surprise z (+ = a stronger economy than expected). A row held back is shown but not scored. Description, not a forecast.` };
+}
+
+/**
+ * Which markets are shut or close early today and over the next seven days (2026-12-29, the holiday-week line a trader needs before the releases): the exchange
+ * closures the site holds (js/marketCalendars.js: the US, UK, German and euro-area days) and the bank holidays the calendar feed itself lists by country.
+ * Nothing in the window prints nothing.
+ */
+export function shutHtml(data, now) {
+  const today = dayKey(now), to = dayKey(now + 7 * 864e5), byDay = new Map(), add = (d, t) => byDay.set(d, [...(byDay.get(d) ?? []), t]);
+  for (const c of closuresBetween(today, to)) add(c.date, `${c.market} ${/^early/.test(c.kind) ? c.kind : 'closed'}`);
+  const bank = new Map();
+  for (const h of data?.holidays ?? []) { const d = dayKey(h.ms); if (d >= today && d <= to) bank.set(d, [...new Set([...(bank.get(d) ?? []), h.country])]); }
+  for (const [d, cs] of bank) add(d, `bank holiday in ${cs.join(', ')}`);
+  if (!byDay.size) return '';
+  const lab = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `<p class="muted eco-shut" style="font-size:12px;margin:2px 0 8px"><b>Shut or closing early, today to ${esc(lab(to))}:</b> ${[...byDay.entries()].sort().map(([d, v]) => `<span${d === today ? ' style="color:var(--gold)"' : ''}>${esc(d === today ? 'today' : lab(d))}: ${esc(v.join('; '))}</span>`).join(' · ')}${byDay.has(today) ? '' : ' · nothing shut today'}. <span title="Exchange days are the site's own list (US, UK, German and euro-area markets); bank holidays are the ones the calendar feed lists. A country with no entry may still be shut.">ⓘ</span></p>`;
 }
 
 export function cardHtml(data, f, { drill = false, moves = null, now = null, past = false } = {}) {
@@ -72,7 +103,7 @@ export function cardHtml(data, f, { drill = false, moves = null, now = null, pas
   const rows = filterEco(data.rows, f), c = data.counts ?? {};
   const src = Object.entries(data.sources ?? {}).map(([k, v]) => `<span class="chip" title="${esc(v?.label ?? k)}">${esc(k)} ${esc(v?.at ? new Date(v.at).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : v?.asOf ?? '–')}</span>`).join(' ');
   return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.expected ? ` · ${c.expected} expected dates` : ''}${c.held ? ` · ${c.held} held back` : ''} · times London${data.asOfText ? ` · read ${esc(data.asOfText)}` : ''} <button type="button" class="btn" style="padding:3px 8px;margin-left:6px" onclick="globalThis.setCalView?.('list')" title="The same events as a list by day, each date marked confirmed or expected, with debt auctions and fiscal dates">day-by-day list ›</button></span></div>
-${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past })}
+${now != null ? shutHtml(data, now) : ''}${filtersHtml(data, f)}${gridHtml(rows, { drill, moves, now: f.status === 'released' ? null : now, past, all: filterEco(data.rows, { ...f, impacts: null }), impacts: f.impacts })}
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }
 
@@ -100,6 +131,7 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
   host.addEventListener('click', e => {
     const st = e.target.closest?.('[data-eco-st]'), im = e.target.closest?.('[data-eco-imp]'), ct = e.target.closest?.('[data-eco-ctry]');
     if (e.target.closest?.('[data-eco-past]')) { past = !past; draw(); host.querySelector('[data-eco-past]')?.focus({ preventScroll: true }); return; }
+    if (e.target.closest?.('[data-eco-showall]')) { f.impacts = new Set(IMPACTS); saveF(f); draw(); return; }
     if (st) f.status = st.dataset.ecoSt;
     else if (im) toggle(f.impacts, im.dataset.ecoImp);
     else if (ct) { if (ct.dataset.ecoCtry === '*') f.countries.clear(); else toggle(f.countries, ct.dataset.ecoCtry); }

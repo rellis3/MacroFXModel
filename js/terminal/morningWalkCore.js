@@ -33,9 +33,11 @@ export const STEPS = [
     limit: 'Size only. The direction after a release is a coin flip in the desk\'s own tests.',
     go: { tab: 'overview', ov: 'today', surface: 'panel.ov.releases', alt: { tab: 'cal', surface: 'panel.cal.ecogrid' } }, evidence: ['event-impact-map', 'pre-release-ranging', 'surprise-size-pooled-fx'] },
   { id: 'range', q: 'How far can each market travel today?', why: 'This is what the desk measures best: the expected range and how much of it is already used.',
-    look: 'Each market\'s forecast range for the day and the share of it used so far. A market that has used most of its range early tends to have a wider afternoon.',
+    look: 'On each card: the share of the forecast day\'s range used so far (the list opens sorted by it) and which forecast lines have traded. A market that has used most of its range early tends to have a wider afternoon.',
     limit: 'The range lines are waypoints, not walls: from the 75th percentile line about two days in five go on to the 90th.',
-    go: { tab: 'overview', ov: 'risk', surface: 'panel.ov.dayshape' }, evidence: ['forecast-pick', 'combined-range', 'first-hour-fraction', 'fast-start-rest-of-day', 'line-touch-reach'] },
+    // 2026-12-29: this step landed on the day-shape line, which has never held a forecast ("no day forecast for ..."), 1,500 px down the Risk section. The answer
+    // the step describes is on Markets: every market's card with its forecast lines and the share of the day's range used, opened here sorted by range used.
+    go: { tab: 'assets', surface: 'tab.assets', sort: 'range', el: 'assetgrid' }, evidence: ['forecast-pick', 'combined-range', 'first-hour-fraction', 'fast-start-rest-of-day', 'line-touch-reach'] },
   { id: 'strength', q: 'Who is strong and who is weak?', why: 'A pair is two currencies; the cleanest read is the strongest against the weakest.',
     look: 'Where the desk\'s morning read and the price read of the last hours agree, and where they disagree.',
     limit: 'Strength describes the last hours. Nothing banked says it continues.',
@@ -43,9 +45,9 @@ export const STEPS = [
   { id: 'crowd', q: 'Where is the crowd?', why: 'Stretched positioning is where a move can run out of buyers or sellers.',
     look: 'Markets where speculators sit in the top or bottom tenth of their own three-year history, and the biggest four-week shifts.',
     limit: 'The data is weekly and three days old when published. The tested result is about pullbacks in a crowded trend, not about tops and bottoms.',
-    go: { tab: 'pos', surface: 'tab.pos' }, evidence: ['cot-crowding-p5', 'positioning-into-release-direction'] },
+    go: { tab: 'pos', surface: 'tab.pos', el: 'poscot' }, evidence: ['cot-crowding-p5', 'positioning-into-release-direction'] },
   { id: 'desk', q: 'What does the desk think, and what would prove it wrong?', why: 'Read the desk\'s view last, so you meet it with your own picture already formed.',
-    look: 'The one-sentence read of the day, then the regime card\'s "what would flip it" line.',
+    look: 'The one-sentence read of the day, then each call\'s "what would change it" line on its card. The regime card\'s "what would flip it" is on Today, under the regime word.',
     limit: 'The desk\'s read is an argument written by analysts over this morning\'s data. It is not a tested forecast.',
     go: { tab: 'overview', ov: 'desk', surface: 'panel.ov.book' }, evidence: [] },
 ];

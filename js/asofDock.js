@@ -77,11 +77,14 @@ export function keyAction(key, { shift = false, ctrl = false, meta = false, alt 
 export function readout({ active, t, loading = false, preview = null }) {
   if (loading) return `Loading ${formatClock(t)}…`;
   if (preview != null) return `${formatClock(preview)}  (let go to move there)`;
-  return active ? formatClock(t) : 'Now';
+  // the readout is also the button that opens the exact-time box: "Now" alone read as a status, not as something to press (2026-12-29)
+  return active ? formatClock(t) : 'Now · pick a time';
 }
 export function firstRecordText(cv) {
   if (!cv?.nCore) return 'No records yet';
-  return `First record ${formatClock(cv.firstCore)} · ${cv.nCore} points · ${cv.fullDays.length} daily record${cv.fullDays.length === 1 ? '' : 's'} (${cv.fullDays.map(dayLabel).join(', ')})`;
+  // up to four days are listed; a longer record gives its first and last day (2026-12-29: 45 dates were written out in a row under the bar)
+  const d = cv.fullDays, days = d.length <= 4 ? d.map(dayLabel).join(', ') : `${dayLabel(d[0])} to ${dayLabel(d.at(-1))}`;
+  return `First record ${formatClock(cv.firstCore)} · ${cv.nCore} points · ${d.length} daily record${d.length === 1 ? '' : 's'} (${days})`;
 }
 export const STEP_BUTTONS = [['-1d', '−1d'], ['-1h', '−1h'], ['-15m', '−15m'], ['+15m', '+15m'], ['+1h', '+1h'], ['+1d', '+1d']];
 export { SPEEDS };

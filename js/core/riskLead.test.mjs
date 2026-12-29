@@ -54,8 +54,8 @@ test('no core: no other risk word stands in for it; the chip and the tile then a
 });
 test('the header chip prints the SAME word as the lead, with the equity leg beside it and the composite named in the tooltip only', () => {
   const L = riskLead({ risk: env, flags, ws, tape }), c = leadChip(L, tape);
-  assert.equal(c.text, 'risk: neutral R \u22120.12 \u00b7 equities \u22121.15u');
+  assert.equal(c.text, 'risk: neutral R \u22120.12 \u00b7 equities today \u22121.15u');   // 2026-12-29: the leg says it is today's, apart from R (daily closes)
   assert.ok(c.text.includes(L.key)); assert.ok(!/mixed/.test(c.text), 'the composite label is not the risk word');
-  assert.match(c.title, /live price tape \(an intraday composite.*not the risk word\) reads mixed/);
+  assert.match(c.title, /live price tape's composite is a different measure.*reads mixed at .*not the risk word/);
   assert.equal(leadChip(riskLead({ risk: { ...compactRisk(env), direction: 'risk-off', score: -0.9 }, tape }), tape).cls, 'dn');
 });

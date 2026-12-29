@@ -66,7 +66,7 @@ export function storyByWindow(linksByWin = {}, ctx = {}, valsByWin = null) {
 export const FT_GROUPS = [['Stocks', ['nq', 'spx']], ['Dollar and FX', ['dxy', 'usdjpy', 'eurusd', 'audusd']], ['Rates', ['us2y', 'us10y']], ['Credit', ['hy']]];
 export const FT_MIN_LEAD = 1.5;   // the stock move must be at least 1.5x its noise band before there is anything to test
 export function followThrough(vals = {}, win = 1) {
-  const rows = FT_GROUPS.flatMap(([group, keys]) => keys.map(k => ({ group, key: k, label: CHAIN_NODES[k]?.label ?? k, z: zOf(vals, k, win), text: moveText(vals, k) }))).filter(r => r.z != null);
+  const rows = FT_GROUPS.flatMap(([group, keys]) => keys.map(k => ({ group, key: k, label: CHAIN_NODES[k]?.label ?? k, z: zOf(vals, k, win), text: moveText(vals, k), asOf: String(vals?.[k]?.asOf ?? '').slice(0, 10) || null }))).filter(r => r.z != null);
   const stocks = rows.filter(r => r.group === 'Stocks'), lead = stocks.slice().sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0] ?? null;
   // only markets that printed on the SAME day as the lead stock move can confirm it: on Thanksgiving the Nasdaq traded while FRED's
   // yields and credit did not print, and comparing the Nasdaq's 26 Nov with the 2Y's 24 Nov called a holiday session a "liquidation"
@@ -74,6 +74,9 @@ export function followThrough(vals = {}, win = 1) {
   const sameDay = r => !leadDay || win === 'live' || !day(vals?.[r.key]?.asOf) || day(vals[r.key].asOf) === leadDay;
   const cand = rows.filter(r => r.group === 'Dollar and FX' || r.group === 'Rates'), others = cand.filter(sameDay), offDay = cand.filter(r => !sameDay(r));
   const moved = others.filter(r => Math.abs(r.z) >= 1);
+  // 2026-12-29: every row carries ITS OWN date. The Fed broad dollar's 24 Dec move (-0.3%) was drawn under "on the last close (28 Dec)" beside EUR/USD -0.3%
+  // and USD/JPY +0.5% of the 28th. A row that did not print on the lead day (credit included) is marked offDay so the drawing dates it and greys it.
+  for (const r of rows) r.offDay = !sameDay(r);
   const offTxt = offDay.length ? ` (${offDay.map(r => r.label).join(', ')} did not print on ${leadDay}, so ${offDay.length === 1 ? 'it is' : 'they are'} left out)` : '';
   let verdict, line;
   if (!lead) { verdict = 'none'; line = 'No stock data for this window.'; }
@@ -87,21 +90,30 @@ export function followThrough(vals = {}, win = 1) {
 
 // ── two clocks (Pattern W): the same market pushed one way today and the other way over the month ──
 export const CLOCK_KEYS = ['dxy', 'eurusd', 'usdjpy', 'audusd', 'gold', 'oil', 'nq', 'spx', 'us2y', 'us10y', 'real', 'hy', 'vix', 'btc', 'copper'];
-export function twoClocks(valsShort = {}, winShort = 1, valsLong = {}, winLong = CHAIN_WINDOW_DAYS, keys = CLOCK_KEYS) {
+/**
+ * day (optional, 'YYYY-MM-DD'): the session the short window is for (the follow-through check's lead day). 2026-12-29: a market whose last print is older than
+ * that day did not move "today": the Fed broad dollar's 24 Dec move was set against its month under a 28 Dec label and gave "1 pulling apart (Dollar)". Such a
+ * row is state 'offday' with its own date (shortDay), is never counted as opposed, and the line says it was left out. Not applied to the live window.
+ */
+export function twoClocks(valsShort = {}, winShort = 1, valsLong = {}, winLong = CHAIN_WINDOW_DAYS, keys = CLOCK_KEYS, { day = null } = {}) {
+  const dayOf = d => String(d ?? '').slice(0, 10);
   const rows = keys.map(k => {
     const zs = zOf(valsShort, k, winShort), zl = zOf(valsLong, k, winLong);
     if (zs == null || zl == null) return null;
-    const both = Math.abs(zs) >= 1 && Math.abs(zl) >= 1;
-    const state = both ? (Math.sign(zs) === Math.sign(zl) ? 'aligned' : 'opposed') : 'one';
-    return { key: k, label: CHAIN_NODES[k].label, zs, zl, state, short: moveText(valsShort, k), long: moveText(valsLong, k) };
+    const both = Math.abs(zs) >= 1 && Math.abs(zl) >= 1, shortDay = dayOf(valsShort?.[k]?.asOf) || null;
+    const off = !!day && winShort !== 'live' && !!shortDay && shortDay < day;
+    const state = off ? 'offday' : both ? (Math.sign(zs) === Math.sign(zl) ? 'aligned' : 'opposed') : 'one';
+    return { key: k, label: CHAIN_NODES[k].label, zs, zl, state, shortDay, short: moveText(valsShort, k), long: moveText(valsLong, k) };
   }).filter(Boolean);
-  const rank = { opposed: 0, aligned: 1, one: 2 };
+  const rank = { opposed: 0, aligned: 1, one: 2, offday: 3 };
   rows.sort((a, b) => rank[a.state] - rank[b.state] || Math.min(Math.abs(b.zs), Math.abs(b.zl)) - Math.min(Math.abs(a.zs), Math.abs(a.zl)));
   const opposed = rows.filter(r => r.state === 'opposed');
   const line = opposed.length
     ? `${opposed.map(r => r.label).join(', ')} ${opposed.length === 1 ? 'is' : 'are'} being pushed one way ${winShort === 'live' ? 'since the close' : `over ${winShort} day${winShort === 1 ? '' : 's'}`} and the other way over ${winLong} days. Two clocks pulling apart usually means no edge until one wins.`
     : 'No market is moving against its own monthly trend past its noise band today.';
-  return { rows, opposed: opposed.length, line };
+  const offRows = rows.filter(r => r.state === 'offday');
+  const offLine = offRows.length ? ` ${offRows.map(r => r.label).join(', ')} did not print on ${day}, so ${offRows.length === 1 ? 'it is' : 'they are'} left out.` : '';
+  return { rows, opposed: opposed.length, line: line + offLine, offDay: offRows.length };
 }
 
 // ── crowded and exposed (Pattern W, positioning half): a shock moves the crowded positions ──

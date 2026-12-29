@@ -6,7 +6,9 @@
  * Pure. Tested in js/marketBoards.test.mjs.
  */
 import { netLiquidityBn } from './netLiquidity.js';
-import { changeBp } from './terminal/ratesBoardCore.js';   // "20d" = 28 calendar days before the last print, the one definition the rates board and /api/rates use
+// "20d" for a yield = 20 trading sessions (prints) to the last print, the core rates read's d20 and the one definition the rates board, the curve card and
+// /api/rates use since 2026-12-29 (ratesBoardCore changeObs); a series that does not print daily falls back to 28 calendar days there.
+import { changeBpSess, changeFromSess } from './terminal/ratesBoardCore.js';
 const r1 = x => (Number.isFinite(x) ? +x.toFixed(1) : null), r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const last = s => (s?.length ? s.at(-1) : null);
 /** The value n observations before the last (or null). */
@@ -80,10 +82,10 @@ export function yieldBoard(series, fx = {}) {
     const s2 = both ? asOf(s.y2, both) : null, s10 = both ? asOf(s.y10, both) : null;
     return { ...c, y2: y2?.value ?? null, y10: y10?.value ?? null, asOf: both,
       slope: y2 && y10 && Number.isFinite(s2) && Number.isFinite(s10) ? r1((s10 - s2) * 100) : null,
-      // 20d = 28 calendar days before the last print (until 2026-12-12 it was 20 prints back, so the US 2y "20d" read +22bp here, +5 on the rates board, -10 on /api/rates)
-      chg2y20d: r1(changeBp(s.y2, 28)), chg10y20d: r1(changeBp(s.y10, 28)),
+      // 20d = 20 sessions to the last print, the site's one rule (2026-12-29). It was 28 calendar days from 2026-12-12 and 20 prints of an unaligned store before that.
+      chg2y20d: r1(changeBpSess(s.y2, 20)), chg10y20d: r1(changeBpSess(s.y10, 20)), chg2y20dFrom: changeFromSess(s.y2, 20), chg10y20dFrom: changeFromSess(s.y10, 20),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
-      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBp(gap10, 28)), gap10AsOf: gap10.at(-1).date } : {}),
+      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBpSess(gap10, 20)), gap10AsOf: gap10.at(-1).date } : {}),
       ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };
@@ -209,7 +211,8 @@ const LV = { ok: 0, watch: 1, stress: 2 };
  */
 export function worldStress(i = {}) {
   const tiles = [];
-  const add = (id, label, level, detail) => { if (level) tiles.push({ id, label, level, detail }); };
+  // asOf (2026-12-29): the date of the print behind the tile, where the board carries one. The strip read as current with a 24 Dec credit print on it.
+  const add = (id, label, level, detail, asOf = null) => { if (level) tiles.push({ id, label, level, detail, ...(asOf ? { asOf: String(asOf).slice(0, 10) } : {}) }); };
   if (i.risk?.level) add('risk', 'Risk flags', i.risk.level === 'RISK_OFF' ? 'stress' : i.risk.level === 'CAUTION' ? 'watch' : 'ok', `${i.risk.active ?? 0} of ${i.risk.available ?? 0} flags on`);
   // every tile prints the number that set its colour (2026-12-22): credit went amber on a 1-year percentile while its text showed only a 20-day change
   // that was tightening; the basis went amber on a currency its text did not show
@@ -217,17 +220,17 @@ export function worldStress(i = {}) {
     add('credit', 'Credit', lvl, (() => { const h = i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2'); if (!h) return '';
       const base = `HY ${h.oas}bp (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)`, pc = h.pctile1y != null ? `${ordinal(h.pctile1y)} percentile of 1 year` : null;
       const byLevel = lvl !== 'ok' && !(h.chg20d >= (lvl === 'stress' ? 75 : 30));   // the colour came from the level against the year, not from the 20-day move
-      return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })()); }
-  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} plumbing flag${fl > 1 ? 's' : ''}` : 'plumbing quiet'); }
+      return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })(), i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2')?.asOf); }
+  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} plumbing flag${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => i.funding.items.find(x => x.id === id)?.label ?? String(id)).join('; ')}` : 'plumbing quiet'); }
   if (i.basis?.state) { const lvl = i.basis.state === 'dollar squeeze' ? 'stress' : i.basis.state === 'dollars dear' ? 'watch' : 'ok', b = i.basis;
     const shown = [b.eur != null ? `EUR ${b.eur}bp` : '', b.jpy != null ? `JPY ${b.jpy}bp` : ''].filter(Boolean);
     // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour
     const wc = b.worstCcy ?? (Array.isArray(b.rows) ? [...b.rows].filter(r => Number.isFinite(r.basis)).sort((x, y) => x.basis - y.basis)[0]?.ccy : null), wv = b.worst ?? b.rows?.find(r => r.ccy === wc)?.basis;
     if (lvl !== 'ok' && wc && Number.isFinite(wv)) { if (wc === 'EUR' || wc === 'JPY') shown[wc === 'EUR' ? 0 : shown.length - 1] += ' (sets the colour)'; else shown.push(`${wc} ${wv}bp (sets the colour)`); }
-    add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`); }
+    add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`, b.asOf); }
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
-  if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '');
-  if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`);
+  if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '', i.liquidity.items?.[0]?.asOf);
+  if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`, i.termPremium.asOf);
   if (i.cycle?.summary) { const s = i.cycle.summary, h = s.banks ? s.hiking / s.banks : 0; const asOf = i.cycle.asOfDay ?? i.cycle.asOf; add('cycle', 'Global rate cycle', h >= 0.4 ? 'watch' : 'ok', `${s.hiking} hiking, ${s.cutting} cutting of ${s.banks}${asOf ? ` (BIS, as of ${asOf}; decisions since then not in it)` : ''}`); }
   const score = tiles.reduce((a, t) => a + LV[t.level], 0), reds = tiles.filter(t => t.level === 'stress').length;
   const overall = !tiles.length ? null : reds >= 2 || score >= tiles.length ? 'stress' : reds === 1 || score >= 2 ? 'watch' : 'calm';

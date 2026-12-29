@@ -83,8 +83,9 @@ export function curveSvg(board, { idp = 'fpyc' } = {}) {
   const tn = (board?.tenors ?? []).filter(t => fin(t.level));
   if (tn.length < 3) return '';
   const W = 560, H = 230, L = 44, R = 26, T = 26, B = 34;
-  const specs = [[1, '1D', 'chg1d'], [5, '5D', 'chg7d'], [20, '20D', 'chg28d']];
-  const ghosts = specs.map(([win, label, key]) => ({ win, label, v: tn.map(t => (fin(t[key]) ? t.level - t[key] / 100 : null)) })).filter(g => g.v.every(fin));
+  // 2026-12-29: the ghosts sit 1, 5 and 20 trading sessions back (the board's chg5d / chg20d, the site's one window for yields); chg7d / chg28d only for a payload without them
+  const specs = [[1, '1D', 'chg1d', 'chg1d'], [5, '5D', 'chg5d', 'chg7d'], [20, '20D', 'chg20d', 'chg28d']];
+  const ghosts = specs.map(([win, label, key, old]) => ({ win, label, v: tn.map(t => { const c = fin(t[key]) ? t[key] : t[old]; return fin(c) ? t.level - c / 100 : null; }) })).filter(g => g.v.every(fin));
   const now = tn.map(t => t.level);
   const all = [...now, ...ghosts.flatMap(g => g.v)];
   let lo = Math.min(...all), hi = Math.max(...all); if (hi - lo < 0.2) { const c = (hi + lo) / 2; lo = c - 0.1; hi = c + 0.1; }

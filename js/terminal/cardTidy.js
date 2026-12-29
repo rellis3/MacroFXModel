@@ -33,11 +33,16 @@ const TERMS = [
   [/\bpivot_s\b/g, 'pivot'], [/\bvol_band\b/g, 'volatility band'], [/\bround_big\b/g, 'big round number'],
   [/\bOI null\b/g, 'no open interest'], [/\bn=0\b/g, 'no readings'], [/\brows empty\b/g, 'nothing recorded'],
   // site review 2026-12-28: the analysts' notes carried the data pack's own names onto the page ("hawkishScore 0.75", "global-yields gapMove20d", "credit_funding's")
+  // site review 2026-12-29: "carry +0.80, ratesMom +0.79 and priceMom +1.65 in the scorecard" on the USD card
+  [/\bratesMom\b/g, 'rates momentum'], [/\bpriceMom\b/g, 'price momentum'],
+  // site review 2026-12-29 (Overview): "risk-flags has 0 of 5 flags on", "(credit_funding/funding-read)", "clears edge" in the regime card and its hovers
+  [/\brisk-flags has\b/g, 'the risk flags have'], [/\brisk-flags\b/g, 'the risk flags'], [/\bfunding-read\b/g, 'the funding read'], [/\bworld-stress\b/g, 'the world stress tiles'], [/\bwider-market\b/g, 'the wider-market read'],
+  [/\bclears edge\b/gi, 'is past the score a call needs'], [/\bevz_stress\b/g, 'the euro-vol stress flag'],
   [/\bhawkishScore\b/g, 'tone score'], [/\bgapMove20d\b/g, 'the 20-day move in the 2-year gap'], [/\bgapChg20d\b/g, '20-day gap change'],
   [/\bgapC(1|5|20)\b/g, 'the $1-day gap change'], [/\bgapDate\b/g, 'gap date'], [/\bpolicyAsOf\b/g, 'policy rate date'], [/\bnextBp\b/g, 'priced for the next meeting'],
   [/\bageH\b/g, 'hours old'], [/\bperSigma\b/g, 'per usual day'], [/\bpctToFlip\b/g, 'distance to the flip'], [/\brangeUsed\b/g, 'range used'], [/\bhl_vs_med\b/g, 'range against its median'],
   // site review 2026-12-28 (Positioning): a route's note listed its own field names to the reader. The whole clause first, then each name for any other sentence.
-  [/;?\s*ccySide \/ ccyPct \/ ccyShare \/ ccyReads give those three in currency terms\.?/g, '; the same three are also held turned round into the currency\'s own terms.'],
+  [/;?\s*ccySide \/ ccyPct \/ ccyShare \/ ccyReads give those three in currency terms\.?/g, '.'],
   [/\bccyShare\b/g, 'currency share of open interest'], [/\bccyReads\b/g, 'currency reading'],
   [/\bccy_strengthen\b/g, 'the currency to strengthen'], [/\bccy_weaken\b/g, 'the currency to weaken'], [/\bccySide\b/g, 'currency side'], [/\bccyPct\b/g, 'currency share'],
   [/\bstaleWhy\b/g, 'why it is stale'], [/\bctg state null\b/g, 'no curve state'], [/\bgammaState\b/g, 'gamma state'], [/\bvolTerm\b/g, 'vol term structure'],
@@ -118,7 +123,12 @@ export function mergedLevels(card, m) {
   const L = card?.levels, raw = [], add = (price, label, kind) => { if (fin(price)) raw.push({ price, label, kind }); };
   if (L) {
     add(L.open, "today's open", 'open');
-    for (const q of ['p50', 'p75', 'p90']) { add(L.up?.[q], `forecast ${q} up`, 'line'); add(L.down?.[q], `forecast ${q} down`, 'line'); }
+    // 2026-12-29: the label says WHICH forecast line this is. The site draws three forecast ladders: the desk card's (this one: open-to-high and open-to-low
+    // from the "chosen" forecast, or the standard one where the chosen does not cover the market, frozen at the morning run), the best-per-line ladder on the
+    // Chart tab and the live gamma chart, and the standard ladder in the S/R zones. "forecast p50 up 1.06931" here beside "high p50 1.06956" on the Chart
+    // read as one line with two prices.
+    const fam = L.source === 'plain' ? 'standard forecast' : L.source === 'chosen' ? 'chosen forecast' : 'card forecast';
+    for (const q of ['p50', 'p75', 'p90']) { add(L.up?.[q], `${fam} high ${q}`, 'line'); add(L.down?.[q], `${fam} low ${q}`, 'line'); }
   } else if (m) add(m.open, "today's open", 'open');
   const p = planLevels(card, m?.last ?? m?.ref?.pdc);
   if (p.zone) { if (p.zone[0] === p.zone[1]) add(p.zone[0], 'plan entry', 'plan'); else { add(p.zone[0], 'plan entry zone (low)', 'plan'); add(p.zone[1], 'plan entry zone (high)', 'plan'); } }
@@ -155,7 +165,8 @@ export function ladderHtml(rows, m) {
     out.push(`<div class="ct-lad-row ct-${k}"><span class="mono">${px(r.price)}</span><span class="${KIND_CLS[k] ?? ''}"${r.labels.length > 1 ? ' title="levels this close together are drawn as one row; each keeps its own price"' : ''}>${E(lab)}</span><span class="mono muted">${fin(r.dU) ? `${sg(r.dU)}u` : ''}</span></div>`);
   }
   if (!placed) out.push(priceRow());
-  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Every level once, highest first; levels within 0.08u are one row, and a merged level shows its own price. The right column is the distance from the price now, in u (the day's p50 distance). Yesterday's levels and the week open are from completed daily bars.</p>`;
+  const fam = (rows.flatMap(r => r.labels).map(l => /^(chosen|standard|card) forecast /.exec(l)?.[1]).find(Boolean) ?? '').replace('card', 'card\'s own');
+  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Every level once, highest first; levels within 0.08u are one row, and a merged level shows its own price. The right column is the distance from the price now, in u (the day's p50 distance). Yesterday's levels and the week open are from completed daily bars. ${fam ? `The forecast lines are the desk card's: how far the day's high and low usually reach from the 00:00 London open, from the ${fam} forecast as it stood at the morning run. The Chart tab and the live gamma chart draw the best-per-line forecast and the S/R zones the standard one: three ladders, so the same rung can sit a little apart between them.` : ''}</p>`;
 }
 
 /** The nearest level above and below price (not today's own high or low), for "what changes the read". */
@@ -308,7 +319,7 @@ export function alertChipWords(key, state) {
     return { text: `${name} · ${m ? `its last run failed (${+m[3]} ${MON[+m[2] - 1]}, ${m[4]} UTC) and it has not run since` : String(state ?? '')}`,
       title: 'A programme the laptop makes on a schedule (the themed podcasts are weekly). The run named here is its most recent one, and it failed; the alert clears when the next run succeeds.' };
   }
-  if (kind === 'core') return { text: `Core data · ${coreName(id)}`, title: `core dataset ${id}` };
+  if (kind === 'core') return { text: `Core data · ${coreName(id)}`, title: `The store every panel reads ${coreName(id)} from. "Failed the quality check" is about single values (a print too old, a count too low), not the whole store: Data status lists which and why.` };
   return null;
 }
 /** A long line cut to about n characters at a word, never inside a bracket it cannot close ("... found (yen-funding-squ" was a cut in the middle of a name), with an ellipsis. */
@@ -336,6 +347,7 @@ export function alertLogText(html) {
     .replace(/\bexit (\d+)(?: \(0x[0-9A-F]+\))?(?= at\b|$|[;.,])/g, (_, c) => (Number(c) > 0xffff ? 'stopped by Windows before it finished' : 'ended with an error'))
     .replace(/\b([A-Z]{3})\.([a-z]+(?:[A-Z][a-z0-9]*)*)\b/g, (_, c, f) => `${c} ${f.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\bgdp\b/i, 'GDP').replace(/\bcpi\b/i, 'CPI').replace(/ ([A-Z])/g, (x, l) => ` ${l.toLowerCase()}`)}`)
     .replace(/\bwithholds a values\b/g, 'withholds some values')
+    .replace(/\bDownlaod\b/g, 'Download')
     .replace(/\b(aud|nzd|eur|gbp|usd|cad|chf|jpy)_(aud|nzd|eur|gbp|usd|cad|chf|jpy)\b/g, (_, a, b) => `${a.toUpperCase()}/${b.toUpperCase()}`);
 }
-try { globalThis.deskTidy = tidyText; globalThis.deskPlainSource = plainSource; globalThis.deskPlainDriver = plainDriverLine; globalThis.deskIdsToHover = idsToHover; globalThis.deskAlertWords = { chip: alertChipWords, log: alertLogText, core: coreName }; } catch { /* no global object */ }
+try { globalThis.deskTidy = tidyText; globalThis.deskPlainSource = plainSource; globalThis.deskPlainDriver = plainDriverLine; globalThis.deskIdsToHover = idsToHover; globalThis.deskAlertWords = { chip: alertChipWords, log: alertLogText, core: coreName, feed: id => (FEED_LABEL[String(id).split(':')[0]] ? prettyFeed(id) : String(id ?? '').replace(/^kv:/, '').replace(/_v\d+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_:]+/g, ' ').toLowerCase().replace(/\bboe\b/g, 'Bank of England').replace(/\b(ecb|ibkr|oi|cot|fred|cvol|spx|ndx|rut|spy)\b/g, m => m.toUpperCase()).replace(/^./, m => m.toUpperCase())) }; } catch { /* no global object */ }

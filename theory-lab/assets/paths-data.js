@@ -1779,7 +1779,7 @@ window.TL_PATHS = {
   },
   "sde-numerical-schemes": {
    "t": "Numerical Schemes: Euler-Maruyama & Milstein",
-   "min": 14,
+   "min": 15,
    "micro": true
   },
   "short-rate-models-vasicek-cir-hull-white": {

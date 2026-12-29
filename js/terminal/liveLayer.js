@@ -62,6 +62,9 @@ export function ccysOf(n) {
   return [IDX_CCY[n] ?? 'USD'];
 }
 /** Why the day is against the book's call (the current card), or [] : the move since the open at least 0.75u against it. */
+/** The currency a calendar row belongs to. The rows carry a country ("US"), the markets a currency ("USD"): matched on the country alone, the FOMC minutes
+ *  33 hours away read "none in 48h" on the Silver row (2026-12-29) while the Releases card and the Silver card both named them. */
+export const evCcy = e => e?.ccy ?? ({ US: 'USD', EU: 'EUR', EZ: 'EUR', DE: 'EUR', FR: 'EUR', UK: 'GBP', GB: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD', CA: 'CAD', CH: 'CHF', CN: 'CNY' })[e?.country] ?? e?.country ?? null;
 export function againstCall(rating, m) {
   const d = DIRN[rating] ?? 0; if (!d) return [];
   const out = [];
@@ -72,7 +75,7 @@ const mins = ms => { const m = Math.round(ms / 60_000); return m < 60 ? `${m}m` 
 /** The card's event line: the next medium/high event for its currencies in the next 3 hours, and today's latest print with the reaction. */
 export function eventHtml(n, events, reactions, now = Date.now()) {
   const cs = ccysOf(n), out = [];
-  const next = (events ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)) })).filter(e => cs.includes(e.country) && /high|medium/i.test(e.impact ?? '') && e.ms > now && e.ms < now + 3 * 3600e3).sort((a, b) => a.ms - b.ms)[0];
+  const next = (events ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)) })).filter(e => (cs.includes(e.country) || cs.includes(evCcy(e))) && /high|medium/i.test(e.impact ?? '') && e.ms > now && e.ms < now + 3 * 3600e3).sort((a, b) => a.ms - b.ms)[0];
   if (next) out.push(`<span class="${/high/i.test(next.impact) ? 'lv-touch' : ''}">⏱ ${E(next.country)} ${E(next.event ?? next.title)} in ${mins(next.ms - now)}${next.estimate ?? next.forecast ? ` <span class="muted">(est ${E(next.estimate ?? next.forecast)})</span>` : ''}</span>`);
   const r = (reactions ?? []).filter(x => cs.includes(x.ccy) && now - x.ms < 6 * 3600e3).sort((a, b) => b.ms - a.ms)[0];
   if (r) out.push(`<span>⚡ ${E(r.ccy)} ${E(r.event)} ${r.actual != null ? `<b>${E(r.actual)}</b>` : ''}${r.estimate != null ? ` vs ${E(r.estimate)}` : ''}${(z => (fin(z) ? ` <span class="muted">(z ${sg(z, 1)})</span>` : ''))(globalThis.deskCalRow?.(r.ccy, r.event, r.ms)?.z)} · ${E(r.ccy)} ${fin(r.m15) ? `<b class="${cls(r.m15)}">${sg(r.m15)}u</b> at 15m` : 'reaction at 15m pending'}${fin(r.m60) ? `, <b class="${cls(r.m60)}">${sg(r.m60)}u</b> at 60m` : ''}</span>`);
@@ -112,7 +115,7 @@ export function bookTapeHtml(rows, { at = null, open = true, now = Date.now(), t
     const u = used(r.m), d = DIRN[r.rating] ?? 0;
     const move = fin(r.m?.nowU) ? `<b class="${cls(r.m.nowU * d)}" title="since the open, in u (the day's p50 distance); coloured by whether it is with the call">${sg(r.m.nowU)}u</b>` : '<span class="muted">–</span>';
     const hit = (r.m?.touched ?? []).slice(-2).join(', ');
-    const nx = r.next ? `${E(r.next.country)} ${E(r.next.event)} <span class="muted">in ${E(r.next.ms - now >= 864e5 ? `${Math.floor((r.next.ms - now) / 864e5)}d ${Math.round(((r.next.ms - now) % 864e5) / 3600e3)}h` : mins(r.next.ms - now))}</span>` : '<span class="muted">none in 48h</span>';
+    const nx = r.next ? `${E(r.next.country)} ${E(r.next.event)} <span class="muted">in ${E(r.next.ms - now >= 864e5 ? `${Math.floor((r.next.ms - now) / 864e5)}d ${Math.round(((r.next.ms - now) % 864e5) / 3600e3)}h` : mins(r.next.ms - now))}</span>` : '<span class="muted" title="No high-impact release for this market\'s currencies in the next 48 hours">none in 48h</span>';
     return `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td class="mono"><b>${E(r.n)}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(word(r.rating))}${r.grade && d ? `<span class="muted" title="the call's evidence grade: a validated rule firing on its side, or an untested lean with no measured edge"> (${E(r.grade)})</span>` : ''}${r.conviction && d ? `<span class="muted">, ${E(r.conviction)} conviction</span>` : ''}${trade && fin(r.size) ? ` <span class="muted" title="size">· ${E(r.size)}</span>` : ''}${r.upd ? ` <span class="chip gold" title="${E(`changed at the ${r.upd.label ?? 'session update'}${r.upd.was ? ` (the morning card was ${word(r.upd.was)})` : ''}. ${r.upd.why ?? ''}`)}">updated</span>` : ''}</td>
 <td class="n mono">${move}${r.against.length ? ' <span class="chip dn" title="' + E(r.against.join('; ')) + '">against</span>' : ''}</td>
 <td class="n mono"${u != null && u >= 100 ? ' style="color:var(--gold)" title="the day has already covered the forecast median day"' : ''}>${u != null ? `${u}%` : '–'}</td>
@@ -258,7 +261,8 @@ async function loadClose() {
 function patchTape(doc) {
   const el = doc.getElementById('pk'); if (!el) return;
   const closed = !LIVE?.markets && CLOSE ? CLOSE : null, src = LIVE?.markets ?? closed?.markets;
-  if (!src) { if (liveErr && !el.dataset.key) el.innerHTML = '<span>No live prices: the markets are closed and no stored close was found.</span>'; return; }
+  // in a past view (the time machine) there is no live feed by design: the tape says that, not "the markets are closed" (2026-12-29: that line stood on a Monday morning)
+  if (!src) { if (liveErr && !el.dataset.key) el.innerHTML = globalThis.__deskAsof?.active ? '<span>Past view: the saved record holds no price tape for this moment. Prices on the cards and charts are the candles up to this time.</span>' : '<span>No live prices: the markets are closed and no stored close was found.</span>'; return; }
   const names = tapeOrder(Object.keys(src)), key = (closed ? `close ${closed.date}|` : '') + names.join(',');
   if (el.dataset.key !== key) {   // the set of markets changed: build it (twice, so the scroll loops), then fill in place from here on
     // the live tape names what its changes are measured from (2026-12-29: "+0.18%" stood beside the World monitor's "-0.05%" for the S&P with no word on either)
@@ -332,14 +336,14 @@ export function patch(doc = document) {
   const tc = doc.getElementById('lvtape');
   if (tc) { const c = tapeChip(LIVE?.tape, globalThis.deskRiskFlags?.(), LIVE?.risk, globalThis.deskWorldStress?.()); tc.textContent = c.text; tc.className = `chip ${c.cls}`; tc.title = c.title; tc.dataset.riskWord = LIVE?.risk?.direction ?? ''; }
   const cards = globalThis.deskCardsAll?.() ?? {}, called = Object.entries(cards).filter(([, c]) => DIRN[c?.rating]);
-  const agRows = called.map(([n, c]) => ({ n, label: `${n} ${c.rating.replace('STRONG_', 'strong ').toLowerCase()}`, why: againstCall(c.rating, mk[n]) })).filter(r => r.why.length);
+  const agRows = called.map(([n, c]) => ({ n, label: `${n} ${c.rating.replace('STRONG_', 'strong ').toLowerCase()}${fin(mk[n]?.nowU) ? ` · ${sg(mk[n].nowU)}u since the open` : ''}`, why: againstCall(c.rating, mk[n]) })).filter(r => r.why.length);
   doc.querySelectorAll('[data-lv-against]').forEach(el => set(el, LIVE ? againstHtml(agRows, called.filter(([n]) => fin(mk[n]?.nowU)).length) : ''));
   if (doc.querySelector('[data-lv-booktape]')) {
     const evs = (globalThis.deskEvents?.() ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)) })).filter(e => /high/i.test(e.impact ?? '') && e.ms > Date.now() && e.ms < Date.now() + 48 * 3600e3).sort((a, b) => a.ms - b.ms);
     // a card from the kept bias system (callOfRecord.publicCards): validated rules first, then by the system's score; it has no conviction and no size
     const CV = { high: 3, medium: 2, low: 1 }, str = c => (c.call ? (c.tag === 'V' ? 1000 : 0) + Math.abs(c.score ?? 0) : Math.abs(DIRN[c.rating] ?? 0) * (/^STRONG/.test(c.rating) ? 2 : 1) * 10 + (CV[c.conviction] ?? 0));
     const bt = called.slice().sort((a, b) => str(b[1]) - str(a[1]) || (+b[1].size || 0) - (+a[1].size || 0)).map(([n, c]) => ({ n, rating: c.rating, grade: c.call ? c.grade ?? null : null, size: tradeOn() && !c.call ? c.size : null, conviction: c.call ? null : c.conviction ?? null, upd: c.update ?? null, m: mk[n], against: againstCall(c.rating, mk[n]),
-      plan: tradeOn() ? (globalThis.twChip?.(n) ?? '') : null, next: evs.find(e => ccysOf(n).includes(e.country) || (e.country === 'EU' && ccysOf(n).includes('EUR'))) ?? null }));
+      plan: tradeOn() ? (globalThis.twChip?.(n) ?? '') : null, next: evs.find(e => ccysOf(n).includes(evCcy(e))) ?? null }));
     doc.querySelectorAll('[data-lv-booktape]').forEach(el => set(el, bookTapeHtml(bt, { at, open: !!LIVE?.open, trade: tradeOn(), ru: LIVE?.rangeUsed ?? null })));
   }
   const favs = (globalThis.assetFav?.fav?.list?.() ?? []).filter(n => cards[n] || mk[n]).map(n => { const c = cards[n], ev = eventHtml(n, globalThis.deskEvents?.(), []); return { n, call: c?.rating, dir: DIRN[c?.rating] ?? 0, m: mk[n], against: againstCall(c?.rating, mk[n]), next: ev ? ev.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '' }; });

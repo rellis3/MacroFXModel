@@ -75,7 +75,10 @@ ${rows}<p class="muted bv-note">${m ? `The chips count today's state for ${m.n} 
 function edgesCard(rb) {
   if (!rb.edges?.length) return '';
   const GR = { ROBUST: 'up', PLAUSIBLE: 'gold', FRAGILE: '' };
-  const rows = rb.edges.map(e => `<tr><td>${esc(e.label)}</td><td><span class="chip ${GR[e.grade] ?? ''}">${esc(String(e.grade ?? '').toLowerCase())}</span></td><td>${e.active === true ? '<span class="chip gold">on today</span>' : e.active === false ? '<span class="chip">off today</span>' : '<span class="chip">not scored</span>'}</td><td class="bv-why">${esc(e.why ?? '')}</td></tr>`).join('');
+  // a broker's symbol never reaches the reader (site review 2026-12-29: "SPX500_USD" in a reading)
+  const SYM = { SPX500_USD: 'the S&P 500', NAS100_USD: 'the Nasdaq 100', US30_USD: 'the Dow', US2000_USD: 'the Russell 2000', XAU_USD: 'gold', XAG_USD: 'silver', DE30_EUR: 'the DAX', UK100_GBP: 'the FTSE 100', WTICO_USD: 'WTI crude', BCO_USD: 'Brent crude' };
+  const plain = t => String(t ?? '').replace(/\b[A-Z0-9]{2,8}_[A-Z]{3}\b/g, m => SYM[m] ?? (/^[A-Z]{3}_[A-Z]{3}$/.test(m) ? m.replace('_', '/') : m));
+  const rows = rb.edges.map(e => `<tr><td>${esc(plain(e.label))}</td><td><span class="chip ${GR[e.grade] ?? ''}">${esc(String(e.grade ?? '').toLowerCase())}</span></td><td>${e.active === true ? '<span class="chip gold">on today</span>' : e.active === false ? '<span class="chip">off today</span>' : '<span class="chip">not scored</span>'}</td><td class="bv-why">${esc(plain(e.why ?? ''))}</td></tr>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Registered range edges</span><span class="r muted">conditions that have been shown to change the size of the day</span></div>
 <div class="scroll"><table><thead><tr><th>Condition</th><th>Grade</th><th>Today</th><th>Reading</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="muted bv-note">These are range effects (how wide the day tends to run), never direction. "On today" means the condition is met now.</p></div>`;

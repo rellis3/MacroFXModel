@@ -193,6 +193,6 @@ export function volShiftHtml(sc, D, { width = 760 } = {}) {
 
   return `<div class="od-shift"><div class="lbl">If implied vol moves</div>`
     + `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="The hedge requirement at several implied-vol shifts">${h}</svg>`
-    + `<table class="ob-t od-ztab"><thead><tr><th>Implied vol</th><th>Gamma flip sits at</th></tr></thead><tbody>${rows}</tbody></table>`
-    + `<p class="ob-note muted">Solid is today\u2019s vol; the dashed lines are the same book re-priced at the other shifts, for the expiries inside 45 days. Where the flip sits is arithmetic from the book, not a forecast of where vol or price will go.</p></div>`;
+    + `<table class="ob-t od-ztab"><thead><tr><th>Implied vol</th><th title="Where the hedge of the expiries inside 45 days changes sign, re-priced at this vol. Not the whole-book gamma sign change in the line above, which adds every expiry together.">Sign change, expiries inside 45 days</th></tr></thead><tbody>${rows}</tbody></table>`
+    + `<p class="ob-note muted">Solid is today\u2019s vol; the dashed lines are the same book re-priced at the other shifts, for the expiries inside 45 days. These prices are where the hedge of those expiries alone changes sign, so the "today’s vol" row is a different sum from the whole-book sign change named above (every expiry together) and the two can sit on opposite sides of the price. Where it sits is arithmetic from the book, not a forecast of where vol or price will go.</p></div>`;
 }

@@ -40,7 +40,8 @@ test('mergedLevels: every level once, highest first, near ones merged, distance 
   const rows = mergedLevels(card, m);
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].price > rows[i].price);
   const at = p => rows.find(r => r.price === p);
-  assert.ok(at(208.7).labels.includes('forecast p50 up'));
+  // 2026-12-29: the label names the ladder and the line ("card forecast high p50"), no longer "forecast p50 up"
+  assert.ok(at(208.7).labels.some(l => /forecast high p50$/.test(l)));
   assert.ok(at(208.7).labels.includes("today's high"));      // 208.66 is within 0.08u of 208.7
   assert.match(ladderHtml(rows, m), /today&#39;s high 208\.66|today's high 208\.66/, 'a merged level keeps its own price in the label (27 Nov: "today\'s open" drawn at 1.42483, true 1.42464)');
   assert.ok(rows.some(r => r.labels.includes('plan invalidation')));
@@ -107,7 +108,8 @@ test('tidyText keeps the data pack\'s names off the page: field names in words, 
 
 // site review 2026-12-28 (Options and Positioning): a route's own field names and a repo file path reached the reader
 test('tidyText: the positioning note\'s field names and a cited repo file are put into words or dropped', () => {
-  assert.equal(tidyText('long = long USD, SHORT the currency); ccySide / ccyPct / ccyShare / ccyReads give those three in currency terms.'), "long = long USD, SHORT the currency); the same three are also held turned round into the currency's own terms.");
+  assert.equal(tidyText('long = long USD, SHORT the currency); ccySide / ccyPct / ccyShare / ccyReads give those three in currency terms.'), // 2026-12-29: the clause about what the reply also carries is dropped altogether (it described the feed, not the market)
+    'long = long USD, SHORT the currency).');
   assert.equal(tidyText('ccyShare is 12 and ccyReads is neutral'), 'currency share of open interest is 12 and currency reading is neutral');
   assert.equal(tidyText('Shadow only, scored forward (forge/HEDGING_PLAN_OI_PREREG.md).'), 'Shadow only, scored forward.');
   assert.equal(tidyText('averaged -0.03R on NQ and -0.08R on EURUSD/GBPUSD/AUDUSD after costs (risk-off)'), 'averaged -0.03R on NQ and -0.08R on EURUSD/GBPUSD/AUDUSD after costs (risk-off)', 'ordinary prose is left alone');

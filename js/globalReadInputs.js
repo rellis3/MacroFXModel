@@ -27,6 +27,10 @@ export const GR_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
 const RISK_BETA = { AUDUSD: 1, NZDUSD: 1, USDCAD: -1, USDJPY: 1, USDCHF: 1, EURUSD: 0.5, GBPUSD: 0.5 };
 const SLASH = s => s.replace(/^([A-Z]{3})([A-Z]{3})$/, '$1/$2');
 const sgn = x => (x > 0 ? 1 : x < 0 ? -1 : 0);
+/** " (written 9 Nov 2026)" for a model-written line's own date, '' when the date is not held. */
+const _wr = iso => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? ` (written ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' })})` : ''; };
+/** 3 -> "3rd", 0 -> "0th", 98 -> "98th". */
+const _ordN = n => { const v = Math.abs(Math.round(+n)) % 100, s = ['th', 'st', 'nd', 'rd']; return `${Math.round(+n)}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`; };
 const median = xs => { const a = xs.filter(Number.isFinite).sort((p, q) => p - q); return a.length ? a[Math.floor(a.length / 2)] : null; };
 const hmmKey = k => k.replace('/', '').replace('_USD', '').replace('_GBP', '').replace('NAS100', 'NQ').replace('XAU', 'GOLD');
 
@@ -262,12 +266,14 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
   const cr = D['chain-read']?.read;
   const context = [
     D.regime?.now ? `Macro quadrant: ${D.regime.now.label} for ${D.regime.now.months} months (${D.regime.now.what}).` : null,
-    cr?.hook ? `Chain read: ${cr.hook}` : null,
-    ...(cr?.stories ?? []).map(s => `Story: ${s.name} (${s.status}).`),
-    D['morning-brief']?.analysis?.headline ? `Brief: ${D['morning-brief'].analysis.headline}` : null,
+    // 2026-12-29: these three are a model's words from the day they were written, and they stood here undated ("VIX at 28 with an inverted curve ... CPI
+    // tomorrow" under a read printing VIX 15.4 in contango). Each now carries its date; the page marks one older than a week as old.
+    cr?.hook ? `Chain read${_wr(D['chain-read']?.generatedAt)}: ${cr.hook}` : null,
+    ...(cr?.stories ?? []).map(s => `Story${_wr(D['chain-read']?.generatedAt)}: ${s.name} (${s.status}).`),
+    D['morning-brief']?.analysis?.headline ? `Brief${_wr(D['morning-brief']?.generatedAt)}: ${D['morning-brief'].analysis.headline}` : null,
     // the 95/5 alert, on the one scale (share of OI percentile, owner 2026-12-03; was the raw contract-count specPct)
-    ...((D['cot-extremes']?.instruments ?? []).filter(c => c.specSharePct != null && (c.specSharePct >= 95 || c.specSharePct <= 5)).map(c => `COT extreme: ${['JPY', 'CAD', 'CHF'].includes(c.sym) ? 'USD' + c.sym : c.label} specs at the ${c.specSharePct}th percentile of net as a share of open interest (context; COT direction is a banked null).`)),
-    mrfx?.policy ? `Front end: 2Y ${mrfx.policy.twoYear}% vs policy ${mrfx.policy.policyRate}%, a gap of ${mrfx.policy.gapBp}bp (term premium included; not the futures path).` : null,
+    ...((D['cot-extremes']?.instruments ?? []).filter(c => c.specSharePct != null && (c.specSharePct >= 95 || c.specSharePct <= 5)).map(c => `COT extreme: ${['JPY', 'CAD', 'CHF'].includes(c.sym) ? 'USD' + c.sym : c.label} specs at the ${_ordN(c.specSharePct)} percentile of net as a share of open interest (context; COT direction is a banked null).`)),
+    mrfx?.policy ? `Front end: 2Y ${mrfx.policy.twoYear}% vs the effective fed funds rate ${mrfx.policy.policyRate}% (the traded overnight rate inside the Fed's target range, not the range itself), a gap of ${mrfx.policy.gapBp}bp (term premium included; not the futures path).` : null,
   ].filter(Boolean);
 
   // ── invalidation: the live thresholds that would change the read ──────────
@@ -277,7 +283,10 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
       ? `VIX closes back below VIX3M (now ${obs.vix} vs ${obs.vix3m}${vix?.date ? `, both ${vix.date}` : ''}) → the inverted state ends.`
       : `VIX closes ≥ VIX3M (now ${obs.vix ?? '?'} vs ${obs.vix3m ?? '?'}${vix?.date ? `, both ${vix.date}` : ''}) → alternative scenario; index, USDJPY and gold ranges widen.`,
     `HY above 4% (now ${mc.hy?.last ?? '?'}%${mc.hy?.lastDate ? `, close of ${mc.hy.lastDate}` : ''}) or another +25bp in a week → the credit axis turns to stress.`,
-    `Any 2Y spread |z| ≥ ${ysThr} (largest now ${maxZ != null ? maxZ.toFixed(2) : '?'}) → a tested directional input switches on for that pair.`,
+    // 2026-12-29: "|z| >= 2 (largest now 2.30) -> a tested directional input switches on" stood beside "No tested directional view is active". Both were true and
+    // the line did not say how: the input counts from the plan's own entry line, its weight alone is too small to make a view, and the validated rule is 2.75.
+    (() => { const on = ys?.signals ? Object.entries(ys.signals).filter(([, s]) => Math.abs(s.z) >= ysThr).map(([k]) => k.toUpperCase()) : [];
+      return `2Y spread z (largest now ${maxZ != null ? maxZ.toFixed(2) : '?'}): the yield-spread input counts from |z| ≥ ${ysThr}${ysThr !== 2.75 ? ', the plan\'s own entry line; the validated rule is 2.75' : ''}. ${on.length ? `On now for ${on.join(', ')}, and too small on its own to make a directional view (the headline says when one is active).` : 'On for no pair now.'} A |z| of 2.75 or more → the validated input is on for that pair.`; })(),
     'An IV÷σ tag flips (continue ↔ exhaust) at the 22:00 rebuild → that instrument\'s behaviour label flips.',
     'A tier-1 release enters the 24h window → event scaling applies; direction is still not part of it.',
     'Next FOMC → the five-session USD-drift window opens (the only tested event-direction input).',
@@ -291,7 +300,8 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
     meta: {
       asOf: new Date(now).toISOString(),
       dailyReadAt: drDay?.setup?.at ?? null,
-      chain: D['chain-read']?.read ? { hook: D['chain-read'].read.hook ?? null, shouldHave: D['chain-read'].read.shouldHave ?? null, stories: (D['chain-read'].read.stories ?? []).map(x => ({ name: x.name, status: x.status, legs: x.legs, evidence: x.evidence })), ageMin: D['chain-read'].ageMin ?? null } : null,
+      briefAt: D['morning-brief']?.generatedAt ?? null,
+      chain: D['chain-read']?.read ? { hook: D['chain-read'].read.hook ?? null, shouldHave: D['chain-read'].read.shouldHave ?? null, stories: (D['chain-read'].read.stories ?? []).map(x => ({ name: x.name, status: x.status, legs: x.legs, evidence: x.evidence })), ageMin: D['chain-read'].ageMin ?? null, generatedAt: D['chain-read'].generatedAt ?? null } : null,
       prices: Object.fromEntries(Object.entries(plan).map(([k, v]) => [k, v.price ?? null])),
       forward: { lean: D.ledger?.summary?.overall ?? null, rangeCalls: D['range-calls']?.summary?.flagged ? { ...D['range-calls'].summary.flagged, n: D['range-calls'].summary.n } : null },
       missing,

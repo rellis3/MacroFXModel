@@ -286,17 +286,23 @@ export function smileSourceHtml(j, { now = Date.now() } = {}) {
 export function dealersHtml(coreOi) {
   const mk = coreOi?.data?.markets; if (!mk) return globalThis.loadFail?.html('Dealer gamma', coreOi) ?? '<div class="card muted">Dealer gamma: could not load.</div>';
   const rows = Object.values(mk).filter(m => m?.gamma).map(m => ({ id: idOf(m.key), m, g: m.gamma })).sort((a, b) => ((ORDER.indexOf(a.id) + 1) || 99) - ((ORDER.indexOf(b.id) + 1) || 99));
+  // 2026-12-29: the evidence sentence and the book's times were printed on every one of the 17 cards, word for word. The sentence most cards share and the
+  // times most cards share are said once at the top; a card prints its own only where it differs (the S&P's tested effect, a book captured at another time),
+  // and keeps the shared ones in its hover.
+  const mode = xs => { const c = new Map(); for (const x of xs) if (x) c.set(x, (c.get(x) ?? 0) + 1); const top = [...c.entries()].sort((a, b) => b[1] - a[1])[0]; return top && top[1] > 1 ? top[0] : null; };
+  const live = rows.filter(r => r.g.state), commonLine = mode(live.map(r => gammaEvidenceOf(r.id).line)), commonTimes = mode(live.map(r => gammaTimes(r.g)));
   const card = ({ id, m, g }) => { const ev = gammaEvidenceOf(id), name = esc(NAME[id] ?? m.key), head = chip => `<div class="ch"><span class="lbl">${name}</span><span class="r" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${chip}${gammaChip(id)}</span></div>`;
     if (!g.state) return `<div class="card" data-pair="${esc(id)}" data-gamma="none" style="opacity:.75">${head('')}<div class="muted" style="font-size:12px">${esc(gammaLine(g).replace(/^n/, 'N'))}.</div></div>`;
     const up = g.hedge1pct?.up ?? 0, dn = g.hedge1pct?.down ?? 0, top = Math.max(Math.abs(up), Math.abs(dn), 1);
     const bar = (label, v) => `<div style="display:flex;gap:6px;align-items:center;margin:3px 0;font-size:11px"><span class="muted" style="width:50px">${label}</span><div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;position:relative"><i style="position:absolute;${v < 0 ? 'right:50%' : 'left:50%'};top:0;bottom:0;width:${(Math.abs(v) / top * 50).toFixed(0)}%;background:${v < 0 ? 'var(--dn)' : 'var(--up)'};border-radius:4px"></i></div><span class="mono" style="width:104px;text-align:right">${v < 0 ? 'sell' : 'buy'} ${big(Math.abs(v))}</span></div>`;
-    return `<div class="card tt-click" data-pair="${esc(id)}" data-gamma="${esc(g.state)}">${head(`<span class="chip">dealers ${gammaShort(g)}</span>`)}
+    const ownLine = ev.line !== commonLine, ownTimes = gammaTimes(g) !== commonTimes;
+    return `<div class="card tt-click" data-pair="${esc(id)}" data-gamma="${esc(g.state)}" title="${esc(`${ev.line} ${gammaTimes(g)}`)}">${head(`<span class="chip">dealers ${gammaShort(g)}</span>`)}
 <div class="mono" style="font-size:12px">at ${esc(gammaLine(g).replace(/^.* at /, ''))} · ${esc(gammaSwitch(g) || 'no sign change within 25% of price')}</div>
 ${bar('fall 1%', dn)}${bar('rise 1%', up)}
-<div style="font-size:12px">${g.changedSinceCapture ? `<b>${esc(gammaMoved(g))}</b> ` : ''}${ev.quote ? `${esc(ev.quote)} ` : ''}<span class="muted">${esc(ev.line)}</span></div>
-<div class="muted" style="font-size:11px;margin-top:4px">${esc(gammaTimes(g))}</div></div>`; };
+${g.changedSinceCapture || ev.quote || ownLine ? `<div style="font-size:12px">${g.changedSinceCapture ? `<b>${esc(gammaMoved(g))}</b> ` : ''}${ev.quote ? `${esc(ev.quote)} ` : ''}${ownLine ? `<span class="muted">${esc(ev.line)}</span>` : ''}</div>` : ''}
+${ownTimes ? `<div class="muted" style="font-size:11px;margin-top:4px">${esc(gammaTimes(g))}</div>` : ''}</div>`; };
   const n = rows.filter(r => r.g.state).length;
-  return `<div class="card" style="margin-bottom:10px"><p style="margin:0;font-size:13px">${esc(GAMMA_DEFINITION)} ${esc(DEALER_ASSUMPTION)}</p></div><div class="opt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px">${rows.map(card).join('')}</div>
+  return `<div class="card" style="margin-bottom:10px"><p style="margin:0;font-size:13px">${esc(GAMMA_DEFINITION)} ${esc(DEALER_ASSUMPTION)}</p>${commonLine || commonTimes ? `<p class="muted" style="margin:6px 0 0;font-size:12px">${commonLine ? `${esc(commonLine)} That holds for every card below that does not say otherwise. ` : ''}${commonTimes ? `${esc(commonTimes)}, unless a card gives its own.` : ''}</p>` : ''}</div><div class="opt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px">${rows.map(card).join('')}</div>
 <p class="tt-note">${n} of ${rows.length} markets have a read. Bars: the futures contracts dealers would buy or sell to stay hedged after a 1% move, if the assumption above holds (an upper limit; the comparison is what counts). The one tested effect is on the S&amp;P 500 and is about the size of the day, so it is printed there only. A second book, the cash-index options with their ETF, is kept for a forward record that is still being scored and is not shown as a state.</p>`;
 }
 
@@ -304,15 +310,22 @@ ${bar('fall 1%', dn)}${bar('rise 1%', up)}
 //   US exchange holidays are dropped (FRED's VIX series carries an extended-hours print on most of them: 26.8 on
 //   Thanksgiving 2026, while the 3-month has none), and the ratio is read on the last date both series have, never one
 //   series' latest against the other's day before.
-export function vixHtml(h) {
+// 2026-12-29 (one answer per quantity): the VIX level, its one-year percentile and the ratio are the CORE risk state's when it is given and holds a close at
+// least as new as this card's own series (core = the /api/core/risk-state envelope). The card read "18th pct, 1 year" (its own series to 24 Dec, closes
+// strictly below) beside "15th percentile of the year" on the risk chip (Cboe's file to 28 Dec, the last 252 closes, at or below). Without the core the
+// card uses the core's rule on its own series and its own date.
+export function vixHtml(h, core = null) {
   const v = (h?.vix?.vix ?? []).filter(p => !usMarketHoliday(p.date)), v3 = (h?.vix?.vix3m ?? []).filter(p => !usMarketHoliday(p.date)); if (!v.length) return '';
   const m3 = new Map(v3.map(p => [p.date, p.value])), common = [...v].reverse().find(p => m3.has(p.date)), last = v.at(-1);
-  const l3 = common ? m3.get(common.date) : null, ratio = common && fin(l3) ? common.value / l3 : null, pctl = Math.round(v.filter(p => p.value < last.value).length / v.length * 100);
-  const lag = common && common.date !== last.date ? ` (VIX ${esc(dm(common.date))}: the 3-month is not out for ${esc(dm(last.date))} yet)` : '';
+  const l3 = common ? m3.get(common.date) : null, yr = v.slice(-252);
+  const cL = core?.data?.components?.vixLevel, cT = core?.data?.components?.vixTerm, cDay = cL?.asOf ? String(cL.asOf).slice(0, 10) : null, useCore = fin(cL?.level) && fin(cL?.pct1y) && !!cDay && cDay >= last.date;
+  const ratio = useCore && fin(cT?.ratio) && String(cT.asOf ?? '').slice(0, 10) === cDay ? cT.ratio : common && fin(l3) ? common.value / l3 : null, ratioDay = useCore && fin(cT?.ratio) && String(cT.asOf ?? '').slice(0, 10) === cDay ? cDay : common?.date ?? null;
+  const pctl = useCore ? Math.round(cL.pct1y) : Math.round(yr.filter(p => p.value <= last.value).length / yr.length * 100), lvl = useCore ? cL.level : last.value, lvlDay = useCore ? cDay : last.date;
+  const lag = !useCore && common && common.date !== last.date ? ` (VIX ${esc(dm(common.date))}: the 3-month is not out for ${esc(dm(last.date))} yet)` : '';
   const state = ratio == null ? '' : ratio > 1 ? 'backwardation: fear is NOW (near-term protection dearer than 3-month)' : ratio > 0.9 ? 'flat: some near-term worry' : 'contango: calm now, uncertainty priced further out (the normal state)';
   const ratioSeries = v.map(p => (m3.has(p.date) ? p.value / m3.get(p.date) : null)).filter(fin);
   return `<div class="card"><div class="ch"><span class="lbl">VIX · the S&amp;P's implied volatility</span><span class="r muted">${dailyChip('daily closes')} to ${esc(last.date)}</span></div>
-<div class="grid g4" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px"><div><span class="lbl">VIX</span><div class="mono" style="font-size:22px">${(+last.value).toFixed(1)}</div><span class="muted mono">${ordinal(pctl)} pct, 1 year</span></div><div><span class="lbl">VIX 3-month</span><div class="mono" style="font-size:22px">${fin(l3) ? (+l3).toFixed(1) : '–'}</div>${common ? `<span class="muted mono">${esc(dm(common.date))}</span>` : ''}</div><div><span class="lbl">VIX ÷ 3-month</span><div class="mono ${ratio > 1 ? 'dn' : ratio > 0.9 ? 'gold' : 'up'}" style="font-size:22px">${ratio == null ? '–' : ratio.toFixed(2)}</div>${common ? `<span class="muted mono">on ${esc(dm(common.date))}</span>` : ''}</div><div>${spark(v.map(p => p.value), 140, 40, 'var(--gold)')}<div class="muted" style="font-size:10px">VIX, 1 year</div></div></div>
+<div class="grid g4" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px"><div><span class="lbl">VIX</span><div class="mono" style="font-size:22px">${(+lvl).toFixed(1)}</div><span class="muted mono" title="The share of the last 252 daily closes at or below this one: the same figure as the risk chip's percentile of the year.">${ordinal(pctl)} pct of the year · ${esc(dm(lvlDay))}</span></div><div><span class="lbl">VIX 3-month</span><div class="mono" style="font-size:22px">${fin(l3) ? (+l3).toFixed(1) : '–'}</div>${common ? `<span class="muted mono">${esc(dm(common.date))}</span>` : ''}</div><div><span class="lbl">VIX ÷ 3-month</span><div class="mono ${ratio > 1 ? 'dn' : ratio > 0.9 ? 'gold' : 'up'}" style="font-size:22px">${ratio == null ? '–' : (Math.round(ratio * 100 + 1e-9) / 100).toFixed(2)}</div>${ratioDay ? `<span class="muted mono">on ${esc(dm(ratioDay))}</span>` : ''}</div><div>${spark(v.map(p => p.value), 140, 40, 'var(--gold)')}<div class="muted" style="font-size:10px">VIX, 1 year</div></div></div>
 <p style="margin:8px 0 0">${esc(state)}${lag}.</p><div>${spark(ratioSeries, 300, 30)}<div class="muted" style="font-size:10px">VIX ÷ 3-month, 1 year (above 1 = backwardation)</div></div>
 <p class="tt-note">The VIX is built from S&amp;P 500 options: the market's price for the next 30 days' swings. Comparing it with the 3-month VIX shows whether the worry is immediate or further out; the ratio is read on the last day both are published. US market holidays are left out (the VIX feed carries an extended-hours print on most of them, the 3-month does not).</p></div>`;
 }

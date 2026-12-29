@@ -29,7 +29,7 @@ export function chinaEmHtml(d) {
     monthly(c.confidence, 'Business confidence', '', 1, 'a balance, not a PMI', 'var(--pur2)'),
     c.cnh ? tile('USD/CNH', fin(c.cnh.last) ? c.cnh.last.toFixed(4) : '\u2013', `${sg(c.cnh.chg20d, 2)}% in 20 days \u00b7 up = a weaker yuan \u00b7 ${esc(day(c.cnh.date))}`) : none('USD/CNH', 'the EM gauges did not answer'),
   ].join('');
-  const spread = (x, label) => (x ? tile(label, `${x.bp}bp`, `${sg(x.chg20d, 0)}bp in 20 days \u00b7 ${x.pct1y}% of the last year\u2019s days were at or below it \u00b7 ${esc(day(x.date))}`,
+  const spread = (x, label) => (x ? tile(label, `${x.bp}bp`, `${sg(x.chg20d, 0)}bp in 20 days \u00b7 ${x.pct1y >= 80 ? 'wide for the year: ' : x.pct1y <= 20 ? 'tight for the year: ' : ''}${x.pct1y}% of the last year\u2019s days were at or below it \u00b7 ${esc(day(x.date))}`,
     glowLine(x.spark, { w: 220, h: 46, tone: x.pct1y >= 90 ? 'var(--gold)' : 'var(--pur2)', label: `${label}, one year, weekly`, unit: 'bp' })) : none(label, 'FRED did not answer'));
   const rows = (d.em?.rows ?? []).map(r => `<tr><td><b>${esc(r.name)}</b></td><td class="n mono">${r.policy ? `${r.policy.rate.toFixed(2)}%` : '\u2013'}</td><td>${r.policy?.cycle ? `<span class="chip">${esc(r.policy.cycle)}</span>` : ''}</td><td class="n mono">${r.cpi ? `${r.cpi.value.toFixed(1)}%` : '\u2013'}<br><span class="muted" style="font-size:11px">${r.cpi ? esc(month(r.cpi.date)) : r.cpiEnded ? `ended ${esc(month(r.cpiEnded))}` : ''}</span></td><td class="n mono">${fin(r.real) ? `${sg(r.real, 1)}%` : '\u2013'}</td></tr>`).join('');
   const errs = Object.keys(d.errors ?? {});

@@ -64,7 +64,7 @@ await t('labels: the smile note and the Options tab chip say the source and the 
   const ib = smileSourceHtml({ ok: true, source: 'ibkr', asOfMs: NOW - 5 * 3600e3, ageH: 5, cboeError: 'Cboe _SPX 403' }, { now: NOW });
   assert.match(ib, />IBKR</); assert.match(ib, /chain pulled 5h ago/); assert.match(ib, /data-age="ok"/);
   assert.match(smileSourceHtml({ ok: true, source: 'ibkr', ageH: 130 }, { now: NOW }), /data-age="bad"[^>]*>chain pulled 5 days ago · very stale/);
-  assert.match(smileSourceHtml({ ok: true, source: 'cboe', asOfMs: NOW - 15 * 60e3 }, { now: NOW }), />Cboe<.*chain quoted just now/);
+  assert.match(smileSourceHtml({ ok: true, source: 'cboe', asOfMs: NOW - 15 * 60e3 }, { now: NOW }), />Cboe<.*chain quoted 15 min ago/);
   assert.equal(smileSourceHtml({ ok: false }), '');
 });
 

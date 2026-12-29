@@ -63,10 +63,12 @@ export function compactHtml(m) {
   const since = new Date(m.t0).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   // each count says what it counts (review 2026-11-27: "3 of 5 readable flags", "3 of 6 stress lights" and the world-stress "3 red" read as one number)
   const summary = `Since ${since}, ${everOn.length} of the ${m.rows.length} risk flags ${everOn.length === 1 ? 'has' : 'have'} been on at some point (${n} ${m.spacingMin >= 50 && m.spacingMin <= 70 ? 'hourly captures' : `captures, about one every ${m.spacingMin} minutes`})`;
-  const ribbons = everOn.map(r => `<div class="rfs-mini"><span class="rfs-ml">${esc(r.label)}</span>${ribbonSvg(r, m, { h: 10, id: `rfsm${++uid}` })}<span class="rfs-mn ${r.sum.now === 1 ? 'on' : ''}">${r.sum.now === 1 ? 'ON' : r.sum.now === 0 ? 'off' : 'n/a'}</span></div>`).join('');
+  const ribbons = everOn.map(r => `<div class="rfs-mini" title="${esc(r.text)}"><span class="rfs-ml">${esc(r.label)}</span>${ribbonSvg(r, m, { h: 10, id: `rfsm${++uid}` })}<span class="rfs-mn ${r.sum.now === 1 ? 'on' : ''}">${r.sum.now === 1 ? 'ON' : r.sum.now === 0 ? 'off' : 'n/a'}</span></div>`).join('');
   const dots = `<div class="rfs-dots">${(everOn.length ? quiet : m.rows).map(dotHtml).join('')}</div>`;
+  // the bars had no time axis (review 2026-12-29: the red blocks could not be placed in time): one line says what the edges and the breaks are
+  const axisNote = everOn.length ? `<div class="rfs-note muted" data-rfs-axis>Each bar runs from ${esc(since)} (left) to now (right)${m.ticks?.length ? `; the thin breaks mark ${esc(m.ticks.map(t => t.label).join(', '))}` : ''}. Red = on.</div>` : '';
   const quietNote = everOn.length && quiet.length ? `<div class="rfs-note muted">Never on since ${esc(since)}:</div>` : '';
-  return `<div class="card rfs-compact" data-rfs-compact data-noexport data-surface="panel.risk.strip"><div class="ch"><span class="lbl">Risk flags over time</span><span class="r muted">${(() => { const rd = m.rows.filter(r => r.sum.now !== null).length, un = m.rows.length - rd; return `on now: ${m.nowOn} of the ${rd} readable risk flags${un ? ` (${m.rows.length} flags, ${un} could not be read)` : ''}`; })()}</span></div><p class="rfs-sum">${esc(summary)}.</p>${ribbons}${quietNote}${dots}</div>`;
+  return `<div class="card rfs-compact" data-rfs-compact data-noexport data-surface="panel.risk.strip"><div class="ch"><span class="lbl">Risk flags over time</span><span class="r muted">${(() => { const rd = m.rows.filter(r => r.sum.now !== null).length, un = m.rows.length - rd; return `on now: ${m.nowOn} of the ${rd} readable risk flags${un ? ` (${m.rows.length} flags, ${un} could not be read)` : ''}`; })()}</span></div><p class="rfs-sum">${esc(summary)}.</p>${ribbons}${axisNote}${quietNote}${dots}</div>`;
 }
 
 /** The Overview card when the record could not be read: it says so, it does not vanish. */

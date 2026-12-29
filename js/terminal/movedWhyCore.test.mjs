@@ -273,3 +273,25 @@ test('an index is not given a currency-led or other-asset headline as its cause,
   const [r] = rankCauses([late], { ...nq, news: [] }, { pts, peak, dir: -1, dayMove: -1 });
   assert.notEqual(r.timing, 'at the move');
 });
+
+// 2026-12-29: the recap said "nothing unusual" on a morning platinum and palladium were up over 4%: its universe had 46 markets and none of the live
+// layer's other commodities or bitcoin. Every market /api/market-live reads is in the recap's universe, and a market that cannot be ranked is named.
+test('the recap ranks every market the live layer shows, says which it could not rank, and a cause after the move is not its cause', () => {
+  const live = 'EURUSD GBPUSD USDJPY AUDUSD NZDUSD USDCAD USDCHF GBPJPY EURGBP EURJPY EURCHF GBPCHF AUDJPY CADJPY EURAUD EURCAD EURNZD GBPAUD GBPCAD AUDCAD NZDCAD NZDJPY GBPNZD AUDNZD AUDCHF NZDCHF CADCHF CHFJPY EURNOK EURSEK USDNOK USDSEK NQ SPX500 US30 US2000 DE30 UK100 GOLD SILVER COPPER PLATINUM PALLADIUM WTI BRENT NATGAS SOYBEAN WHEAT CORN SUGAR BTCUSD'.split(' ');
+  const U = new Map(universe().map(m => [m.id, m]));
+  assert.deepEqual(live.filter(id => !U.has(id)), []);
+  // a US payrolls print is not a platinum cause; a platinum headline is
+  const plat = U.get('PLATINUM');
+  const [c] = rankCauses([{ kind: 'release', ccy: 'USD', event: 'Non-Farm Payrolls', ms: 1, timed: true, text: 'USD NFP', weight: 1 }, { kind: 'news', ms: 2, timed: true, title: 'Platinum jumps 4% on supply fears', text: 'Platinum jumps 4% on supply fears', weight: 1 }], plat, {});
+  assert.equal(c.kind, 'news');
+  const html = movedWhyHtml({ ok: true, ranked: 55, rankedPrices: 50, priceUniverse: 51, unusual: 0, session: { mode: 'today', date: '2026-12-29', partial: true, why: 'today so far' }, session0: { fromHm: '22:00', fromDay: 'Mon' },
+    skipped: [{ id: 'BTCUSD', label: 'Bitcoin', group: 'crypto', why: 'no daily bars' }, { id: 'USD2y', why: 'no print dated 2026-12-29' }],
+    movers: [{ id: 'EURAUD', label: 'EUR/AUD', group: 'fx', unit: 'pct', move: -0.18, z: -0.5, unusual: false, peak: { fromHm: '06:30', toHm: '07:15', move: -0.21, share: 1.18 },
+      causes: [{ kind: 'news', time: '08:48', timing: 'later in the session', after: true, text: 'Euro revisits low', react: -0.02, noReact: false }] }] }, { maxCauses: 2 });
+  assert.match(html, /None of the 55 markets ranked here has moved/);
+  assert.match(html, /not ranked: Bitcoin \(no daily bars\)/);
+  assert.match(html, /since the New York close \(22:00 London Mon\)/);
+  assert.match(html, /more than the net move: part was given back after/);
+  assert.doesNotMatch(html, /118% of the move/);
+  assert.match(html, /came after its biggest part/);
+});

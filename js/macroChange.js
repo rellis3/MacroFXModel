@@ -20,6 +20,8 @@
 
 // Which tracked series get a change row, how to label/scale them, and the plain
 // consequence hint the brief can lean on. `bps:true` = percent series → Δ in bps.
+import { boardClosed } from './marketCalendars.js';
+
 export const MACRO_CHANGE_SPEC = {
   us2y:  { label: 'US 2Y',            bps: true,  kind: 'rate' },
   us10y: { label: 'US 10Y',           bps: true,  kind: 'rate' },
@@ -120,6 +122,11 @@ export function seriesCadenceDays(pts) {
 // 'calendar' or 'sessions'; `basis` in the result says which rule was used.
 export const SESSION_CADENCE_MAX_DAYS = 1.6;
 const _tolerance = n => n + Math.max(4, 0.6 * n);
+// A weekday the whole board is shut (25 December, 1 January: js/marketCalendars.js boardClosed) is not a missing print. Counted in the calendar gap it
+// made the N-th print back look like a data hole: on 29 Dec 2026 five sessions back from Mon 28 Dec was Fri 18 Dec, 10 days against a limit of 9, and 22 of
+// the Chain's 32 markets read "no data" on the 5-session window. Those days are taken out of the gap before it is judged (sessions basis only).
+const _iso = t => new Date(t).toISOString().slice(0, 10);
+function _closedBetween(fromT, toT) { let n = 0; for (let t = fromT + _DAY_MS; t < toT && n < 30; t += _DAY_MS) if (boardClosed(_iso(t))) n++; return n; }
 const _valid = p => p?.value != null && Number.isFinite(p.value) && Number.isFinite(_ts(p));
 
 export function seriesDeltas(pts, windows = [1, 5, 20], opts = {}) {
@@ -156,7 +163,7 @@ export function seriesDeltas(pts, windows = [1, 5, 20], opts = {}) {
     // The nearest available print is much older than the window asked for: this
     // series' cadence cannot answer this question, so report nothing rather than a
     // number whose real horizon differs from its label.
-    if (!Number.isFinite(gap) || gap > _tolerance(n)) continue;
+    if (!Number.isFinite(gap) || gap - (sessions ? _closedBetween(_ts(ref), lastT) : 0) > _tolerance(n)) continue;
     refDate[n] = ref.date ?? null; refGapDays[n] = gap;
     d[n] = last.value - ref.value;
   }

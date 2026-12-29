@@ -51,6 +51,13 @@ const OIL_RX = /\b(crude|oil|petroleum|gasoline|distillate|rig count|EIA|API wee
 const YIELD_OF = Object.fromEntries(YIELDS.map(([ccy, country, , t2, t10, name2 = country]) => [ccy, { country, name2, t2, t10 }]));
 const label6 = n => `${n.slice(0, 3)}/${n.slice(3)}`;
 const COMMOD = { GOLD: 'Gold', SILVER: 'Silver', WTI: 'WTI crude', BRENT: 'Brent crude' };
+const NO_ECO = /(?!)/;   // matches nothing: no calendar row is this market's cause
+const OTHER = [
+  ['COPPER', 'Copper', 'commodity', /\b(copper)\b/i, NO_ECO], ['PLATINUM', 'Platinum', 'commodity', /\b(platinum|XPT)\b/i, NO_ECO], ['PALLADIUM', 'Palladium', 'commodity', /\b(palladium|XPD)\b/i, NO_ECO],
+  ['NATGAS', 'US natural gas', 'commodity', /\b(natural gas|nat gas|natgas|LNG)\b/i, /natural gas|nat gas/i],
+  ['SOYBEAN', 'Soybeans', 'commodity', /\b(soybeans?|soy)\b/i, NO_ECO], ['WHEAT', 'Wheat', 'commodity', /\b(wheat)\b/i, NO_ECO], ['CORN', 'Corn', 'commodity', /\b(corn)\b/i, NO_ECO], ['SUGAR', 'Sugar', 'commodity', /\b(sugar)\b/i, NO_ECO],
+  ['BTCUSD', 'Bitcoin', 'crypto', /\b(bitcoin|BTC|crypto)\b/i, NO_ECO],
+];
 export const YIELD_ID = (ccy, k) => `${ccy}${k === 'y2' ? YIELD_OF[ccy]?.t2 : YIELD_OF[ccy]?.t10}`;
 
 /** Every market the recap ranks: { id, label, group, unit, ccys (eco/cb match), news (title regexes), rates ([[ccy, 'y2'|'y10', sign]]: sign = the move the market makes when that yield rises, 0 = unsigned) }. */
@@ -63,6 +70,9 @@ export function universe() {
   }
   for (const n of ['GOLD', 'SILVER']) out.push({ id: n, label: COMMOD[n], group: 'metal', unit: 'pct', ccys: ['USD'], news: [n === 'SILVER' ? /\b(silver|XAG|precious)\b/i : TITLE_RX.GOLD, TITLE_RX.USD], rates: [['USD', 'y10', -1]] });
   for (const n of ['WTI', 'BRENT']) out.push({ id: n, label: COMMOD[n], group: 'energy', unit: 'pct', ccys: ['USD'], ecoRx: OIL_RX, news: [TITLE_RX.OIL], rates: [] });
+  // The rest of the live layer's markets (/api/market-live): until 2026-12-29 the recap ranked 46 markets and said "nothing unusual" on a morning
+  // platinum and palladium were up over 4%, which the tile above it named. A US macro print is not offered as their cause (ecoRx), only their own headlines.
+  for (const [n, label, group, rx, ecoRx] of OTHER) out.push({ id: n, label, group, unit: 'pct', ccys: ['USD'], ecoRx, news: [rx], rates: [] });
   for (const [n, label] of EQUITY) { const h = IDX_HOME[n]; out.push({ id: n, label, group: 'index', unit: 'pct', ccys: [h], news: [IDX_RX[h], TITLE_RX[h]].filter(Boolean), rates: YIELD_OF[h] ? [[h, 'y10', 0]] : [] }); }
   for (const [ccy, country, , t2, t10, name2 = country] of YIELDS) for (const [k, t, other] of [['y2', t2, 'y10'], ['y10', t10, 'y2']]) out.push({ id: `${ccy}${t}`, label: `${k === 'y2' ? name2 : country} ${t}`, group: 'yield', unit: 'bp', yield: [ccy, k], ccys: [ccy], news: [TITLE_RX[ccy]].filter(Boolean), rates: [[ccy, other, 1]] });
   return out;
@@ -252,7 +262,9 @@ function creditAt(ms, m, { pts, peak, dir, dayMove }) {
   const react = reactionAfter(pts, ms, m.unit);
   if (ms >= peak.from - AT_MOVE_MS && ms <= peak.to) { const against = !!(fin(react) && dir && react * dir < 0); return { timing: 'at the move', rank: against ? 1 : 3, react, against }; }
   if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) return { timing: 'moved it', rank: 2, react, against: false };
-  return { timing: ms < peak.from ? 'earlier in the session' : 'later in the session', rank: 1, react, against: false };
+  // after the biggest part of the move had ended, and the market did not then move on it: it cannot be what caused that move (review 2026-12-29: an 08:48
+  // headline was listed as the cause of a move whose biggest part was 06:30 to 07:15)
+  return { timing: ms < peak.from ? 'earlier in the session' : 'later in the session', rank: ms < peak.from ? 1 : 0.5, react, against: false, after: ms > peak.to };
 }
 /**
  * The chance rate beside a cause: how often a time picked at random in the session (every 15 minutes) would have been credited with this move, and so how often
@@ -271,16 +283,16 @@ export function rankCauses(cands, m, { pts = null, peak = null, dir = 0, dayMove
   const out = [];
   for (const c of cands) {
     if (!causeFits(c, m)) continue;
-    let timing = 'same day', rank = 1, react = null, against = false;
+    let timing = 'same day', rank = 1, react = null, against = false, after = false;
     if (pts && peak && c.timed && fin(c.ms)) {
-      ({ timing, rank, react, against } = creditAt(c.ms, m, { pts, peak, dir, dayMove }));
+      ({ timing, rank, react, against, after = false } = creditAt(c.ms, m, { pts, peak, dir, dayMove }));
     }
     // measured, away from the move, and the market did not move on it: printed that session, but not a cause
     const flat = timing !== 'at the move' && fin(react) && (Math.abs(react) < (m.unit === 'bp' ? 0.05 : 0.005) || (fin(dayMove) && Math.abs(react) < REACT_MIN_SHARE * Math.abs(dayMove)));
     if (flat) rank = 0;
     const nd = c.kind === 'news' ? newsDir(c, m) : 0;
     out.push({ kind: c.kind, at: fin(c.ms) ? new Date(c.ms).toISOString() : null, time: fin(c.ms) && c.timed ? londonHm(c.ms) : null, timing, text: c.text,
-      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, noReact: flat, against, readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
+      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, noReact: flat, against, after, readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
   }
   out.sort((a, b) => b.score - a.score || (a.at ?? '').localeCompare(b.at ?? ''));
   // one line per story: the same headline on two feeds is one cause
@@ -334,8 +346,8 @@ export function deskLine(call, mover) {
 /** The one-line summary of a mover. */
 export function moverLine(r) {
   const head = `${r.label} ${fmtMove(r.move, r.unit)}${fin(r.z) ? ` (z ${signed(r.z, 1)})` : ''}`;
-  const top = r.causes.find(c => !c.noReact);
-  if (!top && r.causes.length) return `${head}: nothing matched that it reacted to`;
+  const top = r.causes.find(c => !c.noReact && !c.after);
+  if (!top && r.causes.length) return `${head}: ${r.causes.some(c => !c.noReact) ? 'what matched came after the biggest part of the move' : 'nothing matched that it reacted to'}`;
   return top ? `${head}: ${top.text}${top.time ? ` at ${top.time}` : ''}${top.timing !== 'same day' ? `, ${top.timing}` : ''}` : `${head}: no matched cause`;
 }
 
@@ -350,7 +362,7 @@ export function moverLine(r) {
 export function buildMovedWhy({ bars = {}, m15 = {}, yields = {}, eco = [], news = [], speeches = [], session, now, top = 10, errors = {}, asOf = {} } = {}) {
   const U = universe(), ym = yieldMoves(yields, session.date);
   const { causes: cands, held } = candidateCauses({ eco, news, speeches }, session);
-  const rows = [], skipped = [];
+  const rows = [], skipped = [], skip = o => skipped.push(o);
   for (const m of U) {
     let mv;
     if (m.group === 'yield') {
@@ -359,12 +371,12 @@ export function buildMovedWhy({ bars = {}, m15 = {}, yields = {}, eco = [], news
       if (!y) { skipped.push({ id: m.id, why: `no print dated ${session.date}` }); continue; }
       mv = { ok: true, move: y.bp, z: y.z, level: y.level };
     } else {
-      if (!bars[m.id]?.length) { skipped.push({ id: m.id, why: errors[m.id] ?? 'no daily bars' }); continue; }
+      if (!bars[m.id]?.length) { skip({ id: m.id, label: m.label, group: m.group, why: errors[m.id] ?? 'no daily bars' }); continue; }
       const last = session.mode === 'today' ? [...(m15[m.id] ?? [])].filter(b => fin(b?.close) && b.time * 1000 >= session.from).sort((a, b) => a.time - b.time).at(-1)?.close ?? null : null;
       mv = sessionMove(bars[m.id], session, m.unit, { last });
-      if (!mv.ok) { skipped.push({ id: m.id, why: mv.why }); continue; }
+      if (!mv.ok) { skip({ id: m.id, label: m.label, group: m.group, why: mv.why }); continue; }
     }
-    if (!fin(mv.z)) { skipped.push({ id: m.id, why: 'under 120 daily moves in the past year: no z' }); continue; }
+    if (!fin(mv.z)) { skip({ id: m.id, label: m.label, group: m.group, why: 'under 120 daily moves in the past year: no z' }); continue; }
     rows.push({ m, mv });
   }
   rows.sort((a, b) => Math.abs(b.mv.z) - Math.abs(a.mv.z));
@@ -386,7 +398,9 @@ export function buildMovedWhy({ bars = {}, m15 = {}, yields = {}, eco = [], news
   return {
     ok: movers.length > 0, at: fin(now) ? new Date(now).toISOString() : null,
     session: { mode: session.mode, date: session.date, from: new Date(session.from).toISOString(), to: new Date(session.to).toISOString(), partial: !!session.partial, why: session.why },
-    movers, unusual: rows.filter(r => Math.abs(r.mv.z) >= UNUSUAL_Z).length, ranked: rows.length, universe: U.length, heldBack: held, skipped, sources: asOf,
+    movers, unusual: rows.filter(r => Math.abs(r.mv.z) >= UNUSUAL_Z).length, ranked: rows.length, universe: U.length, rankedPrices: rows.filter(r => r.m.group !== 'yield').length, priceUniverse: U.filter(m => m.group !== 'yield').length,
+    // the session's own clock, in words a reader can set beside the tiles that count from 00:00 London
+    session0: { fromHm: londonHm(session.from), fromDay: new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short' }).format(new Date(session.from)) }, heldBack: held, skipped, sources: asOf,
     missing: Object.entries(errors ?? {}).map(([k, why]) => ({ key: k, why: String(why).slice(0, 160) })),
     note: 'Ranked by z: the session\'s move over the spread of that market\'s daily moves in the past year (a partial day against full days). Causes are what printed, was said or was headlined that session for the market\'s currencies, ranked by timing against the biggest hour of the move where M15 bars exist; held-back releases are never used. A move under z 1 is inside an ordinary day; a release or headline the market did not move on in the 30 minutes after is marked no reaction. Coincidence in time, not proof; no model reads it. Market data, not a call.',
   };

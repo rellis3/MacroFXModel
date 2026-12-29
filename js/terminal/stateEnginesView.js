@@ -29,10 +29,12 @@ const SB = {
 export function stockBondRow(sb) {
   const q = 'Shares against bonds, 20 days';   // a market pattern, not the macro regime word (site review 2026-12-28)
   if (!sb?.held || !SB[sb.state]) return { id: 'stock-bond', q, off: sb?.why ?? 'not served yet' };
-  const [word, why] = SB[sb.state], L = sb.lasts, moves = fin(sb.stocksPct) && fin(sb.bondsPct) ? `Shares ${sg(sb.stocksPct)}, long US bonds ${sg(sb.bondsPct)} over 20 days: ` : '';
+  const [word, why] = SB[sb.state], L = sb.lasts, moves = fin(sb.stocksPct) && fin(sb.bondsPct) ? `Shares (the SPY fund) ${sg(sb.stocksPct)}, long US bonds (the TLT fund) ${sg(sb.bondsPct)} over 20 sessions: ` : '';
   return { id: 'stock-bond', q, word, say: cap(`${moves}${why}.`), asOf: sb.asOf,
     parts: [{ name: 'How closely they moved', val: `${sb.corr > 0 ? '+' : '−'}${Math.abs(sb.corr).toFixed(2)} (+1 always together, −1 always opposite)`, asOf: sb.asOf, window: sb.window }],
-    note: `Counted as together at +${sb.flag} or more and opposite at −${sb.flag} or less; anything between is too weak to call. A move under ${sb.move}% is too small to name a fear. It is the usual reading of the pattern, not proof of the cause.${L ? ` Since ${L.since}, spells of the two moving the same way (any such reading, not only strong ones) usually lasted about ${L.medianSessions} sessions, and one in four lasted ${L.p75Sessions} or more. What comes after them is not known: too few cases to say.` : ''}` };
+    // 2026-12-29: the row is measured on the two funds, so its share figure is SPY's, not the S&P 500 index's 20-session change printed on the Chain and
+    // Bigger-day signals (+1.4% here beside +1.7% there): the fund's own closes and dividends make a small difference, and the row now says which it is
+    note: `Measured on two exchange-traded funds, SPY for shares and TLT for long US bonds, so the share figure can differ a little from the S&P 500 index's own 20-session change printed on the Chain. Counted as together at +${sb.flag} or more and opposite at −${sb.flag} or less; anything between is too weak to call. A move under ${sb.move}% is too small to name a fear. It is the usual reading of the pattern, not proof of the cause.${L ? ` Since ${L.since}, spells of the two moving the same way (any such reading, not only strong ones) usually lasted about ${L.medianSessions} sessions, and one in four lasted ${L.p75Sessions} or more. What comes after them is not known: too few cases to say.` : ''}` };
 }
 
 // ONE S&P 20-DAY FIGURE (2026-12-29). The risk score's equity input is the bias engine's own: 20 OANDA daily bars, and OANDA prints a short bar for each
@@ -64,7 +66,7 @@ const liqSay = d => { const b = (d.components ?? []).find(c => c.id === 'banking
 const liqRow = e => ({ word: cap(low(e.data.state ?? 'not held')), say: liqSay(e.data), changed: since(e.data.changed), parts: partsOf(e.data.components).map(p => ({ ...p, window: /cut-offs/.test(p.window ?? '') ? 'each figure against its own history' : p.window })) });
 const catRow = (e, now) => { const d = e.data, C = Object.fromEntries((d.components ?? []).map(c => [c.id, c])), to = /held to (\d{4}-\d{2}-\d{2})/.exec(C.next20?.window ?? '')?.[1], today = d.today ?? new Date(now).toISOString().slice(0, 10);
   const blind = to && to < today, W = { quiet: 'Quiet today', 'release-today': 'Big release today', 'decision-today': 'Rate decision today' };
-  return { word: blind ? 'Not listed yet' : W[d.state] ?? 'Not held', say: `${blind ? `The release calendar held ends on ${day(to)}, so an empty list says nothing yet.` : `${C.next5?.value ?? 0} big events in the next 5 sessions.`} ${C.next20?.decisions ?? 0} central-bank decision${C.next20?.decisions === 1 ? '' : 's'} known in the next 20 sessions.`,
+  return { word: blind ? 'Not listed yet' : W[d.state] ?? 'Not held', say: `${blind ? `The release calendar held ends on ${day(to)}, so an empty list says nothing yet.` : `${C.next5?.value ?? 0} big event${(C.next5?.value ?? 0) === 1 ? '' : 's'} in the next 5 sessions.`} ${C.next20?.decisions ?? 0} central-bank decision${C.next20?.decisions === 1 ? '' : 's'} known in the next 20 sessions.`,
     parts: partsOf(d.components), note: 'Scheduled events only. It says nothing about surprise headlines.' }; };
 const volRow = e => { const r = (e.data.items ?? []).map(i => ({ n: i.name, c: (i.components ?? []).find(c => c.id === 'richCheap') })).filter(x => x.c?.held && fin(x.c.value)).sort((a, b) => b.c.value - a.c.value);
   if (r.length < 6) return { off: 'too few markets held' };

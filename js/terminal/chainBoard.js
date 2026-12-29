@@ -67,7 +67,13 @@ export function chainVals(inputs = {}, win = 20) {
   for (const [node, key] of Object.entries({ bei: 'bei', us2y: 'us2y', us10y: 'us10y', us30y: 'us30y', tp10: 'tp10', real: 'tips', dxy: 'dxy', vix: 'vix', hy: 'hy' })) out[node] = d(fred[key], node);
   for (const node of Object.keys(CHAIN_OHLC)) out[node] = d(ohlc[node], node);
   const fs = fundingSpread(fred); out.funding = fs.length ? d(fs, 'funding') : null;
-  for (const [node, key] of [['giltgap', 'gb10y'], ['bundgap', 'de10y'], ['jgbgap', 'jp10y']]) { const g = gapSeries(intl?.[key], fred.us10y); out[node] = g.length ? d(g, node) : null; }
+  // 2026-12-29: in a holiday week the gap's own "5 prints back" is too far away to be a week (the Bund did not print on 24 or 25 Dec, so five prints back from
+  // 28 Dec is 17 Dec) and the node read "no data" while the Live layer showed Bund 10y 3.33 of 28 Dec. When the series exists but its own count is refused,
+  // the gap is measured between the two dates the US 10-year's window covers (each end the last print on or before it), so it covers the same days as the
+  // US chip beside it. A series whose last print is older than the window's start (a gilt 12 days old) still has nothing to say.
+  const usW = typeof win === 'number' ? d(fred.us10y, 'us10y') : null;
+  for (const [node, key] of [['giltgap', 'gb10y'], ['bundgap', 'de10y'], ['jgbgap', 'jp10y']]) { const g = gapSeries(intl?.[key], fred.us10y);
+    out[node] = g.length ? d(g, node) ?? (usW?.refDate && usW?.asOf ? nodeBetween(g, CHAIN_NODES[node], usW.refDate, usW.asOf) : null) : null; }
   for (const node of CHAIN_EXTRA) { const pts = extra?.[node]; out[node] = Array.isArray(pts) && pts.length > 20 ? d(pts, node) : null; }
   out.crack = d(crack, 'crack');
   return out;
@@ -78,7 +84,7 @@ export function timelineRates(v, to, md = d => d) {
   const a = v?.us2y?.delta, b = v?.us10y?.delta; if (a == null && b == null) return 'No rates data';
   const bp = n => (n?.delta == null ? '?' : `${n.delta >= 0 ? '+' : ''}${Math.round(n.delta)}bp${n.asOf && to && String(n.asOf).slice(0, 10) < to ? ` to ${md(String(n.asOf).slice(0, 10))}` : ''}`);
   const both = `(2Y ${bp(v.us2y)}, 10Y ${bp(v.us10y)})`, A = Math.abs(a ?? 0), B = Math.abs(b ?? 0), big = Math.max(A, B);
-  if (big < 8) return `Rates barely moved ${both}`;
+  if (big < 8) return `Rates moved less than 8bp ${both}`;
   if (A >= 8 && B >= 8 && a * b < 0) return `The two ends went opposite ways ${both}`;
   return `Rates ${(A >= B ? a : b) > 0 ? 'rose' : 'fell'}${big >= 25 ? ' hard' : ''} ${both}, the ${A > B ? 'front' : 'long'} end leading`;
 }
@@ -203,6 +209,10 @@ export function chainSvg(links, { win = 20, nodeSel = null, linkSel = null, show
     return `<g class="cg-e ${vc}${lean ? ` lean-${lean}` : ''}${sel}" data-link="${esc(l.id)}" tabindex="0" role="button" aria-label="${esc(`${l.textbook}: ${vword(l)}`)}"><path class="cg-hit" d="${d}"/><path class="cg-glow" d="${d}"/><path class="cg-line" d="${d}" marker-end="url(#cg-ah-${vc})"/><rect class="cg-pill" x="${(mx - lw / 2).toFixed(1)}" y="${(my - 8).toFixed(1)}" width="${lw.toFixed(1)}" height="16" rx="8"/><text class="cg-pt" x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle">${esc(lbl)}</text></g>`;
   }).join('');
   const arrow = d => (d === 'up' ? '↑' : d === 'down' ? '↓' : '');
+  // A chip whose own last print is older than the newest on the board says so on its face (2026-12-29: "Dollar -0.3% ↓" was the 24 Dec print beside 28 Dec
+  // moves that said the dollar rose; the date was only in the fold). Trader's read already marks such rows "(24 Dec)".
+  const newest = win === 'live' ? null : Object.values(ends).map(e => String(e?.asOf ?? '').slice(0, 10)).filter(Boolean).sort().at(-1) ?? null;
+  const dm = iso => { const t = Date.parse(`${iso}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : iso; };
   const nodes = Object.keys(POS).map(k => {
     const n = CHAIN_NODES[k]; if (!n) return '';
     const e = ends[k], x = cx(k) - BW / 2, y = cy(k) - BH / 2, stale = win === 'live' && e?.basis === 'last-print';
@@ -212,8 +222,11 @@ export function chainSvg(links, { win = 20, nodeSel = null, linkSel = null, show
     const tint = !stale && ring === 'quiet' ? tintStrength(e) : null; if (tint != null) ring = cdir === 'up' ? 'tu' : 'td';
     const dirCls = !stale && cdir ? (cdir === 'up' ? 'up' : 'dn') : '';
     // an inverted chip's arrow points the way the named thing went ("+1.6% · EM FX ↓": the index up, EM currencies down)
-    const val = e?.delta == null ? 'no data' : stale ? `${e.text} · last print` : moved && CHIP_INVERTED[k] ? `${e.text} · ${CHIP_INVERTED[k]} ${arrow(cdir)}` : `${e.text} ${moved ? arrow(e.dir) : '· quiet'}`;
-    return `<g class="cg-n ${ring}${stale ? ' stale' : ''}${nodeSel === k ? ' sel' : ''}"${tint != null ? ` style="--s:${tint.toFixed(2)}"` : ''} data-node="${k}" tabindex="0" role="button" aria-label="${esc(`${n.label}: ${val}`)}"><rect class="cg-chip" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="23"/><circle class="cg-ring" cx="${x + 23}" cy="${y + BH / 2}" r="${R}"/><g class="cg-ic" transform="translate(${x + 23 - 8},${y + BH / 2 - 8}) scale(0.667)">${CHAIN_ICON[k] ?? CHAIN_ICON._}</g><text class="cg-nl" x="${x + 44}" y="${y + 19}">${esc(shortLabel(n))}</text><text class="cg-nv ${moved ? dirCls : ''}" x="${x + 44}" y="${y + 35}">${esc(val)}</text></g>`;
+    const behind = newest && e?.asOf && String(e.asOf).slice(0, 10) < newest ? String(e.asOf).slice(0, 10) : null;
+    const val0 = e?.delta == null ? 'no data' : stale ? `${e.text} · last print` : moved && CHIP_INVERTED[k] ? `${e.text} · ${CHIP_INVERTED[k]} ${arrow(cdir)}` : `${e.text} ${moved ? arrow(e.dir) : '· quiet'}`;
+    // no arrow on a dated chip: the ring already shows the direction, and the date has to fit inside the chip
+    const val = behind && e?.delta != null ? `${e.text} to ${dm(behind)}` : val0;
+    return `<g class="cg-n ${ring}${stale || behind ? ' stale' : ''}${nodeSel === k ? ' sel' : ''}"${tint != null ? ` style="--s:${tint.toFixed(2)}"` : ''} data-node="${k}" tabindex="0" role="button" aria-label="${esc(`${n.label}: ${val}`)}"><rect class="cg-chip" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="23"/><circle class="cg-ring" cx="${x + 23}" cy="${y + BH / 2}" r="${R}"/><g class="cg-ic" transform="translate(${x + 23 - 8},${y + BH / 2 - 8}) scale(0.667)">${CHAIN_ICON[k] ?? CHAIN_ICON._}</g><text class="cg-nl" x="${x + 44}" y="${y + 19}">${esc(shortLabel(n))}</text><text class="cg-nv ${moved ? dirCls : ''}" x="${x + 44}" y="${y + 35}">${esc(val)}</text></g>`;
   }).join('');
   const defs = `<defs><filter id="cg-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>${['hold', 'broke', 'quiet', 'none'].map(c => `<marker id="cg-ah-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 Z" class="cg-ah ${c}"/></marker>`).join('')}</defs>`;
   return `<svg class="cg" viewBox="0 0 ${W} ${H}" role="img" aria-label="The macro chain: each chip is a thing that moves, each line a textbook link">${defs}<g class="cg-edges">${edges}</g><g class="cg-nodes">${nodes}</g></svg>`;

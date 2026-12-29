@@ -359,7 +359,7 @@
     <div class="tl-box-label">Real-world trading scenario</div>
     <h3>A quant proposes a new local-volatility specification</h3>
     <p>
-    A desk is considering its own local-volatility model for an FX pair, one where volatility depends on the price level. It sets the noise term to \(\sigma(x) = \sigma_0\,x^{1.5}\) instead of GBM's \(\sigma_0 x\), where \(\sigma_0\) is a fixed number, to fit the volatility smile harder at high spot levels.<br><br>Is it well-posed? Away from zero it is locally Lipschitz: its slope, \(1.5x^{0.5}\), is finite in any limited region. But it grows <em>faster</em> than a straight line as \(x\) gets large, so it breaks linear growth. The model may still be usable, but the standard theorem does not cover it. Before trusting its simulated prices, someone has to check whether the process can reach infinity in finite time with these parameters. "It looks like GBM with an extra exponent" is not enough.
+    A desk is considering its own local-volatility model for an FX pair, one where volatility depends on the price level. It sets the noise term to \(\sigma(x) = \sigma_0\,x^{1.5}\) instead of GBM's \(\sigma_0 x\), where \(\sigma_0\) is a fixed number, to fit the volatility smile harder at high spot levels.<br><br>Is it well-posed? Away from zero it is locally Lipschitz: its slope, \(1.5x^{0.5}\), is finite in any limited region. But it grows <em>faster</em> than a straight line as \(x\) gets large, so it breaks linear growth. The model may still be usable, but the standard theorem does not cover it. Before trusting its simulated prices, someone has to check whether the process can reach infinity in finite time with these parameters. "It looks like GBM with an extra exponent" is not enough. For this model, with a drift that is a constant percentage of spot, the standard boundary test shows it never reaches infinity. The check finds a different fault: its average grows more slowly than the drift says it should. Calls priced as averages then come out too low and break put-call parity (first noted by Emanuel &amp; MacBeth, 1982).
   </p>
   </div>
 
@@ -393,7 +393,7 @@
       <div class="tl-icon-badge green">📐</div>
       <h4>Choosing between competing model families</h4>
       <p>
-    Part of why CIR became the standard short-rate model that stays positive is that a rigorous existence argument (Yamada-Watanabe) had been worked out for its coefficients.
+    CIR became a standard short-rate model because it keeps the rate from going negative and still gives bond prices by formula. A desk can rely on it because Yamada-Watanabe shows it has exactly one solution, despite the square root. A rival model needs the same kind of proof.
   </p>
     </div>
   </div>
@@ -426,7 +426,7 @@
       <li data-verdict="bad">Reject it outright. Any model that fails a condition of the theorem is broken.<div class="tl-drill-why">Failing a sufficient condition does not prove failure. The CIR square root fails Lipschitz and is still a standard, well-posed model under a more careful theorem. The right response is a more careful check.</div></li>
       <li data-verdict="ok">Cap the exponent so the coefficient turns linear above some spot level, then approve.<div class="tl-drill-why">Capping does restore linear growth, so the standard theorem applies. But it is a different model from the one that was fitted, and the smile at high spot, the reason for the change, now needs refitting and rechecking.</div></li>
     </ol>
-    <div class="tl-drill-outcome"><p><strong>What this teaches.</strong> This drill is illustrative, based on the lesson's own scenario, not a real episode. The real-world version of the check is routine: model validation asks whether a new model is well-posed, stays positive and has finite moments before it is used, and square-root models such as CIR and Heston are exactly where the answer depends on the fitted parameters.</p></div>
+    <div class="tl-drill-outcome"><p><strong>What the check finds here.</strong> No explosion, but a price whose average falls short of its drift, so calls come out too low and put-call parity breaks. A clean overnight run would not show that.</p><p><strong>What this teaches.</strong> This drill is illustrative, based on the lesson's own scenario, not a real episode. The real-world version of the check is routine: model validation asks whether a new model is well-posed, stays positive and has finite moments before it is used, and square-root models such as CIR and Heston are exactly where the answer depends on the fitted parameters.</p></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 04</span></div>

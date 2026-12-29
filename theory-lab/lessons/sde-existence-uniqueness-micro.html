@@ -381,7 +381,7 @@
       <li data-verdict="bad">Reject it outright. Any model that fails a condition of the theorem is broken.<div class="tl-drill-why">Failing a sufficient condition does not prove failure. The CIR square root fails Lipschitz and is still a standard, well-posed model under a more careful theorem. The right response is a more careful check.</div></li>
       <li data-verdict="ok">Cap the exponent so the coefficient turns linear above some spot level, then approve.<div class="tl-drill-why">Capping does restore linear growth, so the standard theorem applies. But it is a different model from the one that was fitted, and the smile at high spot, the reason for the change, now needs refitting and rechecking.</div></li>
     </ol>
-    <div class="tl-drill-outcome"><p><strong>What this teaches.</strong> This drill is illustrative, based on the lesson's own scenario, not a real episode. The real-world version of the check is routine: model validation asks whether a new model is well-posed, stays positive and has finite moments before it is used, and square-root models such as CIR and Heston are exactly where the answer depends on the fitted parameters.</p></div>
+    <div class="tl-drill-outcome"><p><strong>What the check finds here.</strong> No explosion, but a price whose average falls short of its drift, so calls come out too low and put-call parity breaks. A clean overnight run would not show that.</p><p><strong>What this teaches.</strong> This drill is illustrative, based on the lesson's own scenario, not a real episode. The real-world version of the check is routine: model validation asks whether a new model is well-posed, stays positive and has finite moments before it is used, and square-root models such as CIR and Heston are exactly where the answer depends on the fitted parameters.</p></div>
   </div>
 
     </section>
@@ -395,7 +395,7 @@
         <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>Lipschitz rules out non-uniqueness (two solutions from one start); linear growth rules out finite-time blow-up (racing to infinity before time T).</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>OU's affine drift and GBM's level-proportional coefficients satisfy both conditions cleanly and cheaply — the quiet reason those closed-form solutions exist at all.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>CIR's σ(x)=σ√|x| fails Lipschitz at x=0 but not growth — a narrow failure that needs Yamada-Watanabe, not a verdict that the model is broken.</p></div>
-        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>Superlinear growth (like σ(x)=σ₀x^1.5, or the illustrative dX/dt=X^p for p&gt;1) is the dangerous failure — no solution exists at all past some finite time, for any method.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">06</div><p>Superlinear growth takes a model outside the theorem. For dX/dt=X^p with p&gt;1, no solution exists past some finite time, for any method. Noise like σ(x)=σ₀x^1.5 does not explode, but its average falls short of its drift, so each case needs its own check.</p></div>
         <div class="sl-recap-row"><div class="sl-recap-num">07</div><p>How it reached trading: a model-validation check that became live with CIR (1985) and Heston (1993), whose fitted parameters often fail the Feller condition.</p></div>
       </div>
       <div class="sl-callout green">

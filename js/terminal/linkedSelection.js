@@ -88,7 +88,9 @@ export function mountLinked({ doc = document, win = window, sel = createSelectio
   const onOutside = e => { if (pop && !pop.hidden && !e.target?.closest?.('#lk-pop') && !e.target?.closest?.('#linkhelp')) closeHelp(false); };
   help?.addEventListener('click', onHelp); pop?.addEventListener('click', onPopClick); doc.addEventListener('keydown', onHelpKey); doc.addEventListener('click', onOutside);
 
-  const onChip = () => sel.setLinked(!sel.linked(), 'chip');
+  // the click still switches the link (the help says so), but no longer silently: the panel that says what just changed, with the button to switch it back,
+  // opens beside it (site review 2026-12-29: one click on what looks like a status label changed behaviour across the terminal with no word)
+  const onChip = () => { sel.setLinked(!sel.linked(), 'chip'); try { openHelp(); } catch { /* the chip still says which state it is in */ } };
   if (chip) { chip.classList.add('lk-chip'); chip.addEventListener('click', onChip); }
 
   // ── marks on the page: the market's cards and tiles, the strength board's two currencies ──

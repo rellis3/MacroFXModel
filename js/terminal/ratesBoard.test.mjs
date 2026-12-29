@@ -139,12 +139,29 @@ test('boardHtml: a stale print is dimmed and carries its age; the curve svg name
   assert.equal(curveSvg(null), '');
 });
 
-test('5d / 20d are 5 and 20 trading days (7 and 28 calendar days), the windows of the Fed-path and curve cards', () => {
+// 2026-12-29 (one answer per quantity): 5d / 20d are 5 and 20 trading SESSIONS, the core rates read's d5 / d20. Until then they were 7 and 28 calendar
+// days, which is the same thing in an ordinary week (below) and a different date in a holiday week: the US 2y read +11bp here and +16bp on the rates read.
+test('5d / 20d are 5 and 20 trading sessions, with the dates they start from', () => {
   const b = C.buildRatesBoard(S, NOW);
-  for (const t of [...b.tenors, ...b.slopes]) { assert.equal(t.chg5d, t.chg7d, `${t.k} 5d`); assert.equal(t.chg20d, t.chg28d, `${t.k} 20d`); }
-  // a payload from before the fix (5d = 5 calendar days) is drawn on the 7-day window
-  const old = { ...b, tenors: b.tenors.map(t => ({ ...t, chg5d: 999 })) };
-  assert.doesNotMatch(boardHtml(old, null, null), /\+999bp/);
+  for (const t of [...b.tenors, ...b.slopes]) { assert.equal(t.chg5d, t.chg7d, `${t.k} 5d (no holiday in this window, so 5 sessions = 7 days)`); assert.equal(t.chg20d, t.chg28d, `${t.k} 20d`); }
+  const t2 = b.tenors.find(t => t.k === '2y');
+  assert.equal(t2.from5d, '2026-11-05'); assert.equal(t2.from20d, '2026-10-15');
+  // the card draws the session fields, not the calendar ones
+  const drawn = { ...b, tenors: b.tenors.map(t => ({ ...t, chg5d: 999, chg7d: 111 })) };
+  assert.match(boardHtml(drawn, null, null), /5d \+999bp/); assert.doesNotMatch(boardHtml(drawn, null, null), /\+111bp/);
+  assert.match(boardHtml(b, null, null), /5 and 20 trading sessions \(from 2026-11-05 and 2026-10-15 to 2026-11-12\)/);
+});
+test('changeObs: Christmas week 2026, the 20-session change starts on 27 Nov where 28 calendar days starts on 30 Nov', () => {
+  const dates = ['11-25', '11-27', '11-30', '12-01', '12-02', '12-03', '12-04', '12-07', '12-08', '12-09', '12-10', '12-11', '12-14', '12-15', '12-16', '12-17', '12-18', '12-21', '12-22', '12-23', '12-24', '12-28'];
+  const a = dates.map((d, i) => ({ date: `2026-${d}`, value: d === '11-27' ? 4.69 : d === '11-30' ? 4.74 : d === '12-18' ? 4.81 : d === '12-21' ? 4.86 : i === dates.length - 1 ? 4.85 : 4.8 }));
+  assert.deepEqual(C.changeObs(a, 20), { bp: 16, from: '2026-11-27', to: '2026-12-28' });
+  assert.deepEqual(C.changeObs(a, 5), { bp: 4, from: '2026-12-18', to: '2026-12-28' });
+  assert.equal(C.changeBp(a, 28), 11); assert.equal(C.changeBp(a, 7), -1);
+  assert.equal(C.changeBpSess(a, 20), 16); assert.equal(C.changeFromSess(a, 5), '2026-12-18');
+  assert.equal(C.ratesChange20d({ us2y: a }).us2y, 16); assert.equal(C.ratesChange20dFrom({ us2y: a }).us2y, '2026-11-27');
+  // a monthly series has no 20-session change: the calendar rule answers, or nothing
+  const monthly = [{ date: '2026-09-30', value: 3 }, { date: '2026-10-31', value: 3.1 }, { date: '2026-11-30', value: 3.2 }];
+  assert.equal(C.changeObs(monthly, 20), null); assert.equal(C.changeObs([{ date: '2026-01-02', value: 1 }, ...a.slice(0, 20)], 20), null, 'a gap in the series is refused');
 });
 
 // CORE BRAIN (2026-12-03): the policy-path card reads the core Fed path (fpWithCore over /api/core/cb-pricing data.banks)

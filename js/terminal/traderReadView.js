@@ -76,7 +76,7 @@ function computeAll() {
   const win = S.win in stories.byWin ? S.win : 1 in stories.byWin ? 1 : Number(Object.keys(stories.byWin)[0] ?? 20);   // a window with no story can be picked: it says so
   const short = win === 20 ? 5 : win, idea = stories.byWin[win];
   const ft = TR.followThrough(vals[short] ?? {}, short);
-  const clocks = TR.twoClocks(vals[short] ?? {}, short, vals[20] ?? {}, 20);
+  const clocks = TR.twoClocks(vals[short] ?? {}, short, vals[20] ?? {}, 20, undefined, { day: ft?.day ?? null });
   const crowd = TR.crowdedExposed(S.cot, vals[short] ?? {}, short);
   const news = TR.newsVsPrice(S.rr?.recent ?? [], { nowMs });
   const checks = TR.checklist({ idea, links: links[win] ?? [], ft, clocks, crowd, news, events: S.ev, nowMs });
@@ -93,11 +93,14 @@ const londonToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/L
 const winWord = w => (w === 'live' ? 'since the close' : w === 1 ? (LAST_DAY && LAST_DAY < londonToday() ? `on the last close (${dm(LAST_DAY)})` : 'today') : `over ${w} days`);
 
 const dm = d => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
-function stripHtml(st, win) {
+function stripHtml(st, win, links = {}) {
   return `<div class="tr-strip" role="group" aria-label="window">${WINS.map(w => {
     const i = st.byWin[w];
+    // a window most of whose links have no data is not "no story, ordinary moves" (2026-12-29: the week read that with 22 of 32 markets holding no data)
+    const L = links?.[w] ?? [], nd = L.filter(l => l.verdict === 'unmeasured').length, thin = !i && L.length > 0 && nd > L.length / 2;
+    if (thin) return `<button class="tr-tile" data-w="${w}" aria-pressed="${w === win}"><span class="w">${h(TR.WIN_LABEL[w])} <span class="tr-tag">no data</span></span><div class="s">${nd} of ${L.length} links have no data for this window, so it cannot be read</div></button>`;
     const tag = i ? `<span class="tr-tag ${i.broken ? 'broke' : 'hold'}">${i.broken ? 'broken' : 'holding'}</span>` : '<span class="tr-tag">no story</span>';
-    return `<button class="tr-tile" data-w="${w}" aria-pressed="${w === win}" ${w in st.byWin ? '' : 'disabled'}><span class="w">${h(TR.WIN_LABEL[w])} ${tag}</span><div class="s">${i ? h(`${i.headline}${i.end ? ` (to ${dm(i.end)})` : ''}`) : w === 'live' && !(w in st.byWin) ? 'Live feed not available' : 'Ordinary moves'}</div></button>`;
+    return `<button class="tr-tile" data-w="${w}" aria-pressed="${w === win}" ${w in st.byWin ? '' : 'disabled'}><span class="w">${h(TR.WIN_LABEL[w])} ${tag}</span><div class="s">${i ? h(`${i.headline}${i.end ? ` (to ${dm(i.end)})` : ''}`) : w === 'live' && !(w in st.byWin) ? 'Live feed not available' : `Ordinary moves${nd ? ` (${nd} of ${L.length} links have no data)` : ''}`}</div></button>`;
   }).join('')}</div>`;
 }
 
@@ -151,10 +154,12 @@ function barsSvg(rows, { leadKey = null } = {}) {
   for (const r of rows) {
     const yy = y + rowH / 2;
     if (r.group !== lastGroup) { out.push(`<line x1="8" x2="${W - 8}" y1="${y}" y2="${y}" stroke="var(--line)"/>`); lastGroup = r.group; }
-    const moved = Math.abs(r.z) >= 1, col = r.key === leadKey ? 'var(--gold)' : moved ? 'var(--pur)' : 'var(--line2)';
+    // a market that did not print on the lead day is drawn grey with its own date (2026-12-29: the Fed broad dollar's 24 Dec move sat under a 28 Dec label)
+    const moved = Math.abs(r.z) >= 1, col = r.offDay ? 'var(--line2)' : r.key === leadKey ? 'var(--gold)' : moved ? 'var(--pur)' : 'var(--line2)';
+    const own = r.offDay && r.asOf ? ` (${dm(r.asOf)})` : '', ownT = r.offDay ? `. Its last print is ${r.asOf ? dm(r.asOf) : 'older'}, not the day of the stock move, so it is left out of the verdict` : '';
     out.push(`<text class="lab" x="10" y="${yy + 4}">${h(CB.CHAIN_NODES[r.key] ? CB.shortLabel(CB.CHAIN_NODES[r.key]) : r.label)}</text>
-<rect x="${Math.min(x0, x(r.z)).toFixed(1)}" y="${yy - 6}" width="${Math.abs(x(r.z) - x0).toFixed(1)}" height="12" rx="3" fill="${col}"><title>${h(r.label)}: ${h(r.text)} (${sgn(r.z)}× its band)</title></rect>
-<text class="val" x="${W - 8}" y="${yy + 4}" text-anchor="end">${h(r.text)}</text>`);
+<rect x="${Math.min(x0, x(r.z)).toFixed(1)}" y="${yy - 6}" width="${Math.abs(x(r.z) - x0).toFixed(1)}" height="12" rx="3" fill="${col}"><title>${h(r.label)}: ${h(r.text)} (${sgn(r.z)}× its band)${h(ownT)}</title></rect>
+<text class="val" x="${W - 8}" y="${yy + 4}" text-anchor="end"${r.offDay ? ' style="fill:var(--tx3)"' : ''}>${h(r.text + own)}</text>`);
     y += rowH;
   }
   g = `<rect x="${x(-1)}" y="${top}" width="${x(1) - x(-1)}" height="${rows.length * rowH}" fill="rgba(var(--purrgb),.07)"/><line x1="${x0}" x2="${x0}" y1="${top - 4}" y2="${top + rows.length * rowH}" stroke="var(--tx3)" stroke-width="1"/>`;
@@ -163,17 +168,19 @@ function barsSvg(rows, { leadKey = null } = {}) {
 }
 // chart: two clocks, a dumbbell per market (hollow = the month, solid = the short window)
 function clocksSvg(rows, shortWin) {
-  const show = rows.slice(0, 8), W = 460, rowH = 24, top = 18, L = 150, R = 16, Z = 5, H = top + show.length * rowH + 24;
+  const show = rows.slice(0, 8), W = 460, rowH = 30, top = 18, L = 150, R = 16, Z = 5, H = top + show.length * rowH + 24;
   const x = z => L + ((Math.max(-Z, Math.min(Z, z)) + Z) / (2 * Z)) * (W - L - R);
   const body = show.map((r, i) => {
-    const y = top + i * rowH + rowH / 2, col = r.state === 'opposed' ? 'var(--gold)' : r.state === 'aligned' ? 'var(--pur2)' : 'var(--tx3)';
-    return `<text class="lab" x="10" y="${y + 4}" ${r.state === 'opposed' ? 'style="fill:var(--gold)"' : ''}>${h(CB.shortLabel(CB.CHAIN_NODES[r.key]))}</text>
+    const y = top + i * rowH + rowH / 2, col = r.state === 'opposed' ? 'var(--gold)' : r.state === 'aligned' ? 'var(--pur2)' : 'var(--tx3)', off = r.state === 'offday';
+    if (off) return `<text class="lab" x="10" y="${y + 4}" style="fill:var(--tx3)">${h(CB.shortLabel(CB.CHAIN_NODES[r.key]))}</text><text class="ax" x="${L}" y="${y + 4}"><title>${h(r.label)}: its last print is ${h(r.shortDay ? dm(r.shortDay) : 'older')}, so it has no move for the day the others are measured on. Over 20 days: ${h(r.long)}</title>last print ${h(r.shortDay ? dm(r.shortDay) : 'older')}: left out</text>`;
+    // the two figures are printed, not only in the hover (2026-12-29: a reader could not quote the chart)
+    return `<text class="lab" x="10" y="${y - 1}" ${r.state === 'opposed' ? 'style="fill:var(--gold)"' : ''}>${h(CB.shortLabel(CB.CHAIN_NODES[r.key]))}</text><text class="ax" x="10" y="${y + 11}">● ${h(r.short)} · ○ ${h(r.long)}</text>
 <line x1="${x(r.zl)}" x2="${x(r.zs)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2" opacity=".7"/>
 <circle cx="${x(r.zl)}" cy="${y}" r="5" fill="var(--bg1)" stroke="${col}" stroke-width="1.6"><title>${h(r.label)} over 20 days: ${h(r.long)}</title></circle>
 <circle cx="${x(r.zs)}" cy="${y}" r="5" fill="${col}"><title>${h(r.label)} ${h(winWord(shortWin))}: ${h(r.short)}</title></circle>`;
   }).join('');
   const band = `<rect x="${x(-1)}" y="${top}" width="${x(1) - x(-1)}" height="${show.length * rowH}" fill="rgba(var(--purrgb),.07)"/><line x1="${x(0)}" x2="${x(0)}" y1="${top - 4}" y2="${top + show.length * rowH}" stroke="var(--tx3)"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="short window against the month">${band}${body}<text class="ax" x="${L}" y="11">● ${h(winWord(shortWin))} · ○ 20 days · in × noise band</text>${[-4, -1, 0, 1, 4].map(t => `<text class="ax" x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="short window against the month">${band}${body}<text class="ax" x="10" y="11">● ${h(winWord(shortWin))} · ○ 20 days · in × noise band</text>${[-4, -1, 0, 1, 4].map(t => `<text class="ax" x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 }
 // chart: crowding gauge per market with the short-window move
 export function crowdSvg(rows) {
@@ -185,7 +192,7 @@ export function crowdSvg(rows) {
 <rect x="${L}" y="${y - 3}" width="${G}" height="6" rx="3" fill="var(--bg3)"/><rect x="${L}" y="${y - 3}" width="${G * 0.1}" height="6" rx="3" fill="rgba(var(--goldrgb),.3)"/><rect x="${L + G * 0.9}" y="${y - 3}" width="${G * 0.1}" height="6" rx="3" fill="rgba(var(--goldrgb),.18)"/>
 ${px == null ? '' : `<circle cx="${px.toFixed(1)}" cy="${y}" r="5.5" fill="${col}"><title>${h(r.key)}: speculators at the ${ordinal(r.pct)} percentile of their own history${r.share == null ? '' : `, net ${r.share < 0 ? 'short' : 'long'} ${Math.abs(r.share).toFixed(1)}% of open interest`}. ${h(r.label)}</title></circle>`}${r.share == null ? '' : `<text class="val" x="${L + G + 12}" y="${y + 4}">${sgn(r.share)}%</text>`}${mv}`;
   }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="crowding and today's move"><text class="ax" x="${L}" y="11">lowest ← own history → highest</text><text class="ax" x="${L + G + 12}" y="11">net now</text>${body}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="crowding and today's move"><text class="ax" x="${L + G}" y="11" text-anchor="end">lowest ← history → highest</text><text class="ax" x="${L + G + 12}" y="11">net, % of OI</text><text class="ax" x="${L + G + 84}" y="11">its move, and whose side</text>${body}</svg>`;
 }
 // chart: expected 30-minute move (history) against the actual one, per market per clear surprise
 function newsSvg(pts) {
@@ -200,9 +207,17 @@ function newsSvg(pts) {
 <text class="ax" x="${W - P}" y="${y(0) - 6}" text-anchor="end">what history says (30 min) →</text><text class="ax" x="${x(0) + 6}" y="${P - 10}">actual ↑</text>
 <text class="ax" x="${x(-m) + 6}" y="${y(m) + 14}" style="fill:var(--gold)">price fought the news</text><text class="ax" x="${x(m) - 6}" y="${y(m) + 14}" text-anchor="end" style="fill:var(--pur2)">went with it</text></svg>`;
 }
-function patCard(title, sub, verdict, line, chart, why) {
+// "no clear surprise" or "no scored release held": the card says how new its newest scored release is, so an empty card in a quiet fortnight and an empty
+// card behind a late feed do not read the same (2026-12-29)
+function newsAge() {
+  const rows = S.rr?.recent ?? [], t = rows.map(r => Number(r.ms)).filter(Number.isFinite).sort((a, b) => b - a)[0];
+  if (!rows.length || !Number.isFinite(t)) return ' The release-reaction record this card reads returned no scored release, so this is "nothing held", not "nothing surprised".';
+  const d = Math.floor((Date.now() - t) / 864e5);
+  return ` The newest release scored in the record it reads is from ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' })}${d >= 5 ? ` (${d} days ago: nothing newer has been scored, so a later surprise would not show here)` : ''}.`;
+}
+function patCard(title, sub, verdict, line, chart, why, tested = null) {
   const [vt, vc] = verdict ?? ['', ''];
-  return `<div class="card tr-pat"><div class="ch"><h3>${h(title)}</h3><span class="r">${vt ? `<span class="chip ${vc}">${h(vt)}</span>` : ''}<span class="chip" title="A rule of thumb macro traders use, not tested on this desk">untested</span></span></div>
+  return `<div class="card tr-pat"><div class="ch"><h3>${h(title)}</h3><span class="r">${vt ? `<span class="chip ${vc}">${h(vt)}</span>` : ''}${tested ? `<span class="chip" title="${h(tested[1])}">${h(tested[0])}</span>` : '<span class="chip" title="A rule of thumb macro traders use, not tested on this desk">untested</span>'}</span></div>
 <span class="lbl" style="text-transform:none;letter-spacing:.02em;font-family:var(--sans);font-size:12px">${h(sub)}</span><p class="l">${h(line)}</p>${chart}<div class="tr-why">${why}</div></div>`;
 }
 
@@ -214,24 +229,24 @@ function draw() {
   const shift = A.stories.shifted ? `<span class="chip gold" title="The story on the shortest window differs from the 20-day story">today's story differs from the month's</span>` : '';
   root.innerHTML = `<div class="card glow">
 <div class="tt-head"><span class="lbl">Trader's read · the way a macro trader would read it, from the desk's own measurements</span><span class="r" style="margin-left:auto">${shift}</span></div>
-${stripHtml(A.stories, win)}
+${stripHtml(A.stories, win, A.links)}
 ${!idea ? `<h2 class="tr-headline">No story ${h(winWord(win))}</h2><p class="muted">No pair of linked markets has moved out of the ordinary ${h(winWord(win))}: a story needs both ends to make a move bigger than ${Math.round(TR.STORY_MIN * 100)}% of that market's own moves of the same length. The checks below still read the day.</p></div>` : `<h2 class="tr-headline">${h(idea.headline)}</h2>
 <div class="muted">${h(idea.pattern ? 'These two usually move together and did not this time.' : 'These two moved together the usual way.')} ${idea.end ? `Both measured to the close of ${h(dm(idea.end))}, the last day both have printed. ` : ''}${idea.pctl ? `The quieter of the two moved more than on ${idea.pctl}% of its own windows this long.` : `Strength ${idea.strength}× the noise band, ${h(winWord(win))}.`} Moving together is not proof that one drove the other.</div>
 <div class="tr-path">${pathSvg(idea, win)}</div>
 <div class="tr-q0"><b style="color:var(--tx2)">Does it matter on your timeframe?</b> ${h(idea.q0?.body ?? '')}</div></div>
 <div class="sec tt-sec"><h2>The eight questions</h2><span class="lbl">tap a question for the full answer · ● holds · ◐ watch · ✕ broken · ○ no data</span></div>
 ${questionsHtml(A.checks)}`}
-<div class="sec tt-sec"><h2>Their checks</h2><span class="lbl">the checks macro traders run before believing a move · ${h(winWord(A.short))}${A.short !== win ? ' (the month is compared with this week)' : ''}</span></div>
+<div class="sec tt-sec"><h2>Their checks</h2><span class="lbl">the checks macro traders run before believing a move · ${h(winWord(A.short))}${A.short !== win ? ' · these four checks set a short window against the month, so with This month chosen they show the 5-day window: the same charts as This week' : ''}</span></div>
 <div class="tr-pats">
 ${patCard('Follow-through', 'Did FX and rates move with the biggest stock move?', PAT[A.ft.verdict], A.ft.line, A.ft.rows.length ? barsSvg(A.ft.rows, { leadKey: A.ft.lead?.key }) : '', "The rule of thumb: a big stock move that nothing else confirms is positioning, not a macro story. Only markets that printed the same day count. Untested here, including whether it means a smaller range afterwards.")}
 ${patCard('Two clocks', 'Markets pushed one way now and the other way over the month', A.clocks.opposed ? [`${A.clocks.opposed} pulling apart`, 'gold'] : ['clocks agree', 'pur'], A.clocks.line, A.clocks.rows.length ? clocksSvg(A.clocks.rows, A.short) : '', 'The rule of thumb: two drivers on different time frames cancel, so there is no edge until one wins. Untested here.')}
-${patCard('Crowded and exposed', `Who has to act if the move continues · CFTC report ${A.crowd.reportDate ?? 'n/a'}`, A.crowd.pressed ? [`${A.crowd.pressed} under pressure`, 'gold'] : A.crowd.crowded ? [`${A.crowd.crowded} crowded`, ''] : ['nothing crowded', 'pur'], A.crowd.line, A.crowd.rows.length ? crowdSvg(A.crowd.rows) : '', 'The rule of thumb: a shock moves the crowded positions; with nothing crowded, expect little follow-through. The dot is where speculators\' position sits in its own history, not which side they are on: "net now" is the side (above zero net long, below zero net short, as a share of open interest). Tested here: crowding does not say which way (no edge found).')}
-${patCard('News against price', 'Clear surprises: what history says the first 30 minutes do, against what they did', A.news.fought ? [`${A.news.fought} fought the news`, 'gold'] : A.news.releases.length && A.news.followed === A.news.releases.length ? ['price following news', 'pur'] : A.news.releases.length ? [`${A.news.followed} of ${A.news.releases.length} followed`, ''] : ['no clear surprise', ''], A.news.line, A.news.pts.length ? newsSvg(A.news.pts) : '', 'The rule of thumb: when everyone sees the news and price will not follow, it is priced. Expected = what history says per unit of surprise (the release-reaction study).')}
+${patCard('Crowded and exposed', `Who has to act if the move continues · CFTC report ${A.crowd.reportDate ?? 'n/a'}`, A.crowd.pressed ? [`${A.crowd.pressed} under pressure`, 'gold'] : A.crowd.crowded ? [`${A.crowd.crowded} crowded`, ''] : ['nothing crowded', 'pur'], A.crowd.line, A.crowd.rows.length ? crowdSvg(A.crowd.rows) : '', 'The rule of thumb: a shock moves the crowded positions; with nothing crowded, expect little follow-through. The dot is where speculators\' position sits in its own history, not which side they are on: "net now" is the side (above zero net long, below zero net short, as a share of open interest). Tested here: crowding does not say which way (no edge found).', ['tested: no edge for direction', 'The desk tested whether crowded positioning says which way a market goes next and found no edge. The one result that passed is about pullbacks inside a crowded trend, on Options > Positioning. The rule of thumb on this card (a shock moves the crowded positions) is itself untested.'])}
+${patCard('News against price', 'Clear surprises: what history says the first 30 minutes do, against what they did', A.news.fought ? [`${A.news.fought} fought the news`, 'gold'] : A.news.releases.length && A.news.followed === A.news.releases.length ? ['price following news', 'pur'] : A.news.releases.length ? [`${A.news.followed} of ${A.news.releases.length} followed`, ''] : ['no clear surprise', ''], `${A.news.line}${newsAge()}`, A.news.pts.length ? newsSvg(A.news.pts) : '', 'The rule of thumb: when everyone sees the news and price will not follow, it is priced. Expected = what history says per unit of surprise (the release-reaction study).')}
 </div>
 ${idea ? `<div class="sec tt-sec"><h2>Scenarios</h2><span class="lbl">conditions to watch, never probabilities: direction is not forecastable on this desk's tests</span></div>
 <div class="tr-scn">${(idea.scenarios ?? []).map(s => `<div><b>${h(s.name)}</b>${h(s.what)}</div>`).join('')}</div>` : ''}
 ${q8 ? `<div class="synth" style="margin-top:12px"><span class="lbl" style="color:var(--gold)">What would prove it wrong</span><div style="margin-top:4px">${h(q8.body)}</div></div>` : ''}
-<p class="tt-note">The story is the most unusual pair of linked markets, held or broken, each against its own past moves; on ordinary days there is none. The four checks are rules of thumb discretionary macro traders use (the How Traders Think page); none is tested on this desk, and nothing here is a trade. Moves are in noise-band units: 1 means the move just cleared the chain's floor for that window.</p>`;
+<p class="tt-note">The story is the most unusual pair of linked markets, held or broken, each against its own past moves; on ordinary days there is none. The four checks are rules of thumb discretionary macro traders use (the How Traders Think lesson in the Theory Lab); none is tested on this desk, and nothing here is a trade. Moves are in noise-band units: 1 means the move just cleared the chain's floor for that window.</p>`;
   root.querySelectorAll('.tr-tile[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w; S.win = w === 'live' ? 'live' : Number(w); try { localStorage.setItem('deskTerminalReadWin', String(S.win)); } catch { /* private window */ } draw(); });
   const open = n => { const q = A.checks.find(x => String(x.n) === String(n)); if (!q) return; S.deps.openModal(`<div class="ch"><span class="lbl">Question ${q.n} · ${h(q.g)}</span><button class="x" aria-label="close" onclick="closeModal()">✕</button></div><h3 style="margin:2px 0 8px">${h(q.t)}</h3><p>${h(q.body)}</p>${q.n === 8 ? `<div class="tr-scn" style="margin-top:10px">${(idea.scenarios ?? []).map(s => `<div><b>${h(s.name)}</b>${h(s.what)}</div>`).join('')}</div>` : ''}<p class="tt-note">State: ${h((STATE[q.state] ?? STATE.info)[0] || 'a fact')} (${h(q.tag ?? '')}). Built from the measured chain ${h(winWord(win))}; a reading, not a trade.</p>`); };
   root.querySelectorAll('.tr-q').forEach(r => { r.onclick = () => open(r.dataset.q); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(r.dataset.q); } }; });

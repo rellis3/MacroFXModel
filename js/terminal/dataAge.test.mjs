@@ -21,7 +21,8 @@ t('levels: ok below warn, warn, then bad; unknown when there is no age', () => {
   assert.equal(ageLevel(60, { warnH: 48, badH: 120 }), 'warn');
 });
 t('words', () => {
-  assert.equal(ageWords(0.2), 'just now'); assert.equal(ageWords(5), '5h ago'); assert.equal(ageWords(261), '11 days ago'); assert.equal(ageWords(null), 'age unknown');
+  // 2026-12-29: "just now" is under five minutes; up to the hour it counts minutes (a book stamped 06:45 read "saved just now" at 07:34)
+  assert.equal(ageWords(0.05), 'just now'); assert.equal(ageWords(0.2), '12 min ago'); assert.equal(ageWords(0.82), '49 min ago'); assert.equal(ageWords(5), '5h ago'); assert.equal(ageWords(261), '11 days ago'); assert.equal(ageWords(null), 'age unknown');
 });
 t('a fresh tile is plain, a stale one is amber and says so, a very stale one is red and says so', () => {
   const ok = ageChip({ ageH: 3, what: 'skew pulled' }), warn = ageChip({ ageH: 50, what: 'skew pulled' }), bad = ageChip({ ageH: 261, what: 'skew pulled' });

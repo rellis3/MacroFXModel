@@ -9,7 +9,8 @@ test('the timeline measures between the dates it prints: the 15-17 Dec jump is n
   const y = [['2026-12-15', 4.67], ['2026-12-16', 4.71], ['2026-12-17', 4.81], ['2026-12-18', 4.81], ['2026-12-21', 4.86], ['2026-12-22', 4.85]].map(([date, value]) => ({ date, value }));
   const v = chainVals({ fred: { us2y: y, us10y: y } }, { from: '2026-12-17', to: '2026-12-24' });
   assert.ok(Math.abs(v.us2y.delta - 4) < 1e-9); assert.equal(v.us2y.refDate, '2026-12-17');
-  assert.equal(timelineRates(v, '2026-12-24'), 'Rates barely moved (2Y +4bp to 2026-12-22, 10Y +4bp to 2026-12-22)');
+  // 2026-12-29: "barely moved" for a 6bp week read oddly beside a chain whose daily noise line is under 2bp; the sentence now states its own rule
+  assert.equal(timelineRates(v, '2026-12-24'), 'Rates moved less than 8bp (2Y +4bp to 2026-12-22, 10Y +4bp to 2026-12-22)');
   const n = (a, b) => ({ us2y: { delta: a }, us10y: { delta: b } });
   assert.match(timelineRates(n(9, -20)), /opposite ways/); assert.match(timelineRates(n(2, -20)), /^Rates fell .*long end leading/); assert.match(timelineRates(n(30, 12)), /^Rates rose hard .*front end leading/);
 });
@@ -65,4 +66,16 @@ test('a count of broken links is read against the same board on its own past ses
   assert.match(u.text(u.hi + 3), /more than usual/);
   assert.equal(usualBreaks(inputs, 'live'), null); assert.equal(usualBreaks({}, 20), null);
   const s = summariseChain(chainLinks(inputs, 20), 20); assert.doesNotMatch(s.headline, /where the story is|textbook is working/);
+});
+
+// 2026-12-29: in Christmas week five sessions back from Mon 28 Dec is Fri 18 Dec, ten calendar days, and the window was refused as a data hole: 22 of the
+// Chain's 32 markets read "no data" on 5D. A day the whole board is shut is not a missing print; a real hole is still refused.
+test('a 5-session window across 25 December is measured, a real hole in the series is still refused', async () => {
+  const { seriesDeltas } = await import('../macroChange.js');
+  const days = []; for (let t = Date.parse('2026-11-02T00:00:00Z'); t <= Date.parse('2026-12-28T00:00:00Z'); t += 864e5) { const d = new Date(t), iso = d.toISOString().slice(0, 10); if (d.getUTCDay() % 6 && iso !== '2026-12-25') days.push(iso); }
+  const pts = days.map((date, i) => ({ date, value: 100 + i }));
+  const s = seriesDeltas(pts, [5]);
+  assert.equal(s.refDate[5], '2026-12-18'); assert.equal(s.d[5], 5); assert.equal(s.refGapDays[5], 10);
+  const holed = pts.filter(p => p.date < '2026-12-10' || p.date > '2026-12-23');   // two weeks missing: the 5th print back is 7 Dec
+  assert.equal(seriesDeltas(holed, [5]).d[5], null);
 });

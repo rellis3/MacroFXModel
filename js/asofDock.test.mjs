@@ -58,7 +58,7 @@ test('keys: arrows step 15 minutes (shift an hour), PageUp/PageDown a day, Home 
 });
 
 test('the words: live says Now, a past view the time, a drag says it is a preview, loading says loading; the first-record line is honest', () => {
-  assert.equal(D.readout({ active: false }), 'Now');
+  assert.equal(D.readout({ active: false }), 'Now · pick a time');   // 2026-12-29: the readout is the button that opens the exact-time box
   assert.equal(D.readout({ active: true, t: T('2026-11-15T12:00Z') }), 'Sun 15 Nov 12:00 UTC');
   assert.match(D.readout({ active: true, t: 1, preview: T('2026-11-15T12:00Z') }), /Sun 15 Nov 12:00 UTC .*let go/);
   assert.match(D.readout({ active: true, t: T('2026-11-15T12:00Z'), loading: true }), /^Loading Sun 15 Nov 12:00 UTC…$/);

@@ -83,7 +83,7 @@
 .vchip{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--tx3);white-space:nowrap}
 .vchip.hold{color:var(--pur2);border-color:rgba(var(--purrgb),.5);background:var(--purbg)}
 .vchip.broke{color:var(--gold);border-color:rgba(var(--goldrgb),.55);background:var(--goldbg)}
-.tt-link{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.tt-link{display:grid;grid-template-columns:minmax(78px,max-content) minmax(0,1fr);gap:4px 10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
 .tt-link .ends{min-width:0;overflow-wrap:anywhere}
 .tt-link .p{grid-column:2;color:var(--tx3);font-size:12px}
 /* the read */

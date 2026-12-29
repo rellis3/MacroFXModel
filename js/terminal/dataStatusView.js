@@ -15,6 +15,7 @@
  *
  * Pure HTML-string builders (no fetch, no clock) plus one mount(). Tested in js/terminal/dataStatusView.test.mjs. Context, never a signal.
  */
+import { plainAge } from '../marketCalendars.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const day = v => { if (v == null || v === '') return ''; if (Number.isFinite(v)) return new Date(v).toISOString().slice(0, 10); const s = String(v); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''; };
 const FAMILY_WORDS = { labour: 'labour', cpi: 'inflation', ppi: 'producer prices', gdp: 'growth', pmi: 'PMI', retail: 'retail sales', trade: 'trade', confidence: 'confidence' };
@@ -98,7 +99,9 @@ export function dataStatus({ health = null, quality = null, board = null } = {})
   return { buckets: b, counts: Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.length])), fresh, total, missing, checkedAt: quality?.checkedAt ?? null };
 }
 
-const rowHtml = r => `<div class="ds-row"><div class="ds-name">${esc(r.name)}</div><div class="ds-last">${r.last ? esc(r.last) : '<span class="muted">no date</span>'}</div><div class="ds-why">${esc(r.why)}<span class="ds-src"> · ${esc(r.source)}</span></div></div>`;
+// a row's age is said in the site's one unit, trading days since the print (js/marketCalendars.js plainAge): the feeds' own phrases counted three ways
+const londonToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+const rowHtml = r => `<div class="ds-row"><div class="ds-name">${esc(r.name)}</div><div class="ds-last">${r.last ? esc(r.last) : '<span class="muted">no date</span>'}</div><div class="ds-why" title="${esc(r.why)}">${esc(plainAge(r.why, r.last, londonToday()))}<span class="ds-src"> · ${esc(r.source)}</span></div></div>`;
 
 /** The whole tab as HTML. `s` is dataStatus()'s result. */
 export function dataStatusHtml(s) {

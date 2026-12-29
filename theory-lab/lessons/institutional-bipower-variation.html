@@ -22,7 +22,7 @@
   </p>
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT<!-- DESK:START -->, WITH A REAL MEASUREMENT IN THIS REPO — the estimator is built and validated on real market data (<code>volatilityExhaustion/vol_exhaustion_lib.py</code>); using the jump/continuous split to improve a live volatility forecast tested NULL<!-- DESK:END --></span>
-    <span>~19 min read</span>
+    <span>~20 min read</span>
     <span>Prereqs: <a href="institutional-har-rv.html">HAR-RV: Forecasting Realized Volatility</a>, <a href="merton-jump-diffusion.html">The Merton Jump-Diffusion Model</a></span>
   </div>
 
@@ -270,7 +270,7 @@
   </p>
   
   <p>
-    The floor at zero is there because RV and BV are both noisy estimates. On a day with no jumps, noise alone can push \(RV - BV\) slightly below zero, and a negative variance makes no sense. Dividing by the total gives the <strong>jump fraction</strong>, \(J/RV\): the share of the session's variance that came from jumps. Both are one number for the whole session. They <strong>don't</strong> say which minute was the jump. That is the subject of the next lesson, on Lee-Mykland and Boudt-Croux-Laurent jump detection, which tests every return separately.
+    The floor at zero is there because RV and BV are both noisy estimates. On a day with no jumps, noise alone can push \(RV - BV\) slightly below zero, and a negative variance makes no sense. The floor has a small cost: noise is cut off on one side only, so \(J\) averages slightly above zero even when nothing jumped. In a simulated 24-hour day with no jumps, \(J/RV\) averaged about 2% on 5-minute returns and 1% on 1-minute returns. Dividing by the total gives the <strong>jump fraction</strong>, \(J/RV\): the share of the session's variance that came from jumps. Both are one number for the whole session. They <strong>don't</strong> say which minute was the jump. That is the subject of the next lesson, on Lee-Mykland and Boudt-Croux-Laurent jump detection, which tests every return separately.
   </p>
 
   <div class="tl-section-mark"><span>Section 04</span></div>
@@ -442,7 +442,7 @@
       <div class="tl-icon-badge green">✅</div>
       <h4>The measurement itself checks out</h4>
       <p>
-    Jumps average roughly 6-10% of a session's realised variance across FX majors, crosses and gold. <code>jump_event_validation.py</code> tested the measure against scheduled macro releases, and it <strong>passed</strong>. Days with a Major-impact event are measurably jumpier than quiet days. That held in all three asset classes, on both halves of an in-sample/out-of-sample split, and at both 1-minute and 5-minute sampling (t-statistics +2.1 to +14.0 across 12/12 cells). The day's largest 1-minute move lands within ±5 minutes of a Major release 35-41% of the time, against roughly 1% if timing were random: a 34-45× lift.
+    Jumps average roughly 6-10% of a session's realised variance across FX majors, crosses and gold. (A little of that is the floor at zero: a day of pure noise shows about 1 to 2%.) <code>jump_event_validation.py</code> tested the measure against scheduled macro releases, and it <strong>passed</strong>. Days with a Major-impact event are measurably jumpier than quiet days. That held in all three asset classes, on both halves of an in-sample/out-of-sample split, and at both 1-minute and 5-minute sampling (t-statistics +2.1 to +14.0 across 12/12 cells). The day's largest 1-minute move lands within ±5 minutes of a Major release 35-41% of the time, against roughly 1% if timing were random: a 34-45× lift.
   </p>
     </div>
     <div class="tl-icard">
@@ -497,7 +497,7 @@
     <strong>Two jumps land next to each other.</strong> The method needs a jump's neighbour to be <em>ordinary</em>. If two jumps fall in consecutive intervals, which is plausible in fast-moving news, BV gets a "large times large" term, the very thing it was designed to avoid.
   </p>
     <p>
-    <strong>BV can be too low in small samples.</strong> Pairing only next-door returns makes BV noisier in a short session than the theory suggests. It can run slightly below the true continuous variance, with no jump involved.
+    <strong>Small samples blur the split.</strong> BV is noisier than RV. A jump also leaks into BV through its two pairs, so with few returns BV tends to come out too high and \(J\) too small. Returns of exactly zero, from stale quotes or coarse price steps, do the opposite: they pull BV down and make \(J\) look too big.
   </p>
     <p>
     Researchers developed <strong>truncated</strong> and <strong>multipower</strong> versions for these cases. They use more than two returns per term, or cap or discard suspiciously large returns before pairing. Plain bipower variation is the base they build on. Just don't treat one small-sample BV number as gospel.

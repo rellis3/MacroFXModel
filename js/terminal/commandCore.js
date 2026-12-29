@@ -38,6 +38,10 @@ import { parseReachArgs } from './levelEngineCore.js';
 import { symFromWord as smileSym, INTRA_SYMS as SMILE_INTRA } from '../smileCore.js';
 import { ANA_GROUPS, densityFromWord } from './flowCore.js';
 import { OV_SUBS } from './overviewSubtabs.js';
+import { GROUPS as NAV_GROUPS } from './tabGroupsCore.js';
+// Where a Macro section sits in the navigation the reader sees: "Rates" for the two rates sections, "Macro" for the rest (2026-12-29: the palette said
+// "Macro › Rates & central banks" for a board the tab bar files under Rates).
+const navOfSub = id => NAV_GROUPS.find(g => g.tabs.includes(`macro@${id}`))?.label ?? 'Macro';
 
 // ── markets (a copy of the page's UNIVERSE and NAME; commandCore.test.mjs fails if desk-terminal.html drifts from it) ──
 export const UNIVERSE = {
@@ -76,7 +80,7 @@ const TAB_WORDS = {
   pair: ['PAIR', [], 'The Pair tab: one page per market. Type a market name instead to open that one.'],
   changed: ['CHANGED', ['CHANGES'], 'The Changed tab: what moved in the bias, the tone, world stress and the chain since the last book.'],
   replay: ['REPLAY', ['TIME'], 'The Replay tab: play a past London session forward. Add a market and a date to jump straight to a moment.'],
-  options: ['OPTIONS', ['OPT', 'GEX'], 'The Options tab: skew, dealer hedging, put/call, option lines and the VIX term.'],
+  options: ['OPTIONS', ['OPT', 'GEX', 'GAMMA'], 'The Options tab: skew, dealer hedging, put/call, option lines and the VIX term.'],
   news: ['NEWS', ['WIRE'], 'The News tab: the wire, with its reads.'],
   corr: ['CORRELATIONS', ['CORR', 'HEDGES'], 'The Correlations tab: the matrix, rolling correlations, factors and regimes.'],
   kchart: ['CHART', ['KLINE', 'CANDLES', 'PRO'], 'The Chart tab (preview): a candle chart with indicators (each with its own settings) and the day\'s lines. Add a market and a candle size: CHART NQ 15M.'],
@@ -254,11 +258,17 @@ export function buildCommands({ isOn = () => true, now = () => Date.now(), works
     add({ id: `inst.${k}`, group: 'Markets', name: k, aliases: [label.toUpperCase().replace('/', ''), ...(ASSET_WORDS[k] ?? []).map(x => x.toUpperCase())].filter((x, i, a) => x !== k && a.indexOf(x) === i),
       help: `Open ${label} on the Pair page: its card, the chart, the drivers, rates, positioning and research.`, example: k.toLowerCase(), opens: `Pair page for ${label}`, surface: 'tab.pair', action: { kind: 'pair', inst: k } });
   }
+  // The risk state by its own word (2026-12-29: RISK found only the Insight flags board), and the four emerging-market pairs the EM card quotes, which have no
+  // page of their own (USDMXN answered "nothing matches").
+  if (isOn('widget.ov.sections')) {
+    add({ id: 'risk', group: 'Go to a tab', name: 'RISK', aliases: ['RISKSTATE', 'MOOD', 'STRESS'], help: 'The risk read: the daily stress flags behind the core risk state on the header chip, with the emerging-market gauges beside them.', example: 'risk', opens: 'Today › Overview › Risk & markets', surface: 'tab.overview', action: { kind: 'ovsec', id: 'risk' } });
+    for (const [k, nm] of [['USDMXN', 'the Mexican peso'], ['USDZAR', 'the rand'], ['USDTRY', 'the lira'], ['USDCNH', 'the offshore yuan']]) add({ id: `em.${k}`, group: 'Markets', name: k, aliases: [], help: `${k} (${nm}) is read, not traded here: it has no page of its own. Its 5-day move, z and live change are a row on the Emerging markets card.`, example: k.toLowerCase(), opens: 'Today › Overview › Risk & markets › Emerging markets', surface: 'panel.ov.em', needs: ['tab.overview'], action: { kind: 'ovsec', id: 'risk' } });
+  }
   // Macro sections and boards
   for (const sub of MACRO_SUBS) {
     const blocks = sub.blocks.filter(b => surfaceById(b));
     add({ id: `macro.${sub.id}`, group: 'Macro sections', name: `MACRO ${sub.alias.toUpperCase()}`,
-      help: `The ${sub.label} section of the Macro tab: ${blocks.length} boards.`, example: `macro ${sub.alias}`, opens: `Macro › ${sub.label}`, surface: 'tab.macro', action: { kind: 'macro', sub: sub.id } });
+      help: `The ${sub.label} section of the Macro tab: ${blocks.length} boards.`, example: `macro ${sub.alias}`, opens: `${navOfSub(sub.id)} › ${sub.label}`, surface: 'tab.macro', action: { kind: 'macro', sub: sub.id } });
   }
   for (const b of ALL_BLOCKS) {
     const row = surfaceById(b); if (!row) continue;
@@ -266,7 +276,7 @@ export function buildCommands({ isOn = () => true, now = () => Date.now(), works
     const al = BOARD_ALIASES[b] ?? [];
     const name = al[0] ?? short.toUpperCase();
     add({ id: `board.${short}`, group: 'Macro boards', name, aliases: [`MACRO ${short.toUpperCase()}`, short.toUpperCase(), ...al.slice(1)].filter((x, i, a) => x !== name && a.indexOf(x) === i && !ALL_INSTRUMENTS.includes(x)),
-      help: `${cap(firstSentence(row.note))}.`.replace(/\.\.+$/, '.'), example: name.toLowerCase(), opens: `Macro › ${sub?.label ?? ''} › ${row.label.replace(/^Macro:\s*/, '')}`, surface: b, needs: ['tab.macro'], action: { kind: 'macro', block: b } });
+      help: `${cap(firstSentence(row.note))}.`.replace(/\.\.+$/, '.'), example: name.toLowerCase(), opens: `${navOfSub(sub?.id)} › ${sub?.label ?? ''} › ${row.label.replace(/^Macro:\s*/, '')}`, surface: b, needs: ['tab.macro'], action: { kind: 'macro', block: b } });
   }
   // Insight boards (preview)
   for (const [key, [name, aliases, help]] of Object.entries(INSIGHT_WORDS)) {

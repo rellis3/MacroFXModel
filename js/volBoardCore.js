@@ -45,7 +45,10 @@ export function buildVolBoard({ state, skew = null, now = Date.now() } = {}) {
       chg20Window: m ? '20 sessions' : '20 calendar days', chg20From: m?.from ?? null, chg20FromValue: m ? r2(m.fromValue) : null, since: c.since ?? null,
       high: c.high ?? null, low: c.low ?? null, spark: every((c.spark ?? []).map(p => p[1]).filter(fin), 3) }; }).filter(Boolean);
   const t = by.VIX_TERM?.ctx, tm = change20(t?.spark);
-  const term = t ? { ratio: r2(t.last), asOf: t.asOf, pct5y: t.pct5y ?? null, chg20: r2(tm ? tm.chg : t.chg20), chg20From: tm?.from ?? null, spark: every((t.spark ?? []).map(p => p[1]).filter(fin), 3), inverted: t.last >= 1 } : null;
+  // 2026-12-29: when the core risk state holds a later close than the archive, the ratio and its date are the core's (one value site-wide); the percentile,
+  // the 20-session change and the one-year line stay the archive's and say the date they run to (histAsOf).
+  const cvt = state?.history?.coreVixTerm ?? null, useCore = !!t && fin(cvt?.ratio) && cvt.asOf > String(t.asOf ?? '');
+  const term = t ? { ratio: r2(useCore ? cvt.ratio : t.last), asOf: useCore ? cvt.asOf : t.asOf, ...(useCore ? { histAsOf: t.asOf, source: cvt.source } : {}), pct5y: t.pct5y ?? null, chg20: r2(tm ? tm.chg : t.chg20), chg20From: tm?.from ?? null, spark: every((t.spark ?? []).map(p => p[1]).filter(fin), 3), inverted: (useCore ? cvt.ratio : t.last) >= 1 } : null;
   const rv = (state?.layers?.vol?.rows ?? []).filter(r => fin(r.volPct)).map(r => ({ sym: r.sym, pct: r.volPct, ann: r2(r.volAnnual), stale: !!r.stale })).sort((a, b) => b.pct - a.pct);
   const sk = (skew?.ok ? skew.rows ?? [] : []).filter(r => fin(r.pairRr ?? r.rr)).map(r => ({ pair: r.pair ?? r.label, rr: r2(r.pairRr ?? r.rr), bf: r2(r.bf), atm: r2(r.atm), slope: r2(r.slope), lean: r.lean ?? null, data: r.data ?? null }));
   if (!gauges.length && !rv.length && !sk.length) return { ok: false, error: 'the market state document is not built yet' };

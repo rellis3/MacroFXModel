@@ -106,7 +106,11 @@ test('legends and source chips exist for every market layer; a missing feed is a
   for (const l of LAYER_IDS.filter(x => x !== 'bias')) assert.ok(metaHtml(l, ctx).length > 10, l);
   assert.match(metaHtml('priced', ctx), /futures pulled 5h ago/);
   assert.match(metaHtml('priced', { ...ctx, cbx: null }), /no futures pull yet/);
-  assert.match(metaHtml('tone', ctx), /2 of 9 banks/);
+  // 2026-12-29: the chip counts the banks the table lists (the Beige Book is a Fed document, not a ninth bank): "8 of 9" stood over 7 rows and 1 named as missing
+  assert.match(metaHtml('tone', ctx), /1 of 3 banks have a current read/);
+  assert.match(metaHtml('priced', { ...ctx, cbx: null, cbxMeta: { loading: true } }), /loading the priced paths/);
+  assert.match(layerRanking('today', { ...ctx, live: [{ ccy: 'AUD', score: 1.15, pairs: 7, rank: 1 }] }).rows[0].value, /^\+1\.[12]×$/);
+  assert.ok(isOwn('today'));
   assert.match(metaHtml('tone', ctx), /cb-tone-direction/);
   assert.match(metaHtml('y10', { ...ctx, gy: null }), /no yields feed/);
 });

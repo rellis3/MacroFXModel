@@ -94,5 +94,17 @@ console.log('the crowd gauge');
 { const svg = crowdSvg(crowdedExposed({ instruments: { SPX500: { pct: 99, share: -6.66, crowd: 0 } } }, V({ spx: 1 }), 1).rows);
   ok('a net short at the top of its history is not drawn at a "long" end', !/→ long/.test(svg) && /highest/.test(svg) && /−6\.7%/.test(svg) && /net short 6\.7%/.test(svg)); }
 
+// 2026-12-29: the Fed broad dollar's 24 Dec move was drawn under "on the last close (28 Dec)" and gave "1 pulling apart (Dollar)"
+console.log('each market carries its own date');
+{ const A = (d, asOf) => ({ delta: d, last: 1, asOf });
+  const ft = followThrough({ nq: A(-3, '2026-12-28'), dxy: A(-0.3, '2026-12-24'), eurusd: A(-0.3, '2026-12-28'), usdjpy: A(0.5, '2026-12-28') }, 1);
+  const dx = ft.rows.find(r => r.key === 'dxy'), eu = ft.rows.find(r => r.key === 'eurusd');
+  ok('a market that did not print on the lead day is marked and dated', dx.offDay === true && dx.asOf === '2026-12-24' && eu.offDay === false && ft.day === '2026-12-28');
+  const s = { dxy: A(-0.9, '2026-12-24'), nq: A(-3, '2026-12-28') }, l = { dxy: A(5, '2026-12-24'), nq: A(9, '2026-12-28') };
+  const before = twoClocks(s, 1, l, 20), after = twoClocks(s, 1, l, 20, undefined, { day: '2026-12-28' });
+  ok('without a day the old read stands', before.opposed === 2);
+  ok('with the day, the off-day market is left out of the count and named', after.opposed === 1 && after.offDay === 1 && after.rows.find(r => r.key === 'dxy').state === 'offday' && /Dollar.*did not print on 2026-12-28/.test(after.line), after.line);
+  ok('the live window is not filtered', twoClocks(s, 'live', l, 20, undefined, { day: '2026-12-28' }).offDay === 0); }
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

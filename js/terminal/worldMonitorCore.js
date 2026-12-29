@@ -76,7 +76,12 @@ export function seriesRow(id, label, raw, { unit = 'pct', dp = 2, source, today,
   const behind = weekdaysBehind(last.date, today, d => noClose(id, d));
   // the close the 1D change is measured from, so the column can say which two closes it compares (2026-12-29)
   const i1 = refIndex(bars, '1d', at);
-  return { id, label, ok: true, unit, source, level: round(last.close, dp), dp, asOf: last.date, d1From: i1 >= 0 ? bars[i1].date : null, d1: chg('1d'), w1: chg('1w'), ytd: chg('ytd'), z: moveZ(bars, unit), behind, stale: behind > staleAfter, ...extra };
+  // 2026-12-29: a YIELD's 1W is 5 trading sessions (5 prints back), the site's one 5-day change for yields (the core rates read's d5): over Christmas week the
+  // calendar week read US 2y -1.0bp here beside +4bp on the Rates overnight card. A price row keeps the calendar week of the performance boards. w1From is the
+  // close either is measured from, so the cell can say so. A pair of prints more than 12 days apart is a gap in the series, not a week.
+  const i5 = unit === 'bp' ? (at - 5 >= 0 && (Date.parse(last.date) - Date.parse(bars[at - 5].date)) / 864e5 <= 12 ? at - 5 : -1) : refIndex(bars, '1w', at);
+  const w1 = i5 < 0 ? null : unit === 'bp' ? round((last.close - bars[i5].close) * 100, 1) : chg('1w');
+  return { id, label, ok: true, unit, source, level: round(last.close, dp), dp, asOf: last.date, d1From: i1 >= 0 ? bars[i1].date : null, d1: chg('1d'), w1, w1From: i5 >= 0 ? bars[i5].date : null, ytd: chg('ytd'), z: moveZ(bars, unit), behind, stale: behind > staleAfter, ...extra };
 }
 
 /** The ICE dollar index rebuilt from its six OANDA legs, on the dates all six printed. */
@@ -117,7 +122,12 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
     { id: 'fx', label: 'FX majors', unit: 'pct', rows: fx },
   ];
   const all = sections.flatMap(s => s.rows).filter(r => r.ok);
-  const src = (id, label, rows, fetched) => { const d = rows.map(r => r.asOf).sort(); return { id, label, asOf: d.at(-1) ?? null, oldest: d[0] ?? null, stale: rows.some(r => r.stale), fetchedAt: fetched ?? null, n: rows.length }; };
+  // 2026-12-29: a SOURCE is stale when its own newest close is behind, never because one row is. On Tuesday 29 Dec at 07:59 the chip read "OANDA 28 Dec · stale":
+  // Monday's close is the last finished close until Tuesday's exists, and the flag came from one row (the Australian index, shut on Monday). The newest date is
+  // judged by the same rule as a row (weekdays that should have had a close, strictly between it and today: weekends, 25 December and 1 January skipped), and
+  // the rows that are older than the source's newest are counted and named beside it (older / olderRows), each still carrying its own age chip.
+  const src = (id, label, rows, fetched) => { const d = rows.map(r => r.asOf).sort(), newest = d.at(-1) ?? null, late = rows.filter(r => r.stale && r.asOf < newest);
+    return { id, label, asOf: newest, oldest: d[0] ?? null, stale: newest ? weekdaysBehind(newest, today) > (STALE_AFTER[id] ?? 0) : false, older: late.length, olderRows: late.map(r => r.label).slice(0, 12), fetchedAt: fetched ?? null, n: rows.length }; };
   const sources = [
     src('oanda', 'OANDA daily closes (17:00 New York)', all.filter(r => r.source === 'oanda' || r.source === 'dxy'), fetchedAt.oanda),
     src('yields', 'Government yields (US Treasury and FRED, ECB, Bundesbank, Bank of England and the other issuers\' own files)', all.filter(r => r.source === 'yields'), fetchedAt.yields),

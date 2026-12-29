@@ -395,7 +395,7 @@ import { PANEL as _WM_PANEL } from './js/weekMap.js';
 import { buildWeekMap as _buildWeekMap } from './js/weekMapBuild.js';   // every series scored against itself, and the weeks that sat like this
 import { regimeHistory as _regimeHistory, regimeNow as _regimeNow, spells as _regimeSpells, currencyRegime as _currencyRegime, yoy as _yoy } from './js/regimeCore.js';   // the growth x inflation label, monthly, from FRED
 import { groupReleases as _scGroup, measureReaction as _scMeasure, bookFor as _scBook, oandaSym as _scSym, scoreCall as _scScore, summariseCalls as _scSummarise, formatScorecard as _scFormat, COUNTRY_INSTRUMENTS as _SC_INSTRUMENTS } from './js/releaseScorecard.js';   // thirty minutes after a print: what moved, against the book and your own call
-import { CHAIN_NODES as _CHAIN_NODES, nodeDelta as _chainNodeDelta, evaluateChain as _evaluateChain, chainForPrompt as _chainForPrompt } from './js/macroChain.js';
+import { CHAIN_NODES as _CHAIN_NODES, nodeDelta as _chainNodeDelta, nodeBetween as _chainNodeBetween, evaluateChain as _evaluateChain, chainForPrompt as _chainForPrompt } from './js/macroChain.js';
 import { allMeetings as _fomcAllMeetings } from './js/fomcHistory.js';
 import { buildMacroChanges as _buildMacroChanges, MACRO_CHANGE_SPEC as _MACRO_CHANGE_SPEC, seriesDeltas as _seriesDeltas } from './js/macroChange.js';
 import { macroContext as _macroContext, macroContextByDate as _macroContextByDate, MACRO_FRED_SERIES as _MACRO_FRED_SERIES, riskSensFor as _riskSensFor } from './js/macroCore.js';
@@ -450,7 +450,7 @@ import { readEntry as _zipReadEntry, readRemoteEntry as _zipReadRemote } from '.
 import { releaseHistory as _relHistory } from './js/releaseHistory.js';   // the Calendar drill's past prints of one release (route /api/release-history)
 import { SHARED_KV as _SR_KV, SHARED_KINDS as _SR_KINDS, dayKey as _srDayKey, rollStore as _srRoll, readToday as _srReadToday, readLatest as _srReadLatest, putRead as _srPutRead, countCall as _srCountCall, callsToday as _srCallsToday, decideRead as _srDecide, createSingleFlight as _srCreateSingleFlight, normInst as _srNormInst, CHAIN_WINDOWS as _SR_CHAIN_WINDOWS } from './js/deskSharedReads.js';
 import { CB_BANKS as _CB_BOARD_BANKS, CB_HISTORY as _CB_BOARD_HISTORY, pastDates as _cbbPastDates, shapeBank as _cbbShape, boardPayload as _cbbPayload, stanceOf as _cbbStance } from './js/terminal/cbBoardCore.js';
-import { buildRatesBoard as _buildRatesBoard, ratesChange20d as _rbChange20d } from './js/terminal/ratesBoardCore.js';
+import { buildRatesBoard as _buildRatesBoard, ratesChange20d as _rbChange20d, ratesChange20dFrom as _rbChange20dFrom } from './js/terminal/ratesBoardCore.js';
 import { buildPricing as _cbpBuildPricing, datesOf as _cbpDatesOf } from './js/terminal/cbPricingCore.js';   // meeting-by-meeting pricing, all eight banks (route /api/cb-pricing)
 import { MEETINGS as _CBMP_MEETINGS } from './js/cbMeetingPath.js';   // the 2027 ECB / BoE / BoJ decision days (route /api/cb-pricing)
 import { buildPricedVsDesk as _pvdBuild } from './js/terminal/pricedVsDeskCore.js';   // what's priced vs what the desk thinks, per currency (route /api/priced-vs-desk)
@@ -4812,7 +4812,10 @@ async function _watchInputs() {
     for (const [node, key] of [['giltgap', 'gb10y'], ['bundgap', 'de10y'], ['jgbgap', 'jp10y']]) {
       const f = iy?.[key]; if (!Array.isArray(f) || !f.length || !ustBy.size) continue;
       const gap = f.filter(p => ustBy.has(p.date)).map(p => ({ date: p.date, value: p.value - ustBy.get(p.date) }));
-      if (gap.length) vals[node] = _chainNodeDelta(gap, _CHAIN_NODES[node]);
+      // ONE CHAIN COUNT (2026-12-29): the Chain tab read "1 of 16 testable, 15 holding" and Macro's state line, built from this, "1 of 15, 14 holding". The page
+      // measures a gap whose own print count is refused in a holiday week between the two dates the US 10-year's window covers (js/terminal/chainBoard.js
+      // chainVals); this path left it unmeasured. The same fallback here, so both count the same links.
+      if (gap.length) vals[node] = _chainNodeDelta(gap, _CHAIN_NODES[node]) ?? (vals.us10y?.refDate && vals.us10y?.asOf ? _chainNodeBetween(gap, _CHAIN_NODES[node], vals.us10y.refDate, vals.us10y.asOf) : null);
     }
   } catch { /* unmeasured */ }
   for (const node of ['gbpusd', 'eurusd']) if (vals[node] == null && series[node]) vals[node] = _chainNodeDelta(series[node], _CHAIN_NODES[node]);
@@ -8809,7 +8812,7 @@ async function _dfRun(date) {
   if (mk.length < 4) return { ok: false, error: 'too few markets with a ladder today' };
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date }, ledger: DESK_EVIDENCE, sections: [
-    ["Today's ladders and the book's view (open; down p75, down p50, up p50, up p75)", Object.fromEntries(mk.map(n => { const L = cards[n].levels; return [n, { open: L.open, down: [L.down.p75, L.down.p50], up: [L.up.p50, L.up.p75], view: cards[n].rating }]; }))],
+    ["Today's ladders (open; down p75, down p50, up p50, up p75)", Object.fromEntries(mk.map(n => { const L = cards[n].levels; return [n, { open: L.open, down: [L.down.p75, L.down.p50], up: [L.up.p50, L.up.p75] }]; }))],
     ["The morning's global ruling", run.debate?.global?.view ? { tone: run.debate.global.view.tone, conviction: run.debate.global.view.conviction } : run.head.book.global],
     ["Today's releases and the risk desk's warnings", { releases: (run.economist?.releases ?? []).map(r => `${r.event} ${r.at}`), risks: run.head.book.risks ?? [] }],
   ], tail: `Call all ${mk.length} markets: ${mk.join(', ')}.` });
@@ -8819,6 +8822,12 @@ async function _dfRun(date) {
     catch (e) { err = e.message; }
   }
   if (!value) return { ok: false, error: err ?? 'no valid reply' };
+  // 2026-12-29: the writer was given each card's desk-run rating and wrote "(view SHORT)" into its reasons beside the site's FLAT call. The rating is no
+  // longer in its pack (above), and any view tag that still comes back is taken out before the forecast is stored: the site keeps one call per market.
+  await import('./js/terminal/callOfRecord.js');
+  const _dfWhy = globalThis.callOfRecord.dayWhy;
+  value.headline = _dfWhy(value.headline).text;
+  for (const m of Object.values(value.markets)) m.why = _dfWhy(m.why).text;
   const rec = { ok: true, date, writtenAt: new Date().toISOString(), runFinishedAt: run.finishedAt, label: 'a forecast of the day\'s shape, scored in the evening; not part of the test', ...value,
     levels: Object.fromEntries(mk.map(n => [n, cards[n].levels])) };
   await kv.put(_DF_KEY(date), JSON.stringify(rec));
@@ -13635,7 +13644,7 @@ async function _buildCotState() {
     if (st) out[inst] = { sym, ...st, priced: bars.length > 0, ..._cotCcyView(sym, st) };   // JPY / CAD / CHF also in currency terms (js/cotState.js ccyView)
   }));
   const data = { ok: true, reportDate, generated: new Date().toISOString(), study: 'cot-crowding-programme',
-    note: 'Where speculators sit relative to the trend, and what the desk\'s registered study found for that state. Context, never a direction. Fields are in the terms of the instrument quoted (USDJPY, USDCAD, USDCHF: long = long USD, SHORT the currency); the reply also carries those three turned round into the currency\'s own terms.',
+    note: 'Where speculators sit relative to the trend, and what the desk\'s registered study found for that state. Context, never a direction. Fields are in the terms of the instrument quoted (USDJPY, USDCAD, USDCHF: long = long USD, SHORT the currency).',
     instruments: out, errors: errors.length ? errors : undefined };
   _cotStateCache = { ts: Date.now(), reportDate, sig, data };
   return data;
@@ -25769,9 +25778,9 @@ async function computeRiskFlags() {
       detail: vix != null ? `VIX ${vix.toFixed(1)}${fred.vix?.asOf ? ` (${fred.vix.source ?? 'FRED'} close ${fred.vix.asOf})` : ''} (flag ≥25)` : 'VIX unavailable' },
     { key: 'vix_term', label: 'VIX curve backwardated',
       on: vt ? vt.ratio >= 1.0 : null,
-      value: vt ? +vt.ratio.toFixed(3) : null, asOf: vt?.date ?? null, dayN: vt?.dayN ?? null,
+      value: vt ? Math.round(vt.ratio * 100 + 1e-9) / 100 : null, asOf: vt?.date ?? null, dayN: vt?.dayN ?? null,
       detail: vt
-        ? `VIX/VIX3M ${vt.ratio.toFixed(2)}${vt.date ? ` on ${vt.date}, the last date both printed` : ''} (flag ≥1.00 — near-term fear above 3-month)${vt.inverted && vt.dayN > 1 ? `; inverted ${vt.dayN} sessions in a row` : ''}`
+        ? `VIX/VIX3M ${(Math.round(vt.ratio * 100 + 1e-9) / 100).toFixed(2)}${vt.date ? ` on ${vt.date}, the last date both printed` : ''} (flag ≥1.00 — near-term fear above 3-month)${vt.inverted && vt.dayN > 1 ? `; inverted ${vt.dayN} sessions in a row` : ''}`
         : 'VIX3M (VXVCLS) unavailable' },
     { key: 'hy_speed', label: 'Credit widening fast',
       on: hyChg != null ? hyChg >= 0.25 : null,
@@ -26103,13 +26112,14 @@ app.get('/api/rates', async (_req, res) => {
     const S = _rates.series; const last = k => S[k]?.[S[k].length - 1] ?? null;
     const pct = (k, years) => { const v = last(k)?.value; if (v == null) return null; const from = new Date(Date.now() - years * 365.25 * 864e5).toISOString().slice(0, 10); const w = S[k].filter(o => o.date >= from).map(o => o.value); return w.length ? Math.round(100 * w.filter(x => x <= v).length / w.length) : null; };
     const now = Object.fromEntries([...Object.keys(_RATES_IDS), 'policyLower'].map(k => [k, last(k)]));
-    // change20d: 28 calendar days before the LAST PRINT (the rates board's and global yields' "20d", ratesBoardCore changeBp), in bp for rates; the amounts
+    // change20d: to the LAST PRINT. Treasury yields over 20 trading sessions (the site's one "20d" for yields since 2026-12-29, the core rates read's d20);
+    // policy and money-market rates over 28 calendar days (ratesBoardCore ratesChange20d). change20dFrom carries each figure's start date. In bp for rates; the amounts
     // (srf, rrp in $bn, dw in $m) change in their own units. Until 2026-12-12 it was 28 days back from today and every key x100, dw included (-40900 for -$409m).
     const trim = k => S[k].filter(o => o.date >= new Date(Date.now() - 3 * 365.25 * 864e5).toISOString().slice(0, 10)).map(o => [o.date, o.value]);
     const keys = Object.keys(S);
     const plumbing = (() => { const l = k => S[k]?.[S[k].length - 1]; const iorb = l('iorb')?.value, sofr = l('sofr')?.value, s99 = l('sofr99')?.value, effr = l('effr')?.value; return { sofr: l('sofr'), sofr99: l('sofr99'), effr: l('effr'), iorb: l('iorb'), srf: l('srf'), dw: l('dw'), rrp: l('rrp'), sofrFloorBp: sofr != null && iorb != null ? Math.round((sofr - iorb) * 100) : null, sofr99FloorBp: s99 != null && iorb != null ? Math.round((s99 - iorb) * 100) : null, effrFloorBp: effr != null && iorb != null ? Math.round((effr - iorb) * 100) : null }; })();
-    res.json({ ok: true, now, change20d: _rbChange20d(S),
-      fieldNotes: { policy: 'Fed funds target range UPPER bound (DFEDTARU); policyLower is DFEDTARL; the midpoint is /api/policy-rates rates.USD.rate', real: '10y TIPS real yield (DFII10)', change20d: 'change over the 28 calendar days (~20 trading days) before each series\' last print: bp for yields and rates; srf and rrp in $bn, dw in $m' },
+    res.json({ ok: true, now, change20d: _rbChange20d(S), change20dFrom: _rbChange20dFrom(S),
+      fieldNotes: { policy: 'Fed funds target range UPPER bound (DFEDTARU); policyLower is DFEDTARL; the midpoint is /api/policy-rates rates.USD.rate', real: '10y TIPS real yield (DFII10)', change20d: 'change to each series\' last print: the Treasury yields (us2y, us5y, us10y, us30y, real, bei) over 20 trading sessions, the same window as /api/core/rates-read d20; the policy and money-market rates over 28 calendar days; change20dFrom is the start date of each. bp for yields and rates; srf and rrp in $bn, dw in $m' },
       pct5y: { tp: pct('tp', 5), real: pct('real', 5), bei: pct('bei', 5), us10y: pct('us10y', 5) }, pct10y: { tp: pct('tp', 10) }, plumbing, series: Object.fromEntries(keys.map(k => [k, trim(k)])), at: new Date(_rates.at).toISOString() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -42561,10 +42571,35 @@ async function _pcRun() {
   const vxG = (vb?.gauges ?? []).find(g => g.id === 'VIX'), vxP = (dvx?.series?.vix ?? []).map((v, i) => [dvx.dates?.[i], v]).filter(p => Number.isFinite(p[1]));
   if (vxG?.chg20Window === '20 sessions' && vxP.length >= 21 && vxP.at(-1)[0] === vxG.asOf && vxP.at(-21)[0] === vxG.chg20From)
     same.push({ key: 'vix20', label: 'The VIX change over 20 sessions (%)', tol: 0.11, items: [{ route: '/api/vol-board', value: vxG.chg20Pct, date: vxG.asOf }, { route: '/api/drill-series', value: (vxP.at(-1)[1] / vxP.at(-21)[1] - 1) * 100, date: vxP.at(-1)[0] }] });
+  // site review 2026-12-29 (third walk): VIX / VIX3M read 0.845 on the risk flags, 0.792 on the Seven lenses and 0.79 on the fear complex (the archive a close
+  // behind the core). One ratio at two decimals; the dates-differ fault fires if a route is again a close behind.
+  const vtC = risk?.data?.components?.vixTerm, vtF = (rfl?.flags ?? []).find(f => f.key === 'vix_term');
+  same.push({ key: 'vix-term', label: 'VIX / VIX3M', tol: 0.011, items: [{ route: '/api/core/risk-state', value: vtC?.ratio, date: vtC?.asOf }, { route: '/api/risk-flags', value: vtF?.value, date: vtF?.asOf }, { route: '/api/vol-board', value: vb?.term?.ratio, date: vb?.term?.asOf }] });
+  // site review 2026-12-29 (third walk): the US 2y and 10y "20D" read +16/+10bp on the rates read and +11/+11bp on the curve card, the rates board and the Pair
+  // card (20 sessions against 28 calendar days), and the "5D" +4 against -1. One window now (20 and 5 trading sessions); each route's figure is held against the
+  // rates read's when both start and end on the same dates. /api/rates rounds to a whole bp and is read as held in memory.
+  const [rtb, cvb] = await Promise.all(['rates-board', 'curve-board'].map(soft));
+  const rrU2 = rr?.data?.ccys?.USD?.y2, rrU10 = rr?.data?.us?.y10, gyU = (gy?.rows ?? []).find(r => r.ccy === 'USD'), rCh = _rates?.series ? { v: _rbChange20d(_rates.series), f: _rbChange20dFrom(_rates.series) } : null;
+  for (const [ten, core, gk, rk] of [['2y', rrU2, 'chg2y20d', 'us2y'], ['10y', rrU10, 'chg10y20d', 'us10y']]) {
+    const bT = (rtb?.tenors ?? []).find(t => t.k === ten), cT = ten === '2y' ? cvb?.t2 : cvb?.t10;
+    for (const [w, d, bk, fk] of [['20', core?.chg?.d20, 'chg20d', 'from20d'], ['5', core?.chg?.d5, 'chg5d', 'from5d']]) {
+      if (!d || !Number.isFinite(d.bp)) continue;
+      const items = [{ route: '/api/core/rates-read', value: d.bp, date: d.toDate }];
+      if (bT && bT[fk] === d.fromDate) items.push({ route: '/api/rates-board', value: bT[bk], date: bT.asOf });
+      if (cT && cT[fk] === d.fromDate && cvb?.asOf) items.push({ route: '/api/curve-board', value: cT[bk], date: cvb.asOf });
+      if (w === '20' && gyU && gyU[`${gk}From`] === d.fromDate) items.push({ route: '/api/global-yields', value: gyU[gk], date: gyU.asOf });
+      if (w === '20' && rCh && rCh.f[rk] === d.fromDate) items.push({ route: '/api/rates', value: rCh.v[rk], date: _rates.series[rk]?.at(-1)?.date });
+      if (items.length > 1) same.push({ key: `us${ten}:d${w}`, label: `The US ${ten} change over ${w} sessions (bp)`, tol: 0.6, items });
+    }
+  }
   const cbBanks = Array.isArray(cbp?.data?.banks) ? cbp.data.banks : Object.values(cbp?.data?.banks ?? {});
   for (const b of cbBanks) same.push({ key: `policy:${b.ccy}`, label: `${b.ccy} policy rate`, tol: 0.0011, items: [{ route: '/api/policy-rates', value: prt?.rates?.[b.ccy]?.rate }, { route: '/api/core/cb-pricing', value: b.policy }] });
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);
+  // What moved and why must rank every market the live layer shows (2026-12-29: it said "nothing unusual" while platinum and palladium, which it did not hold,
+  // were up over 4% on the tile above it). The universe is a pure list, so this costs one read of the live layer.
+  const mlv = await soft('market-live'), mwIds = new Set(_mwUniverse().map(m => m.id)), mwMiss = Object.keys(mlv?.markets ?? {}).filter(k => !mwIds.has(k));
   const rules = [
+    { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },
     { id: 'flags-count', ok: rfl?.flags ? rfl.available === readable && (rfl.total ?? rfl.flags.length) === rfl.flags.length : null, text: `/api/risk-flags counts ${rfl?.available} readable of ${rfl?.total} flags; its own list has ${readable} readable of ${rfl?.flags?.length}` },
     { id: 'drift-alerts', ok: dal?.alerting && sdr?.banks ? driftOn.length === 0 : null, text: `Desk alerts hold a speech-drift alert the statements board does not show: ${driftOn.join(', ')}` },
     { id: 'fci-sources', ok: fci?.regions ? Object.keys(fci.errors ?? {}).length === 0 : null, text: `The financial-conditions board is missing a source: ${Object.entries(fci?.errors ?? {}).map(([k, v]) => `${k} (${String(v).slice(0, 60)})`).join('; ')}` },

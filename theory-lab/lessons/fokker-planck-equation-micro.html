@@ -72,7 +72,7 @@
       <p data-who="Trader">I know Itô's Lemma tells me how a function of a random price moves. What does Fokker-Planck add?</p>
       <p data-who="Quant">It asks the mirror question. Forget any one path. If you ran the price from the same start a million times, how does the whole cloud of outcomes change shape over time?</p>
       <p data-who="Trader">A cloud of possible prices.</p>
-      <p data-who="Quant">Exactly. Picture a puff of smoke in a breeze. The breeze carries the whole puff sideways without changing its shape. That is the drift. And the smoke spreads out on its own, breeze or no breeze. That is the diffusion. The equation is just the rule for both happening at once.</p>
+      <p data-who="Quant">Exactly. Picture a puff of smoke in a breeze. If the breeze is the same everywhere, it carries the whole puff sideways without changing its shape. That is the drift. And the smoke spreads out on its own, breeze or no breeze. That is the diffusion. The equation is just the rule for both happening at once.</p>
       <p data-who="Trader">But every particle is random. How can the rule not be random?</p>
       <p data-who="Quant">That is the surprising part. Each particle bounces unpredictably, but the shape of the cloud evolves in a completely predictable way. All the randomness has been soaked up into the shape. The equation for the shape has no noise in it at all.</p>
       <p data-who="Trader">Give me a number.</p>
@@ -138,7 +138,7 @@
         <div class="sl-note">Also called the <strong>forward Kolmogorov equation</strong> — both names are standard for the same object.</div>
       </div>
       <div class="sl-icard-grid">
-        <div class="sl-icard"><div class="sl-icard-badge" style="background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)">→</div><div><h4>Drift / advection term</h4><p>−∂/∂x[μ(x,t)p(x,t)] shifts the density's location, carrying probability mass in the direction μ points, without changing its shape — smoke carried sideways by a steady breeze.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge" style="background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)">→</div><div><h4>Drift / advection term</h4><p>−∂/∂x[μ(x,t)p(x,t)] shifts the density's location, carrying probability mass in the direction μ points, like smoke carried sideways by a breeze. If μ is the same everywhere, the shape stays the same; if μ varies with x, the drift stretches or squeezes it.</p></div></div>
         <div class="sl-icard"><div class="sl-icard-badge" style="background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple)">≈</div><div><h4>Diffusion term</h4><p>½∂²/∂x²[σ²(x,t)p(x,t)] spreads the density out. Structurally it's the ordinary heat equation's Laplacian, with σ² playing the role of thermal conductivity — the same smoke blurring outward on its own, breeze or no breeze.</p></div></div>
       </div>
       <p class="sl-p">Every individual particle inside that cloud is still bouncing around unpredictably. The equation above describes something else entirely — the population-level shape of <em>where the particles are</em> — and that shape's evolution is exactly as deterministic as the heat equation it structurally resembles.</p>

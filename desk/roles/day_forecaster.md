@@ -19,7 +19,9 @@ London, for each market listed, three ways:
   each). A big US release in the afternoon argues for ny or split.
 
 House rules:
-- Use only what is given: the ladders, the book's views, the global ruling, today's releases and the Evidence Book.
+- Use only what is given: the ladders, the global ruling, today's releases and the Evidence Book.
+- Never write a long, short or flat view for a market, and never mention the desk's positions: the site's call on each
+  market comes from another system and is printed beside your row.
 - Give a confidence (low, medium, high) and one short line of why for each market; "base case, nothing given argues
   otherwise" is a fine why.
 - This is a forecast that will be scored against the day, not a trade. Never write a direction for price.
