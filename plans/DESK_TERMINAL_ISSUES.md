@@ -497,7 +497,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-057 | Markets > Insight > Cross-asset > Moves across markets; Risk flags | USD/JPY over 5 sessions is `+0.59%` here while Risk flags prints `USD/JPY +0.1% / 5 obs` for the yen light. | CONTRADICTION | FREE | LABELLED |
 | B05-058 | Markets > Insight > Cross-asset > Moves across markets | There is no "since 00:00 London" live column, so the board is not about this morning. | MISSING | FREE | LATER |
 | B05-059 | Markets > Insight > Cross-asset > Moves across markets | It overlaps the Assets / Monitor price boards. | MOVE | - | LATER |
-| B05-060 | Markets > Insight > Cross-asset > How markets have been moving together; Spreads & ratios | S&P against the 10-year yield is `.40` (20 sessions) and `.10` (120) here; Spreads & ratios gives `0.41` on a 60-session window that its row does not state. | CONTRADICTION | FREE | OPEN |
+| B05-060 | Markets > Insight > Cross-asset > How markets have been moving together; Spreads & ratios | S&P against the 10-year yield is `.40` (20 sessions) and `.10` (120) here; Spreads & ratios gives `0.41` on a 60-session window that its row does not state. | CONTRADICTION | FREE | LABELLED |
 | B05-061 | Markets > Insight > Cross-asset > How markets have been moving together | DXY·EURUSD `−.99` v `−.97` is ringed as a change "beyond noise": a trivial ring. | MISLEADING | FREE | FIXED |
 | B05-062 | Markets > Insight > Cross-asset > How markets have been moving together | There is no one-sentence read ("oil has started moving with equities; everything else is as it was"). | MISSING | FREE | LATER |
 | B05-063 | Markets > Insight > Cross-asset > Replay | `5 is usual over these sessions` here against `the usual count was 7` on the board (different spans). | CONTRADICTION | FREE | LABELLED |
@@ -531,21 +531,21 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-091 | Markets > Insight > Gold > Gold ETF holdings (GLD + IAU) | Eight business days of captures are missing; the card says `23 days held` but not that there is a hole. | STALE | FREE | FIXED |
 | B05-092 | Markets > Insight > Gold > Gold ETF holdings (GLD + IAU) | In a 330 px column `$175.1b / n` and `1,0 / 36. / 4` break across lines while two thirds of the row is empty. | LAYOUT | FREE | FIXED |
 | B05-093 | Markets > Insight > Gold > Gold ETF holdings (GLD + IAU) | It should lead with tonnes only and chart GLD tonnes for a year (SPDR publishes the whole history free), dropping the dollar rows until the capture has no gaps. | MISSING | FREE | FIXED |
-| B05-094 | Markets > Insight > Level engine > Inputs and "Other levels" ladder (EOW) | The week ladder shows chances measured from Monday's open, counting touches already made, as today's chance from here: 1σ above (1.07082) `>99%`, 1.5σ above 67%, 2σ above 52%, against 1σ below 33%; the same card gives the nearer 1.06896 only `75%` "from now to Friday's close". | WRONG | FREE | OPEN |
-| B05-095 | Markets > Insight > Level engine > Inputs and "Other levels" ladder | `n/a` at 0.25σ means already inside today's range; it does not say so. | WORDING | FREE | OPEN |
-| B05-096 | Markets > Insight > Level engine | The most tradeable thing on Insight is the sixth pill; it belongs on the Pair page. | MOVE | FREE | OPEN |
-| B05-097 | Markets > Insight > Level engine > Inputs and "Other levels" ladder | The day's forecast lines (p50/p75/p90) are not on the ladder as named rows, and there is no price strip showing the levels against today's range. | MISSING | FREE | OPEN |
-| B05-098 | Markets > Insight > Level engine > Reach | Four paragraphs of method sit under the table (`Brier skill +1.7% [+1.1, +2.2]`, `Phase 2`, `03/07/10/13/16 London checkpoints`); fold them. | LAYOUT | FREE | OPEN |
-| B05-099 | Markets > Insight > Level engine > Reach | Code names on every chip: `level-p2-reach`, `ladder-calibration`, `horizon-reversion`. | WORDING | FREE | OPEN |
-| B05-100 | Markets > Insight > Level engine > Race (EOW) | The EOW race inherits the week fault (`66% / 33% / <1%`, "neither by then <1%"). | WRONG | FREE | OPEN |
-| B05-101 | Markets > Insight > Level engine > Race | The chip `NULL level-p2-race` beside a table of odds needs a plain line ("a fitted model did no better than the simple walk shown"). | WORDING | FREE | OPEN |
-| B05-102 | Markets > Insight > Level engine > Race | The column header is cut (`CHANC`); the card is 330 px wide. | LAYOUT | FREE | OPEN |
-| B05-103 | Markets > Insight > Level engine > Race | The break-even win rate for the chosen target and stop is not printed. | MISSING | FREE | OPEN |
-| B05-104 | Markets > Insight > Level engine > On the way | Both number columns are cut off the screen; the card shows only the row labels (63% / 67%, 37% / 50%, 8% / 33% exist only in the page text). | BROKEN | FREE | OPEN |
-| B05-105 | Markets > Insight > Level engine > On the way | Three long method paragraphs with code names (`drawdown-forecast-error-fx`, `drawdown-forecast-error-idx`, `vol-layer-stops-confirm-skill`) sit in a 330 px column with half the page width empty; Race and On-the-way should be two half-width cards. | LAYOUT | FREE | OPEN |
-| B05-106 | Markets > Insight > Level engine > Reaction | The same level is printed as `1.06896` and `1.068965` on one card. | WORDING | FREE | OPEN |
-| B05-107 | Markets > Insight > Level engine > Reaction | Code names again: `exhaustion-v2-lockbox`, `level-context-engine`, `level-near-miss-entry`, `live-range-line-race`. | WORDING | FREE | OPEN |
-| B05-108 | Markets > Insight > Unusual now; Level engine | Neither board flags when a major release falls inside the horizon; nothing in the slice knows today's calendar. | MISSING | FREE | OPEN |
+| B05-094 | Markets > Insight > Level engine > Inputs and "Other levels" ladder (EOW) | The week ladder shows chances measured from Monday's open, counting touches already made, as today's chance from here: 1σ above (1.07082) `>99%`, 1.5σ above 67%, 2σ above 52%, against 1σ below 33%; the same card gives the nearer 1.06896 only `75%` "from now to Friday's close". | WRONG | FREE | FIXED |
+| B05-095 | Markets > Insight > Level engine > Inputs and "Other levels" ladder | `n/a` at 0.25σ means already inside today's range; it does not say so. | WORDING | FREE | FIXED |
+| B05-096 | Markets > Insight > Level engine | The most tradeable thing on Insight is the sixth pill; it belongs on the Pair page. | MOVE | FREE | LATER |
+| B05-097 | Markets > Insight > Level engine > Inputs and "Other levels" ladder | The day's forecast lines (p50/p75/p90) are not on the ladder as named rows, and there is no price strip showing the levels against today's range. | MISSING | FREE | LATER |
+| B05-098 | Markets > Insight > Level engine > Reach | Four paragraphs of method sit under the table (`Brier skill +1.7% [+1.1, +2.2]`, `Phase 2`, `03/07/10/13/16 London checkpoints`); fold them. | LAYOUT | FREE | FIXED |
+| B05-099 | Markets > Insight > Level engine > Reach | Code names on every chip: `level-p2-reach`, `ladder-calibration`, `horizon-reversion`. | WORDING | FREE | FIXED |
+| B05-100 | Markets > Insight > Level engine > Race (EOW) | The EOW race inherits the week fault (`66% / 33% / <1%`, "neither by then <1%"). | WRONG | FREE | NOT A FAULT |
+| B05-101 | Markets > Insight > Level engine > Race | The chip `NULL level-p2-race` beside a table of odds needs a plain line ("a fitted model did no better than the simple walk shown"). | WORDING | FREE | FIXED |
+| B05-102 | Markets > Insight > Level engine > Race | The column header is cut (`CHANC`); the card is 330 px wide. | LAYOUT | FREE | FIXED |
+| B05-103 | Markets > Insight > Level engine > Race | The break-even win rate for the chosen target and stop is not printed. | MISSING | FREE | LATER |
+| B05-104 | Markets > Insight > Level engine > On the way | Both number columns are cut off the screen; the card shows only the row labels (63% / 67%, 37% / 50%, 8% / 33% exist only in the page text). | BROKEN | FREE | FIXED |
+| B05-105 | Markets > Insight > Level engine > On the way | Three long method paragraphs with code names (`drawdown-forecast-error-fx`, `drawdown-forecast-error-idx`, `vol-layer-stops-confirm-skill`) sit in a 330 px column with half the page width empty; Race and On-the-way should be two half-width cards. | LAYOUT | FREE | FIXED |
+| B05-106 | Markets > Insight > Level engine > Reaction | The same level is printed as `1.06896` and `1.068965` on one card. | WORDING | FREE | FIXED |
+| B05-107 | Markets > Insight > Level engine > Reaction | Code names again: `exhaustion-v2-lockbox`, `level-context-engine`, `level-near-miss-entry`, `live-range-line-race`. | WORDING | FREE | FIXED |
+| B05-108 | Markets > Insight > Unusual now; Level engine | Neither board flags when a major release falls inside the horizon; nothing in the slice knows today's calendar. | MISSING | FREE | LATER |
 | B05-109 | Markets > Insight > Risk flags > Flag with a validated range finding | `state: CALM` here while the page header chip says `RISK: RISK-ON R +1.00`: two state words in view at once. | CONTRADICTION | FREE | LABELLED |
 | B05-110 | Markets > Insight > Risk flags; Spreads & ratios | `VIX/VIX3M 0.85` here, `0.845` on Spreads. | CONTRADICTION | FREE | FIXED |
 | B05-111 | Markets > Insight > Risk flags > Flag with a validated range finding | Machine text: `re-run 2026-11-28 after DATA_SPEC §5 #14 (per-firing bootstrap) with the bundle cut at the lockbox`. | WORDING | FREE | FIXED |
@@ -566,34 +566,34 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-126 | Markets > Insight > Economies | Four tiles print two answers for one quantity: EUR inflation `3.6%… (the official print for the same month was 3.7%)`; GBP growth `+0.74%… (the official print was +0.6%)`; CHF `1.5%… (official 1.4%)`; NZD growth `+0.60%… (official +0.3%)`. | CONTRADICTION | FREE | OPEN |
 | B05-127 | Markets > Insight > Economies | The headline sentence uses the non-official figure: `lowest in CHF (1.5%)` (official 1.4%). | WRONG | FREE | OPEN |
 | B05-128 | Markets > Insight > Economies | "EUR" unemployment is Germany's `6.6%` (and growth is Germany's) though the site now holds euro-area labour. | WRONG | FREE | OPEN |
-| B05-129 | Markets > Insight > Economies | NZD has no bank-statement chip. | MISSING | FREE | OPEN |
+| B05-129 | Markets > Insight > Economies | NZD has no bank-statement chip. | MISSING | FREE | LABELLED |
 | B05-130 | Markets > Insight > Economies | The bracketed apologies make four of the eight tiles text walls. | LAYOUT | FREE | OPEN |
 | B05-131 | Markets > Insight > Economies; Macro > Economy | It duplicates Macro > Economy and admits it; show the official figures or become a pointer. | MOVE | FREE | OPEN |
 | B05-132 | Markets > Insight > Economies | The change since the last print is not shown (arrows are level against target, not trend). | MISSING | FREE | OPEN |
-| B05-133 | Markets > Insight > Spreads & ratios > Head and Stories now | The 2-year yield gaps against the US (the FX driver) are absent because the data holds only US yields; free to add (ECB, BoE, MoF daily curves). | MISSING | FREE | OPEN |
-| B05-134 | Markets > Insight > Spreads & ratios > Ladder | Curve words contradict: `10-year minus fed funds +90bp it is flat`, but `10-year minus 3-month +70bp it is steep` and `30-year minus 10-year +40bp it is steep` (and +57bp "flat"); there is no one threshold table. | CONTRADICTION | FREE | OPEN |
-| B05-135 | Markets > Insight > Spreads & ratios > Ladder | `AUD/JPY… investors are running to the haven. Today +0.4%` at the 84th percentile with the header on risk-on. | WRONG | FREE | OPEN |
-| B05-136 | Markets > Insight > Spreads & ratios > Ladder | Two filter rows, a sort row and a how-to box push the first row 800 px down; move the how-to into a fold. | LAYOUT | FREE | OPEN |
-| B05-137 | Markets > Insight > Spreads & ratios > Open row detail; Gold; Cross-asset | The real yield moved `+14bp over the last month` here against `+8.0bp over 20 sessions` on Gold and Cross-asset (different windows, near-identical words). | CONTRADICTION | FREE | OPEN |
-| B05-138 | Markets > Insight > Spreads & ratios > Open row detail | Grammar: `a median stay of 1 sessions`. | WORDING | FREE | OPEN |
-| B05-139 | Markets > Insight > Spreads & ratios > Open row detail | File paths shown to the reader: `MD files/MARKET_SENSE_TESTS.md#S5`, `forge/GLOBAL_READ_UNTESTED_DIRECTION_PREREG.md`, `forge/FUNDING_STRESS_RERUN_PREREG.md`, `MD files/PLUMBING.md#P1`. | WORDING | FREE | OPEN |
-| B05-140 | Markets > Insight > Spreads & ratios > Open row detail | Zone labels and `median of the whole record` sit under the line. | LAYOUT | FREE | OPEN |
-| B05-141 | Markets > Insight > Spreads & ratios > Open row detail | The breakeven label is cut at the right edge. | LAYOUT | FREE | OPEN |
-| B05-142 | Markets > Insight > Spreads & ratios > Open row detail | The "last month" chart is a large empty box with two y labels in a bigger font. | LAYOUT | FREE | OPEN |
-| B05-143 | Markets > Insight > Spreads & ratios > Compare | Series labels overlap the lines a little. | LAYOUT | FREE | OPEN |
-| B05-144 | Markets > Insight > Spreads & ratios > Compare | The `⇄` button has no visible name or tooltip. | WORDING | FREE | OPEN |
-| B05-145 | Markets > Insight > Spreads & ratios > The wall | The wall should be the default view in place of the ladder. | LAYOUT | FREE | OPEN |
-| B05-146 | Markets > Insight > Spreads & ratios > Pick your own; Ladder | RSP / SPY is `44th percentile of its 3.0 years` in the picker and `22nd` of 6 years on the ladder; the picker's window does not default to the ladder's. | CONTRADICTION | FREE | OPEN |
-| B05-147 | Markets > Insight > Spreads & ratios > Pick your own | `755 sessions` and `756 closes` on one card. | CONTRADICTION | FREE | OPEN |
-| B05-148 | Markets > Insight > Spreads & ratios > Pick your own | `median of the whole record` collides with the value label. | LAYOUT | FREE | OPEN |
-| B05-149 | Markets > Insight > Spreads & ratios > Two folds | Internal text shown: `plans/SPREADS_AND_RATIOS.md`, `UNVERIFIED for this repo`, `laptop-fed`. | WORDING | FREE | OPEN |
-| B05-150 | Markets > Insight > Spreads & ratios > Two folds | The fold says `the 75-series bundle`; the board says 77. | CONTRADICTION | FREE | OPEN |
-| B05-151 | Markets > Insight > Spreads & ratios > Two folds | The second fold (16 pairs that cannot be drawn) is reference and is not marked as such. | MOVE | FREE | OPEN |
-| B05-152 | Markets > Insight > Spreads & ratios > Two folds | Missing FX reads the fold itself lists: EUR/USD against the rate gap, the carry basket, NOK against Brent, CAD against oil, AUD against copper (free from OANDA and ECB). | MISSING | FREE | OPEN |
-| B05-153 | Markets > Insight > Spreads & ratios > Two folds | Put / call is named as missing: free from Cboe daily files (to verify). | MISSING | FREE | OPEN |
-| B05-154 | Markets > Insight > Spreads & ratios > Two folds | Breadth (share of members above the 200-day) is named as missing: member-level breadth needs a paid feed or heavy collection. | MISSING | PAID LATER | OPEN |
-| B05-155 | Markets > Insight > Spreads & ratios > Two folds | Cross-currency basis history is missing: a few pounds a month via IBKR would give it. | MISSING | PAID LATER | OPEN |
-| B05-156 | Markets > Insight > Spreads & ratios > Two folds | Other pairs that cannot be drawn: HYG / LQD, IWM / SPY, KRE / SPY, EEM / SPY, US v Bund / JGB / gilt 10-year. | MISSING | FREE | OPEN |
+| B05-133 | Markets > Insight > Spreads & ratios > Head and Stories now | The 2-year yield gaps against the US (the FX driver) are absent because the data holds only US yields; free to add (ECB, BoE, MoF daily curves). | MISSING | FREE | LATER |
+| B05-134 | Markets > Insight > Spreads & ratios > Ladder | Curve words contradict: `10-year minus fed funds +90bp it is flat`, but `10-year minus 3-month +70bp it is steep` and `30-year minus 10-year +40bp it is steep` (and +57bp "flat"); there is no one threshold table. | CONTRADICTION | FREE | FIXED |
+| B05-135 | Markets > Insight > Spreads & ratios > Ladder | `AUD/JPY… investors are running to the haven. Today +0.4%` at the 84th percentile with the header on risk-on. | WRONG | FREE | FIXED |
+| B05-136 | Markets > Insight > Spreads & ratios > Ladder | Two filter rows, a sort row and a how-to box push the first row 800 px down; move the how-to into a fold. | LAYOUT | FREE | FIXED |
+| B05-137 | Markets > Insight > Spreads & ratios > Open row detail; Gold; Cross-asset | The real yield moved `+14bp over the last month` here against `+8.0bp over 20 sessions` on Gold and Cross-asset (different windows, near-identical words). | CONTRADICTION | FREE | FIXED |
+| B05-138 | Markets > Insight > Spreads & ratios > Open row detail | Grammar: `a median stay of 1 sessions`. | WORDING | FREE | FIXED |
+| B05-139 | Markets > Insight > Spreads & ratios > Open row detail | File paths shown to the reader: `MD files/MARKET_SENSE_TESTS.md#S5`, `forge/GLOBAL_READ_UNTESTED_DIRECTION_PREREG.md`, `forge/FUNDING_STRESS_RERUN_PREREG.md`, `MD files/PLUMBING.md#P1`. | WORDING | FREE | FIXED |
+| B05-140 | Markets > Insight > Spreads & ratios > Open row detail | Zone labels and `median of the whole record` sit under the line. | LAYOUT | FREE | FIXED |
+| B05-141 | Markets > Insight > Spreads & ratios > Open row detail | The breakeven label is cut at the right edge. | LAYOUT | FREE | FIXED |
+| B05-142 | Markets > Insight > Spreads & ratios > Open row detail | The "last month" chart is a large empty box with two y labels in a bigger font. | LAYOUT | FREE | FIXED |
+| B05-143 | Markets > Insight > Spreads & ratios > Compare | Series labels overlap the lines a little. | LAYOUT | FREE | FIXED |
+| B05-144 | Markets > Insight > Spreads & ratios > Compare | The `⇄` button has no visible name or tooltip. | WORDING | FREE | FIXED |
+| B05-145 | Markets > Insight > Spreads & ratios > The wall | The wall should be the default view in place of the ladder. | LAYOUT | FREE | FIXED |
+| B05-146 | Markets > Insight > Spreads & ratios > Pick your own; Ladder | RSP / SPY is `44th percentile of its 3.0 years` in the picker and `22nd` of 6 years on the ladder; the picker's window does not default to the ladder's. | CONTRADICTION | FREE | FIXED |
+| B05-147 | Markets > Insight > Spreads & ratios > Pick your own | `755 sessions` and `756 closes` on one card. | CONTRADICTION | FREE | FIXED |
+| B05-148 | Markets > Insight > Spreads & ratios > Pick your own | `median of the whole record` collides with the value label. | LAYOUT | FREE | FIXED |
+| B05-149 | Markets > Insight > Spreads & ratios > Two folds | Internal text shown: `plans/SPREADS_AND_RATIOS.md`, `UNVERIFIED for this repo`, `laptop-fed`. | WORDING | FREE | FIXED |
+| B05-150 | Markets > Insight > Spreads & ratios > Two folds | The fold says `the 75-series bundle`; the board says 77. | CONTRADICTION | FREE | FIXED |
+| B05-151 | Markets > Insight > Spreads & ratios > Two folds | The second fold (16 pairs that cannot be drawn) is reference and is not marked as such. | MOVE | FREE | LABELLED |
+| B05-152 | Markets > Insight > Spreads & ratios > Two folds | Missing FX reads the fold itself lists: EUR/USD against the rate gap, the carry basket, NOK against Brent, CAD against oil, AUD against copper (free from OANDA and ECB). | MISSING | FREE | LATER |
+| B05-153 | Markets > Insight > Spreads & ratios > Two folds | Put / call is named as missing: free from Cboe daily files (to verify). | MISSING | FREE | LATER |
+| B05-154 | Markets > Insight > Spreads & ratios > Two folds | Breadth (share of members above the 200-day) is named as missing: member-level breadth needs a paid feed or heavy collection. | MISSING | PAID LATER | LATER |
+| B05-155 | Markets > Insight > Spreads & ratios > Two folds | Cross-currency basis history is missing: a few pounds a month via IBKR would give it. | MISSING | PAID LATER | LATER |
+| B05-156 | Markets > Insight > Spreads & ratios > Two folds | Other pairs that cannot be drawn: HYG / LQD, IWM / SPY, KRE / SPY, EEM / SPY, US v Bund / JGB / gilt 10-year. | MISSING | FREE | LATER |
 | B05-157 | Markets > Insight > Evidence week | 13,163 px of four-column text: 138 cards on a Markets tab. | LAYOUT | FREE | OPEN |
 | B05-158 | Markets > Insight > Evidence week | Titles are code names: `RANGE-LADDER-PLACEBO-CONFIRM`, `SWING-LINES-TIMEFRAMES-SR`, `YIELD-GAP-SHOCK-BIDASK`. | WORDING | FREE | OPEN |
 | B05-159 | Markets > Insight > Evidence week | Verdict chips break mid-word: `UNDERPOWE / RED`. | LAYOUT | FREE | OPEN |
