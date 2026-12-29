@@ -395,7 +395,7 @@ import { PANEL as _WM_PANEL } from './js/weekMap.js';
 import { buildWeekMap as _buildWeekMap } from './js/weekMapBuild.js';   // every series scored against itself, and the weeks that sat like this
 import { regimeHistory as _regimeHistory, regimeNow as _regimeNow, spells as _regimeSpells, currencyRegime as _currencyRegime, yoy as _yoy } from './js/regimeCore.js';   // the growth x inflation label, monthly, from FRED
 import { groupReleases as _scGroup, measureReaction as _scMeasure, bookFor as _scBook, oandaSym as _scSym, scoreCall as _scScore, summariseCalls as _scSummarise, formatScorecard as _scFormat, COUNTRY_INSTRUMENTS as _SC_INSTRUMENTS } from './js/releaseScorecard.js';   // thirty minutes after a print: what moved, against the book and your own call
-import { CHAIN_NODES as _CHAIN_NODES, nodeDelta as _chainNodeDelta, evaluateChain as _evaluateChain, chainForPrompt as _chainForPrompt } from './js/macroChain.js';
+import { CHAIN_NODES as _CHAIN_NODES, nodeDelta as _chainNodeDelta, nodeBetween as _chainNodeBetween, evaluateChain as _evaluateChain, chainForPrompt as _chainForPrompt } from './js/macroChain.js';
 import { allMeetings as _fomcAllMeetings } from './js/fomcHistory.js';
 import { buildMacroChanges as _buildMacroChanges, MACRO_CHANGE_SPEC as _MACRO_CHANGE_SPEC, seriesDeltas as _seriesDeltas } from './js/macroChange.js';
 import { macroContext as _macroContext, macroContextByDate as _macroContextByDate, MACRO_FRED_SERIES as _MACRO_FRED_SERIES, riskSensFor as _riskSensFor } from './js/macroCore.js';
@@ -4812,7 +4812,10 @@ async function _watchInputs() {
     for (const [node, key] of [['giltgap', 'gb10y'], ['bundgap', 'de10y'], ['jgbgap', 'jp10y']]) {
       const f = iy?.[key]; if (!Array.isArray(f) || !f.length || !ustBy.size) continue;
       const gap = f.filter(p => ustBy.has(p.date)).map(p => ({ date: p.date, value: p.value - ustBy.get(p.date) }));
-      if (gap.length) vals[node] = _chainNodeDelta(gap, _CHAIN_NODES[node]);
+      // ONE CHAIN COUNT (2026-12-29): the Chain tab read "1 of 16 testable, 15 holding" and Macro's state line, built from this, "1 of 15, 14 holding". The page
+      // measures a gap whose own print count is refused in a holiday week between the two dates the US 10-year's window covers (js/terminal/chainBoard.js
+      // chainVals); this path left it unmeasured. The same fallback here, so both count the same links.
+      if (gap.length) vals[node] = _chainNodeDelta(gap, _CHAIN_NODES[node]) ?? (vals.us10y?.refDate && vals.us10y?.asOf ? _chainNodeBetween(gap, _CHAIN_NODES[node], vals.us10y.refDate, vals.us10y.asOf) : null);
     }
   } catch { /* unmeasured */ }
   for (const node of ['gbpusd', 'eurusd']) if (vals[node] == null && series[node]) vals[node] = _chainNodeDelta(series[node], _CHAIN_NODES[node]);
