@@ -27,3 +27,11 @@ t('the board: leans, the pair sign, the term slope and the 5-day change', () => 
   assert.equal(skewBoard(null).ok, false);
 });
 console.log(`optionsSkew: ${n} tests passed`);
+
+// 2026-12-29: a 1-week reading is named and is not ranked against a history of 1-month ones
+{ const { skewBoard: sb } = await import('./optionsSkew.js');
+  const h = { NQ: Array.from({ length: 25 }, (_, i) => ({ date: `2026-12-${String(i + 1).padStart(2, '0')}`, rr: -6 - i / 10 })) };
+  const r = sb({ asOf: '2026-12-29T07:00:00Z', rows: { NQ: { tenors: { '1w': { atm: 14, rr25: -2.95, bf25: 0.3 } } } } }, h).rows[0];
+  if (r.tenor !== '1w' || r.rrPct !== null || r.rr5d !== null) throw new Error('a 1-week reading was ranked against 1-month history');
+  const m = sb({ asOf: '2026-12-29T07:00:00Z', rows: { NQ: { tenors: { '1m': { atm: 14, rr25: -2.95, bf25: 0.3 } } } } }, h).rows[0];
+  if (m.tenor !== '1m' || !(m.rrPct > 90)) throw new Error('a 1-month reading lost its rank'); }

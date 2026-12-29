@@ -40,6 +40,8 @@ test('the risk reversal card refuses a direction read', () => {
   const rr = readCards(BOOK, { id: 'NQ' })[5];
   assert.equal(rr.tag, 'underpowered');
   assert.match(rr.words, /Calls are the dearer side/);   // the stored figure is put vol minus call vol (js/ivMetrics.js): the fixture's -1.4 means calls are dearer
+  assert.equal(rr.value, '+1.40', 'one sign on the site: call vol minus put vol');
+  const withSkew = readCards(BOOK, { id: 'NQ', skew: { pairRr: -2.95, tenor: '1w' } })[5]; assert.equal(withSkew.value, '-2.95'); assert.match(withSkew.words, /25-delta, 1-week, the same figure as the Options skew table/); assert.match(withSkew.words, /\+1\.40/);
   assert.match(rr.words, /ruled out/);
   assert.doesNotMatch(rr.words, /\b(buy|sell|long|short) /i);
 });
@@ -94,7 +96,7 @@ test('a wall outside the implied move is called out of reach in the tile\'s own 
   const spx = { spot: 7431.1, expiry: 'EWZ6', dte: 3, callWall: 7446.3, putWall: 6446.3, expectedMove: { move: 81.8, pct: 1.1, upper: 7496.5, lower: 7333, dte: 3.6 } };
   const [far, walls] = readCards(spx, { id: 'SPX500' });
   assert.equal(walls.q, 'Are the walls in reach');
-  assert.equal(walls.words, 'Main expiry EWZ6, 3d: put wall -13.25%, outside the ±1.10% implied move: out of reach on that measure; call wall +0.20%, inside the ±1.10% implied move.');
+  assert.equal(walls.words, 'Main expiry EWZ6, 3d: put wall -13.25%, outside the ±1.10% implied move: out of reach on that measure (the option lines list the nearer strikes); call wall +0.20%, inside the ±1.10% implied move.');
   assert.match(readCards({ ...spx, putWall: 7400 }, { id: 'SPX500' })[1].words, /put wall -0\.42%, call wall \+0\.20%: both inside the ±1\.10% implied move\.$/);
   assert.match(readCards({ ...spx, callWall: 8000 }, { id: 'SPX500' })[1].words, /both outside the ±1\.10% implied move, out of reach on that measure\.$/);
   // one day count on the tab: the implied move is to the main expiry, whose days are the core's (it read "over 3.6d" beside "3d")

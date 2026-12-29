@@ -32,6 +32,7 @@
 
 import { gammaLine, gammaShort, gammaSwitch, gammaMoved, gammaTimes, gammaEvidenceOf, DEALER_ASSUMPTION } from '../gammaWords.js';
 import { isIndex } from './optionsGroups.js';
+import { rrSite, rrSide } from '../optionLevels.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,7 +41,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 export const dp = p => (!fin(p) ? 2 : Math.abs(p) >= 1000 ? 1 : Math.abs(p) >= 100 ? 2 : Math.abs(p) < 10 ? 4 : 2);
 export const px = p => (fin(p) ? (+p).toFixed(dp(p)) : '–');
 /** Signed percent, one decimal. */
-const pc = v => (fin(v) ? `${v > 0 ? '+' : ''}${v.toFixed(2)}%` : '–');
+const pc = v => (!fin(v) ? '–' : Math.abs(v) < 0.005 ? 'at the price' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`);
 
 /** The tags a card can carry. `tone` drives the colour only; `why` is the sentence shown on hover. */
 export const TAGS = {
@@ -67,7 +68,7 @@ const card = (n, q, value, words, tag, why, goto) => ({ n, q, value, words, tag,
  *        pcRatio, atmIV, riskReversal, termShape, totalCallOI, totalPutOI)
  * id     the terminal's market id, used only to decide what may be said about gamma
  */
-export function readCards(e, { id = null } = {}) {
+export function readCards(e, { id = null, skew = null } = {}) {
   const spot = fin(e?.spot) ? e.spot : null;
   const em = e?.expectedMove ?? null;
   const distPc = p => (fin(p) && fin(spot) && spot !== 0 ? (p - spot) / spot * 100 : null);
@@ -90,7 +91,7 @@ export function readCards(e, { id = null } = {}) {
   // site review 2026-12-28: the S&P put wall, 13% away, sat under a heading that called the levels "in reach". Each wall now says
   // for itself whether it is inside the implied move, and a wall outside it is called out of reach in so many words.
   const band = fin(em?.pct) ? `±${em.pct.toFixed(2)}% ` : '';
-  const wallWord = (p, name) => `${name} ${pc(distPc(p))}${p == null || move == null ? '' : inBand(p) ? `, inside the ${band}implied move` : `, outside the ${band}implied move: out of reach on that measure`}`;
+  const wallWord = (p, name) => `${name} ${pc(distPc(p))}${p == null || move == null ? '' : inBand(p) ? `, inside the ${band}implied move` : `, outside the ${band}implied move: out of reach on that measure (the option lines list the nearer strikes)`}`;
   const c2 = card(2, 'Are the walls in reach',
     cw == null && pw == null ? null : `${pw == null ? '–' : f(pw)} / ${cw == null ? '–' : f(cw)}`,
     cw == null && pw == null ? 'No walls in today\'s book.'
@@ -125,16 +126,20 @@ export function readCards(e, { id = null } = {}) {
 
   // ⑥ which side is dearer — the risk reversal. OI Lab v2 asks "what changed overnight" here; that needs the previous
   //    capture, which this tab does not hold, and a delta invented from one snapshot would be worse than no card.
-  const rr = fin(e?.riskReversal) ? e.riskReversal : null;
+  // One sign on the site (2026-12-29): call vol minus put vol. The headline is the skew table's 25-delta figure when that pull has this market; the main expiry's own book,
+  // read about 3% either side of the price and stored the other way round, is printed beside it by name. Two definitions, one direction.
+  const own = rrSite(e?.riskReversal), s25 = fin(skew?.pairRr) ? skew.pairRr : null, rr = s25 ?? own;
+  const tn = { '1w': '1-week', '3m': '3-month' }[skew?.tenor] ?? '1-month', ownTxt = own == null ? '' : `the main expiry${fin(e?.dte) ? ` (${e.dte}d)` : ''}, about 3% either side of the price`;
   const c6 = card(6, 'Which side is dearer',
     rr == null ? null : `${rr > 0 ? '+' : ''}${rr.toFixed(2)}`,
     rr == null ? 'No risk reversal in today\'s book.'
-      : `${rr > 0 ? 'Puts' : 'Calls'} are the dearer side (put vol minus call vol, about 3% either side of spot). Skew information only — it has been tested as a direction lean and ruled out.`,
+      : `${rrSide(rr)}: call vol minus put vol, ${s25 != null ? `25-delta, ${tn}, the same figure as the Options skew table${ownTxt ? `. For ${ownTxt}: ${own > 0 ? '+' : ''}${own.toFixed(2)}` : ''}` : ownTxt}. Skew information only: it has been tested as a direction lean and ruled out.`,
     'underpowered', 'positioning-flow-rr: a next-day direction gain from the FX risk reversal is ruled out. "RR stays vol / skew information, not a direction lean."', 'panel.opt.skew');
 
   return [c1, c2, c3, c4, c5, c6];
 }
 
+const ldnStamp = v => { const t = Date.parse(v ?? ''); return fin(t) && /T/.test(String(v)) ? `${new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(t)} London` : String(v ?? ''); };
 /** The six cards as HTML. Each is a button so it can carry the reader to its panel. */
 export function readHtml(cards, { asOf = null } = {}) {
   if (!cards?.length) return '';
@@ -149,5 +154,5 @@ export function readHtml(cards, { asOf = null } = {}) {
       + '</button>';
   };
   return `<div class="oprd-grid">${cards.map(one).join('')}</div>`
-    + `<p class="or-foot muted">Six questions, in the order a desk asks them of an option book. Every card says what the Evidence Book found for it: five of the six are readings of the book, not tested claims.${asOf ? ` Book saved ${esc(String(asOf).replace('T', ' ').slice(0, 16))}.` : ''}</p>`;
+    + `<p class="or-foot muted">Six questions, in the order a desk asks them of an option book. The main expiry is days away on some markets and weeks on others (it is named in the tiles), so tiles 1, 2 and 4 are not comparable from one market to the next. Every card says what the Evidence Book found for it: five of the six are readings of the book, not tested claims.${asOf ? ` Book saved ${esc(ldnStamp(asOf))}.` : ''}</p>`;
 }

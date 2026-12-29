@@ -13,13 +13,16 @@ export const SKEW_ORDER = ['EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'GOLD', 'NQ
 const PAIR = { EUR: ['EUR/USD', 1], GBP: ['GBP/USD', 1], AUD: ['AUD/USD', 1], JPY: ['USD/JPY', -1], CAD: ['USD/CAD', -1], CHF: ['USD/CHF', -1], GOLD: ['Gold', 1], NQ: ['Nasdaq 100', 1], ES: ['S&P 500', 1], WTI: ['WTI crude', 1] };
 const r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 
+/** The expiry the headline reading comes from: 1-month where the pull has it, else 3-month, else 1-week. A reading from another expiry than the history's is not ranked against it
+ *  (2026-12-29: the Nasdaq's 1-week figure stood under "1 month" and ranked 96th against months of 1-month readings, which put a false extreme on Today). */
+export const tenorKey = t => (t?.['1m'] ? '1m' : t?.['3m'] ? '3m' : t?.['1w'] ? '1w' : null);
 /** Add today's 1-month (and 1-week ATM) reading per market to the history; { hist, changed }. */
 export function updateHist(hist = {}, pull, { keep = 260 } = {}) {
   const day = String(pull?.asOf ?? '').slice(0, 10); let changed = false;
   if (!day) return { hist, changed };
   for (const [k, r] of Object.entries(pull?.rows ?? {})) {
     const m = r.tenors?.['1m'] ?? r.tenors?.['3m'] ?? r.tenors?.['1w']; if (!m) continue;
-    const h = (hist[k] ??= []), pt = { date: day, rr: m.rr25, atm: m.atm, bf: m.bf25, atm1w: r.tenors?.['1w']?.atm ?? null };
+    const h = (hist[k] ??= []), pt = { date: day, rr: m.rr25, atm: m.atm, bf: m.bf25, atm1w: r.tenors?.['1w']?.atm ?? null, tn: tenorKey(r.tenors) };
     if (h.at(-1)?.date === day) { h[h.length - 1] = pt; } else h.push(pt);
     hist[k] = h.slice(-keep); changed = true;
   }
@@ -35,12 +38,14 @@ export function skewBoard(pull, hist = {}, now = Date.now()) {
     const r = pull?.rows?.[k]; if (!r?.tenors) continue;
     const m = r.tenors['1m'] ?? r.tenors['3m'] ?? r.tenors['1w'], w = r.tenors['1w'], h = hist[k] ?? [];
     const prev5 = h.length > 5 ? h.at(-6) : null, [pair, sgn] = PAIR[k] ?? [k, 1];
+    // the points of the history from the same expiry; one saved before the expiry was kept (no `tn`) counts as 1-month, the rule's first choice
+    const tn = tenorKey(r.tenors), same = x => (x?.tn ?? '1m') === tn;
     const slope = w && m && w !== m ? r2(w.atm - m.atm) : null;
-    const rrPct = pctRank(h.map(x => x.rr).filter(Number.isFinite), m?.rr25);
+    const rrPct = pctRank(h.filter(same).map(x => x.rr).filter(Number.isFinite), m?.rr25);
     const fx = ['EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF'].includes(k);
     const lean = !m ? '' : Math.abs(m.rr25) < 0.15 ? 'balanced' : fx ? (m.rr25 > 0 ? `paying for ${k} strength` : `paying for ${k} weakness`) : m.rr25 > 0 ? 'paying for upside' : 'paying for downside';
     rows.push({ id: k, label: r.label ?? k, pair, sign: sgn, data: r.data ?? null, tenors: r.tenors, atm: m?.atm ?? null, rr: m?.rr25 ?? null, bf: m?.bf25 ?? null, pairRr: m ? r2(m.rr25 * sgn) : null,
-      slope, event: slope != null && slope >= 1 ? 'near-term vol bid: an event is priced' : null, rr5d: prev5 && m ? r2(m.rr25 - prev5.rr) : null, rrPct, lean, history: h.length, spark: h.slice(-60).map(x => x.rr), bfSpark: h.slice(-60).map(x => x.bf ?? null) });   // bfSpark: beside spark, for the Helix SKEW view's BF percentile
+      slope, event: slope != null && slope >= 1 ? 'near-term vol bid: an event is priced' : null, tenor: tn, rr5d: prev5 && m && same(prev5) ? r2(m.rr25 - prev5.rr) : null, rrPct, lean, history: h.length, spark: h.slice(-60).map(x => x.rr), bfSpark: h.slice(-60).map(x => x.bf ?? null) });   // bfSpark: beside spark, for the Helix SKEW view's BF percentile
   }
   const ageH = pull?.asOf ? +((now - Date.parse(pull.asOf)) / 3.6e6).toFixed(1) : null;
   return { ok: rows.length > 0, asOf: pull?.asOf ?? null, ageH, rows, errors: pull?.errors ?? {},

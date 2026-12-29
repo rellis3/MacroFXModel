@@ -7,7 +7,7 @@
 //   how much     the forecast daily sigma the live lines use, the forecast high-low range, and the option-implied at-the-money vol and expected move
 //   when         the implied-vol term-structure shape and days to expiry (OI store)
 //   rich / cheap where today's forecast sigma sits among the last 252 (vol_pct, the forecaster's own percentile)
-//   which way    the 25-delta risk reversal (OI store)
+//   which way    the risk reversal about 3% either side of the price (OI store; stored as put vol minus call vol)
 //
 // NO STATE WORD IS ASSIGNED YET. The repo has no adopted word for a market's vol state (no page turns vol_pct into "high" or "low" by a rule), and
 // this build adds no thresholds. WORDS is the reserved list; every item's state is null until the owner freezes cut-offs (a dated decision, before
@@ -46,7 +46,8 @@ const W = {
   howMuch: 'one session ahead: the forecast daily sigma and high-low range; implied numbers to the front expiry',
   when: 'the implied-vol term structure at the latest settlement',
   richCheap: 'share of the last 252 daily forecast sigmas below today\'s (the forecaster\'s vol_pct)',
-  whichWay: '25-delta risk reversal at the latest settlement (calls minus puts)',
+  // 2026-12-29: the words said 25-delta, calls minus puts; the number held is the stored book's put vol minus call vol about 3% either side of the price (js/ivMetrics.js), and it is unchanged
+  whichWay: 'risk reversal of the main expiry at the latest settlement: put vol minus call vol, about 3% either side of the price (screens show the other sign, calls minus puts: js/optionLevels.js rrSite)',
 };
 
 const fin = Number.isFinite;
@@ -66,7 +67,7 @@ export function coreStore({ volForecast = null, oi = null } = {}, now = Date.now
         : miss('howMuch', 'How much: the priced width', 'no forecast sigma for this market'),
       o && oAs && o.termShape != null ? { id: 'when', name: 'When: term structure', held: true, value: fin(o.dte) ? o.dte : null, unit: 'days to expiry', state: null, shape: o.termShape, window: W.when, asOf: oAs, source: 'core oi' } : miss('when', 'When: term structure', o ? 'no term-structure shape held' : noOi),
       fin(v.vol_pct) ? { id: 'richCheap', name: 'Rich or cheap: against its own year', held: true, value: v.vol_pct, unit: 'percentile', state: null, volOfVol: v.vol_vov ?? null, window: W.richCheap, asOf: fcAsOf, source: 'core vol-forecast' } : miss('richCheap', 'Rich or cheap: against its own year', 'no percentile held'),
-      o && oAs && fin(o.riskReversal) ? { id: 'whichWay', name: 'Which way: skew', held: true, value: o.riskReversal, unit: 'vol points (+ = calls dearer)', state: null, window: W.whichWay, asOf: oAs, source: 'core oi' } : miss('whichWay', 'Which way: skew', o ? 'no risk reversal held' : noOi),
+      o && oAs && fin(o.riskReversal) ? { id: 'whichWay', name: 'Which way: skew', held: true, value: o.riskReversal, unit: 'vol points (put vol minus call vol: + = puts dearer)', state: null, window: W.whichWay, asOf: oAs, source: 'core oi' } : miss('whichWay', 'Which way: skew', o ? 'no risk reversal held' : noOi),
     ];
     return { id: key, name: key, state: null, lenses: components.filter(c => c.held).length, optionsHeld: !!o, components };
   }) : [];

@@ -33,6 +33,8 @@
 export const ALERT_DEFAULTS = { minGapH: 6, maxPerHour: 6, skewLo: 5, skewHi: 95, skewMinHistory: 20, fairBand: 10, carryTop: 5, carryMinRatio: 0.3, carryDropFrac: 0.5, carryDays: 5, chainZ: 2.5, keepLog: 300 };
 
 const r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
+// the expiry a skew row really comes from (js/optionsSkew.js tenorKey)
+const tn = r => ({ '1w': '1-week', '3m': '3-month' }[r.tenor] ?? '1-month');
 
 /** Board payloads → { key: { state, alert (bool: is this an alerting state), text, data } }. Missing boards contribute nothing. */
 export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, health, core, jobs } = {}, carryHist = {}, o = ALERT_DEFAULTS) {
@@ -45,7 +47,7 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
     if ((r.history ?? 0) >= o.skewMinHistory && Number.isFinite(r.rrPct)) {
       const st = r.rrPct >= o.skewHi ? 'high' : r.rrPct <= o.skewLo ? 'low' : 'normal';
       out[`skew:${r.id}`] = { state: st, alert: st !== 'normal', data: { rr: r.rr, rrPct: r.rrPct, pairRr: r.pairRr },
-        text: st === 'normal' ? `${r.pair ?? r.id} 1m risk reversal is back inside its usual range (percentile ${r.rrPct} of a year)` : `${r.pair ?? r.id} 1m risk reversal at its <b>${r.rrPct}th percentile</b> of a year (${r.rr > 0 ? '+' : ''}${r.rr} vol): ${r.lean || (st === 'high' ? 'upside protection unusually dear' : 'downside protection unusually dear')}` };
+        text: st === 'normal' ? `${r.pair ?? r.id} ${tn(r)} risk reversal is back inside its usual range (percentile ${r.rrPct} of a year)` : `${r.pair ?? r.id} ${tn(r)} risk reversal (call vol minus put vol) at its <b>${r.rrPct}th percentile</b> of a year (${(r.pairRr ?? r.rr) > 0 ? '+' : ''}${r.pairRr ?? r.rr} vol): ${r.lean || (st === 'high' ? 'upside protection unusually dear' : 'downside protection unusually dear')}` };
     }
     if (r.slope != null) {
       const st = r.event ? 'event' : 'normal';
