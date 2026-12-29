@@ -223,9 +223,9 @@ textarea:focus{outline:none;border-color:var(--pur)}
 #msub:focus{outline:none}
 /* the folded boards of Macro > Rates & central banks (2026-11-29 declutter): a one-line title, closed by default, remembered per viewer */
 .mx-fold{margin-top:10px;padding:10px 14px}
-.mx-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}
+.mx-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px;position:relative;padding-left:18px}
 .mx-fold>summary::-webkit-details-marker{display:none}
-.mx-fold>summary::before{content:'▸';color:var(--tx3);font-size:12px}
+.mx-fold>summary::before{content:'▸';position:absolute;left:0;top:6px;color:var(--tx3);font-size:12px}
 .mx-fold[open]>summary::before{content:'▾'}
 .mx-fold>summary:focus-visible{outline:2px solid var(--pur2);outline-offset:2px}
 .mx-fold[open]>.mx-fold-b{margin-top:10px}
