@@ -84,17 +84,21 @@ export function creditCycle(doc) {
 }
 
 /** 4. Vol regime: level × term structure. */
-export function volRegime(doc) {
+export function volRegime(doc, ctx = {}) {
   const hv = doc?.history?.long?.find(r => r.id === 'VIX')?.ctx;
   const vix = R(doc, 'vix') ?? (hv ? { last: hv.last, moved: Math.abs(hv.chg20 ?? 0) >= 3, dir: (hv.chg20 ?? 0) > 0 ? 'up' : 'down' } : null);
-  const term = doc?.history?.long?.find(r => r.id === 'VIX_TERM')?.ctx?.last ?? null;
+  // 2026-12-29 (one answer per quantity): the ratio is the core risk state's when it holds a later close than the long-history archive (Cboe's own file
+  // against a series a session behind: this card read 0.792, the archive's 24 Dec, under a VIX of the 28th beside the risk chip's 0.85). Two decimals, dated.
+  const ht = doc?.history?.long?.find(r => r.id === 'VIX_TERM')?.ctx ?? null, ct = ctx?.coreRisk?.data?.components?.vixTerm ?? null;
+  const cDay = ct?.asOf ? String(ct.asOf).slice(0, 10) : null, useCore = Number.isFinite(ct?.ratio) && cDay && (!ht?.asOf || cDay >= String(ht.asOf).slice(0, 10));
+  const term = useCore ? ct.ratio : ht?.last ?? null, termDay = useCore ? cDay : ht?.asOf ? String(ht.asOf).slice(0, 10) : null;
   if (!vix) return { id: 'vol', name: 'Volatility regime', state: null, why: 'VIX not loaded' };
   const inverted = term != null ? term > 1 : null;
   const state = inverted ? 'Stress (curve inverted)' : vix.last >= 22 ? 'Elevated' : vix.last <= 14 ? 'Calm (compressed)' : 'Normal';
   const rows = state.startsWith('Stress') || state === 'Elevated'
     ? [expect(doc, 'spx', DOWN), expect(doc, 'hy', UP), expect(doc, 'usdjpy', DOWN, 'USD/JPY (carry unwinds)'), expect(doc, 'gold', UP)]
     : [expect(doc, 'spx', UP), expect(doc, 'hy', DOWN), expect(doc, 'audusd', UP, 'AUD/USD (carry works)')];
-  return { id: 'vol', name: 'Volatility regime', state, why: `VIX ${vix.last.toFixed(1)}${term != null ? `, VIX/VIX3M ${term.toFixed(3)}` : ''}`,
+  return { id: 'vol', name: 'Volatility regime', state, why: `VIX ${vix.last.toFixed(1)}${term != null ? `, VIX/VIX3M ${(Math.round(term * 100 + 1e-9) / 100).toFixed(2)}${termDay ? ` (close of ${termDay})` : ''}` : ''}`,
     expectations: rows, conformity: score(rows), evidence: { status: 'stands', ids: ['vix-inversion', 'vol-curve-front', 'forecast-miss-shock-fx'], note: 'Validated here for RANGE: an inverted or dear front means wider ranges ahead. The directional expectations are theory.' } };
 }
 

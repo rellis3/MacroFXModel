@@ -182,7 +182,11 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
       doc.plumbing.treasuryFutures = doc.history.cot.filter(r => names[r.sym]).map(r => ({ sym: r.sym, label: names[r.sym], share: r.share, pctAll: r.pctAll, pct3y: r.pct3y, asOf: r.asOf, since: r.since }));
     }
     // CORE BRAIN (2026-12-03): the risk frame reads the core risk state (readers.coreRisk = server.js _coreRiskStore); no reader = the old barometer vote
-    doc.playbook = playbook(doc, typeof readers.coreRisk === 'function' ? { coreRisk: await read('core risk-state', readers.coreRisk, 20_000) } : {});
+    const pbCtx = typeof readers.coreRisk === 'function' ? { coreRisk: await read('core risk-state', readers.coreRisk, 20_000) } : {};
+    // the core's VIX / VIX3M when it is a later close than the archive's, so the fear complex (js/volBoardCore.js) prints the same ratio and date as the risk chip
+    const cvt = pbCtx.coreRisk?.data?.components?.vixTerm, hvt = doc.history?.long?.find(r => r.id === 'VIX_TERM')?.ctx;
+    if (doc.history && Number.isFinite(cvt?.ratio) && cvt.asOf && (!hvt?.asOf || String(cvt.asOf).slice(0, 10) > String(hvt.asOf).slice(0, 10))) doc.history.coreVixTerm = { ratio: cvt.ratio, asOf: String(cvt.asOf).slice(0, 10), source: cvt.source ?? 'the core risk state' };
+    doc.playbook = playbook(doc, pbCtx);
     doc.errors = errors;
     return doc;
   }

@@ -980,7 +980,8 @@ const cap1 = s => String(s ?? '').replace(/^./, c => c.toUpperCase());
 function flagValue(f) {
   const v = Number(f.value); if (!Number.isFinite(v)) return String(f.value);
   const U = { vix_level: x => `VIX ${x}`, vix_term: x => `VIX/VIX3M ${x}`, hy_speed: x => `${x > 0 ? '+' : ''}${x}bp junk spread in 5 days`, jpy_bid: x => `USD/JPY ${x > 0 ? '+' : ''}${x}% in 5 days`, stock_bond_corr: x => `stocks v bond prices correlation ${x}`, evz_stress: x => `EUR/USD implied vol ${x}%` };
-  return U[f.key] ? U[f.key](+v.toFixed(2)) : String(f.value);
+  // two decimals from the figure itself: 0.845 printed "0.84" here beside "0.85" on the risk chip (toFixed rounds the stored binary value down)
+  return U[f.key] ? U[f.key](Math.round(v * 100 + 1e-9) / 100) : String(f.value);
 }
 // the risk flags: the ones that are ON as chips, the rest in one quiet line (owner 2026-12-21: on a calm day five greyed "off" chips filled the panel)
 function riskFlagsHtml(rf) {

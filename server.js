@@ -25775,9 +25775,9 @@ async function computeRiskFlags() {
       detail: vix != null ? `VIX ${vix.toFixed(1)}${fred.vix?.asOf ? ` (${fred.vix.source ?? 'FRED'} close ${fred.vix.asOf})` : ''} (flag ≥25)` : 'VIX unavailable' },
     { key: 'vix_term', label: 'VIX curve backwardated',
       on: vt ? vt.ratio >= 1.0 : null,
-      value: vt ? +vt.ratio.toFixed(3) : null, asOf: vt?.date ?? null, dayN: vt?.dayN ?? null,
+      value: vt ? Math.round(vt.ratio * 100 + 1e-9) / 100 : null, asOf: vt?.date ?? null, dayN: vt?.dayN ?? null,
       detail: vt
-        ? `VIX/VIX3M ${vt.ratio.toFixed(2)}${vt.date ? ` on ${vt.date}, the last date both printed` : ''} (flag ≥1.00 — near-term fear above 3-month)${vt.inverted && vt.dayN > 1 ? `; inverted ${vt.dayN} sessions in a row` : ''}`
+        ? `VIX/VIX3M ${(Math.round(vt.ratio * 100 + 1e-9) / 100).toFixed(2)}${vt.date ? ` on ${vt.date}, the last date both printed` : ''} (flag ≥1.00 — near-term fear above 3-month)${vt.inverted && vt.dayN > 1 ? `; inverted ${vt.dayN} sessions in a row` : ''}`
         : 'VIX3M (VXVCLS) unavailable' },
     { key: 'hy_speed', label: 'Credit widening fast',
       on: hyChg != null ? hyChg >= 0.25 : null,
@@ -42565,6 +42565,10 @@ async function _pcRun() {
   const vxG = (vb?.gauges ?? []).find(g => g.id === 'VIX'), vxP = (dvx?.series?.vix ?? []).map((v, i) => [dvx.dates?.[i], v]).filter(p => Number.isFinite(p[1]));
   if (vxG?.chg20Window === '20 sessions' && vxP.length >= 21 && vxP.at(-1)[0] === vxG.asOf && vxP.at(-21)[0] === vxG.chg20From)
     same.push({ key: 'vix20', label: 'The VIX change over 20 sessions (%)', tol: 0.11, items: [{ route: '/api/vol-board', value: vxG.chg20Pct, date: vxG.asOf }, { route: '/api/drill-series', value: (vxP.at(-1)[1] / vxP.at(-21)[1] - 1) * 100, date: vxP.at(-1)[0] }] });
+  // site review 2026-12-29 (third walk): VIX / VIX3M read 0.845 on the risk flags, 0.792 on the Seven lenses and 0.79 on the fear complex (the archive a close
+  // behind the core). One ratio at two decimals; the dates-differ fault fires if a route is again a close behind.
+  const vtC = risk?.data?.components?.vixTerm, vtF = (rfl?.flags ?? []).find(f => f.key === 'vix_term');
+  same.push({ key: 'vix-term', label: 'VIX / VIX3M', tol: 0.011, items: [{ route: '/api/core/risk-state', value: vtC?.ratio, date: vtC?.asOf }, { route: '/api/risk-flags', value: vtF?.value, date: vtF?.asOf }, { route: '/api/vol-board', value: vb?.term?.ratio, date: vb?.term?.asOf }] });
   // site review 2026-12-29 (third walk): the US 2y and 10y "20D" read +16/+10bp on the rates read and +11/+11bp on the curve card, the rates board and the Pair
   // card (20 sessions against 28 calendar days), and the "5D" +4 against -1. One window now (20 and 5 trading sessions); each route's figure is held against the
   // rates read's when both start and end on the same dates. /api/rates rounds to a whole bp and is read as held in memory.

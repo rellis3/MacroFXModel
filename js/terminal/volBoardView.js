@@ -31,7 +31,7 @@ function termCard(vb) {
     zones: [{ from: 0.7, to: 0.9, tone: 'up' }, { from: 0.9, to: 1, tone: 'flat' }, { from: 1, to: 1.3, tone: 'dn' }], ticks: [{ v: 0.8, label: '0.8' }, { v: 1, label: '1.0' }, { v: 1.2, label: '1.2' }] });
   const vix = vb.gauges.find(g => g.id === 'VIX');
   return `<div class="card"><div class="ch"><span class="lbl">The VIX curve</span><span class="r">${dailyChip('daily closes')} <span class="chip ${t.inverted ? 'dn' : 'up'}">${t.inverted ? 'inverted' : 'not inverted'}</span></span></div>
-<div class="bv-two"><div>${gauge}</div><div>${glowLine(t.spark, { w: 300, h: 70, tone: 'var(--gold)', label: 'VIX over VIX3M over one year', unit: 'x' })}<div class="bv-cap">VIX over VIX3M · one year${vix ? '' : ''}</div>${vix ? glowLine(vix.spark, { w: 300, h: 56, tone: 'var(--pur2)', label: 'VIX over one year' }) : ''}<div class="bv-cap">VIX · one year</div></div></div>
+<div class="bv-two"><div>${gauge}</div><div>${glowLine(t.spark, { w: 300, h: 70, tone: 'var(--gold)', label: 'VIX over VIX3M over one year', unit: 'x' })}<div class="bv-cap">VIX over VIX3M · one year${t.histAsOf ? ` to ${esc(t.histAsOf)} (the dial is the close of ${esc(t.asOf)})` : ''}</div>${vix ? glowLine(vix.spark, { w: 300, h: 56, tone: 'var(--pur2)', label: 'VIX over one year' }) : ''}<div class="bv-cap">VIX · one year</div></div></div>
 <p class="muted bv-note">Above 1.0 the front is dearer than the three-month: near-term fear above medium-term. After a first day of inversion the next week has run wider (range, not direction). A rising ratio below 1 is the curve flattening toward that line.</p></div>`;
 }
 
