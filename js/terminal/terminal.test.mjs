@@ -235,6 +235,13 @@ test('reactions panel: live and study rows, labels, the family table and the not
   assert.match(html, />live</); assert.match(html, />study</); assert.match(html, /-68000/); assert.match(html, /All families/); assert.match(html, /<b>calm<\/b> 60 releases/);
   assert.match(html, /not a forecast/);
   assert.equal(reactionsHtml({ ok: false }), '');
+  // 2026-12-29: one row per release minute, and a decision judged on size only never reads "in line" beside a missed consensus
+  const ms = Date.UTC(2026, 11, 17, 12), mk = [{ id: 'gbpusd', label: 'GBP/USD', m30: -0.29, usual30: 0.18, label30: 'in line', sizeOnly30: true }];
+  const boe = reactionsHtml({ ok: true, recent: [{ source: 'study', ms, country: 'GB', family: 'BOE', event: 'BoE rate decision', surprise: { ok: false }, label30: 'in line', markets: mk },
+    { source: 'live', ms: ms + 9e6, country: 'AU', event: 'Unemployment Rate', surprise: { ok: true, diffText: '-0.1pp' }, regime: { vix: 23.77, tone: 'normal', stress: 'watch' }, markets: [] }, { source: 'study', ms: ms + 9e6, country: 'AU', family: 'AUJOBS', event: 'Australia jobs report', surprise: { ok: true, diff: 0.13 }, label30: 'in line', markets: [] }],
+    summary: [{ family: 'BOE', regime: 'all', n: 22, m30: { nDirectional: 0, nClear: 0, labels: {} }, m240: {} }] }, undefined, { printOf: () => ({ ok: true, diffText: '-0.25pp', actual: '4.00%', estimate: '4.25%' }) });
+  assert.match(boe, /a normal-sized move/); assert.match(boe, /-0\.25pp <span class="muted">\(4\.00% vs 4\.25%\)/); assert.match(boe, /Bank of England decisions/); assert.match(boe, /size only/); assert.match(boe, /world stress watch/);
+  assert.equal((boe.match(/Australia jobs report|Unemployment Rate/g) ?? []).length, 1);
 });
 
 // ── what drives a card (the modal's explainer) ──
@@ -390,7 +397,8 @@ test('newsView.topStories: tier 1 in the last 24 hours (a quiet wire ran 6 h wit
 test('newsView.tidyHeadline: the read cut to the currencies the title names, the book + 3 markets, no verdict on a preview', () => {
   const inr = NV.tidyHeadline({ id: 'i', title: 'India swaps price in outsized RBI rate hike - Reuters', ms: NOW, tier: 2, read: { tier: 2, impact: { USD: -1 } }, pairs: [{ inst: 'EURUSD', dir: 1, card: 'SHORT', stance: 'against' }, { inst: 'USDJPY', dir: -1, card: 'LONG', stance: 'against' }] });
   assert.deepEqual(inr.read.impact, {}); assert.deepEqual(inr.pairs, [], 'a rupee story is not a dollar move'); assert.deepEqual(inr.read.dropped, ['USD']);
-  assert.match(NV.rowHtml(inr, { now: NOW }), /USD read dropped: not in the headline/);
+  // 2026-12-29: reworded in plain words (issue C10-059, 'USD READ DROPPED' read like a log line)
+  assert.match(NV.rowHtml(inr, { now: NOW }), /no arrow for USD: the headline does not mention it/);
   const cad = NV.tidyHeadline({ id: 'k', title: 'Canadian Dollar draws support from BoC rate hike bets', ms: NOW, tier: 2, read: { tier: 2, impact: { CAD: 1, USD: -1 } }, pairs: [{ inst: 'USDCAD', dir: -2, card: 'LONG', stance: 'against' }, { inst: 'EURUSD', dir: 1, card: 'SHORT', stance: 'against' }] });
   assert.deepEqual(cad.read.impact, { CAD: 1 });
   assert.deepEqual(cad.pairs.map(p => [p.inst, p.dir, p.stance]).slice(0, 1), [['USDCAD', -1, 'against']]);

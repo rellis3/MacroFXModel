@@ -30,16 +30,18 @@ const health = { ok: 1, rows: [
   { id: 'f', label: 'COT', kind: 'feed', last: '2026-12-24', state: 'fresh', why: '' }] };
 
 test('a release that stopped printing is "ended at the source", with the date and what still stands in for it', () => {
-  const s = dataStatus({ health, quality, board });
+  const s = dataStatus({ health, quality, board, today: '2026-12-28' });
   const r = s.buckets.ended.find(x => x.name.startsWith('AUD retail sales'));
   assert.equal(r.last, '2025-07-02');
-  assert.match(r.why, /score still reads -0\.91 from an engine level dated 2026-10-01/);
+  // 2026-12-29: the score comes from another series, so the row says so instead of implying a dead feed drives a live score
+  assert.match(r.why, /score does not come from it: it reads -0\.91 from another retail sales series, whose newest month is 2026-10-01/);
   assert.ok(s.buckets.ended.some(x => x.name === 'rates-read: NZD'), 'a series with no source is ended, not late');
-  assert.ok(s.buckets.late.some(x => x.name.startsWith('NZD inflation')), 'an overdue release that has not stopped is late');
+  // 2026-12-29: five months past is its own bucket, not "late, usually a holiday"
+  assert.ok(s.buckets.overdue.some(x => x.name.startsWith('NZD inflation')) && !s.buckets.late.some(x => x.name.startsWith('NZD inflation')));
 });
 
 test('a silent publisher is listed once: not also as late or as ours, and not repeated by the read that inherits it', () => {
-  const s = dataStatus({ health, quality, board });
+  const s = dataStatus({ health, quality, board, today: '2026-12-28' });
   assert.deepEqual(s.buckets.publisher.map(x => [x.name, x.last]), [['yield-2y: CHF', '2026-11-30']]);
   const all = Object.values(s.buckets).flat().map(x => x.name);
   assert.equal(all.filter(n => /CHF/.test(n)).length, 1);
@@ -48,7 +50,7 @@ test('a silent publisher is listed once: not also as late or as ours, and not re
 });
 
 test('our own pulls and laptop jobs are the list to act on; a thin market is a warning, not a stopped feed', () => {
-  const s = dataStatus({ health, quality, board });
+  const s = dataStatus({ health, quality, board, today: '2026-12-28' });
   assert.deepEqual(s.buckets.ours.map(x => x.name).sort(), ['Gold ETF flows', 'laptop-jobs: MacroFX FOP capture', 'world-rates']);
   assert.deepEqual(s.buckets.other.map(x => x.name), ['oi: US30_USD']);
   assert.deepEqual([s.counts.byhand, s.counts.retired, s.counts.untimed, s.fresh, s.total], [1, 1, 1, 1, 6]);

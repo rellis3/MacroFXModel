@@ -95,7 +95,7 @@ export function tapeChip(tape, backdrop, risk = null, ws = null) {
 /** The Overview line: which morning calls the day is against. rows: [{ n, label, why: [] }]. */
 export function againstHtml(rows, total) {
   if (!total) return '';
-  if (!rows.length) return `<div class="lv-row lv-sub muted lv-against"><span class="lv-tag">CALLS</span>the day is not against any of the ${total} desk calls that have a price today</div>`;
+  if (!rows.length) return `<div class="lv-row lv-sub muted lv-against"><span class="lv-tag">CALLS</span>${total === 1 ? "the day is not against the one call that has a price today" : `the day is not against any of the ${total} calls that have a price today`}</div>`;
   return `<div class="card lv-against"><div class="ch"><span class="lbl">Day against the call · ${rows.length} of ${total}</span><span class="r muted">a move of 0.75u or more against the call</span></div><div class="drv">${rows.map(r => `<span class="click" tabindex="0" data-lv-open="${E(r.n)}" title="${E(r.why.join('; '))}">⚠ ${E(r.label)}</span>`).join('')}</div></div>`;
 }
 /**

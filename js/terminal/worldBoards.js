@@ -15,7 +15,7 @@ import { mountEcoGrid, fromCore } from './ecoGridView.js';
 import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
 import { panelHtml as eventMovesHtml, cellMap as eventMovesCells } from './eventMovesView.js';
 import { buildDecisionCards } from './decisionCardCore.js';
-import { panelHtml as decisionHtml, CSS as DECISION_CSS } from './decisionCardView.js';
+import { panelHtml as decisionHtml, nextDecisions, CSS as DECISION_CSS } from './decisionCardView.js';
 
 export const REFRESH_MS = { world: 5 * 60_000, eco: 2 * 60_000, moved: 5 * 60_000 };
 const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.deskSurfaceOn(id) !== false : true);
@@ -64,11 +64,12 @@ export function mountEco() {
   if (!document.getElementById('dc-css')) { const st = document.createElement('style'); st.id = 'dc-css'; st.textContent = DECISION_CSS; document.head.appendChild(st); }
   const load = async () => {
     const dOn = on('panel.cal.decisions');
-    const [d, m, cat, rx] = await Promise.all([getJson('/api/core/event-calendar'), on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
+    // the grid is drawn as soon as its own data is in; it used to wait for the slowest of the four
+    const cal = getJson('/api/core/event-calendar').then(x => { g.set(fromCore(x)); return x; });
+    const [d, m, cat, rx] = await Promise.all([cal, on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
       dOn ? getJson('/api/core/catalysts') : null, dOn ? getJson('/api/release-reactions?n=40') : null]);
-    g.set(fromCore(d));
     if (m?.ok && on('panel.cal.eventmoves')) { g.setMoves(eventMovesCells(m)); em.innerHTML = eventMovesHtml(m); } else em.innerHTML = '';   // a missing route draws nothing
-    dc.innerHTML = dOn && cat?.ok ? decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() })) : '';
+    dc.innerHTML = !dOn ? '' : !cat?.ok ? decisionHtml(null, Date.now(), { failed: true }) : decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() }), Date.now(), { next: nextDecisions(d?.data?.rows, Date.now()) });
   };
   host.hidden = true;
   onTab('cal', () => { host.hidden = false; em.hidden = false; dc.hidden = false; if (timer) return; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; em.hidden = true; dc.hidden = true; if (timer) clearInterval(timer); timer = null; });

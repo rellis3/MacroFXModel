@@ -257,7 +257,47 @@ export function buildRows({ eco = [], week = [], meetings = [], history = [], au
   for (const a of auctions) { const ms = fin(a.ms) ? a.ms : Date.parse(a.date + 'T18:00:00Z'); if (a.type === 'Bill' || !(ms <= to)) continue;
     put({ country: 'US', event: a.term + ' Treasury ' + String(a.type).toLowerCase().replace('tips', 'TIPS') + ' auction' + (a.reopening ? ' (reopening)' : ''), impact: 'low', kind: 'auction', ms, source: 'treasury', timeTentative: !fin(a.ms), note: a.amountB ? '$' + a.amountB + 'bn' : null }); }
   for (const f of fiscal) if (Number(f.ms) >= from && Number(f.ms) <= to + 60 * 864e5) put({ country: f.country, event: f.title, impact: 'high', kind: 'fiscal', ms: Number(f.ms), source: 'fiscal' });
-  return [...out.values()].sort(byImportance);
+  return settleRows([...out.values()], now, history).sort(byImportance);
+}
+
+// ONE RELEASE, ONE ROW, AND EACH ROW SAYS WHAT IT MEASURES (2026-12-29). The week file names a release with its period ("Retail Sales y/y"), Nasdaq without it
+// ("Retail Sales"), so the grid showed Japan's November retail sales twice: once released (2.2%) and once still awaited. Rows of one country and minute whose names
+// are the same words and whose numbers agree are now one row, under the week file's name and rating. Rows that share words but measure different things keep
+// their own row and carry a `label` that says what each is.
+const same2 = (a, b) => { const n = x => { const m = String(x ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; }; const x = n(a), y = n(b); return x != null && y != null && Math.abs(x - y) < 1e-9; };
+/** What a feed's bare name measures, for display. Only names whose stored prints settle it: the two Tokyo core series differ by the ampersand alone. */
+const LABELS = { 'JP|cpi tokyo ex food & energy': 'Tokyo CPI excluding food and energy, y/y', 'JP|cpi tokyo ex food and energy': 'Tokyo CPI excluding food and energy, m/m', 'JP|tokyo cpi': 'Tokyo CPI y/y, all items',
+  'JP|tokyo core cpi': 'Tokyo core CPI y/y, excluding fresh food', 'JP|tokyo core cpi y/y': 'Tokyo core CPI y/y, excluding fresh food', 'JP|industrial production forecast 1m ahead': 'Industrial production m/m: makers\' own plan for the next month',
+  'JP|industrial production forecast 2m ahead': 'Industrial production m/m: makers\' own plan two months out', 'CA|average weekly earnings': 'Average weekly earnings y/y', 'CA|trimmed cpi': 'Trimmed CPI y/y', 'CA|median cpi': 'Median CPI y/y', 'CA|common cpi': 'Common CPI y/y', 'ES|spanish ppi': 'Spanish PPI y/y',
+  'GB|average earnings index 3m/y': 'Average earnings 3m/y, including bonuses', 'GB|average earnings index +bonus': 'Average earnings 3m/y, including bonuses', 'GB|average earnings ex bonus': 'Average earnings 3m/y, excluding bonuses' };
+export function settleRows(rows, now, history = []) {
+  const gone = new Set();
+  for (const a of rows) {
+    if (a.kind !== 'release' || a.numberless || !PERIOD(a.event) || a.source === 'store' && a.actualFrom !== 'store') continue;
+    const w = wordKey(a.event);
+    const b = rows.find(x => x !== a && !gone.has(x) && x.kind === 'release' && x.country === a.country && x.source === 'store' && !PERIOD(x.event) && Math.abs(x.ms - a.ms) <= 2 * 60_000 && wordKey(x.event) === w
+      && (a.actual != null ? same2(a.actual, x.actual) : a.estimate != null && same2(a.estimate, x.estimate)));
+    if (!b) continue;
+    gone.add(b); (a.aka ??= []).push(b.event);
+    for (const k of ['actual', 'actualFrom', 'surprise', 'surpriseText', 'unit', 'z', 'zN', 'size', 'noZ', 'noSurprise', 'held', 'heldWhy', 'revision']) if (a[k] == null && b[k] != null) a[k] = b[k];
+    if (a.actual != null) { a.status = 'released'; a.sourceLabel = SOURCE_LABEL.store; }
+    // the two lists sometimes give a different previous (one carries the revision): the print's own list is shown, the other is said on the row
+    if (b.prev != null && !same2(a.prev, b.prev)) { if (a.prev != null) a.prevNote = 'the other calendar list gives the previous as ' + a.prev; a.prev = b.prev; }
+  }
+  const out = rows.filter(r => !gone.has(r));
+  for (const r of out) {
+    const L = LABELS[r.country + '|' + lc(r.event)]; if (L) r.label = L;
+    // Statistics Canada publishes its first estimate of the following month with each monthly GDP; the feed stamps it a minute later under the bare name "GDP"
+    if (r.country === 'CA' && /^gdp( m\/m)?$/i.test(r.event)) r.label = lc(r.event) === 'gdp' && out.some(x => x !== r && x.country === 'CA' && /^gdp( m\/m)?$/i.test(x.event) && r.ms > x.ms && r.ms - x.ms <= 2 * 60_000) ? 'GDP m/m: first estimate for the following month' : 'GDP m/m';
+    // a print far outside anything this release has printed before is shown and marked: it may be real or a slip on the feed
+    if (r.actual != null && r.estimate == null && !r.aka) {
+      const v = x => { const m = String(x ?? '').match(/^-?\d+(\.\d+)?/); return m ? Math.abs(+m[0]) : null; }, past = (history ?? []).filter(h => String(h.country).toUpperCase() === r.country && lc(h.event) === lc(r.event) && Number(h.ms) < r.ms - 36e5).map(h => v(h.actual)).filter(fin), prev = v(r.prev);
+      if (past.length >= 8 && v(r.actual) > 2 * Math.max(...past, prev ?? 0)) r.oddWhy = 'more than twice the largest of the ' + past.length + ' earlier prints held (' + Math.max(...past) + '): it may be real or a slip on the feed, and no second source is held to check it';
+    }
+    // hours after its time with nothing on any feed, "awaiting" reads as "any minute now"
+    if (r.status === 'awaiting' && now - r.ms > 6 * 36e5) r.noPrint = true;
+  }
+  return out;
 }
 
 /** How far the list reaches and how much of it is filled, per country: the coverage line under the calendar and the check in the tests. */
@@ -268,7 +308,8 @@ export function coverageOf(rows, now) {
     by[c] = { rows: r.length, released: r.filter(x => x.ms <= now && !x.numberless && x.kind !== 'holiday').length, withActual: r.filter(x => x.actual != null).length, tier1Ahead: t1.length, confirmedTo: conf.length ? new Date(Math.max(...conf.map(x => x.ms))).toISOString().slice(0, 10) : null,
       expected: t1.filter(x => x.certainty === 'expected').length, nextDecision: t1.find(x => x.kind === 'decision')?.at.slice(0, 10) ?? null };
   }
-  return { from: new Date(now - BACK_DAYS * 864e5).toISOString().slice(0, 10), to: new Date(now + AHEAD_DAYS * 864e5).toISOString().slice(0, 10), rows: rows.length, withActual: rows.filter(x => x.actual != null).length, countries: by };
+  const last = rows.filter(x => x.kind === 'decision').at(-1);   // rate decisions run past the five weeks: as far as the banks have published
+  return { from: new Date(now - BACK_DAYS * 864e5).toISOString().slice(0, 10), to: new Date(now + AHEAD_DAYS * 864e5).toISOString().slice(0, 10), decisionsTo: last && last.ms > now + AHEAD_DAYS * 864e5 ? last.at.slice(0, 10) : null, rows: rows.length, withActual: rows.filter(x => x.actual != null).length, countries: by };
 }
 /** The next tier-1 row (ties settled by byImportance), or null. */
 export const nextOf = (rows, now, { tier = 1 } = {}) => (rows ?? []).filter(r => r.ms > now && r.tier <= tier && r.kind !== 'holiday').sort(byImportance)[0] ?? null;

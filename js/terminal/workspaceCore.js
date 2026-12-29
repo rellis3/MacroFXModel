@@ -18,7 +18,7 @@ export const homeSection = id => HOME[String(id).split('.')[1]] ?? null;
 
 /** Every panel surface a tile may show: id -> its registry row. A panel with no home section is not a tile: the Insight boards (panel.insight.*) sit behind their own pills and draw only when their pill is open, and the saved-searches bar belongs to the News tab. */
 // A control is not a panel either: the Analytics section pills (panel.ana.pills) switch sections, they show nothing on their own (review 2026-11-27).
-export const NOT_A_TILE = /\.(pills|subtabs|nav|tabs)$/;
+export const NOT_A_TILE = /\.(pills|subtabs|nav|tabs|carryside)$/;
 export const PANELS = new Map(SURFACES.filter(s => s.kind === 'panel' && HOME[s.id.split('.')[1]] && !NOT_A_TILE.test(s.id)).map(s => [s.id, s]));
 // the label prefix each group already says ("Overview: the wire" under Overview reads "The wire")
 const GROUP_PREFIX = { Overview: ['Overview'], Analytics: ['Analytics'], History: ['History'], Changed: ['Changed'], Correlations: ['Correlations'], Macro: ['Macro'], Pair: ['Pair'], Replay: ['Replay'],
@@ -28,7 +28,8 @@ export function tileLabel(id) {
   const row = PANELS.get(id); if (!row) return String(id);
   const m = /^([^:]+):\s*(.+)$/.exec(row.label ?? '');
   const rest = m && (GROUP_PREFIX[row.group] ?? []).includes(m[1]) ? m[2] : m && m[1] === 'Macro' ? m[2] : row.label;
-  return rest.charAt(0).toUpperCase() + rest.slice(1);
+  const name = rest.charAt(0).toUpperCase() + rest.slice(1);
+  return id === 'panel.macro.ratesnight' ? `${name} (Macro's copy)` : name;      // the Overview carries the same panel under the same name
 }
 export const isPanel = id => PANELS.has(id);
 
@@ -112,15 +113,16 @@ export function resizeTile(tiles, id, w, h) {
 /**
  * PACKED TOPS (display only, 2026-12-21). A tile's frame shrinks to its panel, but the grid kept the tile's full height, so a short panel left a hole under it.
  * Given each tile's grid place and the height its frame is DRAWN at (px), returns { id: top px } with the rows closed up: a tile sits under the lowest drawn
- * bottom of the tiles above it that share a column, and tiles that share a grid row keep one top. The saved layout is not touched; dragging uses the grid as before.
+ * bottom of the tiles above it that share a column. The saved layout is not touched; dragging uses the grid as before.
  */
 export function packedTops(tiles, drawn, row, gap = 0) {
   const ts = [...tiles].sort((a, b) => a.y - b.y || a.x - b.x), top = {}, done = [];
   const ys = [...new Set(ts.map(t => t.y))];
   for (const y of ys) {
     const rowTiles = ts.filter(t => t.y === y);
-    const want = Math.max(0, ...rowTiles.map(t => Math.max(0, ...done.filter(u => u.x < t.x + t.w && t.x < u.x + u.w).map(u => top[u.id] + (drawn[u.id] ?? u.h * row) + gap))));
-    for (const t of rowTiles) top[t.id] = Math.min(want, t.y * row);      // never lower than the grid put it
+    // each tile sits under what is really above it. Until 2026-12-29 a whole row shared the lowest place, so one tall tile left a hole under its short neighbours;
+    // and a tile was never put lower than the grid had it, so a frame could not grow to show its whole panel without covering the next.
+    for (const t of rowTiles) top[t.id] = Math.max(0, ...done.filter(u => u.x < t.x + t.w && t.x < u.x + u.w).map(u => top[u.id] + (drawn[u.id] ?? u.h * row) + gap));
     done.push(...rowTiles);
   }
   return top;

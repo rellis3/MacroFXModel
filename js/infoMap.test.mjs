@@ -71,6 +71,14 @@ const strip = d => JSON.stringify({ ...d, generatedAt: undefined, families: Obje
 // (scripts/prepush_check.mjs regenerates first, so it never trips locally).
 if (strip(DERIVED) !== strip(fresh)) (process.env.INFOMAP_STRICT ? bad : warn)('js/infoMapDerived.js is out of date: run node scripts/build_info_map.mjs (the nightly refresh also does this)');
 
+// An evidence note names a study and its verdict in words: the words must be the Evidence Book's (2026-12-29: nine notes had gone stale, e.g. "nq-down-week VALIDATED" for a context entry).
+const { DESK_EVIDENCE: BOOK } = await import('./deskEvidence.js');
+const verdictOf = Object.fromEntries(BOOK.map(e => [e.id, e.verdict]));
+for (const f of FAMILIES) for (const seg of (f.evidenceNote ?? '').split(/[;.](?=\s|$)/)) {
+  const m = /\b(VALIDATED|NULL|UNDERPOWERED|CONTEXT)\b/i.exec(seg); if (!m) continue;
+  for (const id of seg.slice(0, m.index).match(/[a-z0-9]+(?:-[a-z0-9]+)+/g) ?? []) if (verdictOf[id] && verdictOf[id] !== m[1].toLowerCase()) bad(`family ${f.id}: evidenceNote says ${id} is ${m[1]}, the Evidence Book says ${verdictOf[id]}: correct the note in js/infoMap.js`);
+}
+
 const by = k => FAMILIES.reduce((a, f) => ((a[f[k]] = (a[f[k]] ?? 0) + 1), a), {});
 console.log(`\nInfo map: ${FAMILIES.length} families, status ${JSON.stringify(by('status'))}, use ${JSON.stringify(by('use'))}, flagged ${FAMILIES.filter(f => f.flag).length}`);
 const drift = Object.entries(fresh.families).filter(([, v]) => v.drift.length);

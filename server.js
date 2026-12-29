@@ -25455,7 +25455,7 @@ async function _buildDataHealth() {
     for (const [sid, when] of Object.entries(cv.asOf ?? {})) {
       const isSnap = sid.startsWith('CME_');
       // EVZ: Cboe retired the FX vol index family (FRED EVZCLS last printed 2025-03-11; see _getCvol). Gone at source, not late.
-      push(`cvol:${sid}`, `Implied vol · ${sid}`, when, 1, isSnap ? { kind: 'snapshot' } : sid === 'EVZCLS' ? { kind: 'retired', retiredNote: 'Cboe retired the FX vol index family; FX implied vol comes from CME CVOL' } : {});
+      push(`cvol:${sid}`, `Implied vol · ${sid}`, when, 1, isSnap ? { kind: 'snapshot' } : sid === 'EVZCLS' ? { kind: 'retired', retiredNote: 'Cboe retired the FX vol index family; FX implied vol now comes from the laptop\'s IBKR options pull (the CME CVOL export that replaced it first is itself a frozen hand export, listed under Written by hand)' } : {});
     }
   } catch {}
 
@@ -25514,7 +25514,7 @@ async function _buildDataHealth() {
     const t = b ? (b.date ?? b.d ?? b.time ?? b.t ?? null) : null;
     push('oanda', 'OANDA daily candles', typeof t === 'number' && t < 1e12 ? t * 1000 : t, 1, { refreshEveryH: 24 });
   } catch { push('oanda', 'OANDA daily candles', null, 1, { refreshEveryH: 24 }); }
-  push('spreads', 'Live spreads', _spreadsCache.at || null, 1, { market: false, refreshEveryH: 0.2 });
+  push('spreads', 'Live spreads', _spreadsCache.at || null, 1, { market: false, refreshEveryH: 0.2, onDemand: true });
   push('intlYields', 'International yields', _intlYields.at || null, 1, { market: false, refreshEveryH: 6 });
   push('weekmap', 'The week, scored', _weekMap.at || null, 1, { market: false, refreshEveryH: 24 });
   push('calFeed', 'Calendar with actuals', _calFeed.at || null, 1, { market: false, refreshEveryH: 0.5 });
@@ -25582,7 +25582,7 @@ async function _buildDataHealth() {
     push('jgbCurve', 'Japan JGB curve (MoF file, 2-40y)', s.jgb, 4, { market: false, refreshEveryH: 6 });
     push('fomcTimes', 'FOMC statement and press-conference times (schedule)', s.fomc, 3, { market: false, refreshEveryH: 12 });
     push('policyUncert', `Economic policy uncertainty (FRED)${s.errors?.epu && Object.keys(s.errors.epu).length ? ` (${Object.entries(s.errors.epu).map(([k, v]) => `${k}: ${v}`).join('; ').slice(0, 120)})` : ''}`, s.epu, 6, { market: false, refreshEveryH: 6 });
-    push('auctionResults', 'Treasury auction results (TreasuryDirect)', s.auctions, 14, { market: false, refreshEveryH: 1 });
+    push('auctionResults', 'Treasury auction results (TreasuryDirect)', s.auctions, 14, { market: false, refreshEveryH: 1, onDemand: true });
   } catch { /* best-effort */ }
   // Rows that are not failing when old (written only when someone presses a button, a paid model call), and rows a laptop task refreshes: say so in the row,
   // so a stale chip reads as 'press the button' or 'the laptop task has not run' instead of 'check the job' (owner 2026-11-16: why is so much out of date?).
@@ -42415,7 +42415,11 @@ app.get('/api/release-surprises', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     await _lsrEnsureLog();
-    res.json({ ok: true, lastRun: _lsr0.lastRun, muted: !tgOn('surpriseReader'), log: _lsr0.log.slice(0, Math.min(300, parseInt(req.query.n) || 30)),
+    // zCore: the core's one surprise z for each print, so a print older than the calendar's week still shows it (2026-12-29: 9 of 12 rows had a dash)
+    let log = _lsr0.log.slice(0, Math.min(300, parseInt(req.query.n) || 30));
+    try { const SZ = await import('./js/core/surpriseZ.js'), by = new Map(); for (const p of (await _coreSzStore())?.data?.releases ?? []) if (Number.isFinite(p.zPit)) by.set(SZ.printKey(p.country, p.event, p.ms), p.zPit);
+      log = log.map(x => { const z = x.surprise?.ok && !x.rejected ? SZ.shownZ(by.get(SZ.printKey(x.country, x.event, x.ms)) ?? null, x.surprise.diff, x.event) : null; return Number.isFinite(z) ? { ...x, zCore: z } : x; }); } catch { /* no core: the page shows a dash */ }
+    res.json({ ok: true, lastRun: _lsr0.lastRun, muted: !tgOn('surpriseReader'), log,
       note: 'surprise = actual - consensus in the release\'s own units; z against that release\'s own past surprises (the surprise store); playbook = the release study\'s history for the family, with its count. Not a forecast.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -42631,7 +42635,12 @@ async function _pcRun() {
   for (const key of ['XAU/USD', 'EUR/USD']) { const m = coi?.data?.markets?.[key], j = m ? await soft(`oi-replay?pair=${encodeURIComponent(key)}&from=${day}&to=${day}`) : null, d = j?.days?.[day];
     if (d && d.savedAtMs === Date.parse(m.savedAt)) same.push({ key: `lv:${key}:replay`, label: `${key} main-expiry flip, re-priced`, pctTol: 0.001, items: [{ route: '/api/core/oi', value: m.gexFlip }, { route: '/api/oi-replay', value: d.flips?.main?.gexFlip }] }); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
+  // the calendar, the surprise log and the reactions table hold the same releases (2026-12-29)
+  const [calS, wkE, rsS, rrS] = await Promise.all(['core/event-calendar', 'events', 'release-surprises?n=30', 'release-reactions'].map(soft));
+  const calC = PC.calendarChecks({ cal: calS?.data, week: Array.isArray(wkE) ? wkE : null, surprises: rsS?.log, reactions: rrS?.live, now });
+  same.push(...calC.same);
   const rules = [
+    ...calC.rules,
     { id: 'rr-sign', ok: skb?.rows && coi?.data?.markets ? rrBad.length === 0 : null, text: `The risk reversal points opposite ways on two panels: ${rrBad.join('; ')}` },
     { id: 'level-orders-record', ok: hpl?.ok && hpl.record && !hpl.record.unread && wdL >= 1 && wdL <= 5 && ldnH >= 9 ? !!hpl.record.snapshotAt : null, text: 'Level orders has no stored plan for today, so the card can only show the redrawn one and the record will have a missing day' },
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },
@@ -42821,7 +42830,7 @@ svcInterval('releaseReactions', () => _rrxTick('poll'), 2 * 60_000);
 function _rrxCombined(study) {
   const seen = new Set(study.recs.map(x => `${x.family}|${Math.round(x.ms / 60_000)}`));
   const held = new Set((_lsr0.log ?? []).filter(r => r.rejected).map(r => r.key));   // a live read the reader now holds back (wrong row on the feed) is not a reaction to that print
-  return [..._rrx0.log.filter(x => !held.has(x.key) && (!x.family || !seen.has(`${x.family}|${Math.round(x.ms / 60_000)}`))), ...study.recs].sort((a, b) => b.ms - a.ms);
+  return [..._rrx0.log.map(x => _rrx.withVix(x, _rrx0.vix.pts)).filter(x => !held.has(x.key) && (!x.family || !seen.has(`${x.family}|${Math.round(x.ms / 60_000)}`))), ...study.recs].sort((a, b) => b.ms - a.ms);
 }
 const _RRX_NOTE = 'Actual move at +30 min and +4 h (% of the price at the release minute; OANDA M1 live, the release study\'s futures for the backfill) against what earlier releases of the family did for a surprise of that sign and size (median move per unit of surprise z; else the median after same-side prints). Labels: priced in / in line / underreaction / overreaction / opposite. Point-in-time: each release is judged only by releases before it. Regime = the VIX close before the release (calm < 16 <= normal < 24 <= stressed). History with its count, not a forecast.';
 // GET /api/release-reactions?n=30[&pack=1]: the live reactions, the study backfill and the summary by family and regime
@@ -42838,7 +42847,7 @@ app.get('/api/release-reactions', async (req, res) => {
         byRegime: summary.filter(r => r.family === 'ALL' && r.regime !== 'all').map(r => ({ regime: r.regime, n: r.n, m30: { expected: r.m30.expected, pricedIn: r.m30.pricedIn } })),
         recent: _rrx0.log.slice(0, 8).map(_rrx.explainNulls).map(slim) });
     }
-    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n).map(_rrx.explainNulls), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
+    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n).map(x => _rrx.withVix(x, _rrx0.vix.pts)).map(_rrx.explainNulls), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/release-reactions/run', async (_req, res) => { try { res.json(await _rrxTick('manual')); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });

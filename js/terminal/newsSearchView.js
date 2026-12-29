@@ -46,7 +46,7 @@ export function mountNewsSearches({ host, win = window, call = null, callAlert =
 <button type="button" class="btn" data-ns="save" title="${owner ? 'Keep the filter as it is now under a name, for the whole desk' : 'Keep the filter as it is now under a name. Only you see it: it is kept in this browser'}">Save this search…</button><button type="button" class="btn" data-ns="delete"${applied ? '' : ' disabled'}>Delete</button>${owner ? '<button type="button" class="btn" data-ns="alert" title="One Telegram note per episode when a NEW headline matches these words">Alert me on new matches</button>' : ''}
 <span class="ns-note" role="status" aria-live="polite">${esc(note || (applied ? `${describeSearch(applied)}${moved ? ' (the filter has changed since)' : ''}` : ''))}</span></div>`;
   }
-  async function load() { const r = await callFn('GET'); if (r?.ok) { searches = r.searches ?? []; draw(); } else { searches = []; say(r?.error ? `Saved searches: ${r.error}` : ''); } }
+  async function load() { const r = await callFn('GET'); if (r?.ok) { searches = r.searches ?? []; draw(); } else { searches = []; say(r?.error ? (/sign in/i.test(r.error) ? 'Saved searches need the desk login; the filters work without it.' : `Saved searches: ${r.error}`) : ''); } }
   host.addEventListener('change', e => {
     if (e.target.id !== 'ns-pick') return;
     const s = searches.find(x => x.name === e.target.value);

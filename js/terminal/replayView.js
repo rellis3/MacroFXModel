@@ -231,16 +231,16 @@ export function mount(root) {
   function drawMini(M) {
     const { g, w, h } = fitCanvas(els.mm), W = win(), a = S.agg[15] ?? [];
     if (!a.length) return;
-    const inW = a.filter(b => b.t >= W.start - 15 * MIN && b.t < W.end); if (!inW.length) return;
+    // only what had traded by the clock: until 2026-12-29 the strip drew the whole day in grey, so the "hidden" rest of the day was on the page
+    const inW = R.barsAt(a, S.m1, M.n).filter(b => b.t >= W.start - 15 * MIN && b.t < W.end);
     let lo = Infinity, hi = -Infinity; for (const b of inW) { if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; }
     const x = t => (t - W.start) / (W.end - W.start) * w, y = p => 6 + (hi - p) / Math.max(hi - lo, 1e-9) * (h - 18);
     const cur = x(S.ts);
-    g.lineWidth = 1.4; g.lineJoin = 'round';
-    for (const [from, to, col, al] of [[0, cur, 'pur2', 1], [cur, w, 'tx3', 0.45]]) {
-      g.save(); g.beginPath(); g.rect(from, 0, to - from, h); g.clip(); g.strokeStyle = tc(col); g.globalAlpha = al; g.beginPath();
-      inW.forEach((b, i) => { const xx = x(b.t + 7.5 * MIN), yy = y(b.c); if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy); }); g.stroke(); g.restore();
-    }
-    g.fillStyle = tc('gold'); for (const e of S.touches) { const xx = x(e.t); g.globalAlpha = e.t <= S.ts ? 1 : 0.35; g.fillRect(xx - 0.5, h - 9, 1.5, 7); } g.globalAlpha = 1;
+    g.lineWidth = 1.4; g.lineJoin = 'round'; g.save(); g.beginPath(); g.rect(0, 0, cur, h); g.clip(); g.strokeStyle = tc('pur2'); g.beginPath();
+    inW.forEach((b, i) => { const xx = Math.min(x(b.t + 7.5 * MIN), cur), yy = y(b.c); if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy); }); g.stroke(); g.restore();
+    g.fillStyle = rgba('flat', 0.07); g.fillRect(cur, 0, w - cur, h);
+    if (w - cur > 150) { g.fillStyle = tc('tx3'); g.font = `10px ${tc('mono') || 'monospace'}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('not played yet', (cur + w) / 2, h / 2); }
+    g.fillStyle = tc('gold'); for (const e of M.touches) g.fillRect(x(e.t) - 0.5, h - 9, 1.5, 7);
     g.strokeStyle = tc('tx'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(cur, 0); g.lineTo(cur, h); g.stroke();
   }
 
@@ -285,7 +285,7 @@ export function mount(root) {
     if (!d) { box.innerHTML = `<p class="rp-none">Not recorded then. The desk's morning book is shown from the minute it finished${S.day?.dawn ? ` (${esc(R.londonHM(S.day.dawn.finishedMs))} London)` : ' (no book was saved for this day)'}; the snapshot of its bias and tiles exists only since ${esc(S.meta?.coverage?.snapshots?.from ?? 'the capture began')}.</p>`; return; }
     const lean = d.rating ? `<span class="chip ${/LONG/i.test(d.rating) ? 'up' : /SHORT/i.test(d.rating) ? 'dn' : ''}">${esc(R.INSTRUMENTS[S.inst].label)} ${esc(String(d.rating).toLowerCase())}${d.conviction ? `<i>${esc(d.conviction)}</i>` : ''}</span>` : '';
     const ccy = d.ccy ? Object.entries(d.ccy).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<span class="chip ${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${c}<i>${v > 0 ? '+' : ''}${v}</i></span>`).join('') : '';
-    box.innerHTML = `<div><span class="chip pur">${d.source === 'snapshot' ? 'snapshot' : 'morning book'}</span> ${d.tone ? `<span class="chip">${esc(String(d.tone).replace('_', ' '))}</span>` : ''} ${lean}</div>${ccy ? `<div class="rp-chips" title="the desk's bias per currency, -2 to +2">${ccy}</div>` : ''}<p class="muted" style="margin:8px 0 0;font-size:11.5px">${d.source === 'snapshot' ? `snapshot saved ${esc(R.londonHM(d.at))} London; the book itself is from ${esc(String(d.asOf ?? '').slice(0, 16).replace('T', ' '))} UTC.` : `the morning read, finished ${esc(R.londonHM(d.at))} London. The snapshots that hold its currency bias start ${esc(S.meta?.coverage?.snapshots?.from ?? 'later')}.`} An analyst read; it is not a signal.</p>`;
+    box.innerHTML = `<div><span class="chip pur">${d.source === 'snapshot' ? 'snapshot' : 'morning book'}</span> ${d.tone ? `<span class="chip" title="the desk's word for the market's mood that morning: risk on, risk off, or mixed">mood: ${esc(String(d.tone).replace('_', ' '))}</span>` : ''} ${lean}</div>${ccy ? `<div class="rp-chips" title="the desk's bias per currency, -2 to +2">${ccy}</div>` : ''}<p class="muted" style="margin:8px 0 0;font-size:11.5px">${d.source === 'snapshot' ? `snapshot saved ${esc(R.londonHM(d.at))} London; the book itself was written ${Number.isFinite(Date.parse(d.asOf ?? '')) ? `${esc(R.londonDate(Date.parse(d.asOf)))} ${esc(R.londonHM(Date.parse(d.asOf)))} London` : 'at a time not stored'}.` : `the morning read, finished ${esc(R.londonHM(d.at))} London. The snapshots that hold its currency bias start ${esc(S.meta?.coverage?.snapshots?.from ?? 'later')}.`} An analyst read; it is not a signal.${ccy && d.rating && !/LONG|SHORT/i.test(d.rating) ? ' The currency numbers and the market\'s own call were decided separately, so a pair can be flat while its two currencies differ.' : ''}</p>`;
   }
   function levelsDraw(M) {
     const p = M.price, box = $('rp-lv');
@@ -296,9 +296,13 @@ export function mount(root) {
     // (EUR/USD's 4 Dec book was first seen centred on 1.1735 in September; its max pain was 1.139 with price at 1.094)
     const far = p != null && M.lines.some(l => l.kind === 'oi' && Math.abs(l.price / p - 1) > 0.02);
     const farNote = far ? '<p class="rp-none" style="margin:6px 0 0">Option lines more than 2% from the price are where that expiry\'s open interest really sits: the book was built while price was elsewhere. A put wall above the price (or a call wall below it) is in the money, not support or resistance.</p>' : '';
-    box.innerHTML = oiNote + [...M.lines].sort((a, b) => b.price - a.price).map(l => { const d = p != null ? (l.price - p) : null, nearL = d != null && Math.abs(d) <= Math.abs(l.price) * 0.0006, k = M.counts[l.id] ?? 0;
+    const oi0 = M.lines.find(l => l.kind === 'oi'), srcNote = oi0 ? `<p class="muted" style="margin:0 0 6px;font-size:11.5px">Option lines: ${esc(lagLabel(oi0))}${oi0.expiry ? `; the capture's main expiry is ${esc(oi0.expiry)}` : ''}. Forecast lines: the archived vol forecast, drawn from the session open.</p>` : '';
+    const rowHtml = l => { const d = p != null ? (l.price - p) : null, nearL = d != null && Math.abs(d) <= Math.abs(l.price) * 0.0006, k = M.counts[l.id] ?? 0;
       const itm = p != null && l.kind === 'oi' && ((l.type === 'put' && l.price > p) || (l.type === 'call' && l.price < p));
-      return `<div class="rp-lv-row ${KIND_CLS(l)}${nearL ? ' near' : ''}"><i></i><span class="nm">${esc(l.label)}${l.tier === 'strong' ? ' · strong' : ''}${itm ? ` · <span title="${l.type === 'put' ? 'puts above the price are in the money: not support' : 'calls below the price are in the money: not resistance'}">in the money</span>` : ''}${l.oi ? ` · OI ${l.oi.toLocaleString('en-GB')}` : ''}<small>${esc(lagLabel(l))}${k ? ` · touched ${k}×` : ''}</small></span><span class="px">${R.fmtPrice(S.inst, l.price)}<small>${d == null ? '' : `${d > 0 ? '+' : '−'}${(Math.abs(d) * I.mult).toLocaleString('en-GB', { maximumFractionDigits: I.mult > 1 ? 0 : 1 })} ${I.unit}`}</small></span></div>`; }).join('') + farNote + (M.lines.some(l => l.kind === 'oi' && /flip/i.test(`${l.type} ${l.label}`)) ? '<p class="rp-none" style="margin:6px 0 0">The flip lines here each come from a single expiry: they are lines on the map, not a second gamma state. The market\'s one gamma state, and the price where its sign changes over the whole listed book, is on the Options tab.</p>' : '');
+      return `<div class="rp-lv-row ${KIND_CLS(l)}${nearL ? ' near' : ''}"><i></i><span class="nm">${esc(l.label)}${l.tier === 'strong' ? ' · strong' : ''}${itm ? ` · <span title="${l.type === 'put' ? 'puts above the price are in the money: not support' : 'calls below the price are in the money: not resistance'}">in the money</span>` : ''}${l.oi ? ` · OI ${l.oi.toLocaleString('en-GB')}` : ''}${k ? `<small>touched ${k}×</small>` : ''}</span><span class="px">${R.fmtPrice(S.inst, l.price)}<small>${d == null ? '' : `${d > 0 ? '+' : '−'}${(Math.abs(d) * I.mult).toLocaleString('en-GB', { maximumFractionDigits: I.mult > 1 ? 0 : 1 })} ${I.unit}`}</small></span></div>`; };
+    const all = [...M.lines].sort((a, b) => b.price - a.price), isFar = l => p != null && l.kind === 'oi' && Math.abs(l.price / p - 1) > 0.02, away = all.filter(isFar);
+    const wasOpen = !!box.querySelector('details')?.open;
+    box.innerHTML = oiNote + srcNote + all.filter(l => !isFar(l)).map(rowHtml).join('') + (away.length ? `<details${wasOpen ? ' open' : ''} style="margin-top:6px"><summary class="muted" style="cursor:pointer;font-size:11.5px">${away.length} option line${away.length === 1 ? '' : 's'} more than 2% away: not a level for this day</summary>${away.map(rowHtml).join('')}${farNote}</details>` : '') + (M.lines.some(l => l.kind === 'oi' && /flip/i.test(`${l.type} ${l.label}`)) ? '<p class="rp-none" style="margin:6px 0 0">The two flips are different sums on one expiry: the gamma flip is the strike nearest price where calls stop outweighing puts, the GEX flip is the price where the whole expiry\'s dealer gamma crosses zero. They are lines on the map, not a second gamma state. The market\'s one gamma state, and the price where its sign changes over the whole listed book, is on the Options tab.</p>' : '');
   }
   function logDraw(M) {
     const ev = [...M.touches].reverse().slice(0, 40); $('rp-tn').textContent = M.touches.length ? `${M.touches.length}` : '';
@@ -318,9 +322,10 @@ export function mount(root) {
   function notableDraw() {
     const n = S.notable, sel = $('rp-nb');
     if (!n) { sel.innerHTML = '<option value="">not available</option>'; return; }
+    const rel = []; for (const r of n.releases) { const k = rel.find(q => Math.abs(q.ms - r.ms) < 60e3); if (k) k.rows.push(r); else rel.push({ ms: r.ms, rows: [r] }); }   // one moment, one row
     const og = (label, items) => (items.length ? `<optgroup label="${esc(label)}">${items.join('')}</optgroup>` : '');
     const nm = R.INSTRUMENTS[n.inst ?? S.inst]?.label ?? n.inst ?? '';
-    sel.innerHTML = `<option value="">choose a ${esc(nm)} day…</option>${og(`${nm}: biggest ranges (last 200 days)`, n.ranges.map(r => `<option value="d|${r.date}">${r.date} · range ${r.rangePct}%${r.movePct ? `, closed ${sgn(r.movePct, 2)}%` : ''}</option>`))}${og(`${nm}: tested the most option levels`, n.tests.map(t => `<option value="d|${t.date}">${t.date} · ${t.levels} of ${t.of} levels inside the day's range</option>`))}${og('Recent releases (starts 30 min before)', n.releases.map(r => `<option value="r|${r.ms}">${esc(R.londonDate(r.ms))} ${esc(R.londonHM(r.ms))} · ${esc(r.country ?? '')} ${esc(r.event ?? '')}</option>`))}`;
+    sel.innerHTML = `<option value="">choose a ${esc(nm)} day…</option>${og(`${nm}: biggest ranges (last 200 days)`, n.ranges.map(r => `<option value="d|${r.date}">${r.date} · range ${r.rangePct}%${r.movePct ? `, closed ${sgn(r.movePct, 2)}%` : ''}</option>`))}${og(`${nm}: tested the most option levels`, n.tests.map(t => `<option value="d|${t.date}">${t.date} · ${t.levels} of ${t.of} levels inside the day's range</option>`))}${og('Recent releases (starts 30 min before)', rel.map(q => `<option value="r|${q.ms}">${esc(R.londonDate(q.ms))} ${esc(R.londonHM(q.ms))} · ${esc([...new Set(q.rows.map(r => r.country ?? ''))].map(c => `${c} ${[...new Set(q.rows.filter(r => (r.country ?? '') === c).map(r => r.event ?? ''))].join(', ')}`.trim()).join('; '))}</option>`))}`;
   }
 
   // ── the clock ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

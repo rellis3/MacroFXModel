@@ -51,6 +51,9 @@ export function worstRow(m) {
 }
 
 const fmt = v => (v == null ? '·' : v === 0 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v) >= 10 ? Math.abs(v).toFixed(0) : Math.abs(v).toFixed(2)}`);
+const pct2 = v => `${v > 0 ? '+' : ''}${(+v).toFixed(2)}%`;   // two decimals, as the Standard scenarios card prints the same figure
+/** A book total: always two decimals ("+11" here beside "+11.01" on the card above read as two figures). */
+const tot = v => (v == null ? '·' : v === 0 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`);
 /** A cell's background: red or green, stronger with |pnl| against the row's largest card. */
 export function cellBg(v, rowMax) {
   if (!Number.isFinite(v) || !v || !(rowMax > 0)) return 'transparent';
@@ -70,7 +73,7 @@ export function matrixHtml(m) {
     const inHit = new Set(loseHits.flatMap(h => h.cards));
     const why = loseHits.map(h => `${h.cards.length} ${sideWord(h)} cards lose together (${h.cards.join(', ')})`).join('; ');
     return `<tr class="${hl ? 'sm-hit' : ''}"><th class="sm-first" ${why ? `title="${esc(why)}"` : ''}>${hl ? '<span class="sm-flag" aria-label="clustered loss">◆</span> ' : ''}${esc(r.label)}${r.kind === 'replay' ? `<small>replay ${esc(r.from)} → ${esc(r.to)}</small>` : ''}${hl ? `<small class="gold">${esc(loseHits.map(h => `${h.cards.length} ${sideWord(h)} lose`).join(' · '))}</small>` : ''}</th>${m.cols.map(n => { const v = r.cells[n];
-      return `<td class="sm-v${inHit.has(n) ? ' sm-in' : ''}" style="background:${cellBg(v, mx)}" title="${esc(`${n} · ${r.label}: ${v == null ? 'not measured' : `${v} card-σ`}`)}">${fmt(v)}</td>`; }).join('')}<td class="sm-book ${r.total > 0 ? 'up' : r.total < 0 ? 'dn' : ''}">${fmt(r.total)}${r.totalPct != null ? `<small>${r.totalPct > 0 ? '+' : ''}${r.totalPct}%</small>` : ''}</td></tr>`;
+      return `<td class="sm-v${inHit.has(n) ? ' sm-in' : ''}" style="background:${cellBg(v, mx)}" title="${esc(`${n} · ${r.label}: ${v == null ? 'not measured' : `${v} card-σ`}`)}">${(m.cols.length <= 4 ? tot : fmt)(v)}</td>`; }).join('')}<td class="sm-book ${r.total > 0 ? 'up' : r.total < 0 ? 'dn' : ''}">${tot(r.total)}${r.totalPct != null ? `<small>${pct2(r.totalPct)}</small>` : ''}</td></tr>`;
   }).join('');
   const flagged = m.rows.filter(r => r.hits?.some(h => h.sign < 0));
   const notes = flagged.length ? `<ul class="sm-notes">${flagged.map(r => `<li><b>${esc(r.label)}</b>: ${esc(r.hits.filter(h => h.sign < 0).map(h => `${h.cards.length} ${sideWord(h)} cards lose together (${h.cards.join(', ')})`).join('; '))}</li>`).join('')}</ul>` : '';

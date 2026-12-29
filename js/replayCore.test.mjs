@@ -141,7 +141,7 @@ test('caption describes, never predicts; says where price is against the lines, 
   const c = R.captionFor({ ts, inst: 'NQ', price: 27851, lines, open: { price: 27900 }, strength, hz: '4H', fc: { hl_median: 3 }, dayHi: 28000, dayLo: 27800, desk: { source: 'dawn', rating: 'SHORT' } });
   assert.match(c, /14:35 London \(14:35 UTC\)/);
   assert.match(c, /between the put wall 27,814\.0 \(37 pts below\) and the call wall 29,214\.0 \(1,363 pts above\)/);
-  assert.match(c, /strongest currency is NZD \(\+1\.4σ\) and the weakest JPY \(−1\.9σ\)/);
+  assert.match(c, /strongest currency is NZD \(\+1\.4×\) and the weakest JPY \(−1\.9×\)/);
   assert.match(c, /range so far is 24% of the forecast median range/);
   assert.match(c, /morning book on this market: short/);
   assert.doesNotMatch(c, /will|expect|likely|should|buy|sell|target|stop/i);

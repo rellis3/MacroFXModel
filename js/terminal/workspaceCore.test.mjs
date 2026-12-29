@@ -55,10 +55,11 @@ ok(STARTERS.map(s => s.name).join() === 'Morning,Rates,Event day,Morning walk', 
   ok(mw.tiles.every(t => !SURFACES.find(s => s.id === t.id)?.hidden), 'Morning walk: no trade, P&L, internal or preview panel');
   // the Macro tab builds one section at a time: a built-in screen's Macro tiles must all sit in ONE section or some can never be drawn together
   for (const s of STARTERS) { const subs = new Set(s.tiles.filter(t => t.id.startsWith('panel.macro.')).map(t => MACRO_SUBS.find(m => m.blocks.includes(t.id))?.id)); ok(subs.size <= 1 || s.name !== 'Morning walk', `${s.name}: Macro tiles in one Macro section (${[...subs]})`); }
-  { // packed tops: a short tile lets the row below rise; rows stay aligned; nothing drops below its grid place
+  { // packed tops (2026-12-29): each tile sits under what is really above it, so a tall neighbour leaves no hole; a frame that has grown pushes the next one down
+    ok(packedTops([{ id: 'a', x: 0, y: 0, w: 12, h: 5 }, { id: 'b', x: 0, y: 5, w: 12, h: 5 }], { a: 700, b: 100 }, 44).b === 700, 'a grown frame pushes the next one down');
     const T = [{ id: 'a', x: 0, y: 0, w: 8, h: 10 }, { id: 'b', x: 8, y: 0, w: 4, h: 10 }, { id: 'c', x: 0, y: 10, w: 6, h: 5 }, { id: 'd', x: 6, y: 10, w: 6, h: 5 }, { id: 'e', x: 0, y: 15, w: 12, h: 4 }];
     const tops = packedTops(T, { a: 100, b: 300, c: 50, d: 220, e: 40 }, 44);
-    ok(tops.a === 0 && tops.b === 0 && tops.c === 300 && tops.d === 300 && tops.e === 520, `packed tops ${JSON.stringify(tops)}`);
+    ok(tops.a === 0 && tops.b === 0 && tops.c === 100 && tops.d === 300 && tops.e === 520, `packed tops ${JSON.stringify(tops)}`);
     const full = packedTops(T, {}, 44); ok(full.c === 440 && full.e === 660, 'full-height tiles stay on the grid');
   }
 }

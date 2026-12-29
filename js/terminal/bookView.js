@@ -192,7 +192,8 @@ export function flowSvg(cards, view, { ranking = [], sel = null, check = {}, nar
   const cardW = Object.fromEntries(live.map(([n]) => [n, legsOf[n].reduce((s, l) => s + l.w, 0)]));
   const Wd = narrow ? 470 : 1100, top = 34, colX = narrow ? [null, 76, 262] : [null, 190, 760], bw = narrow ? 12 : 14, gapC = 8, gapK = 4, minK = narrow ? 14 : 11;
   const total = Object.values(ccyW).reduce((a, b) => a + b, 0);
-  const availC = Math.max(460, live.length * 17) - gapC * (ccys.length - 1);
+  // the picture grows with the book: one call is a short ribbon, not a 460-unit block of colour (site review, 2026-12-29)
+  const availC = Math.max(Math.min(460, 40 + live.length * 60), live.length * 17) - gapC * (ccys.length - 1);
   const scale = availC / total;
   const kH = n => Math.max(minK, cardW[n] * scale);
   const H = Math.max(top + availC + gapC * (ccys.length - 1), top + live.reduce((s, [n]) => s + kH(n) + gapK, 0)) + 20;

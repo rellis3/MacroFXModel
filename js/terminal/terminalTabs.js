@@ -111,7 +111,7 @@ import { plumbingChainHtml, PLUMBING_CSS, headlineWordsHtml } from './plumbingVi
 const el = id => document.getElementById(id);
 const h = CB.esc;
 // the Calendar tab (desk-terminal.html enrichCal) draws its "Expectations vs reality" panel through this
-globalThis.ttReactionsHtml = p => reactionsHtml(p, h);
+globalThis.ttReactionsHtml = (p, printOf) => reactionsHtml(p, h, { printOf });
 // the Calendar tab's "Live surprises" card opens with this per-currency strip of the last 24 h (js/terminal/surpriseRollup.js)
 // the Macro tab's Rates section draws the rate-line-over-price chart (js/terminal/legChartView.js) and mounts it after the section paints
 // Jarvis (owner-only easter egg, js/terminal/jarvisView.js) draws the chain from the Chain tab's own loaders: nothing extra is requested
@@ -1376,7 +1376,10 @@ async function renderNews() {
     root.querySelector('[data-newsch]').onclick = () => NCV.mount({ open: openModal }).show(); root.querySelector('[data-tgfeeds]').onclick = () => globalThis.deskTelegram?.open();   // the shared Telegram channel settings (js/terminal/newsChannelView.js)
     globalThis.deskNewsSavedMount?.(el('nt-saved'));   // the saved-searches bar (preview feature; js/terminal/newsSearchView.js)
     const f = el('nt-f');
+    // the arrows' own record, read once per visit, in one line beside them (it used to sit behind the button only)
+    getJson('/api/desk-news/record').then(r => { const t = r?.ok === false ? '' : NV.recordLine(r); if (t) { NS.record = t; drawNews(true); } }).catch(() => {});
     f.addEventListener('click', e => {
+      if (e.target.closest('[data-nt-rec]')) { e.preventDefault(); globalThis.newsRecord?.(); return; }
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.ntTier) NS.tier = +b.dataset.ntTier;
       else if (b.dataset.ntKey !== undefined) { const k = b.dataset.ntKey; NS.market = null; NS.keys = !k || (NS.keys.length === 1 && NS.keys[0] === k) ? [] : [k]; }
@@ -1402,15 +1405,15 @@ globalThis.deskNews = {
 function drawNews(filters = false) {
   if (!el('nt-list')) return;
   const now = Date.now();
-  if (filters) el('nt-f').innerHTML = NV.filtersHtml(NS);
-  if (!NS.items) { if (NS.err) el('nt-list').innerHTML = `<p class="muted">The news wire is not available right now (${h(NS.err)}).</p>`; return; }
+  if (!NS.items) { if (filters) el('nt-f').innerHTML = NV.filtersHtml(NS); if (NS.err) el('nt-list').innerHTML = `<p class="muted">The news wire is not available right now (${h(NS.err)}).</p>`; return; }
   const xs = NV.filterNews(NS.items, { tier: NS.tier, keys: NS.keys, onlyBook: NS.onlyBook, book: liveBook(), q: NS.q });
+  if (filters) el('nt-f').innerHTML = NV.filtersHtml(NS);
   el('nt-top').innerHTML = NV.topStripHtml(NS.items, now);
   // grouped by story (js/terminal/newsStories.js): one card per story, the rest of its headlines one click away; a story the reader opened stays open across the refresh
   NS.openStories ??= new Set();
   if (!el('nt-list').dataset.storyWired) { el('nt-list').dataset.storyWired = '1'; el('nt-list').addEventListener('toggle', e => { const s = e.target.closest?.('.nt-story')?.dataset.story; if (!s || !e.target.matches?.('.nt-story-more')) return; if (e.target.open) NS.openStories.add(s); else NS.openStories.delete(s); }, true); }
   el('nt-list').innerHTML = NV.storyListHtml(xs, { now, printed: NS.printed, open: NS.openStories });
-  el('nt-n').textContent = NV.storyCountText(NV.groupStories(xs));
+  el('nt-n').textContent = `${NV.storyCountText(NV.groupStories(xs))}${NS.onlyBook ? `. ${NV.bookNote(liveBook(), xs.length, nice)}` : ''}`;
   el('nt-upd').textContent = NS.updatedAt ? `wire ${new Date(NS.updatedAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London · refreshes every 2 min` : '';
 }
 

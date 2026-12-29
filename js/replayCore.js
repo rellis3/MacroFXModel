@@ -195,7 +195,7 @@ export function forecastLines(fc, openPrice) {
  */
 export function levelsAt(ctx, ts) {
   const out = [], e = activeOi(ctx?.oi, ts);
-  if (e) for (const l of oiLines(e)) out.push({ ...l, publishedAt: e.savedAtMs, publishedDate: e.date ?? null, tradeDate: e.asOf ?? null, stale: ts - e.savedAtMs > 3 * DAY });
+  if (e) for (const l of oiLines(e)) out.push({ ...l, publishedAt: e.savedAtMs, publishedDate: e.date ?? null, tradeDate: e.asOf ?? null, expiry: e.expiry ?? null, stale: ts - e.savedAtMs > 3 * DAY });
   if (ctx?.open && ts >= ctx.open.t) {
     out.push({ id: 'open', kind: 'open', type: 'open', label: 'Session open', price: ctx.open.price });
     if (ctx.fc && (!fin(ctx.fc.knownFrom) || ts >= ctx.fc.knownFrom)) out.push(...forecastLines(ctx.fc, ctx.open.price));
@@ -288,7 +288,7 @@ export function captionFor({ ts, inst, price, lines = [], counts = {}, dayHi = n
     if (med > 0) parts.push(`the day's range so far is ${Math.round((dayHi - dayLo) / med * 100)}% of the forecast median range`);
   }
   const rk = ranked(strength, hz);
-  if (rk?.length >= 2) parts.push(`over ${hz} the strongest currency is ${rk[0].ccy} (${sgn(rk[0].score)}σ) and the weakest ${rk[rk.length - 1].ccy} (${sgn(rk[rk.length - 1].score)}σ)`);
+  if (rk?.length >= 2) parts.push(`over ${hz} the strongest currency is ${rk[0].ccy} (${sgn(rk[0].score)}×) and the weakest ${rk[rk.length - 1].ccy} (${sgn(rk[rk.length - 1].score)}×)`);
   if (desk?.rating) parts.push(`the desk's ${desk.source === 'dawn' ? 'morning' : 'latest'} book on this market: ${String(desk.rating).toLowerCase()}`);
   return parts.join('; ') + '.';
 }

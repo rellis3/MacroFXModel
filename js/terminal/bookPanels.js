@@ -16,7 +16,7 @@ import * as BV from './bookView.js';
 import { scenarioMatrix, matrixHtml } from './scenarioMap.js';
 import { bookIntel } from './bookIntel.js';
 import { EQUAL_SIZE, callsKey, publishedExposure, publishedWarnings, sidedCalls } from '../publishedBook.js';
-import { rankRows, rankHistory, rankTableHtml, rankHeatHtml } from './rankReality.js';
+import { rankRows, rankHistory, rankTableHtml, rankHeatHtml, chanceNote } from './rankReality.js';
 
 const h = BV.esc;
 const S = { view: (() => { try { return localStorage.getItem('deskTerminalFlowView') || 'construction'; } catch { return 'construction'; } })(), sel: null, cache: {} };
@@ -117,7 +117,7 @@ async function drawScenarioMap(el) {
   if (!scen?.ok) { el.innerHTML = `<div class="card muted">${h(scen?.error ?? 'No scenario read yet.')}</div>`; return; }
   const m = scenarioMatrix(scen, cards(), { groups: BV.concentration(cards(), risk?.ok ? risk : null) });
   const flagged = m.rows.filter(r => r.hits?.some(x => x.sign < 0)).length;
-  el.innerHTML = `<div class="card"><div class="ch"><span class="lbl">Scenario map</span><span class="r muted">${m.rows.length} rows × ${m.cols.length} cards · card-σ</span></div>
+  el.innerHTML = `<div class="card"><div class="ch"><span class="lbl">Scenario map</span><span class="r muted">${m.rows.length} scenario${m.rows.length === 1 ? '' : 's'} × ${m.cols.length} call${m.cols.length === 1 ? '' : 's'} · card-σ</span></div>
 <div class="sm-label">Hypothetical: today's sensitivities, not a forecast; replays apply past realised moves to today's calls. The book here is ${h(EQUAL_SIZE)}.</div>
 ${matrixHtml(m)}
 <p class="tt-note">Each cell is what the scenario does to that call, in card-σ (one call at size 1 moving one daily σ) from the scenario engine, the same calculation as the Factor risk and scenarios panel; Book is all the calls together (card-σ, and % of their combined size). Colour strength is relative to the largest card in the row. ◆ marks ${flagged ? `the ${flagged} row${flagged === 1 ? '' : 's'}` : 'rows'} where one shock hits three or more cards on the same side of one currency leg the same way.${m.full ? '' : ' This server lists only the worst and best few cards per row: "·" = not listed, not zero.'} "·" also marks a call with no price history or one that appeared after this was worked out. Scenarios are linear and one-day; big shocks are where betas are least reliable. Model ${h(scen.model?.asOf ?? '–')}, ${h(scen.model?.factorDays?.n ?? '–')} factor days.</p></div>`;
@@ -135,12 +135,12 @@ async function drawRankReality(el) {
   const days = (await Promise.all(dates.map(d => (d === idx?.day?.date ? Promise.resolve({ ok: true, day: idx.day }) : once(`tr|${d}`, () => getJson(`/api/thesis-reality?date=${d}`)))))).filter(r => r?.ok && r.day).map(r => r.day);
   const latest = days.at(-1), t = rankRows(latest), hist = rankHistory(days, { w: 5 }), last = hist.rolling.at(-1);
   const pct = v => (v == null ? '–' : `${Math.round(v * 100)}%`), sg = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}`);
-  el.innerHTML = `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Ranking vs realised · ${h(t?.date ?? '–')}</span><span class="r muted">latest scored day</span></div>${rankTableHtml(t)}</div>
+  el.innerHTML = `<div class="grid g2" style="align-items:start"><div class="card"><div class="ch"><span class="lbl">Ranking vs realised · ${h(t?.date ?? '–')}</span><span class="r muted">latest scored day</span></div>${rankTableHtml(t)}</div>
 <div class="card"><div class="ch"><span class="lbl">History</span><span class="r muted">n = ${hist.days} scored day${hist.days === 1 ? '' : 's'}${hist.rhoN < hist.days ? ` (${hist.rhoN} with a rank correlation; the mean is over those)` : ''} · last scored ${h(latest?.date ?? '–')}</span></div>
 ${rankVerdictHtml(hist, latest?.date)}
-<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Mean Spearman</div><div class="v">${sg(hist.meanRho)}</div><div class="s">over ${hist.rhoN} day${hist.rhoN === 1 ? '' : 's'}</div></div><div class="tt-tile"><div class="lbl">Rolling ${hist.w}-day</div><div class="v">${sg(last?.mean ?? null)}</div><div class="s">mean of the last ${last?.n ?? 0}</div></div><div class="tt-tile"><div class="lbl">Top / bottom hit rate</div><div class="v">${pct(hist.hit.share)}</div><div class="s">${hist.hit.right} of ${hist.hit.n} calls in the right half</div></div></div>
+<div class="tt-tiles"><div class="tt-tile"><div class="lbl">Mean Spearman</div><div class="v">${sg(hist.meanRho)}</div><div class="s">over ${hist.rhoN} day${hist.rhoN === 1 ? '' : 's'}</div></div><div class="tt-tile"><div class="lbl">Rolling ${hist.w}-day</div><div class="v">${sg(last?.mean ?? null)}</div><div class="s">mean of the last ${last?.n ?? 0}</div></div><div class="tt-tile"><div class="lbl">Top / bottom hit rate</div><div class="v">${pct(hist.hit.share)}</div><div class="s">${hist.hit.right} of ${hist.hit.n} calls in the right half${chanceNote(hist.hit)}</div></div></div>
 ${rankHeatHtml(hist)}
-<p class="tt-note">Cells show each currency's realised rank that day (1 = strongest). ▲ / ▼ = the desk ranked it top / bottom that morning, coloured by where it finished (green = near the top, red = near the bottom). rho = Spearman of the morning order against the realised order. Hit rate: the desk's top currency finishing in the realised top half and its bottom one in the bottom half. From the thesis-vs-reality records (08:00-21:00 London, moves in u). Descriptive of the desk's own record, ${hist.days < 20 ? `only ${hist.days} day${hist.days === 1 ? '' : 's'}: an anecdote, not evidence` : 'not a tested signal'}.</p></div></div>`;
+<p class="tt-note">Cells show each currency's realised rank that day (1 = strongest). ▲ / ▼ = the desk ranked it top / bottom that morning, coloured by where it finished (green = near the top, red = near the bottom). rho = Spearman of the morning order against the realised order; currencies with the same bias are ranked as a tie. Hit rate: the desk's top currency finishing in the realised top half and its bottom one in the bottom half. From the thesis-vs-reality records (08:00-21:00 London, moves in u): the last ${days.length} days with a ranking scored. The desk's record on Analytics counts evenings the whole book was scored, so its day count differs. Descriptive of the desk's own record, ${hist.days < 20 ? `only ${hist.days} day${hist.days === 1 ? '' : 's'}: an anecdote, not evidence` : 'not a tested signal'}.</p></div></div>`;
 }
 
 globalThis.drawBookIntel = drawBookIntel;
@@ -154,13 +154,13 @@ globalThis.drawRankReality = drawRankReality;
  * or under 20 days, the line says no skill is shown; it never calls a record skill on fewer than 20 days.
  */
 export function rankVerdictHtml(hist, date) {
-  const r = hist?.meanRho, n = hist?.rhoN ?? 0;
+  const r = hist?.meanRho, n = hist?.rhoN ?? 0, last = hist?.rolling?.at?.(-1);
   if (r == null || !n) return '';
   const s = `${r > 0 ? '+' : ''}${r.toFixed(2)}`;
   const word = Math.abs(r) < 0.2 ? `no skill shown: the morning order matched how the currencies finished about as well as chance (mean Spearman ${s} over ${n} day${n === 1 ? '' : 's'})`
     : r < 0 ? `the morning order ran against how the currencies finished (mean Spearman ${s} over ${n} days)`
       : n < 20 ? `leaning right (mean Spearman ${s}) but only ${n} days: too few to call it skill` : `the morning order matched the finish better than chance (mean Spearman ${s} over ${n} days)`;
-  return `<p class="tt-sum" style="margin:0 0 8px"><b>Verdict so far:</b> ${word}${date ? `. Last scored ${h(date)}` : ''}.</p>`;
+  return `<p class="tt-sum" style="margin:0 0 8px"><b>Verdict so far:</b> ${word}${Number.isFinite(last?.mean) && last.n >= 3 && Math.abs(last.mean) >= 0.2 ? `. The last ${last.n} days ran ${last.mean < 0 ? 'against' : 'with'} the order (mean ${last.mean > 0 ? '+' : ''}${last.mean.toFixed(2)})` : ''}${date ? `. Last scored ${h(date)}` : ''}.</p>`;
 }
 // the Overview was drawn before this module loaded
 const ready = () => new Promise(res => { const t0 = Date.now(); const go = () => ((typeof D !== 'undefined' && D.run) || Date.now() - t0 > 30_000 ? res() : setTimeout(go, 150)); go(); });

@@ -41,6 +41,8 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
   if (!Array.isArray(prefs.mute)) prefs.mute = [];
   const save = () => { try { win.localStorage.setItem(LS, JSON.stringify(prefs)); } catch { /* storage blocked */ } };
 
+  // off air the picture is folded to a strip and the day's list, the only content then, is open under it
+  sec.classList.add('hl-offair');
   sec.innerHTML = `<div class="hl-bar">
 <button type="button" class="hl-air" id="hl-air" aria-pressed="false" title="Start or stop the channel. On air, it keeps running while you use other tabs."><span class="dot"></span><span id="hl-air-t">GO ON AIR</span></button>
 <button type="button" class="hl-set" id="hl-set" aria-expanded="false">⚙ Settings</button>
@@ -70,7 +72,7 @@ export function mountHelixLive({ doc = document, win = window, fetchJson = null,
 </div>
 </div>
 <div class="hl-tl" id="hl-tl" aria-label="Today so far: every event on a time line"><div class="ses" id="hl-ses"></div><svg id="hl-act" preserveAspectRatio="none" aria-hidden="true"></svg><div class="done" id="hl-done"></div><div class="trk" id="hl-trk"></div><div class="hrs" id="hl-hrs"></div><div class="tip" id="hl-tip" role="tooltip" hidden></div></div></div>
-<details class="hl-list"><summary id="hl-cnt">Everything today</summary><ol id="hl-log"></ol></details>
+<details class="hl-list" open><summary id="hl-cnt">Everything today</summary><ol id="hl-log"></ol></details>
 <div class="hl-board" id="hl-board" aria-label="Markets: click one to play its story"></div>
 <p class="hl-note">What this is: a rolling description of today. σ and u are each market's own usual distance, so moves compare across markets. VWAP and the volume levels use OANDA tick counts, not traded volume. What it is not: a forecast, a signal or advice. Levels traders watch are shown because they are watched, and each comes with what our own tests found. A headline beside a stock is the latest on file, not the reason it moved. No model is called, so it costs nothing to leave on.</p>`;
   const $ = id => sec.querySelector(`#${id}`);
@@ -171,7 +173,7 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     $('hl-hrs').innerHTML = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(h => `<span style="left:${X(from + h * 3600e3)}%">${String(h).padStart(2, '0')}:00</span>`).join('');
     const a = P.activity(its.filter(i => i.at <= t), { from, to }); $('hl-act').setAttribute('viewBox', `0 0 ${a.length - 1} 1`); $('hl-act').innerHTML = `<path d="M0,1 ${a.map((v, i) => `L${i},${(1 - v * 0.95).toFixed(3)}`).join(' ')} L${a.length - 1},1Z"/>`;
     $('hl-done').style.width = `${Math.max(0, Math.min(100, X(t)))}%`;
-    tl.dots = P.clusters(its, { from, to, width: w }); tl.ahead = (Array.isArray(S.events) ? S.events : []).filter(e => +e?.ms > t && +e.ms <= to && /high|medium/i.test(e.impact ?? '')).map(e => ({ ms: +e.ms, who: e.country ?? '', name: e.event, high: /high/i.test(e.impact) })); const byMs = new Map(); for (const e of tl.ahead) byMs.set(e.ms, [...(byMs.get(e.ms) ?? []), e]); tl.ahead = [...byMs.values()];
+    tl.dots = P.clusters(its, { from, to, width: w, gap: 40 }); tl.ahead = (Array.isArray(S.events) ? S.events : []).filter(e => +e?.ms > t && +e.ms <= to && /high|medium/i.test(e.impact ?? '')).map(e => ({ ms: +e.ms, who: e.country ?? '', name: e.event, high: /high/i.test(e.impact) })); const byMs = new Map(); for (const e of tl.ahead) byMs.set(e.ms, [...(byMs.get(e.ms) ?? []), e]); tl.ahead = [...byMs.values()];
     $('hl-trk').innerHTML = tl.dots.map((c, i) => `<button type="button" data-d="${i}" class="f-${c.fam}${c.pri >= 80 ? ' big' : c.pri >= 56 ? ' mid' : ''}${c.items.some(q => q.rare) ? ' rare' : ''}${c.items.includes(S.current) ? ' now' : ''}" style="left:${(c.x / w * 100).toFixed(2)}%" aria-label="${esc(`${H.londonTime(c.top.at)} ${c.top.headline}`)}">${c.items.length > 1 ? c.items.length : ''}</button>`).join('') + tl.ahead.map((g, i) => `<button type="button" data-a="${i}" class="ah${g.some(e => e.high) ? ' hi' : ''}" style="left:${X(g[0].ms).toFixed(2)}%" aria-label="${esc(`Due ${H.londonTime(g[0].ms)} ${g[0].who} ${g[0].name}`)}"></button>`).join('');
     $('hl-cnt').textContent = `Everything today (${its.length})`;
     $('hl-log').innerHTML = [...its].sort((p, q) => q.at - p.at).map(it => `<li data-id="${esc(it.id)}" class="f-${famOf(it)}"><span class="t">${esc(H.londonTime(it.at))}</span><span><b>${esc(it.headline)}</b>${it.unusual ? ` <em>${esc(it.unusual)}</em>` : ''}${it.o ? ` <small>${esc(after(it.o))}</small>` : ''}</span></li>`).join('');
@@ -294,14 +296,14 @@ ${near.length ? `<div class="hl-pan nr"><h4>CLOSEST TO A LEVEL</h4>${near.map(r 
     S.news = j.items; newsLine();
   }
   function goOn() {
-    if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none';
+    if (S.on) return; S.on = true; actx(); $('hl-air').setAttribute('aria-pressed', 'true'); $('hl-air-t').textContent = 'ON AIR'; $('hl-off').style.display = 'none'; sec.classList.remove('hl-offair');
     Object.assign(S, { loaded: false, rev: 0, queue: [], busy: false, lastEndAt: 0, seg: null, slot: null, told: [] });
     pollNews().then(pollMarkets); pollOi().then(pollScan).then(pollDay); pollStocks(); pollEvents().then(() => pollRelease(true)); pollEarn(); pollCalls();
     const every = (f, m) => win.setInterval(f, m * MIN); S.timers = [every(pollMarkets, 1), every(pollScan, 1), every(pollDay, 0.5), every(timeline, 1), every(pollNews, 1.5), every(pollStocks, 3), every(pollOi, 10), every(pollEvents, 10), every(pollEarn, 120), every(pollCalls, 60), every(nextUp, 0.5)]; status(); awake(); focusMode();
   }
   function goOff() {
     if (!S.on) return; S.on = false; S.token++; S.timers.forEach(t => win.clearInterval(t)); S.timers = []; stopVoice(); S.busy = false; S.queue = [];
-    $('hl-air').setAttribute('aria-pressed', 'false'); $('hl-air-t').textContent = 'GO ON AIR'; $('hl-off').style.display = ''; status(); awake(); focusMode();
+    $('hl-air').setAttribute('aria-pressed', 'false'); $('hl-air-t').textContent = 'GO ON AIR'; $('hl-off').style.display = ''; sec.classList.add('hl-offair'); status(); awake(); focusMode();
   }
   /** Swipe or arrow keys: the screen after this one (1) or before it (-1). */
   const step = d => { if (!S.on || !S.snap) return; stopVoice(); const p = W.next(S.slot, ctx(), S.turns, d); if (p) present(p); };

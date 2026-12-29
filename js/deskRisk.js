@@ -53,7 +53,8 @@ export function bookRisk(cards, closes) {
   const { names, dates, z } = standardise(closes);
   const live = names.filter(n => DIR[cards?.[n]?.rating] && Number(cards[n].size) > 0);
   const missing = Object.entries(cards ?? {}).filter(([n, c]) => DIR[c.rating] && Number(c.size) > 0 && !names.includes(n)).map(([n]) => n);
-  if (live.length < 2 || dates.length < 20) return { ok: false, reason: `not enough history (${live.length} live cards with data, ${dates.length} common days)`, missing };
+  if (live.length < 2) return { ok: false, reason: live.length ? 'one call with price history: there is nothing for it to move together with' : 'no call with price history', missing };
+  if (dates.length < 20) return { ok: false, reason: `not enough history: ${dates.length} days that every call has a price on, 20 needed`, missing };
   const w = live.map(n => DIR[cards[n].rating] * Number(cards[n].size));
   const C = live.map(a => live.map(b => (a === b ? 1 : corr(z[a], z[b]))));
   const Cw = C.map(row => row.reduce((s, c, j) => s + c * w[j], 0));

@@ -14,8 +14,9 @@ export function ciHtml(s) {
   return `<span class="lbl">CI</span> <span class="${cls}">${esc(text)}</span>${dots}`;
 }
 
-/** Draw it into host. fetchJson(url) must resolve to the parsed answer; any failure leaves the host empty. */
-export async function mountCiStatus(host, { fetchJson = u => fetch(u, { cache: 'no-store' }).then(r => r.json()) } = {}) {
+/** Draw it into host. fetchJson(url) must resolve to the parsed answer. A failure says so in words (the title above promises a CI line and an empty one read as broken, 2026-12-29); silent = a desk login, which is refused the route and sees nothing. */
+export async function mountCiStatus(host, { fetchJson = u => fetch(u, { cache: 'no-store' }).then(r => r.json()), silent = true } = {}) {
   if (!host) return false;
-  try { const html = ciHtml(await fetchJson('/api/ci-status')); host.innerHTML = html; return !!html; } catch { return false; }
+  const none = () => { host.innerHTML = silent ? '' : '<span class="lbl">CI</span> no answer just now: whether the last test run passed is not known here.'; return false; };
+  try { const html = ciHtml(await fetchJson('/api/ci-status')); if (!html) return none(); host.innerHTML = html; return true; } catch { return none(); }
 }

@@ -22,7 +22,9 @@ const ageNote = (asOf, label = 'as of') => (asOf ? `<span class="r muted">${esc(
 function fomcClock(m) {
   const w = 520, h = 96, L = 14, R = 14, x = (mins) => L + ((mins - (13 * 60 + 30)) / (16 * 60 - (13 * 60 + 30))) * (w - L - R);   // ET 13:30 .. 16:00
   const id = uid('pbf'), s = x(14 * 60), p = x(14 * 60 + 30), e = x(15 * 60 + 30);
-  const tick = [[13 * 60 + 30, '13:30'], [14 * 60, '14:00'], [14 * 60 + 30, '14:30'], [15 * 60, '15:00'], [15 * 60 + 30, '15:30'], [16 * 60, '16:00']].map(([t, l]) => `<line x1="${f1(x(t))}" x2="${f1(x(t))}" y1="62" y2="68" stroke="var(--tx3)"/><text x="${f1(x(t))}" y="82" text-anchor="middle" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">${l}</text>`).join('');
+  // one clock: the ticks are London too (2026-12-29: "19:00 London" sat on a tick marked 14:00). The gap comes from the meeting's own London time, so it is right in the weeks the two clocks change apart.
+  const [lh, lm] = String(m.statementLondon ?? '').split(':').map(Number), off = Number.isFinite(lh) && Number.isFinite(lm) ? lh * 60 + lm - 14 * 60 : 300, hm = t => `${String(Math.floor((t + off) / 60) % 24).padStart(2, '0')}:${String((t + off) % 60).padStart(2, '0')}`;
+  const tick = [13 * 60 + 30, 14 * 60, 14 * 60 + 30, 15 * 60, 15 * 60 + 30, 16 * 60].map(t => [t, hm(t)]).map(([t, l]) => `<line x1="${f1(x(t))}" x2="${f1(x(t))}" y1="62" y2="68" stroke="var(--tx3)"/><text x="${f1(x(t))}" y="82" text-anchor="middle" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">${l}</text>`).join('');
   return `<svg class="bv-svg" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="FOMC day clock: statement 14:00 ET, press conference 14:30 ET"><defs><filter id="${id}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="4"/></filter></defs>
 <line x1="${L}" x2="${w - R}" y1="62" y2="62" stroke="var(--line2)"/>
 <rect x="${f1(s)}" y="30" width="${f1(p - s)}" height="32" rx="4" fill="var(--gold)" fill-opacity=".26" class="bv-fade"/><rect x="${f1(p)}" y="30" width="${f1(e - p)}" height="32" rx="4" fill="var(--pur)" fill-opacity=".24" class="bv-fade" style="--d:.15s"/>
@@ -38,7 +40,7 @@ export function fomcCard(px) {
   const rs = f.rangeShare;
   const share = rs?.available ? `<p class="bv-note">Share of the day's range in each window: statement ${esc(String(rs.statement))}%, press conference ${esc(String(rs.press))}% (${esc(rs.verdict ?? '')}).</p>` : `<p class="muted bv-note">How much of the day's range falls in each window is being measured; no number is shown until the result is banked in the Evidence Book. The strip marks the two windows only.</p>`;
   return wrap('panel.macro.fomcstrip', 'FOMC day: the two windows', 'the statement and the press conference are two separate events inside one afternoon',
-    `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Next meeting · ${esc(dateWord(m.date))}${m.sep ? ' · with projections' : ''}</span><span class="r muted">times shown in London; the strip is ET</span></div>${fomcClock(m)}${share}</div>
+    `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Next meeting · ${esc(dateWord(m.date))}${m.sep ? ' · with projections' : ''}</span><span class="r muted">London time</span></div>${fomcClock(m)}${share}</div>
 <div class="card"><div class="ch"><span class="lbl">Schedule</span><span class="r muted">London times</span></div><div class="scroll"><table><thead><tr><th>Meeting</th><th>Statement</th><th>Press conf.</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted bv-note">${esc(f.note ?? '')}</p></div></div>`,
     untestedChip('The Evidence Book has the dollar drifting after FOMC meetings over days, but nothing on how the day\'s range splits between the statement and the press conference.'));
 }
@@ -149,7 +151,7 @@ export function coverageCard(mx) {
 <div class="card"><div class="ch"><span class="lbl">By market · the 75th line, last ${c.sessions} sessions</span></div>${coverageRails(c.per)}
 <div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>last ${c.sessions} sessions</span><span><i class="bv-dot" style="background:var(--pur2)"></i>after a stress day (8+ days)</span><span><i class="bv-dot" style="background:var(--tx3)"></i>calm days</span></div>
 <p class="muted bv-note">The grey pill is the range of results that would be ordinary noise for a true 75% line over this many sessions.</p></div></div>`,
-    `${untestedChip('This panel is a running count, not a tested claim. No Evidence Book entry covers it, and it says nothing about direction.')}<span class="muted">The lines are the production forecaster's own (the same maths the Vol Forecast page draws).</span>`);
+    `${untestedChip('This panel is a running count, not a tested claim. No Evidence Book entry covers it, and it says nothing about direction.')}<span class="muted">The lines are the production forecaster's own (the same maths the Vol Forecast page draws), worked out again for each past session. Two other checks on this site score stored forecasts instead: Record, Calls ("Forecast check") scores the fitted median line that range used divides by, and Record, Analytics scores the forecaster's older median line, one market at a time. Different lines, so three different figures.</span>`);
 }
 
 // ── Connectedness ────────────────────────────────────────────────────────────────────────────────────────────────

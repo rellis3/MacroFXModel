@@ -253,6 +253,15 @@ export function reactionMessage(rec, { horizon = 30, top = 4 } = {}) {
   return [head, ...lines, all ? `Overall: <b>${all}</b>.` : null, '<i>History with its count, not a forecast.</i>'].filter(Boolean).join('\n');
 }
 
+/**
+ * A record's VIX tone, read again from the series as it stands (2026-12-29). A live record is stamped minutes after the print, before the day's VIX close is published,
+ * so it could carry the close of a day earlier: Australia's jobs report of 17 Dec read "stressed" on the live row and "normal" on the study's row of the same minute.
+ */
+export function withVix(rec, vix) {
+  const v = vixBefore(vix, rec?.ms); if (!fin(v)) return rec;
+  return { ...rec, regime: { ...(rec.regime ?? {}), vix: v, tone: regimeOf(v) } };
+}
+
 /** Add or replace a record in the log (newest first), capped. */
 export function upsert(log = [], rec, { keep = 600 } = {}) {
   return [rec, ...(log ?? []).filter(x => x.key !== rec.key)].sort((a, b) => b.ms - a.ms).slice(0, keep);

@@ -1,6 +1,6 @@
 // Tests for js/newsImpact.js.   node js/newsImpact.test.mjs
 import assert from 'node:assert/strict';
-import { PLACEBO, titledImpact, namedKeys, capPairs, isPreview, marketKeys, stance, pairImpacts, reactionMarkets, reactionStart, priceAt, typicalMove, scoreMove, scoreMarket, headlineReaction, recordRow, appendRecord, aggregateRecord } from './newsImpact.js';
+import { carriedImpact, otherCcy, balanceMiss, PLACEBO, titledImpact, namedKeys, capPairs, isPreview, marketKeys, stance, pairImpacts, reactionMarkets, reactionStart, priceAt, typicalMove, scoreMove, scoreMarket, headlineReaction, recordRow, appendRecord, aggregateRecord } from './newsImpact.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 
@@ -128,6 +128,16 @@ t('the read cut to the currencies the title names; the book + 3; previews (revie
   assert.deepEqual(capPairs([{ inst: 'A' }, { inst: 'B', card: 'LONG' }, { inst: 'C' }, { inst: 'D' }], 2).map(x => x.inst), ['A', 'B', 'C']);
   assert.equal(isPreview('EUR/USD Weekly Forecast: Eurozone inflation'), true); assert.equal(isPreview('Japanese Yen: Inflation supports cautious BoJ hiking path – MUFG'), true);
   assert.equal(isPreview('ECB holds rates'), false); assert.equal(isPreview('Oil outlook darkens as OPEC adds supply'), true);
+});
+
+t('an arrow stays only where the headline or its one-line reason carries the direction (2026-12-29, issue C10-056)', () => {
+  const c = (impact, title, why) => carriedImpact(impact, { title, why });
+  assert.deepEqual(c({ USD: 1, JPY: 1 }, 'Dollar stands strong as strikes on Cuba lift safe-haven demand, yen lingers', 'Safe-haven bids for the dollar and yen.'), { impact: { USD: 1 }, unsaid: ['JPY'] });
+  assert.deepEqual(c({ JPY: 1 }, 'Average Contract Interest Rates on Loans and Discounts (Nov.)', 'a firm reading supports the yen').impact, {});
+  assert.deepEqual(c({ USD: 1 }, 'US advanced good trade balance -162.7B vs -147.2B estimate', 'the dollar').impact, {}); assert.equal(balanceMiss('trade balance 5.1B vs 4.0B'), 1);
+  assert.deepEqual(c({ OIL: -1, USD: 1 }, "Guyana closes in on Venezuela's oil output", 'adds barrels, pressures oil'), { impact: { OIL: -1 }, unsaid: ['USD'] });
+  assert.deepEqual(c({ GBP: 1 }, 'British Pound rises after CPI', ''), { impact: { GBP: 1 }, unsaid: [] });
+  assert.equal(otherCcy('Mexican Peso weakens as US strikes on Cuba sour the mood'), 'Peso'); assert.equal(otherCcy('Dollar gains against the peso'), null);
 });
 
 console.log(`newsImpact: ${n} tests passed`);

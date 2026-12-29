@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildDecisionCards, LEANS, NO_LEAN, RATE_ROW } from './decisionCardCore.js';
-import { panelHtml } from './decisionCardView.js';
+import { panelHtml, nextDecisions } from './decisionCardView.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 
 const NOW = Date.parse('2026-12-09T21:00:00Z');
@@ -64,5 +64,8 @@ test('the panel draws both kinds, escapes text, and is empty with nothing to sho
   const c = buildDecisionCards({ catalysts, moves, reactions, now: NOW }), h = panelHtml(c, NOW);
   assert.match(h, /data-surface="panel\.cal\.decisions"/); assert.match(h, /SNB/); assert.match(h, /decided/); assert.match(h, /TESTED LEAN/); assert.match(h, /±0\.89%/);
   assert.equal(panelHtml({ upcoming: [], decided: [] }, NOW), '');
+  const nx = nextDecisions([{ kind: 'decision', ccy: 'USD', ms: NOW + 30 * 864e5 }, { kind: 'decision', ccy: 'JPY', ms: NOW + 20 * 864e5 }, { kind: 'decision', ccy: 'JPY', ms: NOW + 60 * 864e5 }, { kind: 'release', ccy: 'GBP', ms: NOW + 864e5 }], NOW);
+  assert.deepEqual(nx.map(n => n.bank), ['BoJ', 'Fed']); assert.match(panelHtml({ upcoming: [], decided: [] }, NOW, { next: nx }), /No central-bank decision in the next 10 days; next: BoJ/);
+  assert.match(panelHtml(null, NOW, { failed: true }), /could not be read/);
   const x = panelHtml({ upcoming: [{ ...c.upcoming[0], bank: '<b>x</b>' }], decided: [] }, NOW); assert.ok(!x.includes('<b>x</b>'));
 });

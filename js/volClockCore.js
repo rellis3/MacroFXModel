@@ -25,9 +25,9 @@ const r3 = v => (fin(v) ? Math.round(+v * 1000) / 1000 : null);
 
 /** The tags' plain meaning, worded as the size of the move (never the Daily Read's trade wording). */
 export const TAGS = {
-  continue: { label: 'CONTINUE', short: 'lines likely too tight', plain: 'options price more movement than the forecast lines assume' },
-  fair: { label: 'FAIR', short: 'lines about right', plain: 'options and the forecast lines agree' },
-  exhaust: { label: 'EXHAUST', short: 'lines likely too wide', plain: 'options price less movement than the forecast lines assume' },
+  continue: { label: 'OPTIONS PRICE MORE', short: 'lines likely too tight', plain: 'options price more movement than the forecast lines assume' },
+  fair: { label: 'IN LINE', short: 'lines about right', plain: 'options and the forecast lines agree' },
+  exhaust: { label: 'OPTIONS PRICE LESS', short: 'lines likely too wide', plain: 'options price less movement than the forecast lines assume' },
 };
 export const DESIGN_P75 = 0.25;
 /** Where the dial's marks sit: the forecast median line is 1.0 on its scale, p75 and p90 are the market's own ratios to it. */

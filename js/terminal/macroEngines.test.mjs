@@ -184,6 +184,7 @@ test('unitOf and seriesCadence: the unit from the title, the cadence from the ga
   const q = [0, 91, 182, 273].map(d => NOW - d * 864e5), m = [0, 30, 61, 92].map(d => NOW - d * 864e5);
   assert.equal(seriesCadence('Retail Sales', q), 'quarterly'); assert.equal(seriesCadence('Retail Sales', m), 'monthly');
   assert.equal(seriesCadence('GDP', [NOW]), 'quarterly', 'one print: the title rule, and a bare GDP is quarterly');
+  assert.equal(seriesCadence('Flash GDP y/y', ['2026-01-30', '2026-02-13', '2026-03-06', '2026-04-30', '2026-05-13', '2026-07-30', '2026-08-14'].map(Date.parse)), 'quarterly', 'several estimates a quarter are still a quarterly release');
   assert.ok(ambiguousSeries([{ ms: NOW, actual: '-1.5%' }, { ms: NOW, actual: '0.8%' }]), 'two values on one release day under one title');
   assert.ok(!ambiguousSeries([{ ms: NOW, actual: '1.3%' }, { ms: NOW - 864e5, actual: '1.3%' }]));
 });
