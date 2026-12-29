@@ -109,7 +109,10 @@ export function mountLayout() {
     const src = L.source === 'mine' ? 'your own layout' : L.source === 'shared' ? 'the shared layout' : 'the default layout';
     hud.hidden = !editing;
     if (!editing) { hud.innerHTML = ''; return; }
-    hud.innerHTML = `<b style="color:var(--gold)">Editing layout</b><span class="muted">${esc(tab ?? '')} · ${esc(src)}</span>
+    // the tab by the name on its button, not its raw id (the Chain tab's id is "today", Trader's read's is "read"); and clear of the time bar when that is open
+    const tabName = (document.querySelector(`#tabPills [aria-selected="true"], #tabPills [aria-pressed="true"]`)?.textContent ?? document.querySelector(`#tabs [data-t="${tab}"]`)?.textContent ?? tab ?? '').trim();
+    hud.style.bottom = document.documentElement.classList.contains('asof-dock-open') ? 'calc(var(--asof-dock-h, 96px) + 14px)' : '14px';
+    hud.innerHTML = `<b style="color:var(--gold)">Editing layout</b><span class="muted">${esc(tabName)} · ${esc(src)}</span>
 <span class="muted" style="flex-basis:100%;font-size:12px">Drag a panel onto another, or click one then click the panel it should go before (click in the lower half to go after). Panels move only among their neighbours.</span>
 <button type="button" class="btn" data-ly="lock">Lock layout</button>
 <button type="button" class="btn" data-ly="reset" ${mine.tabs[tab] ? '' : 'disabled'} title="Drop your own order for this tab">Reset mine</button>

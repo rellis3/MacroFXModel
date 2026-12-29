@@ -74,6 +74,9 @@ html.asof-on body { box-shadow: inset 0 0 0 2px var(--pur2); }
 .asof-tab:focus-visible, .asof-dock button:focus-visible, .asof-chip:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
 /* the Ask the desk button and the page make room while the bar is open */
 html.asof-dock-open .fab { bottom: calc(var(--asof-dock-h, 96px) + 14px); }
+/* the mic sits above Ask at all times: with the bar open both were moved to the same spot and Ask could not be pressed (site review 2026-12-29) */
+html.asof-dock-open .fab.fab-mic { bottom: calc(var(--asof-dock-h, 96px) + 70px); }
+html.asof-dock-open .mic-tip { bottom: calc(var(--asof-dock-h, 96px) + 78px); }
 html.asof-dock-open body { padding-bottom: var(--asof-dock-h, 96px); }
 .asof-livebtn { border-color: var(--gold); color: var(--gold); }
 .asof-livebtn[disabled] { border-color: var(--line2); color: var(--tx3); opacity: .7; cursor: default; }

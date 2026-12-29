@@ -87,7 +87,9 @@ export function riskLead({ risk = null, flags = null, ws = null, tape = null, de
 export function leadChip(lead, tape = null) {
   if (!lead?.ok) return { text: 'risk \u2013', cls: '', title: `The core risk state is not available${lead?.missing ? ` (${lead.missing})` : ''}. No other risk word is shown in its place.` };
   const eq = lead.components.find(c => c.id === 'equity');
-  const comp = tape?.label ? ` The live price tape (an intraday composite of equities, JPY/CHF and AUD/NZD in u, not the risk word) reads ${tape.label} at ${sg(tape.score)}u.` : '';
-  return { text: `risk: ${lead.key} ${lead.scoreText}${eq ? ` \u00b7 equities ${sg(eq.u)}u` : ''}`, cls: lead.cls === 'fl' ? '' : lead.cls,
-    title: `The site's one risk state: ${lead.key}, ${lead.scoreText} (${lead.scale}); ${lead.inputs}.${lead.note ? ` ${lead.note[0].toUpperCase()}${lead.note.slice(1)}.` : ''}${comp} A description of risk appetite, not a call.` };
+  // 2026-12-29: the chip printed "equities -0.16u" while its hover said the tape "reads mixed at +0.21u": two measures, one on the face and one hidden, with
+  // opposite signs. The face says the leg is today's; the hover says which is which and why they can differ.
+  const comp = tape?.label ? ` ${eq ? `The figure on the chip is the equity leg alone, today so far (${sg(eq.u)}u). ` : ''}The live price tape's composite is a different measure: equities with JPY/CHF and AUD/NZD added, in u; it reads ${tape.label} at ${sg(tape.score)}u and is not the risk word, so its sign can differ from the equity leg's.` : '';
+  return { text: `risk: ${lead.key} ${lead.scoreText}${eq ? ` \u00b7 equities today ${sg(eq.u)}u` : ''}`, cls: lead.cls === 'fl' ? '' : lead.cls,
+    title: `The site's one risk state: ${lead.key}, ${lead.scoreText} (${lead.scale}); ${lead.inputs}.${lead.note ? ` ${lead.note[0].toUpperCase()}${lead.note.slice(1)}.` : ''}${comp} A description of risk appetite, not a call. Click for the daily stress flags behind it.` };
 }

@@ -17,11 +17,15 @@ export const fieldHtml = (kind, [name, type, def]) => {
   return `<label class="al-f" for="${id}"><span>${esc(LABEL[name] ?? name)}</span>${o ? `<select id="${id}" data-f="${name}">${o.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(def) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : `<input id="${id}" data-f="${name}" type="${type === 'number' ? 'number' : 'text'}" value="${esc(def)}"${type === 'number' ? ' step="any"' : (name === 'q' ? ' maxlength="60"' : ' maxlength="12"')}>`}</label>`;
 };
 const when = iso => { const t = Date.parse(iso); return Number.isFinite(t) ? new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : null; };
+// the forecast file's field names and an Evidence Book id were printed to the reader here ("oh_p75, oh_p90, ol_p75, ol_p90", "line-touch-reach ... unverified by a code audit")
+const LINE_WORDS = { oh_p50: 'the median line above the open', oh_p75: 'the 75% line above the open', oh_p90: 'the 90% line above the open', ol_p50: 'the median line below the open', ol_p75: 'the 75% line below the open', ol_p90: 'the 90% line below the open' };
+const lineWords = l => LINE_WORDS[l] ?? String(l).replace(/_/g, ' ');
+const noteWords = t => String(t ?? '').replace(/\b(o[hl]_p(?:50|75|90))\b/g, m => lineWords(m)).replace(/\s*\(line-touch-reach[^)]*\)/g, ' (a banked result on these lines that the code audit has not re-checked)').replace(/\bmuted on Bot Config\b/g, 'switched off');
 /** The automatic QLIKE level alerts (/api/qlike-alerts, js/qlikeLevelAlerts.js): the latest rows, sent or held. Pure, so the test reads it. */
 export function qlikeHtml(q, n = 8) {
   if (!q?.ok) return '';
   const rows = (q.log ?? []).slice(0, n).map(e => `<li class="al-r${e.send ? '' : ' off'}"><div><b>${esc(e.market ?? '')}</b><span>${esc(e.text ?? '')}${e.at ? ` · ${esc(when(e.at) ?? '')}` : ''}${e.send ? '' : ` · ${esc(e.held ?? 'not sent')}`}</span></div></li>`).join('');
-  return `<h4 class="al-sh">QLIKE level alerts (automatic)</h4><ul class="al-list">${rows || '<li class="muted">No QLIKE level reached yet this session.</li>'}</ul><p class="muted al-foot">${esc(q.rules ? `${q.rules.lines.join(', ')} on ${q.rules.markets.length} markets, ${q.rules.once}, quiet ${q.rules.quiet}, at most ${q.rules.dailyCap} a day; ${q.sentToday ?? 0} sent today${q.muted ? ' (muted on Bot Config)' : ''}. ` : '')}${esc(q.note ?? '')}</p>`;
+  return `<h4 class="al-sh">QLIKE level alerts (automatic)</h4><ul class="al-list">${rows || '<li class="muted">No QLIKE level reached yet this session.</li>'}</ul><p class="muted al-foot">${esc(q.rules ? `${q.rules.lines.map(lineWords).join(', ')} on ${q.rules.markets.length} markets, ${q.rules.once}, quiet ${q.rules.quiet}, at most ${q.rules.dailyCap} a day; ${q.sentToday ?? 0} sent today${q.muted ? ' (these Telegram messages are switched off)' : ''}. ` : '')}${esc(noteWords(q.note))}</p>`;
 }
 
 export function mountAlerts({ doc = document, win = window, canEdit = () => !(win.deskIsViewer?.() ?? false), fetchJson = null } = {}) {

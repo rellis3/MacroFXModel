@@ -261,7 +261,8 @@ async function loadClose() {
 function patchTape(doc) {
   const el = doc.getElementById('pk'); if (!el) return;
   const closed = !LIVE?.markets && CLOSE ? CLOSE : null, src = LIVE?.markets ?? closed?.markets;
-  if (!src) { if (liveErr && !el.dataset.key) el.innerHTML = '<span>No live prices: the markets are closed and no stored close was found.</span>'; return; }
+  // in a past view (the time machine) there is no live feed by design: the tape says that, not "the markets are closed" (2026-12-29: that line stood on a Monday morning)
+  if (!src) { if (liveErr && !el.dataset.key) el.innerHTML = globalThis.__deskAsof?.active ? '<span>Past view: the saved record holds no price tape for this moment. Prices on the cards and charts are the candles up to this time.</span>' : '<span>No live prices: the markets are closed and no stored close was found.</span>'; return; }
   const names = tapeOrder(Object.keys(src)), key = (closed ? `close ${closed.date}|` : '') + names.join(',');
   if (el.dataset.key !== key) {   // the set of markets changed: build it (twice, so the scroll loops), then fill in place from here on
     // the live tape names what its changes are measured from (2026-12-29: "+0.18%" stood beside the World monitor's "-0.05%" for the S&P with no word on either)

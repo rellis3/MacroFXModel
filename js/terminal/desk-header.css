@@ -17,7 +17,7 @@
   /* the Menu: the old right-hand controls, closed until asked for */
   .top > .topin > .tright { display: none; }
   .top.hm-open > .topin > .tright { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: absolute; right: 16px; top: 100%; margin: 4px 0 0; padding: 12px; width: min(460px, calc(100vw - 32px));
-    max-height: min(76vh, 620px); overflow: auto; z-index: 50; background: var(--bg1); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 18px 48px rgba(0, 0, 0, .5); }
+    max-height: min(86vh, 760px); overflow: auto; z-index: 50; background: var(--bg1); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 18px 48px rgba(0, 0, 0, .5); }
   .top.hm-open > .topin > .tright > .chip { white-space: normal; border-radius: 10px; }
   .top.hm-open .tpop { position: static; width: 100%; margin-top: 4px; box-shadow: none; }
 
@@ -30,6 +30,9 @@
 @media (min-width: 701px) and (max-width: 1180px) { .topin > .clocks .clk b { font-size: 0; } .topin > .clocks .clk b::after { content: attr(data-ab); font-size: 10px; color: var(--tx2); } .tpin #cmdbtn.cmdbar { width: 120px; } }
 @media (min-width: 701px) and (max-width: 900px) { .topin > .clocks { display: none; } }
 @media (max-width: 700px) { .hm-more .hm-lbl { display: none; } .tpin { display: none; } }
+/* With the Ask panel docked the page is 480px narrower but the screen is not, so the two rules above did not fire and the clocks were squeezed to one clipped
+   word ("SYDNEY"). The same two steps, at the widths where the remaining page is as narrow (site review 2026-12-29). */
+@media (min-width: 1360px) and (max-width: 1660px) { html.ask-open:not(.ask-wide) .topin > .clocks .clk b { font-size: 0; } html.ask-open:not(.ask-wide) .topin > .clocks .clk b::after { content: attr(data-ab); font-size: 10px; color: var(--tx2); } html.ask-open:not(.ask-wide) .tpin #cmdbtn.cmdbar { width: 120px; } html.ask-open:not(.ask-wide) .topin > .clocks { flex: none; } html.ask-open:not(.ask-wide) .topin { flex-wrap: wrap; } }
 
 /* the pages of a section, on hover over its nav button (js/terminal/tabGroups.js): any page of any section is one move away, with no extra row */
 .tabmenu { position: fixed; z-index: 60; min-width: 170px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: var(--bg1); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); }

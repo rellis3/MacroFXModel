@@ -77,11 +77,11 @@ test('retailHtml, tapeChip, againstHtml, favsHtml', () => {
   const tape = { label: 'mixed', score: 0.11, legs: { equities: -1.15, havens: -0.06, commodityFx: 0.57, gold: -0.3 }, equity: { u: -1.15, word: 'down', n: 4, of: 4 } };
   const risk = { direction: 'neutral', score: -0.12, issue: { date: '2026-12-22', issuedAt: '2026-12-22T05:31:00Z', live: false }, closesAsOf: '2026-12-21T23:59:00Z', components: [], alarm: null };
   const c = tapeChip(tape, { ok: true, level: 'CAUTION', active: 1, available: 6, flags: [{ label: 'VIX elevated', on: true, asOf: '2026-12-21' }] }, risk);
-  assert.equal(c.text, 'risk: neutral R −0.12 · equities −1.15u');
+  assert.equal(c.text, 'risk: neutral R −0.12 · equities today −1.15u');   // 2026-12-29: the equity leg says it is today's
   assert.equal(c.cls, '');
   // 2026-12-29: the tooltip no longer names a source file; it reads "The site's one risk state"
   assert.match(c.title, /The site's one risk state/); assert.doesNotMatch(c.title, /\.js\b/); assert.match(c.title, /Core risk neutral; equities −1\.15u today; stress flags at caution/);
-  assert.match(c.title, /live price tape \(an intraday composite.*not the risk word\) reads mixed/);
+  assert.match(c.title, /live price tape's composite is a different measure.*reads mixed/);
   assert.equal(tapeChip(tape, null, { ...risk, direction: 'risk-off', score: -0.8 }).cls, 'dn');
   // no core: the chip says so and prints no other word in its place (never the tape's label)
   assert.equal(tapeChip(tape, null, null).text, 'risk –'); assert.equal(tapeChip(null).text, 'risk –');
