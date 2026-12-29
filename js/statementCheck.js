@@ -29,9 +29,18 @@ export function checkStatement(headline, { bank = 'The bank', date = null, decis
   if (!bad) return { headline, failed: null };
   const line = held != null ? `${bank} ${held > 0 ? 'raised' : held < 0 ? 'cut' : 'held'} its policy rate ${held ? `to ${decision.rate}% from ${decision.prev}%` : `at ${decision.rate}%`}${date ? ` on ${dmy(date)}` : ''}.`
     : `${bank} statement${date ? ` of ${dmy(date)}` : ''}.`;   // no decision on file: the action is not restated from the text that just failed
-  return { headline: `${line} (The summary written for this statement contradicted the record and is not shown.)`, failed: { rule: 'wrong-action', text: h, ...bad } };
+  return { headline: `${line} The written summary got this decision wrong, so only the decision is given.`, failed: { rule: 'wrong-action', text: h, ...bad } };
 }
 
+/**
+ * A note about the votes that calls the last meeting's dissents a push for a BIGGER move when that meeting was a hold (2026-12-29: "removes the prior hawkish push for a
+ * bigger hike" after a hold with votes for a hike). There was no move to enlarge, so the note is kept and corrected beside it. prior = what the bank did then (1/0/-1/null).
+ */
+export function noteFix(text, prior) {
+  const t = String(text ?? '');
+  if (prior !== 0 || !/\b(?:bigger|larger|deeper) (?:hike|cut|move|rise|increase)\b/i.test(t)) return text;
+  return `${t}${/[.!?…]$/.test(t) ? '' : '.'} (Correction: the meeting before was a hold, so those votes were for a move at all, not for a bigger one.)`;
+}
 /** Every read of one bank, oldest first ([{ date, headline }]), each held to the action before it. decision = the latest decision on file. Returns { date: { headline, failed } }. */
 export function checkStatements(rows, { bank, decision = null } = {}) {
   const out = {}; let prior = null;

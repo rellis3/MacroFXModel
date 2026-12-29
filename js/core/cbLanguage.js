@@ -102,8 +102,8 @@ export function compact(p) {
   if (!a || !fin(a.hawkishScore)) return null;
   return { kind: p.kind ?? null, meetingDate: p.meetingDate ?? null, sourceUrl: p.sourceUrl ?? null, generatedAt: p.generatedAt ?? null, vote: p.vote ?? a.vote ?? null,
     phrases: Array.isArray(p.phrases) ? p.phrases : phrasesOf(p.diffSegments),
-    analysis: { hawkishScore: +a.hawkishScore, regime: a.regime ?? null, confidence: a.confidence ?? null, headline: clip(a.headline, 240), whatChanged: clip(a.whatChanged, 280),
-      voteNote: clip(a.voteNote, 220), dimensions: a.dimensions ?? null } };
+    analysis: { hawkishScore: +a.hawkishScore, regime: a.regime ?? null, confidence: a.confidence ?? null, headline: clip(a.headline, 440), whatChanged: clip(a.whatChanged, 720),
+      voteNote: clip(a.voteNote, 440), dimensions: a.dimensions ?? null } };
 }
 
 /** The window a released-in-a-window document fell in, from its URL when the URL carries the day (ECB accounts: ...mgYYMMDD...). */

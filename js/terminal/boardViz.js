@@ -91,7 +91,7 @@ export function ridgeCurves({ curves, tenors, w = 560, h = 300, depthX = 0.5, de
   }).join('');
   const [fx, fy] = off(n - 1);
   const lab = tenors.map((t, j) => `<text x="${f1(fx + xs(j))}" y="${f1(fy + plotH + 22)}" text-anchor="middle" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${esc(t)}</text>`).join('');
-  const grid = [0, 0.5, 1].map(q => { const v = lo + (hi - lo) * q; return `<text x="${L - 6}" y="${f1(fy + ys(v) + 3)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}</text>`; }).join('');
+  const grid = [0, 0.5, 1].map(q => { const v = lo + (hi - lo) * q; return `<text x="${L - 6}" y="${f1(fy + ys(v) + 3)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${v.toFixed(2)}</text>`; }).join('') + `<text x="0" y="${f1(fy + ys(hi) - 9)}" font-size="9" fill="var(--gold2)" font-family="var(--mono)">% today</text>`;
   const [bx, by] = off(0);
   const dates = `<text x="${f1(bx + plotW)}" y="${f1(by - 6)}" text-anchor="end" font-size="10" fill="var(--tx3)" font-family="var(--mono)">${esc(cs[0].date)}</text>
 <text x="${f1(fx)}" y="${f1(fy + plotH + 38)}" font-size="10" fill="var(--gold2)" font-family="var(--mono)">${esc(cs[n - 1].date)} (front)</text>`;

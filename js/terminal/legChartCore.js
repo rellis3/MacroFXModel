@@ -45,6 +45,58 @@ export function lineRaw(preset, legs, times, step, smooth = 1) {
   return legRaw(legPrices(legs[preset.leg], times, step), o);
 }
 
+/**
+ * CONTRACT ROLLS (2026-12-29). A rolling futures leg changes contract on its roll day, so the line steps by the gap between two contracts, not by a market move
+ * (SOFR second quarterly, Dec26 to Mar27 on 15 Dec: about 28bp in one bar). Returns the chart bars where that happens:
+ * [{ i, leg, from, to, day, step }], step = the line's change over that bar in its own units (the contract change and that bar's market move together).
+ * legs[name].segments = [{ contract, start: 'YYYY-MM-DD HH:MM' (UTC) }], oldest first, as /api/cog-chart/leg serves them.
+ */
+export function rollBars(preset, legs, times, step, raw = []) {
+  const out = [], legStep = step >= 3600 ? 3600 : step;
+  for (const name of new Set(neededLegs(preset))) {
+    const seg = legs[name]?.segments ?? [];
+    for (let k = 1; k < seg.length; k++) {
+      const t = Date.parse(`${String(seg[k].start).slice(0, 16).replace(' ', 'T')}:00Z`) / 1000;
+      if (!Number.isFinite(t)) continue;
+      // the bar that ends inside the new contract is the first one to show its price
+      const i = times.findIndex(x => x + Math.max(step, legStep) > t);
+      if (i < 1) continue;
+      const a = raw[i - 1], b = raw[i];
+      out.push({ i, leg: name, from: seg[k - 1].contract, to: seg[k].contract, day: String(seg[k].start).slice(0, 10), step: a != null && b != null ? b - a : null });
+    }
+  }
+  return out.sort((x, y) => x.i - y.i);
+}
+/** The line a correlation may use: the level on each roll bar is taken out, so the change into it and the change out of it do not count as market moves. */
+export function withoutRolls(raw, rolls) {
+  if (!rolls?.length) return raw;
+  const cut = new Set(rolls.map(r => r.i));
+  return raw.map((v, i) => (cut.has(i) ? null : v));
+}
+/** How many of the chart's bars had no print of their own in a leg and carry the last one forward (they draw as a flat stretch). A daily series is flat between closes by design. */
+export function carriedBars(preset, legs, times, step) {
+  const filled = neededLegs(preset).map(n => legPrices(legs[n], times, step)), own = neededLegs(preset).map(n => legPrices(legs[n], times, step, { carry: false }));
+  let n = 0, of = 0;
+  times.forEach((_, i) => { if (filled.some(a => a[i] == null)) return; of++; if (own.some(a => a[i] == null)) n++; });
+  return { n, of };
+}
+/** Lines that share the visible left axis: nominal yields in percent sit on one scale, so a 5.10% line is drawn above a 4.88% one. Anything else keeps its own. */
+export const NOMINAL = new Set(['Y_US2', 'Y_US5', 'Y_US10', 'Y_US30', 'Y_DE2', 'Y_DE5', 'Y_DE10', 'Y_DE30']);
+export const scaleKey = p => (p?.kind === 'leg' && NOMINAL.has(p.leg) && !p.invert && !p.inBps && !p.asRate ? 'nominal' : p?.id ?? '');
+/** A leg's name in plain words for a chip or a legend; the exchange code stays in the hover and in the builder's list. */
+export function plainLeg(l) {
+  if (!l) return '';
+  const s = String(l.label ?? l.name ?? ''), nth = /\b2nd\b/.test(s) ? ', 2nd contract' : /front contract/.test(s) ? ', front contract' : '';
+  if (l.stitched) return `${s.replace(/\s*\(.*$/, '').replace(/\s+rolling\b.*$/, '').replace(new RegExp(`\\s+${l.name}!?$`), '').trim()}${nth}`;
+  return s.replace(/\s*=\s*what .*$/, '').replace(/\s*\([A-Z][^)]*\)\s*$/, '').replace(/ yield \(%\)/, ' yield').trim();
+}
+/** The preset a hand-built line is identical to, or null: a copy of a chip should not read as a second opinion. */
+export function twinOf(c) {
+  return PRESETS.find(p => p.kind === (c.b ? 'spread' : 'leg') && (c.b ? p.eur === c.a && p.usd === c.b : p.leg === c.a) && !!p.asRate === !!c.asRate && !!p.invert === !!c.invert && !!p.inBps === !!c.inBps) ?? null;
+}
+/** Decimals for a market's price axis: a currency pair near 1 needs four or five, an index two. */
+export const priceDecimals = p => (!(p > 0) ? 2 : p < 20 ? 4 : p < 1000 ? 2 : 1);
+
 export const neededLegs = preset => (preset.kind === 'spread' ? [preset.eur, preset.usd] : [preset.leg]);
 
 function pearson(xs, ys) {

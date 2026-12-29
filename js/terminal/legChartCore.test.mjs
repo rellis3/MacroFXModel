@@ -1,7 +1,7 @@
 // node --test js/terminal/legChartCore.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rollingCorr, visibleSpan, legPrices, lineRaw, PRESETS, neededLegs } from './legChartCore.js';
+import { rollBars, withoutRolls, carriedBars, scaleKey, plainLeg, twinOf, priceDecimals, rollingCorr, visibleSpan, legPrices, lineRaw, PRESETS, neededLegs } from './legChartCore.js';
 
 test('visibleSpan clamps to the data and refuses a window too short to test', () => {
   assert.deepEqual(visibleSpan({ from: -5.2, to: 400.4 }, 300), { from: 0, to: 299 });
@@ -27,4 +27,31 @@ test('lineRaw: the C.OG spread is the SOFR rate minus the Euribor rate in bp (Eu
   const r = lineRaw(PRESETS[0], legs, [0], 900);
   assert.ok(Math.abs(r[0] - 25) < 1e-9, String(r[0]));
   assert.deepEqual(neededLegs(PRESETS[0]), ['I2', 'SR32']);
+});
+
+test('rollBars marks the bar where a rolling leg changes contract, and the correlation leaves it out', () => {
+  const T = i => Date.UTC(2026, 11, 14, 22) / 1000 + i * 3600, bar = (t, c) => ({ t, o: c, h: c, l: c, c });
+  const times = [0, 1, 2, 3, 4].map(T);
+  const legs = { I2: { h1: times.map(t => bar(t, 96.8)), m15: [], segments: [{ contract: 'IH7', start: '2026-09-14 00:00' }, { contract: 'IM7', start: '2026-12-14 01:00' }] },
+    SR32: { h1: times.map((t, i) => bar(t, i < 2 ? 95.69 : 95.41)), m15: [], segments: [{ contract: 'SR3Z6', start: '2026-09-15 00:00' }, { contract: 'SR3H7', start: '2026-12-15 00:00' }] } };
+  const raw = lineRaw(PRESETS[0], legs, times, 3600), rolls = rollBars(PRESETS[0], legs, times, 3600, raw);
+  assert.deepEqual(rolls.map(r => [r.i, r.leg, r.from, r.to, r.day, Math.round(r.step)]), [[2, 'SR32', 'SR3Z6', 'SR3H7', '2026-12-15', 28]], 'the Euribor roll is before the first bar, so it is not on the chart');
+  assert.equal(withoutRolls(raw, rolls)[2], null); assert.equal(withoutRolls(raw, rolls)[1], raw[1]); assert.equal(withoutRolls(raw, []), raw);
+});
+test('carriedBars counts bars that hold no print of their own', () => {
+  const b = (t, c) => ({ t, o: c, h: c, l: c, c }), legs = { Y_US2: { m15: [], h1: [b(0, 4.8), b(10800, 4.9)] } };
+  assert.deepEqual(carriedBars(PRESETS.find(p => p.id === 'us2y'), legs, [0, 3600, 7200, 10800], 3600), { n: 2, of: 4 });
+});
+test('one axis for nominal yields; anything else keeps its own scale', () => {
+  const k = id => scaleKey(PRESETS.find(p => p.id === id));
+  assert.equal(k('us2y'), k('us10y')); assert.equal(k('us2y'), k('de10')); assert.notEqual(k('us2y'), k('real10')); assert.notEqual(k('cog'), k('curve'));
+});
+test('plain leg names carry no exchange code; a hand-built copy of a chip is named as one', () => {
+  assert.equal(plainLeg({ name: 'I2', stitched: true, label: 'Euribor I2! rolling (2nd quarterly, stitched like TradingView)' }), 'Euribor, 2nd contract');
+  assert.equal(plainLeg({ name: 'SR32', stitched: true, label: 'SOFR SR32! rolling (2nd quarterly, stitched like TradingView)' }), 'SOFR, 2nd contract');
+  assert.equal(plainLeg({ name: 'GBL1', stitched: true, label: 'Bund (German 10y) GBL1 rolling (front contract, unadjusted)' }), 'Bund, front contract');
+  assert.equal(plainLeg({ name: 'IH7', label: 'Euribor 3M Mar27 (ICE IH7) = what I2! showed in the video week' }), 'Euribor 3M Mar27');
+  assert.equal(plainLeg({ name: 'Y_US2', label: 'US 2y Treasury yield (%)' }), 'US 2y Treasury yield');
+  assert.equal(twinOf({ a: 'I2', b: 'SR32', asRate: true, invert: true, inBps: true })?.id, 'cog'); assert.equal(twinOf({ a: 'SR32', b: 'I2', asRate: true, invert: true, inBps: true }), null);
+  assert.equal(priceDecimals(1.07), 4); assert.equal(priceDecimals(157.2), 2); assert.equal(priceDecimals(27800), 1);
 });

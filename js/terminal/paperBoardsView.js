@@ -11,6 +11,7 @@ import { ordinal } from './ordinal.js';
 import { bpWhole } from './bpRound.js';
 import { curveAge, curveAgeText } from './boeCurveNote.js';
 import { arcGauge, glowLine, pctRails, esc, fin, uid, clamp, smoothPath } from './boardViz.js';
+import { clipWords } from './cardTidy.js';
 import { chipFor, untestedChip } from './corrEvidence.js';
 import { ownerLink } from './links.js';
 
@@ -20,13 +21,15 @@ const wrap = (_surface, title, sub, body, foot = '') => `<div class="sec"><h2>${
 const missing = (_surface, title, why) => `<div class="sec"><h2>${esc(title)}</h2></div><div class="card"><p class="muted">${esc(why)}</p></div>`;
 const ageNote = (asOf, label = 'as of') => (asOf ? `<span class="r muted">${esc(label)} ${esc(String(asOf).slice(0, 10))}</span>` : '');
 
+const monY = d => (/^\d{4}-\d\d/.test(String(d ?? '')) ? new Date(`${String(d).slice(0, 7)}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+const dMon = d => (/^\d{4}-\d\d-\d\d/.test(String(d ?? '')) ? new Date(`${String(d).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
 // ── FOMC event strip ─────────────────────────────────────────────────────────────────────────────────────────────
 function fomcClock(m) {
   const w = 520, h = 96, L = 14, R = 14, x = (mins) => L + ((mins - (13 * 60 + 30)) / (16 * 60 - (13 * 60 + 30))) * (w - L - R);   // ET 13:30 .. 16:00
   const id = uid('pbf'), s = x(14 * 60), p = x(14 * 60 + 30), e = x(15 * 60 + 30);
-  // one clock: the ticks are London too (2026-12-29: "19:00 London" sat on a tick marked 14:00). The gap comes from the meeting's own London time, so it is right in the weeks the two clocks change apart.
-  const [lh, lm] = String(m.statementLondon ?? '').split(':').map(Number), off = Number.isFinite(lh) && Number.isFinite(lm) ? lh * 60 + lm - 14 * 60 : 300, hm = t => `${String(Math.floor((t + off) / 60) % 24).padStart(2, '0')}:${String((t + off) % 60).padStart(2, '0')}`;
-  const tick = [13 * 60 + 30, 14 * 60, 14 * 60 + 30, 15 * 60, 15 * 60 + 30, 16 * 60].map(t => [t, hm(t)]).map(([t, l]) => `<line x1="${f1(x(t))}" x2="${f1(x(t))}" y1="62" y2="68" stroke="var(--tx3)"/><text x="${f1(x(t))}" y="82" text-anchor="middle" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)">${l}</text>`).join('');
+  // ONE CLOCK (2026-12-29: London labels stood over a New York axis): the ticks are London too, shifted by this meeting's own offset (five hours, four in the weeks the clocks differ)
+  const mm = /^(\d\d):(\d\d)$/.exec(m.statementLondon ?? ''), off = mm ? +mm[1] * 60 + +mm[2] - 14 * 60 : 300, lon = t => `${String(Math.floor((t + off) / 60) % 24).padStart(2, '0')}:${String((t + off) % 60).padStart(2, '0')}`;
+  const tick = [[13 * 60 + 30, '13:30'], [14 * 60, '14:00'], [14 * 60 + 30, '14:30'], [15 * 60, '15:00'], [15 * 60 + 30, '15:30'], [16 * 60, '16:00']].map(([t, l]) => `<line x1="${f1(x(t))}" x2="${f1(x(t))}" y1="62" y2="68" stroke="var(--tx3)"/><text x="${f1(x(t))}" y="82" text-anchor="middle" font-size="9.5" fill="var(--tx3)" font-family="var(--mono)"><title>${l} New York</title>${lon(t)}</text>`).join('');
   return `<svg class="bv-svg" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="FOMC day clock: statement 14:00 ET, press conference 14:30 ET"><defs><filter id="${id}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="4"/></filter></defs>
 <line x1="${L}" x2="${w - R}" y1="62" y2="62" stroke="var(--line2)"/>
 <rect x="${f1(s)}" y="30" width="${f1(p - s)}" height="32" rx="4" fill="var(--gold)" fill-opacity=".26" class="bv-fade"/><rect x="${f1(p)}" y="30" width="${f1(e - p)}" height="32" rx="4" fill="var(--pur)" fill-opacity=".24" class="bv-fade" style="--d:.15s"/>
@@ -38,11 +41,11 @@ const dateWord = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { w
 export function fomcCard(px) {
   const f = px?.fomc;
   if (!f?.ok || !f.next) return missing('panel.macro.fomcstrip', 'FOMC day: the two windows', f?.error ?? 'The meeting schedule is not loaded yet.');
-  const m = f.next, rows = (f.rows ?? []).map(r => `<tr class="${r.done ? 'bv-done' : ''}"><td class="mono">${esc(dateWord(r.date))}${r.sep ? ' <span class="chip" title="Summary of Economic Projections meeting (the dot plot)">SEP</span>' : ''}</td><td class="mono">${esc(r.statementLondon)}</td><td class="mono">${esc(r.pressLondon)}</td><td>${r.done ? '<span class="chip">out</span>' : ''}</td></tr>`).join('');
+  const m = f.next, rows = (f.rows ?? []).map(r => `<tr class="${r.done ? 'bv-done' : ''}"><td class="mono">${esc(dateWord(r.date))}${r.sep ? ' <span class="chip" title="Summary of Economic Projections meeting (the dot plot)">with projections</span>' : ''}</td><td class="mono">${esc(r.statementLondon)}</td><td class="mono">${esc(r.pressLondon)}</td><td>${r.done ? '<span class="chip">out</span>' : ''}</td></tr>`).join('');
   const rs = f.rangeShare;
   const share = rs?.available ? `<p class="bv-note">Share of the day's range in each window: statement ${esc(String(rs.statement))}%, press conference ${esc(String(rs.press))}% (${esc(rs.verdict ?? '')}).</p>` : `<p class="muted bv-note">How much of the day's range falls in each window is being measured; no number is shown until the result is banked in the Evidence Book. The strip marks the two windows only.</p>`;
   return wrap('panel.macro.fomcstrip', 'FOMC day: the two windows', 'the statement and the press conference are two separate events inside one afternoon',
-    `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Next meeting · ${esc(dateWord(m.date))}${m.sep ? ' · with projections' : ''}</span><span class="r muted">London time</span></div>${fomcClock(m)}${share}</div>
+    `<div class="grid g2"><div class="card"><div class="ch"><span class="lbl">Next meeting · ${esc(dateWord(m.date))}${m.sep ? ' · with projections' : ''}</span><span class="r muted">London times (14:00 and 14:30 in New York)</span></div>${fomcClock(m)}${share}</div>
 <div class="card"><div class="ch"><span class="lbl">Schedule</span><span class="r muted">London times</span></div><div class="scroll"><table><thead><tr><th>Meeting</th><th>Statement</th><th>Press conf.</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted bv-note">${esc(f.note ?? '')}</p></div></div>`,
     untestedChip('The Evidence Book has the dollar drifting after FOMC meetings over days, but nothing on how the day\'s range splits between the statement and the press conference.'));
 }
@@ -85,7 +88,7 @@ export function jgbCard(rx) {
 ${light(L.vol.on, 'High-vol state', `${ordinal(L.vol.pct ?? '–')} percentile`, `20-day realised vol of the 10y, ${fin(L.vol.realisedBp) ? L.vol.realisedBp.toFixed(1) : '–'}bp a day; on from the 80th`)}
 <div class="pb-lightbox"><i class="pb-light type" aria-hidden="true"></i><div><b>Where on the curve</b><div class="mono">${esc(typeTxt)}</div><div class="muted" style="font-size:11px">2y ${sg(j.changesBp['2Y'], 1)}bp · 10y ${sg(j.changesBp['10Y'], 1)}bp · 30y ${sg(j.changesBp['30Y'], 1)}bp over ${j.window} sessions</div></div></div></div>
 <div class="bv-chips" style="margin-top:8px">${tenors}</div></div>
-<div class="card"><div class="ch"><span class="lbl">The 10y over the last year</span><span class="r muted">2s30s ${sg(slope.bp, 0)}bp${fin(slope.pct5y) ? ` · ${ordinal(Math.round(slope.pct5y))} percentile` : ''}</span></div>${glowLine(j.spark10y, { w: 360, h: 120, tone: 'var(--gold)', label: 'JGB 10-year yield over the last year', unit: '%' })}
+<div class="card"><div class="ch"><span class="lbl">The 10y over the last year</span><span class="r muted">2s30s ${sg(slope.bp, 0)}bp${fin(slope.pct5y) ? ` · ${ordinal(Math.round(slope.pct5y))} percentile` : ''}</span></div>${glowLine(j.spark10y, { w: 360, h: 120, tone: 'var(--gold)', label: 'JGB 10-year yield over the last year', unit: '%', from: monY(j.sparkFrom), to: dMon(j.asOf) })}
 <p class="muted bv-note">The lights state conditions; they are not a view on the yen. A short-end shock in a high-vol state is the case the research links to spillover into yen crosses, and that link has not been tested on the ranges this desk measures.${rx.jgb.fileTenors && !rx.jgb.fileTenors.includes('40Y') ? ' The source file carries no 40-year column.' : ''}</p></div></div>`;
   return wrap('panel.macro.jgb', 'Japan: the JGB shock card', '2, 10, 20, 30 and 40 year yields from the Ministry of Finance file · conditions only, never a direction', body, untestedChip('Nothing in the Evidence Book tests a JGB shock against yen-cross ranges.'));
 }
@@ -94,10 +97,10 @@ ${light(L.vol.on, 'High-vol state', `${ordinal(L.vol.pct ?? '–')} percentile`,
 export function inflationCard(rx) {
   const I = rx?.inflation; if (!I || (!I.fwd5y5y && !I.corePce)) return missing('panel.macro.inflation', '5y5y and core PCE', rx?.errors?.chapters ?? 'Inflation series not loaded yet.');
   const f = I.fwd5y5y, p = I.corePce;
-  const big = (label, v, sub, spark, tone) => `<div class="card"><div class="ch"><span class="lbl">${esc(label)}</span></div><div class="pb-big mono">${v}</div><div class="muted" style="font-size:11.5px">${sub}</div>${spark ? glowLine(spark, { w: 300, h: 70, tone, label, unit: '%' }) : ''}</div>`;
+  const big = (label, v, sub, spark, tone, from = '', to = '') => `<div class="card"><div class="ch"><span class="lbl">${esc(label)}</span></div><div class="pb-big mono">${v}</div><div class="muted" style="font-size:11.5px">${sub}</div>${spark ? glowLine(spark, { w: 300, h: 78, tone, label, unit: '%', from, to }) : ''}</div>`;
   const cards = [
-    f ? big('5y5y forward breakeven', `${f.value.toFixed(2)}%`, `${fin(f.pct5y) ? `${ordinal(Math.round(f.pct5y))} percentile of five years · ` : ''}${sg(f.chg20, 2)} over 20 days, ${sg(f.chg60, 2)} over 60 · as of ${esc(f.asOf)}`, f.spark, 'var(--pur2)') : '',
-    p ? big('Core PCE inflation, year on year', `${p.yoy.toFixed(2)}%`, `3-month annualised ${p.ann3m.toFixed(2)}% · a year ago ${fin(p.yoy12ago) ? p.yoy12ago.toFixed(2) + '%' : '–'} · as of ${esc(p.asOf)}`, p.spark, 'var(--gold)') : '',
+    f ? big('5y5y forward breakeven', `${f.value.toFixed(2)}%`, `${fin(f.pct5y) ? `${ordinal(Math.round(f.pct5y))} percentile of five years · ` : ''}${sg(f.chg20, 2)} over 20 days, ${sg(f.chg60, 2)} over 60 · as of ${esc(f.asOf)}`, f.spark, 'var(--pur2)', monY(f.sparkFrom), dMon(f.asOf)) : '',
+    p ? big('Core PCE inflation, year on year', `${p.yoy.toFixed(2)}%`, `3-month annualised ${p.ann3m.toFixed(2)}% · a year ago ${fin(p.yoy12ago) ? p.yoy12ago.toFixed(2) + '%' : '–'} · for ${esc(monY(p.asOf))}, the latest month published`, p.spark, 'var(--gold)', monY(p.sparkFrom), monY(p.asOf)) : '',
   ].join('');
   return wrap('panel.macro.inflation', '5y5y and core PCE', 'market-implied long-run inflation beside the Fed\'s preferred realised gauge',
     `<div class="grid g2">${cards}</div><p class="muted bv-note">The 5y5y is the inflation the market expects for five years starting five years out, the part least tied to what has already printed. Core PCE is the index's change over twelve months, and over the latest three months annualised; the gap between the two says whether the recent run is faster or slower than the year.</p>`,
@@ -108,11 +111,12 @@ export function inflationCard(rx) {
 const KIND = { budget: 'Budget', refunding: 'Refunding', spring: 'Spring', autumn: 'Autumn statement' };
 export function fiscalAuctionCard(rx) {
   if (!rx) return '';
-  const fe = (rx.fiscal ?? []).slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map(e => `<tr><td class="mono" style="white-space:nowrap">${esc(e.date)}</td><td><b>${esc(e.country)}</b> ${esc(e.title)}${e.status ? ` <span class="chip">${esc(e.status)}</span>` : ''}${e.headline ? `<div class="muted" style="font-size:11.5px">${esc(String(e.headline).slice(0, 170))}</div>` : ''}</td><td class="muted" style="font-size:11.5px">${(e.rows ?? []).slice(0, 2).map(r => `${esc(r.label)}: <b class="mono">${esc(r.value)}</b>${r.change ? ` (${esc(r.change)})` : ''}`).join('<br>')}</td></tr>`).join('');
-  const up = (rx.upcoming ?? []).map(r => `<tr><td class="mono">${esc(r.date)}</td><td>${esc(r.term)} ${esc(r.type)}${r.reopening ? ' <span class="chip">reopening</span>' : ''}</td><td class="n mono">${fin(r.amountB) ? '$' + r.amountB + 'bn' : '–'}</td></tr>`).join('');
+  const fe = (rx.fiscal ?? []).slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map(e => `<tr><td class="mono" style="white-space:nowrap">${esc(e.date)}</td><td><b>${esc(e.country)}</b> ${esc(e.title)}${e.status ? ` <span class="chip">${esc(e.status)}</span>` : ''}${e.headline ? `<div class="muted" style="font-size:11.5px">${esc(clipWords(e.headline, 420))}</div>` : ''}</td><td class="muted" style="font-size:11.5px">${(e.rows ?? []).slice(0, 2).map(r => `${esc(r.label)}: <b class="mono">${esc(r.value)}</b>${r.change ? ` (${esc(r.change)})` : ''}`).join('<br>')}</td></tr>`).join('');
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), lonT = ms => (fin(ms) ? `${new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London` : '');
+  const up = (rx.upcoming ?? []).map(r => `<tr><td class="mono">${esc(r.date)}${lonT(r.ms) ? ` ${lonT(r.ms)}` : ''}${r.date === today ? ` <span class="chip gold">${fin(r.ms) && Date.now() > r.ms ? 'today, closed' : 'today'}</span>` : ''}</td><td>${esc(r.term)} ${esc(r.type)}${r.reopening ? ' <span class="chip">reopening</span>' : ''}</td><td class="n mono">${fin(r.amountB) ? '$' + r.amountB + 'bn' : '–'}</td></tr>`).join('');
   const res = rx.auctionResults;
   const maxBtc = Math.max(3, ...(res ?? []).map(r => r.bidToCover ?? 0));
-  const resRows = (res ?? []).map(r => `<tr><td class="mono" style="white-space:nowrap">${esc(r.date)}</td><td>${esc(r.term)} ${esc(r.type)}</td><td class="n mono">${fin(r.highYield) ? r.highYield.toFixed(3) + '%' : '–'}${fin(r.dYieldBp) ? ` <span class="muted" style="font-size:11px">${sg(r.dYieldBp, 1)}bp</span>` : ''}</td>
+  const resRows = (res ?? []).map(r => `<tr><td class="mono" style="white-space:nowrap">${esc(r.date)}</td><td>${esc(r.term)} ${esc(r.type)}${fin(r.offeringB) ? ` <span class="muted" style="font-size:11px">$${r.offeringB}bn</span>` : ''}</td><td class="n mono">${fin(r.highYield) ? r.highYield.toFixed(3) + '%' : '–'}${fin(r.dYieldBp) ? ` <span class="muted" style="font-size:11px">${sg(r.dYieldBp, 1)}bp</span>` : ''}</td>
 <td><div class="pb-bar" title="bid-to-cover ${r.bidToCover ?? '–'}"><i style="width:${clamp((r.bidToCover ?? 0) / maxBtc * 100, 0, 100).toFixed(0)}%"></i></div><span class="mono" style="font-size:11px">${fin(r.bidToCover) ? r.bidToCover.toFixed(2) : '–'}${fin(r.dBidToCover) ? ` <span class="muted">${sg(r.dBidToCover, 2)}</span>` : ''}</span></td>
 <td class="n mono" style="font-size:11.5px">${fin(r.indirectPct) ? r.indirectPct.toFixed(0) : '–'} / ${fin(r.directPct) ? r.directPct.toFixed(0) : '–'} / ${fin(r.dealerPct) ? r.dealerPct.toFixed(0) : '–'}</td></tr>`).join('');
   return wrap('panel.macro.fiscalauct', 'Fiscal events and Treasury auctions', 'budgets and refundings read, the next auctions, and how recent auctions went',
@@ -158,7 +162,7 @@ export function coverageCard(mx) {
 <div class="card"><div class="ch"><span class="lbl">By market · the 75th line, last ${c.sessions} sessions</span></div>${coverageRails(c.per)}
 <div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>last ${c.sessions} sessions</span><span><i class="bv-dot" style="background:var(--pur2)"></i>after a stress day (8+ days)</span><span><i class="bv-dot" style="background:var(--tx3)"></i>calm days</span></div>
 <p class="muted bv-note">The grey pill is the range of results that would be ordinary noise for a true 75% line over this many sessions.</p></div></div>`,
-    `${untestedChip('This panel is a running count, not a tested claim. No Evidence Book entry covers it, and it says nothing about direction.')}<span class="muted">The lines are the production forecaster's own (the same maths the Vol Forecast page draws), worked out again for each past session. Two other checks on this site score stored forecasts instead: Record, Calls ("Forecast check") scores the fitted median line that range used divides by, and Record, Analytics scores the forecaster's older median line, one market at a time. Different lines, so three different figures.</span>`);
+    `${untestedChip('This panel is a running count, not a tested claim. No Evidence Book entry covers it, and it says nothing about direction.')}<span class="muted">The lines are the production forecaster's own (the same maths the Vol Forecast page draws).</span>`);
 }
 
 // ── Connectedness ────────────────────────────────────────────────────────────────────────────────────────────────

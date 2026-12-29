@@ -76,7 +76,7 @@ export function jgbShock(rows, { win = 5 } = {}) {
     },
     levels: Object.fromEntries(['2Y', '10Y', '20Y', '30Y', '40Y'].filter(k => fin(last[k])).map(k => [k, last[k]])),
     slope2s30s: { bp: r1(slope), pct5y: pctRank(sl.slice(-1250), slope) },
-    spark10y: r.slice(-250).map(x => x['10Y']),
+    spark10y: r.slice(-250).map(x => x['10Y']), sparkFrom: r.slice(-250)[0]?.date ?? null,
     n: r.length,
   };
 }
@@ -270,12 +270,12 @@ export function pathDifferential(cb, pairs = PAIRS) {
 export function inflationBoard(series) {
   const s = k => (series?.[k] ?? []).filter(x => fin(x.value)).map(x => ({ date: x.date, value: +x.value }));
   const f = s('bei5y5y'), pce = s('corePce'), b5 = s('bei5'), b10 = s('bei10');
-  const lvl = a => { if (a.length < 30) return null; const v = a.map(x => x.value), last = a.at(-1), back = n => a.at(-1 - n)?.value; return { value: r2(last.value), asOf: last.date, pct5y: pctRank(v.slice(-1300), last.value), chg20: fin(back(20)) ? r2(last.value - back(20)) : null, chg60: fin(back(60)) ? r2(last.value - back(60)) : null, spark: a.slice(-260).map(x => x.value) }; };
+  const lvl = a => { if (a.length < 30) return null; const v = a.map(x => x.value), last = a.at(-1), back = n => a.at(-1 - n)?.value; return { value: r2(last.value), asOf: last.date, pct5y: pctRank(v.slice(-1300), last.value), chg20: fin(back(20)) ? r2(last.value - back(20)) : null, chg60: fin(back(60)) ? r2(last.value - back(60)) : null, spark: a.slice(-260).map(x => x.value), sparkFrom: a.slice(-260)[0].date }; };
   let pceOut = null;
   if (pce.length >= 14) {
     const yoy = i => (pce[i].value / pce[i - 12].value - 1) * 100, ann3 = i => (Math.pow(pce[i].value / pce[i - 3].value, 4) - 1) * 100, last = pce.length - 1;
     const yo = []; for (let i = 12; i <= last; i++) yo.push(yoy(i));
-    pceOut = { asOf: pce[last].date, yoy: r2(yoy(last)), ann3m: r2(ann3(last)), yoyPrev: r2(yoy(last - 1)), yoy12ago: last >= 24 ? r2(yoy(last - 12)) : null, spark: yo.slice(-48).map(r2) };
+    pceOut = { asOf: pce[last].date, yoy: r2(yoy(last)), ann3m: r2(ann3(last)), yoyPrev: r2(yoy(last - 1)), yoy12ago: last >= 24 ? r2(yoy(last - 12)) : null, spark: yo.slice(-48).map(r2), sparkFrom: pce[Math.max(12, last - 47)].date };
   }
   return { fwd5y5y: lvl(f), bei5: lvl(b5), bei10: lvl(b10), corePce: pceOut };
 }

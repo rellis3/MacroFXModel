@@ -74,7 +74,7 @@ export function buildCurveBoard({ S, coupling = null, episodes = null, now = Dat
     const sess = n => { const o = changeObs(sr, n, 1); return o ? Math.round(o.bp) : chg(OBS_CAL_DAYS[n]); };
     return { k, label, bp: Math.round(l.value), asOf: l.date, chg1d: chg(1), chg5d: sess(5), chg20d: sess(20), from5d: changeFromSess(sr, 5), from20d: changeFromSess(sr, 20), pct1y: p1.pct, pct3y: p3.pct, pct5y: p5.pct,
       lo3y: w3.length ? Math.round(Math.min(...w3.map(p => p.value))) : null, hi3y: w3.length ? Math.round(Math.max(...w3.map(p => p.value))) : null,
-      weeks: weekly.map(p => Math.round(p.value)), inverted: l.value < 0 };
+      weeks: weekly.map(p => Math.round(p.value)), weeksFrom: weekly[0]?.date ?? null, weeksTo: weekly.at(-1)?.date ?? null, inverted: l.value < 0 };
   }).filter(Boolean);
   const s2s10 = slopes.find(s => s.k === '2s10s');
   // curve memory: weekly 2s10s over three years as inverted / flat / upward
@@ -90,7 +90,7 @@ export function buildCurveBoard({ S, coupling = null, episodes = null, now = Dat
   const tally4 = { revert: 0, follow: 0, other: 0 };
   for (const e of evs) { const o = e.outcome?.['4h']; if (o === 'revert') tally4.revert++; else if (o === 'follow') tally4.follow++; else if (o) tally4.other++; }
   const coup = c => (c ? { label: c.label, coincident: fin(c.coincident) ? Math.round(c.coincident * 100) / 100 : null, regimeCorr: fin(c.state?.regimeCorr) ? Math.round(c.state.regimeCorr * 100) / 100 : null, state: c.state?.state ?? null, note: c.state?.note ?? null, bars: c.bars } : null);
-  return { ok: true, builtAt: new Date(now).toISOString(), asOf, tenors: tenorKeys, curves, slopes, memory: { weeks: memory, tally }, move, t2, t10,
+  return { ok: true, builtAt: new Date(now).toISOString(), asOf, tenors: tenorKeys, curves, slopes, memory: { weeks: memory, tally, from: s2s10?.weeksFrom ?? null, to: s2s10?.weeksTo ?? null }, move, t2, t10,
     coupling: cp || cp2 ? { fx: coupling.symbol ?? 'EUR/USD', asOf: coupling.availability?.[0]?.last ?? null, ten: coup(cp), two: coup(cp2) } : null,
     episodes: episodes?.ok ? { spread: fin(episodes.now?.spread) ? Math.round(episodes.now.spread * 10) / 10 : null, link20: fin(episodes.now?.link20) ? Math.round(episodes.now.link20 * 100) / 100 : null, stale: !!episodes.stale, n: evs.length, tally4,
       pending: episodes.now?.pending ? { dir: episodes.now.pending.legDir, retraced: episodes.now.pending.retraced ?? null } : null, asOfT: episodes.asOfT ?? null,

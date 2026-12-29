@@ -21,7 +21,7 @@
  * "MIXED" at +0.35). The threshold is the bias engine's (js/biasEngine.js TH.stance = 0.5; cbBoard.test.mjs checks they match), so the chip and the
  * engine's "stance hawkish / neutral / dovish" always agree.
  */
-import { checkStatements } from '../statementCheck.js';
+import { checkStatements, actionOf, noteFix } from '../statementCheck.js';
 export const STANCE_TH = 0.5;
 export function stanceOf(score) {
   if (!fin(score)) return null;
@@ -157,11 +157,12 @@ export function phrasesOf(segs, n = 3) {
 export function readOf(date, payload, now) {
   const a = payload?.analysis;
   if (!a || !fin(a.hawkishScore)) return null;
-  const clip = (s, n) => (typeof s === 'string' && s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : (typeof s === 'string' ? s : null));
+  // whole sentences where they fit, never cut inside a word
+  const clip = (s, n) => { if (typeof s !== 'string' || s.length <= n) return typeof s === 'string' ? s : null; const c = s.slice(0, n - 1), dot = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; ')), sp = c.lastIndexOf(' '); return dot > n * 0.6 ? c.slice(0, dot + 1).replace(/;$/, '.') : `${c.slice(0, sp > 0 ? sp : c.length).replace(/[\s,;:]+$/, '')}…`; };
   return {
     date, kind: payload.kind ?? null,
     score: r2(a.hawkishScore), regime: stanceOf(a.hawkishScore), aiRegime: a.regime ?? null, confidence: a.confidence ?? null,
-    headline: clip(a.headline, 220), whatChanged: clip(a.whatChanged, 260), voteNote: clip(a.voteNote, 200),
+    headline: clip(a.headline, 420), whatChanged: clip(a.whatChanged, 700), voteNote: clip(a.voteNote, 420),
     vote: voteText(payload.vote ?? a.vote),
     dims: dimsOf(a), dimsRaw: dimsRaw(a),
     phrases: Array.isArray(payload.phrases) ? payload.phrases : phrasesOf(payload.diffSegments),   // the core read (js/core/cbLanguage.js compact) carries them pre-cut
@@ -189,6 +190,8 @@ export function shapeBank(meta, { meetings, reads, now = Date.now(), headline = 
   // each written headline held to the bank's own record (js/statementCheck.js); one that contradicts it is replaced by the decision itself, and the tile keeps what failed
   const said = meta.beige ? {} : checkStatements(scored.map(x => ({ date: x.d, headline: x.r.headline })), { bank: meta.bank, decision }), textFailed = [];
   for (const x of scored) if (said[x.d]?.failed) { textFailed.push({ date: x.d, ...said[x.d].failed }); x.r = { ...x.r, headline: said[x.d].headline }; }
+  // a vote note that misnames the last meeting's dissents is corrected beside itself
+  { const i = scored.length - 1, prev = i > 0 && dates.at(-2) === scored[i - 1].d ? actionOf(scored[i - 1].r.headline) : null; if (i >= 0 && !meta.beige) scored[i].r = { ...scored[i].r, voteNote: noteFix(scored[i].r.voteNote, prev), whatChanged: noteFix(scored[i].r.whatChanged, prev) }; }
   const newestMeeting = dates.at(-1) ?? null;
   const last = scored.at(-1) ?? null, prior = scored.length > 1 ? scored.at(-2) : null;
   const current = !!last && last.d === newestMeeting;

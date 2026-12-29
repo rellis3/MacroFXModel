@@ -146,7 +146,8 @@ test('the board: header with the evidence stamp, nine tiles, the ranking with th
   assert.match(h, /Central-bank statements/); assert.match(h, /description only/); assert.match(h, /cb-tone-direction/);
   assert.equal((h.match(/data-cb="/g) ?? []).length, 9);
   assert.match(h, /Hawkish to dovish/); assert.match(h, /Priced, ~6 months/); assert.match(h, /-37bp/); assert.match(h, /\+12bp/);
-  assert.match(h, /8 of 9 have a read/); assert.match(h, /no current read: RBNZ/);
+  // 2026-12-29: banks are counted without the Beige Book, which is a report (the table lists seven rows)
+  assert.match(h, /7 of 8 banks have a read for their latest meeting, and so does the Beige Book/); assert.match(h, /no current read: RBNZ/);
   assert.doesNotMatch(h, /undefined|NaN/);
   assert.doesNotMatch(boardHtml(d), /Priced, ~6 months/, 'no futures feed, no priced column');
 });

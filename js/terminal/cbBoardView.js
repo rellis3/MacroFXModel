@@ -56,13 +56,17 @@ export function dimsHtml(dims) {
 }
 
 const nextLine = n => (n ? `Next ${n.days === 0 ? 'today' : `${esc(dshort(n.date))} (${n.days === 1 ? 'tomorrow' : `in ${n.days} days`})`}` : 'Next meeting not on the calendar');
-const rateLine = r => (r && fin(r.rate) ? `policy rate <b class="mono">${(+r.rate).toFixed(3).replace(/0$/, '')}%</b>${r.asOf ? ` <span class="muted">(${esc(r.asOf)})</span>` : ''}` : '');
+// the Fed's rate in the site's one form, its target range (the stored figure is the midpoint)
+const rateWords = (r, ccy) => { const v = +r.rate; return ccy === 'USD' && Math.abs((v * 8) % 2) === 1 ? `${(v - 0.125).toFixed(2)}–${(v + 0.125).toFixed(2)}%` : `${v.toFixed(3).replace(/0$/, '')}%`; };
+// a range typed "4-4.25%" in a written summary, in the same form
+const rangeForm = (t, ccy) => (ccy === 'USD' ? String(t ?? '').replace(/(?<![\d.\/])(\d(?:\.\d+)?)\s?[-–]\s?(\d\.\d+)%/g, (m, a, b) => (Math.abs(+b - +a - 0.25) < 1e-9 ? `${(+a).toFixed(2)}–${(+b).toFixed(2)}%` : m)) : String(t ?? ''));
+const rateLine = (r, ccy) => (r && fin(r.rate) ? `policy rate <b class="mono">${rateWords(r, ccy)}</b>${r.asOf ? ` <span class="muted">(${esc(r.asOf)})</span>` : ''}` : '');
 const link = b => ownerLink(b.page, `Read the ${esc(b.doc)}`, { target: '_blank', suffix: ' →', hide: true });   // the sentiment pages are owner-only: a viewer gets no link
 
 /** One tile. beige = the Beige Book's tile, passed to the Fed's tile only (its change chip). */
 export function tileHtml(b, beige = null) {
   const head = (chips = '') => `<div class="ch"><h3>${esc(b.bank)}</h3><span class="muted">${esc(b.ccy)}${b.id === 'beige' ? ' · twelve districts' : ''}</span><span class="r">${chips}</span></div>`;
-  const foot = `<div class="muted" style="margin-top:10px;font-size:12px;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:space-between"><span>${nextLine(b.next)}${rateLine(b.rate) ? ` · ${rateLine(b.rate)}` : ''}</span>${link(b)}</div>`;
+  const foot = `<div class="muted" style="margin-top:10px;font-size:12px;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:space-between"><span>${nextLine(b.next)}${rateLine(b.rate, b.ccy) ? ` · ${rateLine(b.rate, b.ccy)}` : ''}</span>${link(b)}</div>`;
   if (b.status === 'headline_only') {
     const d = b.decision ?? {};
     return `<div class="card" data-cb="${esc(b.id)}">${head(`<span class="chip">headline only</span>`)}
@@ -76,13 +80,13 @@ export function tileHtml(b, beige = null) {
   }
   const r = b.read;
   const stale = r.ageDays != null && r.ageDays > 120;
-  return `<div class="card" data-cb="${esc(b.id)}">${head(`${stance(r) ? `<span class="chip ${REGIME(stance(r))}" title="tone ${esc(sg(r.score))}: hawkish from +0.50, dovish from -0.50, neutral between (one rule for every bank)">${esc(regimeWord(stance(r)))}</span>` : ''}<span class="chip" title="the meeting this read is from">${esc(dshort(r.date))}</span>${stale ? '<span class="chip gold" title="over four months old">old</span>' : ''}`)}
+  return `<div class="card" data-cb="${esc(b.id)}">${head(`${stance(r) ? `<span class="chip ${REGIME(stance(r))}" title="tone ${esc(sg(r.score))}: hawkish from +0.50, dovish from -0.50, neutral between (one rule for every bank). This is the tone of the text, not what the bank did.">${stance(r) === 'NEUTRAL' ? 'tone neutral' : esc(regimeWord(stance(r)))}</span>` : ''}<span class="chip" title="the meeting this read is from">${esc(dshort(r.date))}</span>${stale ? '<span class="chip gold" title="over four months old">old</span>' : ''}`)}
 <div class="score"><b>${esc(sg(r.score))}</b><small>tone, ${b.id === 'beige' ? 'Beige Book' : 'last statement'} · ${changeHtml(b.change) || 'no earlier read to compare'}</small></div>
 <div style="margin:6px 0 2px">${toneBar(r.score)}</div>
-${r.headline ? `<p style="margin:8px 0 0;font-size:13px">${esc(r.headline)}</p>` : ''}
+${r.headline ? `<p style="margin:8px 0 0;font-size:13px">${esc(rangeForm(r.headline, b.ccy))}</p>` : ''}${b.id !== 'beige' && stance(r) === 'NEUTRAL' && /\b(hawkish|dovish)\b/i.test(r.headline ?? '') ? `<p class="muted" style="margin:4px 0 0;font-size:11.5px">The summary uses the word "${esc(/\b(hawkish|dovish)\b/i.exec(r.headline)[1].toLowerCase())}"; the whole text scores ${esc(sg(r.score))}, short of the 0.50 this board needs to say it.</p>` : ''}
 ${r.vote ? `<p style="margin:6px 0 0"><span class="lbl">vote</span> <b class="mono">${esc(r.vote)}</b>${r.voteNote ? ` <span class="muted">· ${esc(r.voteNote)}</span>` : ''}</p>` : (b.id === 'beige' ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12px">${['ecb', 'boc', 'snb'].includes(b.id) ? 'No vote published for this bank.' : r.voteNote ? `<span class="lbl">vote</span> ${esc(r.voteNote)}` : 'No vote in the stored read of this statement.'}</p>`)}
 ${dimsHtml(r.dims)}
-${r.whatChanged ? `<p class="muted" style="margin:10px 0 0;font-size:12px"><b>What changed:</b> ${esc(r.whatChanged)}</p>` : ''}${TT.stripHtml(b, { beige })}${foot}</div>`;
+${r.whatChanged ? `<p class="muted" style="margin:10px 0 0;font-size:12px"><b>What changed:</b> ${esc(rangeForm(r.whatChanged, b.ccy))}</p>` : ''}${TT.stripHtml(b, { beige })}${foot}</div>`;
 }
 
 /** What the futures price over about six months, per bank, as the strip's last column. cbx = { CCY: { m6: { bp } } }: since 2026-12-03 the desk terminal passes the
@@ -114,8 +118,9 @@ export function boardHtml(d, { cbx = null } = {}) {
   if (d == null) return `${head}<div class="card muted">Reading the statements…</div>`;
   if (!d?.ok) return `${head}<div class="card muted">${esc(d?.error ?? 'Not available.')}</div>`;
   const banks = d.banks ?? [];
-  const c = d.counts ?? {};
-  const miss = banks.filter(b => b.status !== 'read').map(b => b.bank);
+  // the Beige Book is a report, not a bank: it is counted apart, so the figure matches the table's rows (2026-12-29: "8 of 9" stood under seven)
+  const own = banks.filter(b => b.id !== 'beige'), nRead = own.filter(b => b.status === 'read').length, bb = banks.find(b => b.id === 'beige');
+  const miss = own.filter(b => b.status !== 'read').map(b => b.bank);
   return `${head}<div class="grid g3">${banks.map(b => tileHtml(b, b.id === 'fomc' ? banks.find(x => x.id === 'beige') : null)).join('')}</div>${rankHtml(d, cbx)}
-<p class="muted" style="font-size:12px">${esc(String(c.read ?? 0))} of ${esc(String(c.total ?? banks.length))} have a read for their latest meeting${miss.length ? ` (no current read: ${miss.map(esc).join(', ')})` : ''}. Scores come from an AI read of each statement against the previous meeting's wording; they describe tone and are not a forecast (${ownerLink('evidence.html#ev-cb-tone-direction', 'tested here: no next-day lean', { target: '_blank' })}). Read as of ${esc(String(d.asOf ?? '').slice(0, 16).replace('T', ' '))} UTC.</p>`;
+<p class="muted" style="font-size:12px">${nRead} of ${own.length} banks have a read for their latest meeting${bb?.status === 'read' ? ', and so does the Beige Book' : ''}${miss.length ? ` (no current read: ${miss.map(esc).join(', ')})` : ''}. Scores come from an AI read of each statement against the previous meeting's wording; they describe tone and are not a forecast (${ownerLink('evidence.html#ev-cb-tone-direction', 'tested here: no next-day lean', { target: '_blank' })}). Read as of ${esc(String(d.asOf ?? '').slice(0, 16).replace('T', ' '))} UTC.</p>`;
 }

@@ -77,11 +77,12 @@ const POLICY_WORD = /\b(hik\w+|rais\w+|reduc\w+|cut\w*|low\w+|eas(?:e|ed|ing|es)
 export function phrasesHtml(b) {
   const ALL = b?.read?.phrases;
   if (!Array.isArray(ALL) || !ALL.length) return '';
-  // a swap of one or two words is a change of meaning only when a policy word is in it ("maintain" to "raise"); "EDT" to "EST" or "end" to "time" is not
-  const words = t => String(t ?? '').trim().split(/\s+/).length, ph = ALL.filter(p => POLICY_WORD.test(`${p.from} ${p.to}`) || (words(p.from) >= 3 && words(p.to) >= 3));
-  if (!ph.length) return `<div class="tt-ph"><span class="lbl">Wording that changed${b.change?.from ? ` since ${esc(dshort(b.change.from))}` : ''}</span><span class="muted" style="font-size:12px" title="${esc(ALL.map(p => `${p.from} → ${p.to}`).join('; '))}">only connecting words; no policy word changed (hover to read them)</span></div>`;
+  // a swap of one or two words is a change of meaning only when a policy word is in it ("maintain" to "raise"); "EDT" to "EST" or "end" to "time" is not. 2026-12-29: both sides must carry one, because a word matched against
+  // an unrelated clause ("conflict, the degree" to "still restrictive stance") is the comparison slipping, not the bank changing its mind
+  const words = t => String(t ?? '').trim().split(/\s+/).length, ph = ALL.filter(p => POLICY_WORD.test(p.from) && POLICY_WORD.test(p.to) && Math.max(words(p.from), words(p.to)) <= 6);
+  if (!ph.length) return `<div class="tt-ph"><span class="lbl">Wording that changed${b.change?.from ? ` since ${esc(dshort(b.change.from))}` : ''}</span><span class="muted" style="font-size:12px" title="${esc(ALL.map(p => `${p.from} → ${p.to}`).join('; '))}">no policy word swapped for another (hover for the smaller edits)</span></div>`;
   const since = b.change?.from ? ` since ${esc(dshort(b.change.from))}` : '';
-  return `<div class="tt-ph"><span class="lbl">Wording that changed${since}</span>${ph.map(p => `<span class="tt-sw"><s>${esc(p.from)}</s><i aria-hidden="true">→</i><b>${esc(p.to)}</b></span>`).join('')}</div>`;
+  return `<div class="tt-ph"><span class="lbl" title="A word-by-word comparison of the two texts, without the sentence around each word: a swap can be about credit or energy and not about the rate. What the bank did is the decision above.">Wording that changed${since}, out of context</span>${ph.map(p => `<span class="tt-sw"><s>${esc(p.from)}</s><i aria-hidden="true">→</i><b>${esc(p.to)}</b></span>`).join('')}</div>`;
 }
 
 /** How much the statement dwells on each theme moved against the previous one (concern, not direction): up to three chips. */

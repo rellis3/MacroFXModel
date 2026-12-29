@@ -32,7 +32,8 @@ export function curveStage(frames, i, { w = 560, h = 330, bounds, reduced = fals
   const ghostSvg = ghosts.map((fr, q) => `<path d="${path(fr)}" fill="none" stroke="var(--pur2)" stroke-width="1.2" stroke-opacity="${(0.08 + 0.22 * ((q + 1) / ghosts.length)).toFixed(2)}" stroke-linejoin="round"/>`).join('');
   const first = i > 0 ? `<path d="${path(frames[0])}" fill="none" stroke="var(--tx2)" stroke-width="1.4" stroke-dasharray="4 4" stroke-opacity=".7"/>` : '';
   const cur = path(f);
-  const dots = f.data.pts.map(p => `<circle cx="${f1(x(p.k))}" cy="${f1(y(p.v))}" r="4.5" fill="var(--bg1)" stroke="var(--gold)" stroke-width="2"/><text x="${f1(x(p.k))}" y="${f1(y(p.v) - 11)}" text-anchor="middle" font-size="10.5" fill="var(--tx)" font-family="var(--mono)">${p.v.toFixed(2)}</text>`).join('');
+  // the end labels lean inwards: centred on the first point, "3.88" sat on top of the axis figure beside it
+  const dots = f.data.pts.map((p, j) => `<circle cx="${f1(x(p.k))}" cy="${f1(y(p.v))}" r="4.5" fill="var(--bg1)" stroke="var(--gold)" stroke-width="2"/><text x="${f1(x(p.k))}" y="${f1(y(p.v) - 11)}" text-anchor="${j === 0 ? 'start' : j === ks.length - 1 ? 'end' : 'middle'}" font-size="10.5" fill="var(--tx)" font-family="var(--mono)">${p.v.toFixed(2)}</text>`).join('');
   // the 2s10s strip across the whole window, marker on the current day
   const sl = frames.map(fr => fr.data.s2s10), lo = Math.min(0, ...sl), hi = Math.max(0, ...sl), span = (hi - lo) || 1;
   const sx = j => L + (frames.length < 2 ? 0 : (j / (frames.length - 1)) * (w - L - R)), sy = v => stripTop + (1 - (v - lo) / span) * stripH;
