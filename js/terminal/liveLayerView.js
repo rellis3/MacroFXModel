@@ -47,7 +47,8 @@ export function curveGlyph(rows, { w = 300, h = 120 } = {}) {
   const X = r => padX + ((Math.log(TEN[r.key]) - x0) / (x1 - x0)) * (w - 2 * padX), Y = v => padT + (1 - (v - lo + span * 0.15) / (span * 1.3)) * (h - padT - padB);
   const line = k => pts.map((r, i) => `${i ? 'L' : 'M'}${X(r).toFixed(1)},${Y(r[k]).toFixed(1)}`).join('');
   const area = `${line('implied')}${[...pts].reverse().map(r => `L${X(r).toFixed(1)},${Y(r.refImplied).toFixed(1)}`).join('')}Z`;
-  return `<svg class="bv-svg" viewBox="0 0 ${w} ${h}" width="100%" style="max-width:340px" role="img" aria-label="US Treasury curve now against the last daily close">
+  return `<svg class="bv-svg" viewBox="0 0 ${w} ${h}" width="100%" style="max-width:340px" role="img" aria-label="US Treasury curve now against the last daily close, ${lo.toFixed(2)}% to ${hi.toFixed(2)}%">
+${[lo, hi].map(v => `<line x1="${padX}" x2="${w - 4}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line2)" stroke-dasharray="2 3"/><text x="0" y="${(Y(v) + 3.5).toFixed(1)}" fill="var(--tx3)" font-family="JetBrains Mono" font-size="9.5">${v.toFixed(2)}</text>`).join('')}
 <path d="${area}" fill="var(--pur2)" opacity=".18"/>
 <path d="${line('refImplied')}" fill="none" stroke="var(--tx3)" stroke-width="1.4" stroke-dasharray="4 4" pathLength="1"/>
 <path class="bv-sweep" d="${line('implied')}" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" pathLength="1" style="filter:drop-shadow(0 0 5px var(--gold))"/>
@@ -60,10 +61,10 @@ const londonAt = iso => { const t = Date.parse(iso ?? ''); return Number.isFinit
 export const yieldRowStale = (r, refAt) => { const a = Date.parse(r?.asOf ?? ''), b = Date.parse(refAt ?? ''); return Number.isFinite(a) && Number.isFinite(b) && b - a > 3 * 864e5; };
 function yieldsCard(y) {
   if (!y?.ok) return `<div class="card"><div class="ch"><span class="lbl">Yields, live (implied)</span></div><p class="muted">${esc(y?.error ?? 'not available')}. The official daily prints are on the global yields and curve boards.</p></div>`;
-  const rows = y.rows.map(r => `<tr title="official ${r.official ? `${r.official.value}% on ${esc(r.official.date)}` : 'not loaded'}; implied from the bond CFD through a duration of ${r.D ?? '–'}">
+  const rows = y.rows.map(r => `<tr title="official ${r.official ? `${r.official.value}% on ${esc(r.official.date)}` : 'not loaded'}; implied from ${/future/i.test(r.source ?? '') ? 'the exchange bond future' : 'the bond CFD'} through a duration of ${r.D ?? '–'}">
 <td><b>${esc(r.label)}</b></td><td class="n mono">${r.official ? r.official.value.toFixed(2) : '–'}<span class="muted ll-d">${r.official ? ` · ${esc(r.official.date.slice(5))}` : ''}</span></td><td class="n mono${yieldRowStale(r, y.refAt) ? ' muted' : ''}"><b>${fin(r.implied) ? r.implied.toFixed(3) : '–'}</b></td><td class="n mono ${yieldRowStale(r, y.refAt) ? 'muted' : r.deltaBp > 0 ? 'dn' : r.deltaBp < 0 ? 'up' : ''}">${sg(r.deltaBp, 1)}bp</td><td class="n mono muted">${fin(r.vsOfficialBp) ? `${sg(r.vsOfficialBp, 1)}bp` : '–'}</td></tr>`).join('');
   const old = y.rows.filter(r => yieldRowStale(r, y.refAt)), src = y.rows.some(r => /future/i.test(r.source ?? '')) ? 'the exchange bond futures (OANDA stopped pricing its bond CFDs on 4 Dec)' : 'the bond CFDs';
-  const how = `<p class="muted bv-note" data-ll-how>What "implied" is: the official print in the first column, moved by the price change of ${esc(src)} since that print, through each bond's duration (hover a row for it). "Since close" is the implied move since ${esc(londonAt(y.refAt) || 'the last 22:00 London close')} London, the 17:00 New York close. "Against official" is how far the implied level now sits from the dated print: a bp or two on the same day is drift, more is the market having moved since the print.</p>`;
+  const how = `<details><summary class="muted" style="cursor:pointer;font-size:11.5px;margin-top:8px">What "implied" is</summary><p class="muted bv-note" data-ll-how>What "implied" is: the official print in the first column, moved by the price change of ${esc(src)} since that print, through each bond's duration (hover a row for it). "Since close" is the implied move since ${esc(londonAt(y.refAt) || 'the last 22:00 London close')} London, the 17:00 New York close. "Against official" is how far the implied level now sits from the dated print: a bp or two on the same day is drift, more is the market having moved since the print.</p><p class="muted bv-note">${esc(y.basis ?? '')}. US yields are re-anchored at the 15:30 New York print; the Bund at the Bundesbank's. Expect a bp or two of drift: this is a live look, the official print is the record.</p></details>`;
   const stale = old.length ? `<p class="bv-note" data-ll-stale style="color:var(--gold)">Not live: the price behind ${old.length === y.rows.length ? 'these implied yields' : esc(old.map(r => r.label).join(', '))} last traded ${esc(londonAt(old[0].asOf))} London. The implied levels and their moves are not today's. Read the Official column.</p>` : '';
   const slopes = (y.slopes ?? []).map(s => `<span class="chip ll-nc">${esc(s.label)} <b class="mono">${sg(s.nowBp, 0)}bp</b> <span class="muted mono">${sg(s.deltaBp, 1)}</span></span>`).join(' ');
   const gap = y.bundGap ? `<span class="chip ll-nc">Bund–UST 10y <b class="mono">${sg(y.bundGap.nowBp, 0)}bp</b> <span class="muted mono">${sg(y.bundGap.deltaBp, 1)}</span></span>` : '';
@@ -71,8 +72,7 @@ function yieldsCard(y) {
 <div><div class="scroll"><table><thead><tr><th></th><th class="n" title="the last official daily print and its date: the Treasury's own file for the US rows (the file the World monitor and the yields boards read), the Bundesbank for the Bund">Official</th><th class="n">Implied now</th><th class="n" title="the implied move since the last daily close (22:00 London, 17:00 New York), in basis points">Since close</th><th class="n" title="implied now minus the dated official print, in basis points">Against official</th></tr></thead><tbody>${rows}</tbody></table></div>
 <div style="margin-top:10px">${curveGlyph(y.rows)}<div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>implied now</span><span><i class="bv-dot" style="background:var(--tx3)"></i>at the last close</span></div></div></div>
 <div class="drv" style="margin-top:8px">${slopes} ${gap}</div>
-${stale}${y.line && !old.length ? `<div class="bv-say card"><p>${esc(y.line)}</p></div>` : ''}${how}
-<p class="muted bv-note">${esc(y.basis)}. US yields are re-anchored at the 15:30 New York print; the Bund at the Bundesbank's. Expect a bp or two of drift: this is a live look, the official print is the record.</p></div>`;
+${stale}${y.line && !old.length ? `<div class="bv-say card"><p>${esc(y.line)} <span class="muted">This is the move since last night's close only: the Seven lenses above name the curve's move over 20 sessions, which can be the other way.</span></p></div>` : ''}${how}</div>`;
 }
 
 function indicesCard(ix) {
@@ -89,13 +89,17 @@ ${ix.line ? `<p style="margin:8px 0 0">${esc(String(ix.line).replace(/^Since the
 const PSTATE = { active: 'gold', quiet: '', normal: 'pur', early: '' };
 function rangeCard(rs) {
   if (!rs?.ok) return `<div class="card"><div class="ch"><span class="lbl">Range used so far</span></div><p class="muted">${esc(rs?.error ?? 'not available')}.</p></div>`;
-  const rows = rs.rows.slice(0, 12).map(r => {
+  // the desk's own markets are always listed, wherever they rank (review 2026-12-29: EUR/USD or gold vanished on a day twelve others were busier)
+  const PIN = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'GOLD', 'NQ', 'SPX500'], pins = rs.rows.filter(r => PIN.includes(r.name)), top = rs.rows.filter(r => !PIN.includes(r.name)).slice(0, 8), quiet = rs.rows.filter(r => r.state === 'quiet');
+  const row = r => {
     const w = Math.min(100, (r.used / 2) * 100), mid = 50;       // the track is 0 to 200% of the forecast day's median range; the tick is 100%
     return `<div class="ll-rr" title="${esc(pairName(r.name))}: a ${r.hl}% high-low range since 00:00 London against a forecast median day of ${r.forecast}%${r.line ? ` (${esc(tagWords(r.line))})` : ''}${r.basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}"><b>${esc(pairName(r.name))}</b>
-<div class="ll-rt" aria-hidden="true"><i class="ll-rf ${PSTATE[r.state] ?? ''}" style="width:${w}%"></i><i class="ll-rm" style="left:${mid}%"></i></div><span class="mono" title="pace ${r.pace ?? '–'}: the share used against the share of this market's own day gone (${r.hours} hours)">${Math.round(r.used * 100)}% · ${r.hours}h</span><span class="chip ${PSTATE[r.state] ?? ''}">${r.state}</span></div>`;
-  }).join('');
+<div class="ll-rt" aria-hidden="true"><i class="ll-rf ${PSTATE[r.state] ?? ''}" style="width:${w}%"></i><i class="ll-rm" style="left:${mid}%"></i></div><span class="mono" title="pace ${r.pace ?? '–'}: the share used against the share of this market's own day gone (${r.hours} hours)">${Math.round(r.used * 100)}% <span class="muted">${fin(r.hl) ? `${(+r.hl).toFixed(2)}% · ` : ''}${r.hours}h</span></span><span class="chip ${PSTATE[r.state] ?? ''}">${r.state}</span></div>`;
+  }, cap = t => `<div class="bv-cap">${t}</div>`;
+  const rows = `${pins.length ? cap('Core markets') + pins.map(row).join('') : ''}${top.length ? cap('Widest of the rest, for the hours each has traded') + top.map(row).join('') : ''}`;
   return `<div class="card"><div class="ch"><span class="lbl">Range used so far</span><span class="r"><span class="chip ${rs.market === 'active' ? 'gold' : ''}">${esc(rs.market ?? 'too early')}</span></span></div>
-${rows}<p style="margin:8px 0 0">${esc(rs.line)}</p>
+${rows}<p style="margin:8px 0 0">${esc(rs.line)}${quiet.length ? ` Quiet so far: ${esc(quiet.map(r => pairName(r.name)).join(', '))}.` : ''}</p>
+<p class="muted bv-note">Each row: share of the usual day's range used, the range itself as % of price, and hours traded. Rows are in order of the share used against the hours gone, so a market with fewer hours can sit above one with a bigger share.</p>
 <p class="muted bv-note">Range used, the site's one definition (the core): today's high minus low since 00:00 London as a share of the forecast's fitted median daily high-low range${rs.forecastDate ? ` (forecast of ${esc(rs.forecastDate)})` : ''}; the tick is 100%. The same number as the asset cards and the Monitor. A range grows with the square root of time, so "active" means wider than the forecast day implies for the hours this market has traded (shown beside the share): a market that has traded fewer hours is active at a smaller share. A size reading, not a direction: quiet means small moves so far.</p></div>`;
 }
 
@@ -104,7 +108,7 @@ function corrCard(c) {
   const TONE = { HIGH: 'gold', LOW: 'pur', NORMAL: 'up' };
   return `<div class="card"><div class="ch"><span class="lbl">Correlation of the majors, last five days</span><span class="r"><span class="chip ${TONE[c.state] ?? ''}">${esc(c.state)}</span></span></div>
 <div class="ll-rail" aria-hidden="true"><i class="ll-z lo" style="width:20%"></i><i class="ll-z hi" style="left:80%;width:20%"></i><i class="ll-mk" style="left:${Math.max(1, Math.min(99, c.pctile))}%"></i></div>
-<div class="bv-legend"><span>mean |rho| <b class="mono">${c.value.toFixed(2)}</b> (median ${c.median.toFixed(2)})</span><span>${ordinal(c.pctile)} percentile of ${c.windows} earlier 5-day windows</span></div>
+<div class="bv-legend"><span>mean |rho| <b class="mono">${c.value.toFixed(2)}</b> (half of the earlier windows were under ${c.median.toFixed(2)})</span><span>${ordinal(c.pctile)} percentile of ${c.windows} earlier 5-day windows</span></div>
 <p style="margin:8px 0 0">${esc(c.line)}</p>
 <p class="muted bv-note">Hourly returns across the seven majors' ${c.pairs} pairs over five days, against the 60 earlier five-day windows. A price-based, intraday rebuild of the correlation idea, not the daily regime board's reading (325 pair combinations, daily, against five-year norms), so the two can disagree; not the validated HMM.</p></div>`;
 }
@@ -117,7 +121,7 @@ export function boardHtml(p0) {
   return `<div class="sfc" data-surface="panel.macro.livelayer">${head}<div data-llroot data-mktboard>${inner(p)}</div></div>`;
 }
 function inner(p) {
-  return `<div class="card ll-meta">${stampHtml(p)}</div><div class="grid g2" style="margin-top:12px">${yieldsCard(p.yields)}${indicesCard(p.indices)}</div><div class="grid g2" style="margin-top:12px">${rangeCard(p.state?.range)}${corrCard(p.state?.corr)}</div>`;
+  return `<div class="ll-meta">${stampHtml(p)}</div><div class="grid g2" style="margin-top:12px;align-items:start">${yieldsCard(p.yields)}${indicesCard(p.indices)}</div><div class="grid g2" style="margin-top:12px;align-items:start">${rangeCard(p.state?.range)}${corrCard(p.state?.corr)}</div>`;
 }
 
 // ── the price read beside the dawn read (Overview) ────────────────────────────────────────────────────────────────────────────────────
