@@ -133,7 +133,8 @@ export function planLevels(card, price = null) {   // price: any recent price, u
  * Every level once: [{ price, labels: [..], kinds: [..], dU }], highest first. card: the book's card (levels, plan); m: the live market
  * (last, hi, lo, u, ref). Levels within 0.08u of each other are one row with both labels.
  */
-export function mergedLevels(card, m) {
+export const FAR_U = 8;
+export function mergedLevels(card, m, extra = []) {   // extra: more levels to list with these, [{ price, label, kind }] (the option book's headline levels on the Pair page)
   const L = card?.levels, raw = [], add = (price, label, kind) => { if (fin(price)) raw.push({ price, label, kind }); };
   if (L) {
     add(L.open, "today's open", 'open');
@@ -150,6 +151,9 @@ export function mergedLevels(card, m) {
   const r = m?.ref;
   if (r) { add(r.pdh, "yesterday's high", 'ref'); add(r.pdl, "yesterday's low", 'ref'); add(r.pdc, "yesterday's close", 'ref'); add(r.wo, 'week open', 'ref'); }
   const u = fin(m?.u) && m.u > 0 ? m.u : (L && fin(L.up?.p50) && fin(L.down?.p50) ? (L.up.p50 - L.down.p50) / 2 : null);
+  // an option level more than FAR_U usual days away is not part of today's list: the Options card on the same page still prints it
+  const from = m?.last ?? m?.ref?.pdc ?? L?.open ?? null;
+  for (const x of extra) if (!u || !fin(from) || Math.abs(x.price - from) <= FAR_U * u) add(x.price, x.label, x.kind);
   raw.sort((a, b) => b.price - a.price);
   const rows = [];
   for (const x of raw) {
@@ -163,10 +167,10 @@ export function mergedLevels(card, m) {
   return rows;
 }
 
-const KIND_CLS = { invalid: 'dn', plan: 'pur', line: '', open: 'gold', day: 'muted', ref: 'blue' };
+const KIND_CLS = { invalid: 'dn', plan: 'pur', line: '', open: 'gold', day: 'muted', ref: 'blue', option: 'pur' };
 /** The ladder: one row per level, the live price as a marked row between the levels above and below it. */
-export const ladderBox = (rows, m) => ladderHtml(rows, m) || '<p class="muted" style="margin:0">No levels on this card yet. The forecast lines need an opening price, so they come with the next open market.</p>';
-export function ladderHtml(rows, m) {
+export const ladderBox = (rows, m, o) => ladderHtml(rows, m, o) || '<p class="muted" style="margin:0">No levels on this card yet. The forecast lines need an opening price, so they come with the next open market.</p>';
+export function ladderHtml(rows, m, { dist = null } = {}) {   // dist(price difference): the same distance in the market's own unit (pips, points), under the u
   if (!rows?.length) return '';
   const last = fin(m?.last) ? m.last : null, out = [];
   let placed = last == null;
@@ -175,11 +179,11 @@ export function ladderHtml(rows, m) {
     if (!placed && r.price < last) { out.push(priceRow()); placed = true; }
     const k = r.kinds.includes('invalid') ? 'invalid' : r.kinds.includes('plan') ? 'plan' : r.kinds.includes('open') ? 'open' : r.kinds[0];
     const lab = r.labels.map((l, i) => (r.prices?.[i] != null && r.prices[i] !== r.price ? `${l} ${px(r.prices[i])}` : l)).join(' · ');
-    out.push(`<div class="ct-lad-row ct-${k}"><span class="mono">${px(r.price)}</span><span class="${KIND_CLS[k] ?? ''}"${r.labels.length > 1 ? ' title="levels this close together are drawn as one row; each keeps its own price"' : ''}>${E(lab)}</span><span class="mono muted">${fin(r.dU) ? `${sg(r.dU)}u` : ''}</span></div>`);
+    out.push(`<div class="ct-lad-row ct-${k}"><span class="mono">${px(r.price)}</span><span class="${KIND_CLS[k] ?? ''}"${r.labels.length > 1 ? ' title="levels this close together are drawn as one row; each keeps its own price"' : ''}>${E(lab)}</span><span class="mono muted">${fin(r.dU) ? `${sg(r.dU)}u` : ''}${dist && last != null ? `<small class="ct-dist">${E(dist(r.price - last))}</small>` : ''}</span></div>`);
   }
   if (!placed) out.push(priceRow());
   const fam = (rows.flatMap(r => r.labels).map(l => /^(chosen|standard|card) forecast /.exec(l)?.[1]).find(Boolean) ?? '').replace('card', 'card\'s own');
-  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Right column: distance from the price now, in u (1u = how far a usual day reaches from its open).${fam ? ` Forecast lines are the site's forecast of record (the ${fam} forecast, from the 00:00 London open, fixed at the morning run). They say how far, never which way; not a signal.` : ''}</p>${details('<span class="muted" style="font-size:11.5px">How to read these levels</span>', `<p class="muted" style="font-size:11.5px;margin:0">Every level is listed once, highest first. Levels within 0.08u of each other share a row, and each keeps its own price. Yesterday's levels and the week open come from completed daily bars.${fam ? ' The Chart tab draws these same forecast lines first; its "best per line" switch adds a variant, and the S/R zones use the standard forecast, so a line there can sit a little apart.' : ''}</p>`)}`;
+  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Right column: distance from the price now, in u (1u = how far a usual day reaches from its open).${fam ? ` Forecast lines are the site's forecast of record (the ${fam} forecast, from the 00:00 London open, fixed at the morning run). They say how far, never which way; not a signal.` : ''}${rows.some(r => r.kinds.includes('option')) ? ` Option levels within ${FAR_U}u are where the listed options sit: price held at them no more often than at made-up levels.` : ''}</p>${details('<span class="muted" style="font-size:11.5px">How to read these levels</span>', `<p class="muted" style="font-size:11.5px;margin:0">Every level is listed once, highest first. Levels within 0.08u of each other share a row, and each keeps its own price. Yesterday's levels and the week open come from completed daily bars.${fam ? ' The Chart tab draws these same forecast lines first; its "best per line" switch adds a variant, and the S/R zones use the standard forecast, so a line there can sit a little apart.' : ''}</p>`)}`;
 }
 
 /** The nearest level above and below price (not today's own high or low), for "what changes the read". */
@@ -268,6 +272,10 @@ export const CSS = `.ct-strip{position:sticky;top:calc(var(--top-h, 0px) + 6px);
 .ct-lad-row{display:grid;grid-template-columns:86px 1fr 74px;gap:8px;padding:5px 10px;font-size:12.5px;border-top:1px solid var(--line)}
 .ct-lad-row:first-child{border-top:0}
 .ct-lad-row span:last-child{text-align:right}
+.ct-dist{display:inline-block;margin-left:6px;font-size:10.5px;color:var(--tx3)}
+.ct-lad-row:has(.ct-dist){grid-template-columns:78px 1fr 124px}
+.ct-now:has(+ .ct-lad-row .ct-dist){grid-template-columns:78px 1fr 124px}
+@media (max-width:520px){.ct-lad-row:has(.ct-dist),.ct-now:has(+ .ct-lad-row .ct-dist){grid-template-columns:62px 1fr 62px}.ct-dist{display:block;margin:0}}
 .ct-lad-row .pur{color:var(--pur)} .ct-lad-row .dn{color:var(--dn)} .ct-lad-row .gold{color:var(--gold)} .ct-lad-row .blue{color:var(--blue)}
 .ct-now{background:rgba(var(--goldrgb),.12);border-top:1px solid rgba(var(--goldrgb),.5);border-bottom:1px solid rgba(var(--goldrgb),.5)}
 .ct-acc{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}

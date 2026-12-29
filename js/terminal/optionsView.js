@@ -24,6 +24,7 @@ import { dailyChip } from './timeframePills.js';
 import { gammaLine, gammaShort, gammaSwitch, gammaTimes, gammaMoved, gammaEvidenceOf, DEALER_ASSUMPTION, GAMMA_DEFINITION } from '../gammaWords.js';
 
 import { tileChip, ageChip } from './dataAge.js';
+import { memFold } from './memFold.js';
 import { KIND, FLIP_RANK, levelsOf, levelName, namedAt, bookWords } from '../optionLevels.js';
 import { bookExpiry, isExpired, dteOf, londonDate, productOf, usMarketHoliday, cmeCodeExpiry } from '../optionExpiry.js';
 export { zoneWalk };
@@ -666,7 +667,7 @@ export function pairCard(inst, { oi, hist, core } = {}) {
   if (!row && !cm) return `${hd}<div class="muted">No listed options book for this market in the CME open-interest feed.</div>`;
   const wb = row ? wholeBook({ ...row, gamma: row.gamma?.bookOI ? row.gamma : g }) : null, wr = { gamma: { bookOI: wb } };
   return `${hd}${row ? `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${gaugeSvg(wb?.pc, { w: 130 })}<div><div class="mono" style="font-size:18px">${wb?.pc != null ? wb.pc.toFixed(2) : '–'} <span class="muted" style="font-size:11px">puts per call</span></div><div class="muted" style="font-size:12px">${esc(bookLine(wr))}${wb?.thin ? ': too few for a ratio' : ''}</div>${evChip('pc')}</div></div>` : ''}
-${g ? `<p style="margin:8px 0 0">${esc(gammaLine(g).replace(/^[dn]/, c => c.toUpperCase()))}${gammaSwitch(g) ? `; ${esc(gammaSwitch(g))}` : ''}. ${gammaChip(id)} ${esc(gammaMoved(g))} <span class="muted" style="font-size:12px">${g.state ? `${esc(gammaEvidenceOf(id).quote ?? gammaEvidenceOf(id).line)} ${esc(DEALER_ASSUMPTION)} ${esc(gammaTimes(g))}.` : ''}</span></p>` : ''}
+${g ? `<p style="margin:8px 0 0">${esc(gammaLine(g).replace(/^[dn]/, c => c.toUpperCase()))}${gammaSwitch(g) ? `; ${esc(gammaSwitch(g))}` : ''}. ${gammaChip(id)} ${esc(gammaMoved(g))}</p>${g.state ? memFold({ id: 'pair.optnote', cls: 'mf-small', title: 'What this assumes', preview: esc(`${gammaTimes(g)}.`), body: `<p class="muted" style="margin:0;font-size:12px">${esc(gammaEvidenceOf(id).quote ?? gammaEvidenceOf(id).line)} ${esc(DEALER_ASSUMPTION)}</p>` }) : ''}` : ''}
 ${(cm ?? row) ? (w => `<div class="mono" style="font-size:12px;margin-top:6px" title="The headline levels of the Options tab's Option lines table: the main expiry's walls and max pain, and the whole-book gamma sign change">${w.expiry || fin(w.dte) ? `main expiry${w.expiry ? ` ${esc(w.expiry)}` : ''}${fin(w.dte) ? ` ${w.dte}d` : ''}: ` : ''}call wall ${lvPx(w.callWall)}${stk(w, 'call_wall')} · put wall ${lvPx(w.putWall)}${stk(w, 'put_wall')} · max pain ${lvPx(w.maxPain)} ${evChip('call_wall')}${fin(g?.switchPrice) && g?.state ? `<br>gamma sign change, whole book: ${lvPx(g.switchPrice)} <span class="muted">(the site's headline flip)</span>` : ''}</div>${maxPainFar(w) ? `<p class="tt-note" style="margin:4px 0 0">${esc(maxPainFar(w))}</p>` : ''}`)(cm ?? row) : ''}
 <p class="tt-note">More on the <a href="#" data-goto-options="1">Options tab</a>.</p>`;
 }

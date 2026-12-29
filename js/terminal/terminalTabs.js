@@ -76,10 +76,14 @@ import { outOfView } from './kchartCore.js';   // which drawn lines sit off the 
 import { mountTfBar } from './timeframePills.js';
 import { mountShade } from './signalShade.js';
 import { historyAction, backTarget, pairHash } from './pairHistory.js';
-import { setOptionBook, fillOptionQuotes } from './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
+import { setOptionBook, fillOptionQuotes, optionLevels } from './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
 import './ccyCardsLive.js';   // the Currencies cards in today's strength order, with a chip where the price runs against the desk's read
 import './liveFigures.js';   // globalThis.deskLiveText: a sentence whose figure the site now shows differently is dated, with the site's figure under it (site review 2026-12-29)
 import * as CT from './cardTidy.js';   // the tidy full view (owner 2026-11-24): status strip, then and now, one level ladder, accordions
+import { sparkSvg, ccysOf, evCcy, againstCall } from './liveLayer.js';
+import * as HD from './humanDrivers.js';
+import * as PL from './pairLead.js';   // the Pair page's first screen (2026-12-29)
+import { memFold, setPreview } from './memFold.js';
 import { DEEP_SECTIONS, PAIR_ORDER, CARD_LABELS, LOADING_WORDS, sectionOf, deepHash, parseDeepHash } from './deepDive.js';
 import { getFavourites } from './favourites.js';
 import * as FAVV from './favouritesView.js';
@@ -555,7 +559,7 @@ function pickHtml(list, n, top) {
   const shown = onlyFav ? list.filter(x => FAV.has(x) || x === n) : list;
   const sel = `<select id="tt-sel">${Object.entries(GROUPS).map(([g, gl]) => { const xs = shown.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${star(x) ? '★ ' : ''}${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>`;
   const chips = onlyFav ? FAV.list().filter(x => D.cards?.[x]).map(x => [x, D.cards[x]]) : top;
-  const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer" title="${h(nice(x))}: open its page">${h(x)}${d ? ` ${d > 0 ? 'long' : 'short'}` : ''}</button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
+  const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer" title="${h(nice(x))}: open its page">${h(x)}${d ? ` ${d > 0 ? 'long' : 'short'}` : ''} <span class="mono" data-mv="${x}" title="today's move so far, in u"></span></button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
   return `<div class="tt-pick"><label class="lbl" for="tt-sel">Market</label>${sel}${on ? FAVV.starHtml(n, FAV.has(n), nice(n)) + FAVV.pillHtml(FAV.count, onlyFav) : ''}${chipHtml ? `<span class="muted" style="font-size:11.5px">${onlyFav ? 'starred:' : 'the site\'s calls with a side today, strongest first:'}</span>${chipHtml}` : ''}<a class="muted" style="margin-left:auto" href="#pair=${h(n)}" title="The address of this page for ${h(nice(n))}: desk-terminal.html#pair=${h(n)}. Right-click to copy it.">link to this page</a></div>`;
 }
 // The 13 reference cards of a market (flow review item 5). Each loader is the line the Pair page always ran for that card, moved here unchanged so the
@@ -599,7 +603,7 @@ const deepCardsHtml = keys => keys.map(k => DEEP_WRAP[k](`<div class="card" id="
 // While the Deep dive is a preview a desk login still gets every card on the Pair page; when the tab is on, the cards render there instead.
 // Unknown access state (the page is still loading it) shows the full Pair page: never hide something a viewer had.
 const deepOn = () => !!globalThis.deskAccessState && !!globalThis.deskSurfaceOn?.('tab.deep');
-const deepLinksHtml = n => `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">More on ${h(nice(n))}</span><span class="r muted">opens the Deep dive</span></div><div class="tt-pills" style="display:flex;flex-wrap:wrap;gap:8px">${DEEP_SECTIONS.map(x => `<button type="button" class="btn" data-deep="${x.key}">${h(x.label)}</button>`).join('')}</div><p class="tt-note">${DEEP_SECTIONS.map(x => h(x.cards.map(k => CARD_LABELS[k].toLowerCase()).join(', '))).join('; ')}.</p></div>`;
+const deepLinksHtml = n => `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">More on ${h(nice(n))}</span><span class="r muted">the first four open the Deep dive, the rest their own tab on this market</span></div><div class="tt-pills" style="display:flex;flex-wrap:wrap;gap:8px">${DEEP_SECTIONS.map(x => `<button type="button" class="btn" data-deep="${x.key}">${h(x.label)}</button>`).join('')}${[['kchart', 'Chart'], ['river', 'River'], ['options', 'Options']].filter(([t]) => { const b = document.querySelector(`#tabs [data-t="${t}"]`); return b && !b.hidden; }).map(([t, w]) => `<button type="button" class="btn" data-pl-tab="${t}">${w}</button>`).join('')}</div><p class="tt-note">${DEEP_SECTIONS.map(x => h(x.cards.map(k => CARD_LABELS[k].toLowerCase()).join(', '))).join('; ')}.</p></div>`;
 // bias first (owner 2026-11-29): the plan is the trade layer, folded under the view in the one "Levels & trade plan" disclosure (js/terminal/biasLead.js)
 const tradeOpen = () => !!globalThis.biasLead?.isOpen() && (globalThis.deskSurfaceOn?.('panel.asset.plan') ?? true);
 const noPlan = c => (c ? { ...c, plan: null, invalidation: null } : c);
@@ -623,8 +627,41 @@ ${(() => {
     // the commentary above already prints its explanation in full: the fold shows only what it has not said, and says so when that is nothing
     const left = c.commentary ? CT.reasoningLeft(CT.tidyText(c.why), CT.tidyText([c.explains, c.agreeWhy, c.wouldChange, c.timing].filter(Boolean).join(' '))) : { text: CT.tidyText(c.why), same: false };
     return left.same ? '<p class="muted" style="margin:6px 0 0;font-size:12px" data-reason-same>The desk wrote no reasoning beyond the commentary above.</p>' : CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(left.text)}</p>${left.text !== CT.tidyText(c.why) ? '<p class="muted" style="margin:4px 0 0;font-size:12px">The sentences already in the commentary above are not repeated here.</p>' : ''}`);
-  })()}${whatDrivesHtml(n)}${pairPlanFold(n, c)}</details>`;
+  })()}${pairPlanFold(n, c)}</details>`;
 }
+// What drives this follows the rates and options cards (2026-12-29), folded with the analysts' one-line sum on the closed line
+function pairDrivesFold(n) {
+  const body = whatDrivesHtml(n); if (!body) return '';
+  let pre = ''; try { const x = HD.directional(cardDrivers(D.run, n, { cap: 12 })), pts = (x.analysts ?? []).reduce((a, b) => a + (b.points?.length ?? 0), 0); pre = `${pts} point${pts === 1 ? '' : 's'} from the analysts${globalThis.deskRunAt?.() ? `, ${h(globalThis.deskRunAt())}` : ''}: ${h(HD.summaryLine(x.analysts, nice(n)))}`; } catch { /* the closed line stays bare */ }
+  return memFold({ id: 'pair.drives', title: 'What drives this', preview: pre, body, attrs: 'id="tt-p-drives" style="margin-top:14px"' });
+}
+// ── the first screen (2026-12-29): price, range used, the nearest levels, the call and the desk's read, the next release, what pushes the score. Every figure is one the page
+// already holds; it is drawn again with each live read, in place.
+const PAIR_GR = { cards: null }, marketCcys = n => (PV.isFx(n) ? PV.legsOf(n) : ccysOf(n));
+function drawPairLead() {
+  const n = T.pair, root = el('pair'), box = root?.querySelector('[data-pl-lead]'); if (!box || box.dataset.plLead !== n) return;
+  const L = globalThis.liveLayer, live = L?.payload?.() ?? null, m = L?.move?.(n) ?? null, c = D.cards?.[n] ?? null, now = Date.now(), ccys = marketCcys(n);
+  const shown = tradeOpen() ? c : noPlan(c), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
+  set(box, PL.leadHtml({ inst: n, m, card: c, now, rows: CT.mergedLevels(shown, m, optionLevels(n)), biases: D.ccy, ccys, runAt: globalThis.deskRunAt?.() ?? '', events: ev, readAt: at ? `${hm(at)} London` : '', against: againstCall(c?.rating, m),
+    spark: m ? sparkSvg(m.path, m.open, 160, 30) : '', callHtml: c ? `${callChipHtml(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}` : '<span class="chip">no card today</span>',
+    drives: '<a href="#" class="pl-s" data-pl-goto="pair.drives">the analysts\' reasons ↓</a>' }));
+  const sh = E?.['session-heat'];
+  set(root.querySelector('[data-pl-row]'), `${PL.sessionsHtml(n, m)}${PL.hoursHtml(sh?.ok ? PV.rowFor(sh.rows, n) : null, { now, window: sh?.window ?? '' })}${PL.chipsHtml({ cot: D.cot?.instruments?.[n], retail: live?.retail?.[n], gr: PAIR_GR.cards?.[n], risk: live?.risk })}`);
+  set(root.querySelector('[data-pl-news]'), D.news ? globalThis.newsLatestLine?.(D.news, n, c?.rating) ?? '' : '');
+  setPreview('pair.events', h(PL.eventsPreview(ev, now)), root);
+  const evb = root.querySelector('[data-pl-events]'); set(evb, PL.eventsRows(ev, now) || '<p class="muted" style="margin:0">Nothing of medium or high impact is on the calendar for this market\'s currencies in the next seven days.</p>');
+  for (const e of root.querySelectorAll('[data-mv]')) { const q = L?.move?.(e.dataset.mv); const t = Number.isFinite(q?.nowU) ? `${sg(q.nowU, 1)}u` : ''; if (e.textContent !== t) e.textContent = t; }
+}
+addEventListener('marketlive', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
+// the pinned strip repeats the tiles, so it comes in only when they have scrolled away
+function watchPairLead(root) {
+  T.pairPin?.disconnect?.(); T.pairPin = null;
+  const lead = root.querySelector('[data-pl-lead]'), pin = root.querySelector('[data-lv-pstrip]'); if (!lead || !pin) return;
+  if (typeof IntersectionObserver !== 'function') { pin.classList.add('on'); return; }
+  T.pairPin = new IntersectionObserver(es => { const e = es.at(-1); pin.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0); }, { rootMargin: '-120px 0px 0px 0px' });
+  T.pairPin.observe(lead);
+}
+const callChipHtml = c => (c.call ? globalThis.callOfRecord?.callChip?.(c) ?? '' : rateChipC(c));
 // The reference cards are found by id (tt-p-<key>), and the Pair page and the Deep dive can both hold one: a card left in the hidden tab took the loader's answer and the
 // visible one stayed on "Loading rates…" for ever (found by the second walk, 2026-12-28, after the Pair page gained its own rates and options cards). The tab being
 // drawn takes the ids: any left in the other tab are released first.
@@ -641,30 +678,35 @@ async function renderPair() {
   // the picker's shortcuts: the kept bias system's strongest calls (validated rules first, then by its score); there is no size to order by
   const top = (globalThis.callOfRecord?.rankCards(D.cards ?? {}) ?? []).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0).slice(0, 8);
   T.pairChart?.destroy?.(); T.pairChart = null;
-  root.innerHTML = `${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}
+  root.innerHTML = `<div class="pl-pick">${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}</div>
 <div data-lv-pstrip="${h(n)}"></div>
-<div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c && (DIR[c.rating] ?? 0) ? gradeChip(c) : ''}</span></div>
-<h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
-<div data-lv-thennow="${h(n)}" data-part="levels"></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
-<div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p></div>
-<div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
-<div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>
-<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab)${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>
+<div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
+<div data-pl-lead="${h(n)}"></div><div class="pl-row" data-pl-row></div><div class="pl-news" data-pl-news></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
+<div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
+<div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
+${memFold({ id: 'pair.events', title: 'Releases ahead', body: '<div data-pl-events></div>', attrs: 'style="margin-top:12px"' })}
+${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'the forecast lines of record and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab)${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}</div>
+<div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· highest first, the price in its place</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
-${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
+${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}${c ? pairDrivesFold(n) : ''}
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
 <div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
 ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
+  const mine = () => T.pair === n;
   const wirePick = () => {
     root.querySelector('#tt-sel').onchange = e => openPair(e.target.value);
     root.querySelectorAll('.tt-pick [data-p]').forEach(b => (b.onclick = () => openPair(b.dataset.p)));
   };
   wirePick();
+  try { drawPairLead(); watchPairLead(root); } catch (e) { console.warn('pair lead', e); }
+  root.querySelector('[data-pl-lead]').onclick = e => { const g = e.target.closest?.('[data-pl-goto]'); if (!g) return; e.preventDefault(); const d = root.querySelector(`[data-mf="${g.dataset.plGoto}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+  root.querySelectorAll('[data-pl-tab]').forEach(b => (b.onclick = () => document.querySelector(`#tabs [data-t="${b.dataset.plTab}"]`)?.click()));
+  J('/api/global-read').then(g => { if (g?.cards) { PAIR_GR.cards = g.cards; if (mine()) drawPairLead(); } });   /* the Rates card reads the same answer */
   root.querySelectorAll('[data-deep]').forEach(b => (b.onclick = () => openDeep(n, b.dataset.deep)));
   // a star, the Favourites pill, or a STAR / UNSTAR / FAV command repaints only the market row and the tools line (not the chart and the cards)
   const repaintPick = () => {
     const row = root.querySelector('.tt-pick'); if (!row) return;
-    row.outerHTML = pickHtml(list, n, top); wirePick();
+    row.outerHTML = pickHtml(list, n, top); wirePick(); drawPairLead();
     const sm = root.querySelector('.fav-tools summary span'); if (sm) sm.textContent = FAV.count ? `${FAV.count} starred` : 'none yet';
     for (const b of root.querySelectorAll('.fav-tools [data-fav-act="copy"], .fav-tools [data-fav-act="clear"]')) b.disabled = !FAV.count;
   };
@@ -682,8 +724,7 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
   AAV.mount(root.querySelector('[data-aa]')).catch(e => console.warn('analyse', e));
   pairChart(n, c);
   // an option price in the commentary gets the site's level now beside it, once the core option book is in
-  J('/api/core/oi').then(core => { if (setOptionBook(core, OPV.idOf)) fillOptionQuotes(document); });
-  const mine = () => T.pair === n;
+  J('/api/core/oi').then(core => { if (setOptionBook(core, OPV.idOf)) { fillOptionQuotes(document); if (mine()) drawPairLead(); globalThis.liveLayer?.patch?.(); } });
   if (!deep) loadCards(n, c, legs, PAIR_ORDER);
   else loadCards(n, c, legs, PAIR_LEAD);   // what is priced and where the option levels sit stay on the page; the other reference cards are one click away
   const fold = el('tt-p-call'); if (fold) fold.querySelector('summary')?.addEventListener('click', () => lsSet(PAIR_CALL_LS, fold.open ? 'shut' : 'open'));   /* the reader's own click only: a fold drawn open because the market has a call is not a choice */
@@ -840,7 +881,7 @@ function pairRates(n, g) {
   box.innerHTML = `<div class="lbl">Rates · ${a} minus ${b}</div>
 <div class="tt-kv" style="margin-top:8px">${row('Policy', gap.policy, 'pp', 'policy rates from each bank (/api/policy-rates)')}${RRV?.pairRowsHtml?.(RRV.data(), a, b) ?? '<b>2-year gap</b><span class="muted">not loaded</span>'}${row10}${row(`10-year minus inflation${gap.real != null && cpiMon ? `, ${h(new Date(`${cpiMon}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }))} (monthly)` : ''}`, gap.real, 'pp', '10Y yield minus CPI y/y, monthly (/api/real-yield): backward-looking, not the TIPS / index-linked real yield', miss(D.ry, 'latestReal', '10Y minus CPI in the feed (it covers USD, EUR and CHF)'))}${zs ? `<b title="The LEVEL of each currency's short-rate gap to the US against its own past levels (Global Read, monthly series for some legs). The z on the row above is for the CHANGE.">Level of the gap against its past, z</b><span class="mono">${a} ${a === 'USD' ? 'is the base' : sg(ca?.spreadZ)} · ${b} ${b === 'USD' ? 'is the base' : sg(cb?.spreadZ)}</span>` : ''}</div>
 <div class="tt-kv" style="margin-top:10px">${[a, b].map(x => `<b>${x}</b><span>${pol(x) ? `policy ${typeof polTxt === 'function' ? polTxt(x) : pct(pol(x).rate)}` : ''}${D.sc?.cbSentiment?.[x] ? ` · ${h(D.sc.cbSentiment[x].regime.toLowerCase())} (${D.sc.cbSentiment[x].score})` : ''}${D.ry?.byCcy?.[x]?.latestReal != null ? ` · <span title="the 10-year yield less CPI year on year, monthly: not the TIPS real yield">10y minus inflation ${D.ry.byCcy[x].latestReal}%</span>` : ''}</span>`).join('')}</div>
-<p class="tt-note">Two different z figures: on the change row, z compares that change with the gap's own usual change over the same number of days (which is not zero, so a small rise can carry a small minus z)${zs ? '; on the level row it compares where the gap stands with its own past levels' : ''}. ${a === 'EUR' || b === 'EUR' ? 'The euro 2-year is the ECB\'s curve of AAA euro-area bonds; the 10-year is the German Bund. ' : ''}${a === 'USD' || b === 'USD' ? fedWords() : ''}Rate gaps were tested here as a guide to direction and did not work, so this is context.</p>`;
+${memFold({ id: 'pair.ratesnote', cls: 'mf-small', title: 'How to read the rates', preview: 'context: rate gaps were tested here as a guide to direction and did not work', body: `<p class="tt-note" style="margin:0">Two different z figures: on the change row, z compares that change with the gap's own usual change over the same number of days (which is not zero, so a small rise can carry a small minus z)${zs ? '; on the level row it compares where the gap stands with its own past levels' : ''}. ${a === 'EUR' || b === 'EUR' ? 'The euro 2-year is the ECB\'s curve of AAA euro-area bonds; the 10-year is the German Bund. ' : ''}${a === 'USD' || b === 'USD' ? fedWords() : ''}Rate gaps were tested here as a guide to direction and did not work, so this is context.</p>` })}`;
 }
 function pairFair(n, fv) {
   const box = el('tt-p-fv'); if (!box) return;
