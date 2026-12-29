@@ -12,7 +12,7 @@
 //   details(summary, body, open)  the accordion every long section now sits in, with a one-line summary on its heading
 // Pure: no fetch and no DOM. Tested in js/terminal/cardTidy.test.mjs. Theme tokens only.
 import { usedText, USED_TITLE } from '../core/rangeUsed.js';   // range used: the core's one definition and its words (owner 2026-12-22)
-import { recordLines } from './forecastRecord.js';   // the forecast of record's lines, the same function the Chart tab draws
+import { recordLines, oldForecast } from './forecastRecord.js';   // the forecast of record's lines, the same function the Chart tab draws
 import { analystLabel, prettyFeed, FEED_LABEL } from './humanDrivers.js';   // one plain name per analyst and per data feed
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -135,8 +135,13 @@ export function planLevels(card, price = null) {   // price: any recent price, u
  */
 export const FAR_U = 8;
 export function mergedLevels(card, m, extra = []) {   // extra: more levels to list with these, [{ price, label, kind }] (the option book's headline levels on the Pair page)
-  const L = card?.levels, raw = [], add = (price, label, kind) => { if (fin(price)) raw.push({ price, label, kind }); };
-  if (L) {
+  const L = card?.levels, raw = [], old = [], was = oldForecast(L, m), add = (price, label, kind) => { if (fin(price)) raw.push({ price, label, kind }); };
+  if (L && was) {
+    // an earlier day's lines stay on the list, greyed and dated, each on a row of its own: never merged into one of today's levels
+    if (fin(L.open)) old.push({ price: L.open, label: `${was}, the open it was drawn from` });
+    for (const l of recordLines(L)) old.push({ price: l.price, label: `${was}, ${l.label}` });
+    add(m?.open, "today's open", 'open');
+  } else if (L) {
     add(L.open, "today's open", 'open');
     // 2026-12-29: the label says WHICH forecast line this is. The site draws three forecast ladders: the desk card's (this one: open-to-high and open-to-low
     // from the "chosen" forecast, or the standard one where the chosen does not cover the market, frozen at the morning run), the best-per-line ladder on the
@@ -162,12 +167,15 @@ export function mergedLevels(card, m, extra = []) {   // extra: more levels to l
     if (prev && u && Math.abs(prev.price - x.price) <= 0.08 * u) { if (!prev.labels.includes(x.label)) { prev.labels.push(x.label); prev.kinds.push(x.kind); prev.prices.push(x.price); } continue; }
     rows.push({ price: x.price, labels: [x.label], kinds: [x.kind], prices: [x.price] });
   }
+  for (const x of old) rows.push({ price: x.price, labels: [x.label], kinds: ['old'], prices: [x.price] });
+  if (old.length) rows.sort((a, b) => b.price - a.price);
+  for (const row of rows) row.traded = fin(m?.hi) && fin(m?.lo) && row.price <= m.hi && row.price >= m.lo;
   const last = fin(m?.last) ? m.last : null;
   for (const row of rows) row.dU = u && last != null ? Math.round(((row.price - last) / u) * 100) / 100 : null;
   return rows;
 }
 
-const KIND_CLS = { invalid: 'dn', plan: 'pur', line: '', open: 'gold', day: 'muted', ref: 'blue', option: 'pur' };
+const KIND_CLS = { old: 'muted', invalid: 'dn', plan: 'pur', line: '', open: 'gold', day: 'muted', ref: 'blue', option: 'pur' };
 /** The ladder: one row per level, the live price as a marked row between the levels above and below it. */
 export const ladderBox = (rows, m, o) => ladderHtml(rows, m, o) || '<p class="muted" style="margin:0">No levels on this card yet. The forecast lines need an opening price, so they come with the next open market.</p>';
 export function ladderHtml(rows, m, { dist = null } = {}) {   // dist(price difference): the same distance in the market's own unit (pips, points), under the u
@@ -183,13 +191,16 @@ export function ladderHtml(rows, m, { dist = null } = {}) {   // dist(price diff
   }
   if (!placed) out.push(priceRow());
   const fam = (rows.flatMap(r => r.labels).map(l => /^(chosen|standard|card) forecast /.exec(l)?.[1]).find(Boolean) ?? '').replace('card', 'card\'s own');
-  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Right column: distance from the price now, in u (1u = how far a usual day reaches from its open).${fam ? ` Forecast lines are the site's forecast of record (the ${fam} forecast, from the 00:00 London open, fixed at the morning run). They say how far, never which way; not a signal.` : ''}${rows.some(r => r.kinds.includes('option')) ? ` Option levels within ${FAR_U}u are where the listed options sit: price held at them no more often than at made-up levels.` : ''}</p>${details('<span class="muted" style="font-size:11.5px">How to read these levels</span>', `<p class="muted" style="font-size:11.5px;margin:0">Every level is listed once, highest first. Levels within 0.08u of each other share a row, and each keeps its own price. Yesterday's levels and the week open come from completed daily bars.${fam ? ' The Chart tab draws these same forecast lines first; its "best per line" switch adds a variant, and the S/R zones use the standard forecast, so a line there can sit a little apart.' : ''}</p>`)}`;
+  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Right column: distance from the price now, in u (1u = how far a usual day reaches from its open).${fam ? ` Forecast lines are the site's forecast of record (the ${fam} forecast, from the 00:00 London open, fixed at the morning run). They say how far, never which way; not a signal.` : ''}${rows.some(r => r.kinds.includes('old')) ? ' Greyed: the last run\'s forecast lines, drawn from an earlier open. They are kept to look at and never count as a nearest level; today\'s come with the morning desk run.' : ''}${rows.some(r => r.kinds.includes('option')) ? ` Option levels within ${FAR_U}u are where the listed options sit: price held at them no more often than at made-up levels.` : ''}</p>${details('<span class="muted" style="font-size:11.5px">How to read these levels</span>', `<p class="muted" style="font-size:11.5px;margin:0">Every level is listed once, highest first. Levels within 0.08u of each other share a row, and each keeps its own price. Yesterday's levels and the week open come from completed daily bars.${fam ? ' The Chart tab draws these same forecast lines first; its "best per line" switch adds a variant, and the S/R zones use the standard forecast, so a line there can sit a little apart.' : ''}</p>`)}`;
 }
 
-/** The nearest level above and below price (not today's own high or low), for "what changes the read". */
+/** Is this a level the day can head for? Not when it is only the day's own open, high or low, or an earlier day's forecast line. One of those merged with a real level (yesterday's
+ *  close, a wall) still counts, and so does a level already traded today: that one is marked `traded`. */
+export const isLevel = r => !r.kinds.every(k => k === 'day' || k === 'open' || k === 'old');
+/** The nearest level above and below price, for "what changes the read": the one pair the Pair tile, the Monitor, the status strip and the morning sheet all show. */
 export function nearestLevels(rows, last) {
   if (!fin(last)) return { above: null, below: null };
-  const use = (rows ?? []).filter(r => !(r.kinds.length === 1 && r.kinds[0] === 'day'));
+  const use = (rows ?? []).filter(isLevel);
   return { above: [...use].reverse().find(r => r.price > last) ?? null, below: use.find(r => r.price < last) ?? null };
 }
 
@@ -227,7 +238,7 @@ export function thenNowHtml(o) {
   }
   if (o.risk?.direction) since.push(`core ${/^risk/i.test(o.risk.direction) ? o.risk.direction : `risk ${o.risk.direction}`}${o.tape?.equity && fin(o.tape.equity.u) ? `, equities ${sg(o.tape.equity.u)}u today` : ''}`);
   const nl = nearestLevels(o.rows, m?.last);
-  const lvl = r => `${px(r.price)} (${r.labels.join(' · ')}${fin(r.dU) ? `, ${sg(r.dU)}u` : ''})`;
+  const lvl = r => `${px(r.price)} (${r.labels.join(' · ')}${fin(r.dU) ? `, ${sg(r.dU)}u` : ''}${r.traded ? ', traded today' : ''})`;
   const plan = planLevels(c, m?.last);
   const change = [nl.above ? `above: ${lvl(nl.above)}` : '', nl.below ? `below: ${lvl(nl.below)}` : ''].filter(Boolean);
   const row = (k, v, cls = '') => `<div class="ct-tn-row"><span class="lbl">${k}</span><span class="${cls}">${v}</span></div>`;
@@ -270,7 +281,7 @@ export const CSS = `.ct-strip{position:sticky;top:calc(var(--top-h, 0px) + 6px);
 @media (max-width:520px){.ct-tn-row{grid-template-columns:1fr;gap:2px}}
 .ct-ladder{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
 .ct-lad-row{display:grid;grid-template-columns:86px 1fr 74px;gap:8px;padding:5px 10px;font-size:12.5px;border-top:1px solid var(--line)}
-.ct-lad-row:first-child{border-top:0}
+.ct-lad-row:first-child{border-top:0} .ct-lad-row.ct-old{opacity:.55}
 .ct-lad-row span:last-child{text-align:right}
 .ct-dist{display:inline-block;margin-left:6px;font-size:10.5px;color:var(--tx3)}
 .ct-lad-row:has(.ct-dist){grid-template-columns:78px 1fr 124px}

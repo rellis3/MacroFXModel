@@ -977,7 +977,7 @@ async function load() {
   // card reads "call unavailable". The session updates (/api/desk-update) change the desk's own paper side, which is not on the screens, so
   // they are no longer applied to the call (D.live stays null).
   D.live = null;
-  D.cards = globalThis.callOfRecord?.publicCards(D.book, bc) ?? {};
+  D.cards = globalThis.callOfRecord?.publicCards(D.book, bc, run?.date ?? null) ?? {};
   D.calls = globalThis.callOfRecord?.tallyCalls(D.cards) ?? null;
   header(); ticker(); overview(); currencies(); assets(); macro(); positioning(); calendar();
   loadEnrich();
