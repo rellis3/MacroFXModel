@@ -79,7 +79,8 @@ test('retailHtml, tapeChip, againstHtml, favsHtml', () => {
   const c = tapeChip(tape, { ok: true, level: 'CAUTION', active: 1, available: 6, flags: [{ label: 'VIX elevated', on: true, asOf: '2026-12-21' }] }, risk);
   assert.equal(c.text, 'risk: neutral R −0.12 · equities −1.15u');
   assert.equal(c.cls, '');
-  assert.match(c.title, /core risk state/); assert.match(c.title, /Core risk neutral; equities −1\.15u today; stress flags at caution/);
+  // 2026-12-29: the tooltip no longer names a source file; it reads "The site's one risk state"
+  assert.match(c.title, /The site's one risk state/); assert.doesNotMatch(c.title, /\.js\b/); assert.match(c.title, /Core risk neutral; equities −1\.15u today; stress flags at caution/);
   assert.match(c.title, /live price tape \(an intraday composite.*not the risk word\) reads mixed/);
   assert.equal(tapeChip(tape, null, { ...risk, direction: 'risk-off', score: -0.8 }).cls, 'dn');
   // no core: the chip says so and prints no other word in its place (never the tape's label)

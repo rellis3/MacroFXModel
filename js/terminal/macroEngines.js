@@ -86,7 +86,11 @@ export function boardHtml(p, esc = escD, evidence = null) {
     return `<tr><td class="n"><b>${FLAG[ccy] ?? ''} ${esc(ccy)}</b></td>${FAMILIES.map(f => cellHtml(ccy, f, p.cells?.[ccy]?.[f.key], esc)).join('')}<td class="n mono ${cm.composite > 0 ? 'up' : cm.composite < 0 ? 'dn' : ''}" title="${esc(cm.factorsTotal ? `${cm.factorsScored} of ${cm.factorsTotal} factors scored` : 'no composite')}">${fin(cm.composite) ? sg(cm.composite) : '–'}</td></tr>`;
   }).join('');
   const cov = CCYS.map(ccy => { const c = p.coverage?.[ccy]; return c ? `<b>${esc(ccy)}</b> ${c.surprise} with consensus${c.prior ? `, ${c.prior} vs prior` : ''}${c.engineOnly ? `, ${c.engineOnly} engine only` : ''}${c.none ? `, no feed: ${esc(c.missing.join(', '))}` : ''}${c.stopped?.length ? `, feed stopped: ${esc(c.stopped.join(', '))}` : ''}` : ''; }).filter(Boolean).join(' · ');
-  const tag = evidence?.tag ? `<span class="chip pur" title="${esc(evidence.result ?? '')}">${esc(evidence.tag)}; size, not direction</span>` : '';
+  // the pill reads the verdict in plain words; the sample and the registry detail stay in the hover (site review 2026-12-29: the pill printed
+  // "UNDERPOWERED, N=54 FAMILY X PAIR CELLS, 40-583 RELEASE SESSIONS EACH (2016-2026-08-21) (SURVIVES REGISTRY FDR 10%, 2026-10-17)")
+  const TAGW = { UNDERPOWERED: 'too few cases to call', VALIDATED: 'tested: holds', NULL: 'tested: no effect', CONTEXT: 'context' };
+  const tagWord = evidence?.tag ? (TAGW[String(evidence.tag).split(/[,;( ]/)[0].toUpperCase()] ?? String(evidence.tag).split(/[,(]/)[0].toLowerCase()) : '';
+  const tag = evidence?.tag ? `<span class="chip pur" title="${esc(`${evidence.tag}. ${evidence.result ?? ''}`)}">${esc(tagWord)}; size, not direction</span>` : '';
   return `<div class="sec"><h2>Macro engines</h2><span class="lbl">each currency's latest headline release against consensus · colour = the size of the surprise against that release's own history, in economic-strength terms · ${esc(p.scoredReleases ?? 0)} scored releases</span></div>
 <div class="card"><div class="ch"><span class="lbl">Currency × indicator</span><span class="r"><span class="chip">context, not a signal</span> ${tag}</span></div>
 <div class="scroll"><table class="metab" style="min-width:860px"><thead>${head}</thead><tbody>${body}</tbody></table></div>

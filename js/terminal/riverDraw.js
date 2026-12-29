@@ -77,7 +77,7 @@ export function chosenWords(d) {
   const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The layers add no tested lean today, so the line is chosen for its shape alone: when the day moves and how far, not which way.'
     : `The tested layers tilt the cloud very slightly: ${pctS(Math.max(ch.pUp, 1 - ch.pUp))} of its paths end on the heavier side against 50% with none${parts.length ? `, from ${parts.map(p => p.replace(/ (?:leans )?(?:long|short)\b/i, '')).join('; ')}` : ''}. The site's call for the market is the bias system's, not this tilt.`;
   const end = ch.pts.at(-1);
-  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}. ${lean} Being scored every evening against a flat line and the untilted cloud (prereg Q7).`;
+  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}. ${lean} Being scored every evening against a flat line and the untilted cloud.`;
 }
 
 /**

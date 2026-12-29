@@ -33,11 +33,13 @@ const TERMS = [
   [/\bpivot_s\b/g, 'pivot'], [/\bvol_band\b/g, 'volatility band'], [/\bround_big\b/g, 'big round number'],
   [/\bOI null\b/g, 'no open interest'], [/\bn=0\b/g, 'no readings'], [/\brows empty\b/g, 'nothing recorded'],
   // site review 2026-12-28: the analysts' notes carried the data pack's own names onto the page ("hawkishScore 0.75", "global-yields gapMove20d", "credit_funding's")
+  // site review 2026-12-29: "carry +0.80, ratesMom +0.79 and priceMom +1.65 in the scorecard" on the USD card
+  [/\bratesMom\b/g, 'rates momentum'], [/\bpriceMom\b/g, 'price momentum'],
   [/\bhawkishScore\b/g, 'tone score'], [/\bgapMove20d\b/g, 'the 20-day move in the 2-year gap'], [/\bgapChg20d\b/g, '20-day gap change'],
   [/\bgapC(1|5|20)\b/g, 'the $1-day gap change'], [/\bgapDate\b/g, 'gap date'], [/\bpolicyAsOf\b/g, 'policy rate date'], [/\bnextBp\b/g, 'priced for the next meeting'],
   [/\bageH\b/g, 'hours old'], [/\bperSigma\b/g, 'per usual day'], [/\bpctToFlip\b/g, 'distance to the flip'], [/\brangeUsed\b/g, 'range used'], [/\bhl_vs_med\b/g, 'range against its median'],
   // site review 2026-12-28 (Positioning): a route's note listed its own field names to the reader. The whole clause first, then each name for any other sentence.
-  [/;?\s*ccySide \/ ccyPct \/ ccyShare \/ ccyReads give those three in currency terms\.?/g, '; the same three are also held turned round into the currency\'s own terms.'],
+  [/;?\s*ccySide \/ ccyPct \/ ccyShare \/ ccyReads give those three in currency terms\.?/g, '.'],
   [/\bccyShare\b/g, 'currency share of open interest'], [/\bccyReads\b/g, 'currency reading'],
   [/\bccy_strengthen\b/g, 'the currency to strengthen'], [/\bccy_weaken\b/g, 'the currency to weaken'], [/\bccySide\b/g, 'currency side'], [/\bccyPct\b/g, 'currency share'],
   [/\bstaleWhy\b/g, 'why it is stale'], [/\bctg state null\b/g, 'no curve state'], [/\bgammaState\b/g, 'gamma state'], [/\bvolTerm\b/g, 'vol term structure'],

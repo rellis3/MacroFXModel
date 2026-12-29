@@ -13641,7 +13641,7 @@ async function _buildCotState() {
     if (st) out[inst] = { sym, ...st, priced: bars.length > 0, ..._cotCcyView(sym, st) };   // JPY / CAD / CHF also in currency terms (js/cotState.js ccyView)
   }));
   const data = { ok: true, reportDate, generated: new Date().toISOString(), study: 'cot-crowding-programme',
-    note: 'Where speculators sit relative to the trend, and what the desk\'s registered study found for that state. Context, never a direction. Fields are in the terms of the instrument quoted (USDJPY, USDCAD, USDCHF: long = long USD, SHORT the currency); the reply also carries those three turned round into the currency\'s own terms.',
+    note: 'Where speculators sit relative to the trend, and what the desk\'s registered study found for that state. Context, never a direction. Fields are in the terms of the instrument quoted (USDJPY, USDCAD, USDCHF: long = long USD, SHORT the currency).',
     instruments: out, errors: errors.length ? errors : undefined };
   _cotStateCache = { ts: Date.now(), reportDate, sig, data };
   return data;

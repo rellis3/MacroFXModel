@@ -89,5 +89,5 @@ export function leadChip(lead, tape = null) {
   const eq = lead.components.find(c => c.id === 'equity');
   const comp = tape?.label ? ` The live price tape (an intraday composite of equities, JPY/CHF and AUD/NZD in u, not the risk word) reads ${tape.label} at ${sg(tape.score)}u.` : '';
   return { text: `risk: ${lead.key} ${lead.scoreText}${eq ? ` \u00b7 equities ${sg(eq.u)}u` : ''}`, cls: lead.cls === 'fl' ? '' : lead.cls,
-    title: `The core risk state (js/core/riskState.js): ${lead.key}, ${lead.scoreText} (${lead.scale}); ${lead.inputs}.${lead.note ? ` ${lead.note[0].toUpperCase()}${lead.note.slice(1)}.` : ''}${comp} A description of risk appetite, not a call.` };
+    title: `The site's one risk state: ${lead.key}, ${lead.scoreText} (${lead.scale}); ${lead.inputs}.${lead.note ? ` ${lead.note[0].toUpperCase()}${lead.note.slice(1)}.` : ''}${comp} A description of risk appetite, not a call.` };
 }

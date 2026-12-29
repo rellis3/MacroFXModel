@@ -163,7 +163,7 @@ ${sec('Day Read', 'expected day size per market · failed its forward tests')}<d
 <div><div class="sec tt-sec" style="margin-top:0"><h2>Precedent</h2><span class="lbl">what followed days like today, 20 sessions on</span></div><div class="card" id="tt-prec">${loading('the precedent study')}</div></div></div>
 ${sec('Timeline', '20 sessions back, 20 ahead')}<div id="tt-tl">${loading('the timeline')}</div>
 ${sec('The week ahead', 'high-impact releases still to come, with how the last prints of the same release landed')}<div class="card" id="tt-week">${loading('the calendar')}</div>
-${ownerOnly(`<p class="tt-note">Brought over from ${ownerLink('today.html', 'the older Today page')}. The 20-day Market Outlook and the per-currency drill stay there (they are built from the page's own pair rows); the per-pair drill is on the Pair tab here.</p>`)}`;
+${ownerOnly(`<p class="tt-note">The 20-day Market Outlook and the per-currency drill are on ${ownerLink('today.html', 'the older Today page')}; the per-pair drill is on the Pair tab here.</p>`)}`;
     root.addEventListener('click', onTodayClick);
     root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-node],[data-link],[data-pair],[data-act]')) { e.preventDefault(); onTodayClick(e); } });
     root.addEventListener('mousemove', onChainHover); root.addEventListener('mouseleave', () => tip(null));
@@ -524,7 +524,7 @@ function pickHtml(list, n, top) {
   const sel = `<select id="tt-sel">${Object.entries(GROUPS).map(([g, gl]) => { const xs = shown.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${star(x) ? '★ ' : ''}${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>`;
   const chips = onlyFav ? FAV.list().filter(x => D.cards?.[x]).map(x => [x, D.cards[x]]) : top;
   const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer">${h(x)}</button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
-  return `<div class="tt-pick"><label class="lbl" for="tt-sel">Market</label>${sel}${on ? FAVV.starHtml(n, FAV.has(n), nice(n)) + FAVV.pillHtml(FAV.count, onlyFav) : ''}${chipHtml}<span class="muted" style="margin-left:auto">link: <span class="mono">desk-terminal.html#pair=${h(n)}</span></span></div>`;
+  return `<div class="tt-pick"><label class="lbl" for="tt-sel">Market</label>${sel}${on ? FAVV.starHtml(n, FAV.has(n), nice(n)) + FAVV.pillHtml(FAV.count, onlyFav) : ''}${chipHtml}<a class="muted" style="margin-left:auto" href="#pair=${h(n)}" title="The address of this page for ${h(nice(n))}: desk-terminal.html#pair=${h(n)}. Right-click to copy it.">link to this page</a></div>`;
 }
 // The 13 reference cards of a market (flow review item 5). Each loader is the line the Pair page always ran for that card, moved here unchanged so the
 // Deep dive can load one section at a time. They find their card by id (tt-p-<key>), so they work wherever the card is drawn.
