@@ -1281,6 +1281,14 @@ function ticker() {
 }
 
 // ── OVERVIEW ──
+// The regime text is the morning desk run's: every figure in it is as of then. Read beside the live panels (2026-12-28: "+$65.6bn over 4 weeks" here, +26.6bn on
+// the Fed liquidity panel, because the Fed's weekly sheet had moved on a week) it looked like two answers, so the card says when it was written and, where the
+// text quotes Fed liquidity, what the live panel reads now.
+function regimeStamp(v) {
+  const at = globalThis.deskRunAt?.() ?? ''; if (!at) return '';
+  const liq = /liquidit|TGA|Treasury cash/i.test(`${v.summary ?? ''} ${(v.drivers ?? []).join(' ')}`) ? (E?.['world-stress']?.tiles ?? []).find(t => t.id === 'liquidity')?.detail : null;
+  return `<div class="muted" data-regime-at style="font-size:11.5px;margin:4px 0 6px">Written ${esc(at)}; its figures are as of then, the panels are live.${liq ? ` Fed liquidity on the live panel now: ${esc(liq)} (Macro, Credit &amp; liquidity, with its week).` : ''}</div>`;
+}
 function regimeCard() {
   const v = D.run?.debate?.global?.view ?? D.run?.head?.book?.global;
   if (!v) return `<div class="card"><p class="muted">No global ruling today.</p></div>`;
@@ -1294,6 +1302,7 @@ function regimeCard() {
   return `<div class="card"><div class="ch"><span class="lbl" title="The desk run's own regime word: an LLM ruling, untested. The site's risk word is the core risk state: the Regime tile at the top of this page and the header chip.">The desk's regime word · desk commentary</span><span class="r"><span class="chip gold" title="The Global Manager's conviction in the risk-on / risk-off ruling. Each card carries its own conviction, and each currency its own.">global ruling conviction ${esc(v.conviction ?? '–')}</span></span></div>
 <div class="regime"><div>${regimeGauge(v.tone, v.conviction)}</div><div style="flex:1;min-width:180px"><span class="big ${on ? 'up' : off ? 'dn' : 'fl'}">${esc(String(v.tone ?? '').replace('_', '-').toUpperCase())}</span><div class="muted">the morning call${D.run?.finishedAt ? ` (${new Date(D.run.finishedAt).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} London)` : ''}, fixed for the day. The desk's own word (commentary), not the site's risk word: that is the core risk state, in the Regime tile above and the header chip. Environment, ruled by the Global Manager over the risk-on and risk-off cases</div></div></div>
 <div class="synth">${esc(v.summary)}</div>
+${regimeStamp(v)}
 ${v.drivers?.length ? `<div class="drv">${v.drivers.slice(0, 5).map(d => `<span title="${esc(d)}">${esc(clipText(plainDriver(d), 90))}</span>`).join('')}</div>` : ''}
 <div class="sfc" data-surface="panel.ov.regime-lists"><div class="lists"><div><span class="lbl up">${V ? 'Leans bullish' : 'Leans long'}${cnt(T?.long)}</span><ul>${top(1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bullish lean.' : 'No long lean.'}</li>`}</ul></div><div><span class="lbl dn">${V ? 'Leans bearish' : 'Leans short'}${cnt(T?.short)}</span><ul>${top(-1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bearish lean.' : 'No short lean.'}</li>`}</ul></div></div></div>
 ${v.flip?.length ? `<details><summary>What would flip it</summary><ul>${v.flip.map(x => `<li class="muted">${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>`;
