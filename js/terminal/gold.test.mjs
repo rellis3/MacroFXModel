@@ -39,10 +39,11 @@ test('etfFlows: empty history is said plainly, one day is not a change, several 
   const s = [{ date: '2026-11-10', value: 100 }, { date: '2026-11-11', value: 105 }], gold = { '2026-11-10': 2000, '2026-11-11': 2060 };
   const e = etfFlows({ ok: true, series: s }, gold); assert.equal(e.days, 2); assert.ok(Math.abs(e.deltas[1].raw - 5) < 1e-9); assert.ok(Math.abs(e.deltas[1].flow - 2) < 1e-9, 'a 5% rise in assets minus gold 3% is 2% not explained by price'); assert.equal(e.deltas[5], undefined);
 });
+// 2026-12-29: the fit and positioning cards became half-width, so the card count takes both classes
 test('the page: four cards, the fit, positioning and ETF cards, the staleness and empty-history words, no trade wording, no hard-coded colours, a failed feed does not hide the rest', () => {
   const cot = { ok: true, reportDate: '2026-11-03', instruments: { GOLD: { pct: 32, zone: 'neutral', label: 'Neutral', line: 'Positioning is mid-range.', reportDate: '2026-11-03' } } };
   const b = goldBoard(bundle(), cot, { ok: true, series: [] }, { now: Date.parse('2026-11-15T23:00:00Z') }), h = goldHtml(b);
-  assert.equal((h.match(/class="in-gcard"/g) ?? []).length + (h.match(/class="in-gcard wide"/g) ?? []).length, 7); assert.match(h, /How much the dollar and real yields explain/); assert.match(h, /a week behind/); assert.match(h, /No history held yet/);
+  assert.equal((h.match(/class="in-gcard"/g) ?? []).length + (h.match(/class="in-gcard (?:wide|half)"/g) ?? []).length, 7); assert.match(h, /How much the dollar and real yields explain/); assert.match(h, /a week behind/); assert.match(h, /No history held yet/);
   assert.match(h, /it does not forecast/); assert.match(h, /None of it is a forecast or a trade/); assert.ok(!/#[0-9a-f]{6}\b/i.test(h)); assert.ok(!/\b(buy|sell|go long|go short|stop loss|take profit)\b/i.test(h.replace(/<[^>]+>/g, ' ')));
   const b2 = goldBoard(bundle(), null, null, { now: 0 }); const h2 = goldHtml(b2); assert.match(h2, /Not available/); assert.match(h2, /feed is not available/);
   assert.match(goldHtml(goldBoard({ ok: true, dates: ['2026-11-13'], series: {} }, null, null)), /cannot be drawn/);
@@ -66,4 +67,22 @@ test('etfCheck: a dollar change that does not square with tonnes held and the go
 test('etfFlows: the change runs between the funds\' own as-of dates, not the capture dates', () => {
   const f = etfFlows({ ok: true, series: [{ date: '2026-11-25', asOf: '2026-11-24', value: 100 }, { date: '2026-11-26', asOf: '2026-11-25', value: 101 }] }, { '2026-11-24': 10, '2026-11-25': 10.1, '2026-11-26': 9 });
   assert.equal(f.asOf, '2026-11-25'); assert.equal(f.deltas[1].from, '2026-11-24'); assert.ok(Math.abs(f.deltas[1].flow) < 1e-9, String(f.deltas[1].flow));
+});
+
+test('ETF windows are named by their real dates: a hole in the dollar record drops the window that would cross it, tonnes keep theirs, and the flow is the change in tonnes (site review 2026-12-29)', () => {
+  const d = ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-14', '2026-12-24', '2026-12-28'], series = d.map((x, i) => ({ date: x, asOf: x, value: 180e9 - i * 1e9 }));
+  const days = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28'];
+  const tonnes = { asOf: '2026-12-28', last: { gld: { date: '2026-12-28', tonnes: 1000 }, iau: { date: '2026-12-28', tonnes: 458 }, total: { date: '2026-12-28', total: 1458 } }, deltas: { gld: { 1: -1, 5: 5 } }, series: days.map((x, i) => ({ date: x, gld: i === 9 ? 1000 : 1001, iau: 458 })) };
+  const f = etfFlows({ ok: true, series, tonnes });
+  assert.deepEqual(f.missing, [5]); assert.equal(f.deltas[5], undefined); assert.equal(f.deltas[1].from, '2026-12-24');
+  assert.deepEqual(f.gaps.map(g => [g.after, g.until]), [['2026-12-14', '2026-12-24']]);
+  assert.equal(f.tonnes.windows[5].from, '2026-12-18'); assert.equal(f.tonnes.windows[1].total, -1);
+  const b = goldBoard({ ...bundle(), series: { ...bundle().series } }, null, { ok: true, series, tonnes }, { now: 0 }), h = goldHtml(b);
+  assert.ok(b.etf.deltas[1].tonnesPct < 0, 'tonnes fell, so the flow is out'); assert.match(h, /2026-12-24 to 2026-12-28/); assert.match(h, /No dollar figure was recorded between 2026-12-14 and 2026-12-24/); assert.ok(!/Without gold's own move/.test(h));
+});
+
+test('goldFit: a last row only other series have printed is not one of the 20 gold sessions, so the card and the tile give one move (site review 2026-12-29)', () => {
+  const b = bundle(), a = goldFit(b), s = {}; for (const [k, v] of Object.entries(b.series)) s[k] = [...v, k === 'gold' ? null : v.at(-1)];
+  const c = goldFit({ ...b, dates: [...b.dates, '2099-01-01'], series: s });
+  assert.equal(c.wholePct, a.wholePct); assert.equal(c.actualPct, a.actualPct);
 });
