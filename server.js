@@ -321,7 +321,7 @@ import { attribution as _atAttribution, attributionRecord as _atRecord } from '.
 import { bookRisk as _rkBookRisk } from './js/deskRisk.js';
 import { publicWeekly as _wkPublic, isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
 import { DAY_MARKETS as _DF_MARKETS, realisedShape as _dfRealised, validateDayForecast as _dfValidate, scoreDayForecast as _dfScore, dayForecastRecord as _dfRecord } from './js/dayForecast.js';   // Phase 3's day-forecast writer
-import { policyGapsBp as _prGapsBp } from './js/terminal/bpRound.js';
+import { policyGapsBp as _prGapsBp, roundBp as _prRoundBp } from './js/terminal/bpRound.js';
 import { policyRates as _prRates, overlayDecisions as _prOverlay, decisionRows as _prDecisionRowsOf, qualityOf as _prQuality } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
 import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, pickWide as _nwPickWide, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
@@ -42617,6 +42617,18 @@ async function _pcRun() {
   // site review 2026-12-29 (currencies and economy): one CPI, growth, unemployment, statement tone and 12-month path per country (js/jarvis/publishedCheck.js currencyGroups)
   const [cCpi, cLab, cGdp, cLev, cSt, cTone, cSc, cPvd] = await Promise.all(['cpi', 'labor-market', 'gdp', 'core/econ-levels', 'state?part=countries', 'cb-board', 'macro-scorecard', 'priced-vs-desk'].map(soft));
   same.push(...PC.currencyGroups({ cpi: cCpi, labour: cLab, gdp: cGdp, levels: cLev, state: cSt, tone: cTone, scorecard: cSc, priced: cPvd, pricing: cbp }));
+  // site review 2026-12-29 (rates and central banks): the gaps between banks (one rounding rule, js/terminal/bpRound.js), the priced path pair by pair, the BoE curve and
+  // its date, and the 10-year real yield. A leg is compared only when both routes read the same futures pull; the real yield only when both carry the same day.
+  const [pex, boeP, ryd] = await Promise.all(['policy-extra', 'cb-path/boe', 'real-yields'].map(soft)), bankOf = c => cbBanks.find(b => b.ccy === c), usdP = bankOf('USD');
+  for (const b of cbBanks) if (b.ccy !== 'USD' && Number.isFinite(b.policy) && Number.isFinite(usdP?.policy))
+    same.push({ key: `polgap:${b.ccy}`, label: `${b.ccy} policy rate minus the Fed's (bp)`, tol: 0.01, items: [{ route: '/api/policy-rates', value: prt?.spreadToUsdBp?.[b.ccy] }, { route: '/api/core/cb-pricing', value: _prRoundBp((b.policy - usdP.policy) * 100) }] });
+  if (pex?.pathDiff?.asOf && pex.pathDiff.asOf === usdP?.source?.asOf) for (const r of pex.pathDiff.rows ?? []) for (const h of ['m3', 'm6', 'm12']) {
+    const a = bankOf(r.base)?.[h]?.bp, b = bankOf(r.quote)?.[h]?.bp;
+    if (Number.isFinite(a) && Number.isFinite(b)) same.push({ key: `pathgap:${r.pair}:${h}`, label: `${r.pair} priced policy path gap, ${h.slice(1)} months (bp)`, tol: 0.11, items: [{ route: '/api/policy-extra', value: r[h] }, { route: '/api/core/cb-pricing', value: a - b }] }); }
+  const boeSrc = bankOf('GBP')?.source, boeDay = boeSrc && !boeSrc.laptop ? String(boeSrc.asOf ?? '').slice(0, 10) : null, boe12 = (boeP?.meetings ?? []).find(m => m.date === bankOf('GBP')?.m12?.date);
+  if (boe12 && boeDay && boeDay === boeP.asOf) same.push({ key: 'boe12', label: 'Bank Rate change priced for 12 months ahead (bp)', tol: 0.11, items: [{ route: '/api/cb-path/boe', value: boe12.cumBp, date: boeP.asOf }, { route: '/api/core/cb-pricing', value: bankOf('GBP').m12.bp, date: boeDay }] });
+  const tip10 = (ryd?.rows ?? []).find(r => r.id === 'US_REAL_10Y');
+  if (tip10?.date && core.tips?.date === tip10.date) same.push({ key: 'tips10', label: 'The US 10-year real yield', tol: 0.006, items: [{ route: '/api/real-yields', value: tip10.value, date: tip10.date }, { route: '/api/core/macro-series', value: core.tips.value, date: core.tips.date }] });
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);
   // the forecast of record: the lines every chart and ladder draws off the desk run, held against the chosen forecast they are taken from (js/jarvis/forecastCheck.js)
   { const { forecastGroups } = await import('./js/jarvis/forecastCheck.js'), [fRun, fLad, fRead] = await Promise.all(['desk-run', 'vol-forecast/persist-ladder/json', 'global-read'].map(soft));
@@ -42646,6 +42658,7 @@ async function _pcRun() {
   same.push(...calC.same);
   const rules = [
     ...calC.rules,
+    { id: 'boe-curve-day', ok: boeP?.asOf && boeDay ? boeP.asOf === boeDay : null, text: `The Bank of England curve is dated ${boeP?.asOf} on its own board and ${boeDay} on the pricing boards` },
     { id: 'rr-sign', ok: skb?.rows && coi?.data?.markets ? rrBad.length === 0 : null, text: `The risk reversal points opposite ways on two panels: ${rrBad.join('; ')}` },
     { id: 'level-orders-record', ok: hpl?.ok && hpl.record && !hpl.record.unread && wdL >= 1 && wdL <= 5 && ldnH >= 9 ? !!hpl.record.snapshotAt : null, text: 'Level orders has no stored plan for today, so the card can only show the redrawn one and the record will have a missing day' },
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },

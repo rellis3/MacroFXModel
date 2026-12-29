@@ -31,8 +31,10 @@ export function legPrices(L, times, step, { src = 'close', carry = true } = {}) 
   if (!L) return times.map(() => null);
   const useM5 = step <= 900 && L.m5?.length > 0 && step <= 300, useH1 = step >= 3600 && L.h1?.length > 0;
   const bars = useM5 ? L.m5 : useH1 ? L.h1 : L.m15;
-  const legStep = useM5 ? 300 : useH1 ? 3600 : 900;
   if (!bars?.length) return times.map(() => null);
+  // a daily official close is stamped 15:30 New York, so it is not on the hour: matched bar for bar it fell between the hourly candles and the line was empty
+  // (2026-12-29: "US 10y real yield (daily)" drew nothing on 1h). Such bars are placed in the candle they fall in instead.
+  const offGrid = useH1 && bars.some(b => b.t % 3600), legStep = useM5 ? 300 : useH1 && !offGrid ? 3600 : 900;
   const px = legOnChart(bars, times, step, src, step, legStep), out = carry ? carryForward(px) : px;
   const lastT = bars[bars.length - 1].t + step;       // carrying the last print past the data's end would draw a flat line that looks like data
   return out.map((v, i) => (times[i] >= lastT ? null : v));

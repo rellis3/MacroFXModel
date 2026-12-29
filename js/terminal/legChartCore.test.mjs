@@ -55,3 +55,7 @@ test('plain leg names carry no exchange code; a hand-built copy of a chip is nam
   assert.equal(twinOf({ a: 'I2', b: 'SR32', asRate: true, invert: true, inBps: true })?.id, 'cog'); assert.equal(twinOf({ a: 'SR32', b: 'I2', asRate: true, invert: true, inBps: true }), null);
   assert.equal(priceDecimals(1.07), 4); assert.equal(priceDecimals(157.2), 2); assert.equal(priceDecimals(27800), 1);
 });
+test('legPrices: a daily close stamped off the hour still draws on hourly candles', () => {
+  const T0 = Date.UTC(2026, 11, 23, 19) / 1000, L = { m15: [], h1: [{ t: T0 + 5400, o: 2.86, h: 2.86, l: 2.86, c: 2.86 }, { t: T0 + 91800, o: 2.87, h: 2.87, l: 2.87, c: 2.87 }] };
+  assert.deepEqual(legPrices(L, [T0, T0 + 3600, T0 + 7200, T0 + 90000], 3600), [null, 2.86, 2.86, 2.87]);
+});

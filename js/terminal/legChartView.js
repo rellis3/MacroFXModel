@@ -21,7 +21,7 @@ const dayOf = t => new Date(t * 1000).toLocaleDateString('en-GB', { timeZone: 'A
 const isoDay = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const nqRead = r => (r && typeof r === 'object' ? [r.regime, r.sign, r.gap].filter(Boolean).join('. ') : String(r ?? ''));
 
-const CSS = '#ttlc .lc-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}#ttlc .lc-row label{display:flex;gap:6px;align-items:center}#ttlc .lc-row select{max-width:100%}'
+const CSS = '#ttlc .lc-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}#ttlc .lc-row label{display:flex;gap:6px;align-items:center}#ttlc .lc-row select{max-width:100%;background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font:inherit}#ttlc .lc-row select option,#ttlc .lc-row select optgroup{background:var(--bg2);color:var(--tx)}'
   + '#ttlc .lc-chips{display:flex;flex-wrap:wrap;gap:6px}#ttlc .lc-chips button{width:auto;display:inline-flex;gap:6px;align-items:center}#ttlc .lc-chips button[aria-pressed="true"]{border-color:var(--gold)}#ttlc .lc-dot{width:9px;height:9px;border-radius:50%;display:inline-block}'
   + '#ttlc .lc-row button{width:auto;flex:0 0 auto}#ttlc .lc-row input[type=range]{width:min(360px,60vw);flex:1 1 200px}#ttlc .lc-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;margin:4px 0}';
 
@@ -71,7 +71,7 @@ export async function mountLegChart(root = document) {
   function legOpts(sel) {
     const groups = {};
     legs.filter(l => showExpired || !expired(l) || l.name === sel).forEach(l => (groups[`${l.side === 'US' ? 'US' : 'Euro'} / ${l.group}`] ??= []).push(l));
-    return Object.entries(groups).sort().map(([g, ls]) => `<optgroup label="${esc(g)}">${ls.map(l => `<option value="${esc(l.name)}" ${l.name === sel ? 'selected' : ''}>${esc(l.label)} [${mon(l.first)} to ${mon(l.asOf)}]${expired(l) ? ' · expired' : ''}</option>`).join('')}</optgroup>`).join('');
+    return Object.entries(groups).sort().map(([g, ls]) => `<optgroup label="${esc(g)}">${ls.map(l => `<option value="${esc(l.name)}" ${l.name === sel ? 'selected' : ''}>${esc(plainLeg(l))} · ${esc(l.name)} [${mon(l.first)} to ${mon(l.asOf)}]${expired(l) ? ' · expired' : ''}</option>`).join('')}</optgroup>`).join('');
   }
   host.innerHTML = `<style>${CSS}</style>
   <div class="lc-row">
@@ -109,7 +109,7 @@ export async function mountLegChart(root = document) {
   <div id="${ID}-lag"></div><div id="${ID}-nq"></div>`;
   const $ = s => host.querySelector(`#${ID}-${s}`);
   const theme = () => { const c = getComputedStyle(document.documentElement); const v = n => c.getPropertyValue(n).trim(); return { bg: v('--bg2') || 'black', tx: v('--tx2') || 'gray', gr: v('--line') || 'dimgray' }; };
-  const mk = el => { const t = theme(); return LightweightCharts.createChart(el, { width: el.clientWidth || 600, height: el.clientHeight || 200, layout: { background: { color: t.bg }, textColor: t.tx, fontSize: 11 }, grid: { vertLines: { color: t.gr }, horzLines: { color: t.gr } }, rightPriceScale: { borderColor: t.gr }, leftPriceScale: { visible: true, borderColor: t.gr }, timeScale: { borderColor: t.gr, timeVisible: true, secondsVisible: false }, crosshair: { mode: 0 } }); };
+  const mk = el => { const t = theme(); return LightweightCharts.createChart(el, { width: el.clientWidth || 600, height: el.clientHeight || 200, layout: { background: { color: t.bg }, textColor: t.tx, fontSize: 11 }, grid: { vertLines: { color: t.gr }, horzLines: { color: t.gr } }, rightPriceScale: { borderColor: t.gr, minimumWidth: 70 }, leftPriceScale: { visible: true, borderColor: t.gr, minimumWidth: 52 }, timeScale: { borderColor: t.gr, timeVisible: true, secondsVisible: false }, crosshair: { mode: 0 } }); };
   const chart = mk($('chart')), cchart = mk($('corr'));
   const candleS = chart.addCandlestickSeries({ upColor: tok('up', 'green'), downColor: tok('dn', 'orangered'), borderVisible: false, wickUpColor: tok('up', 'green'), wickDownColor: tok('dn', 'orangered') });
   const corrS = cchart.addLineSeries({ color: tok('pur', 'mediumpurple'), lineWidth: 2, priceLineVisible: false });
@@ -174,13 +174,14 @@ export async function mountLegChart(root = document) {
     // one slot per candle, empty where there is no reading: without the empty ones the pane had fewer bars than the chart above and sat out of step with it
     { const at = new Map(rc.map(p => [p.i, p.r])); corrS.setData(times.map((t, i) => (at.has(i) ? { time: t, value: at.get(i) } : { time: t }))); }
     { const end = rc.at(-1)?.i, now = rc.at(-1)?.r; $('corrn').textContent = end == null ? 'Too few changes in this line to correlate on this timeframe.' : `Now ${now > 0 ? '+' : now < 0 ? '−' : ''}${Math.abs(now).toFixed(2)}${end < times.length - 2 ? `, as of ${lonAt(times[end])}: the line has no print after that` : ''}.`; }
+    cchart.applyOptions({ timeScale: { rightOffset: Math.max(0, ...Object.values(shifts)) + 4 } });
     chart.applyOptions({ timeScale: { rightOffset: Math.max(0, ...Object.values(shifts)) + 4 } });
     if (fit) chart.timeScale().fitContent();
     $('sh').textContent = `${sh > 0 ? '+' : ''}${sh} bars = ${(sh * (TF_SEC[st.tf] ?? 0) / 3600).toFixed(2)} h (drawn only)`;
     $('sl').value = Math.max(-96, Math.min(96, sh));
     const warns = [...new Set(st.overlays.flatMap(id => neededLegs(P(id)).map(n => legCache[n]?.warning).filter(Boolean)))];      // the server says when a yield line has only its official daily closes
     // what a reader could mistake for a market move: a contract change, and flat stretches where a line had no print of its own
-    const rn = [...new Map(st.overlays.flatMap(id => (rolls[id] ?? []).filter(x => (raw[id] ?? [])[x.i] != null).map(x => [`${id}|${x.leg}|${x.day}`, { ...x, id }]))).values()];
+    const rn = [...new Map(st.overlays.flatMap(id => (rolls[id] ?? []).filter(x => (raw[id] ?? [])[x.i] != null).map(x => [`${x.leg}|${x.day}|${x.step == null ? '' : Math.round(x.step * 100)}`, { ...x, id }]))).values()];
     const rollWords = rn.length ? ` Marked "roll": ${rn.map(x => `${plain(x.leg)} changed contract on ${isoDay(x.day)}${x.step == null ? '' : ` (the line moved ${x.step > 0 ? '+' : '−'}${Math.abs(P(x.id).inBps ? x.step : x.step * 100).toFixed(P(x.id).inBps ? 0 : 1)}${P(x.id).inBps ? 'bp' : ' hundredths'} in that bar)`}`).join('; ')}. The step is mostly the gap between two contracts, so do not compare levels across it; those bars are left out of the correlation.` : '';
     const flat = st.overlays.filter(id => carried[id]?.of && carried[id].n / carried[id].of > 0.1 && !neededLegs(P(id)).some(n => legCache[n]?.mode === 'daily')).map(id => `${P(id).label}, ${Math.round(100 * carried[id].n / carried[id].of)}% of bars`);
     const flatWords = flat.length ? ` Flat stretches are hours with no print held, carried forward: ${flat.join('; ')}.` : '';
