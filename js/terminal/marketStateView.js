@@ -7,7 +7,7 @@
  * The wording is about the last prints only: it is not a forecast and says nothing about direction.
  */
 import { clockState } from '../marketClock.js';
-import { boardClosed, closuresBetween } from '../marketCalendars.js';
+import { boardClosed, closuresBetween, ageWords } from '../marketCalendars.js';
 
 /** Why a trading centre is shut on its local date (a holiday name), or null. Sydney and Tokyo know only the days everything shuts: their own holidays are not held. */
 const CENTRE_MARKET = { London: 'UK', 'New York': 'US stock market' };
@@ -35,4 +35,4 @@ export function start(doc = document, win = window, every = 30_000) {
   return win.setInterval(tick, every);
 }
 
-if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.__mktStateStarted) { window.__mktStateStarted = true; window.deskCentreShut = centreShut; start(); window.clocks?.(); }
+if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.__mktStateStarted) { window.__mktStateStarted = true; window.deskCentreShut = centreShut; window.deskAgeWords = ageWords; start(); window.clocks?.(); }

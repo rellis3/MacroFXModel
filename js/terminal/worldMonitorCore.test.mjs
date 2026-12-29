@@ -49,7 +49,9 @@ test('a row: level, 1d / 1w / YTD in % for prices and bp for yields, as-of and s
   const y = seriesRow('USD2y', 'US 2y', series('2026-11-25', 300, i => 4 + i / 1000).map(b => ({ date: b.date, value: b.close })), { unit: 'bp', today: '2026-12-02', staleAfter: 2, dp: 3 });
   assert.equal(y.d1, 0.1); assert.equal(y.w1, 0.5); assert.equal(y.unit, 'bp');
   assert.equal(y.behind, 3); assert.equal(y.stale, true);   // Friday 27, Monday 30 and Tuesday 1 missing on Wednesday 2 Dec; Thursday 26 is Thanksgiving, no Treasury close
-  assert.ok(asOfHtml(y).includes('3 weekdays old'));
+  // 2026-12-29: the chip gives the age in the site's one unit, trading days since the print (25 Nov to 2 Dec: 26 Nov, 27 Nov, 30 Nov, 1 Dec), the words
+  // Data status and Rates use; the closes this market itself missed (3, Thanksgiving out) stay in the hover
+  assert.ok(asOfHtml(y, '2026-12-02').includes('4 trading days old')); assert.match(asOfHtml(y, '2026-12-02'), /3 closes of its own market missed/);
   assert.equal(bp(-3.25), '−3.3bp');   // rounds half away from zero in display
 });
 

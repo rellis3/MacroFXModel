@@ -2,6 +2,7 @@
 // server). Pure HTML builders, tested in worldMonitorView.test.mjs. Yields change in basis points, the rest in %; green / red only on those change cells.
 // The z of the 1d move is drawn in a neutral colour: it says how unusual the move is for that market, not which way to lean.
 import { esc, pct, cls, dayLabel } from './fxPerfView.js';
+import { ageWords } from '../marketCalendars.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 export const bp = v => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(1)}bp` : '–');
@@ -14,10 +15,12 @@ const zCell = z => (fin(z) ? `<td class="n wm-z${Math.abs(z) >= 2 ? ' wm-zbig' :
 const level = r => (fin(r.level) ? (r.unit === 'bp' ? `${(+r.level).toFixed(2)}%` : (+r.level).toLocaleString('en-GB', { minimumFractionDigits: r.dp ?? 2, maximumFractionDigits: r.dp ?? 2 })) : '–');
 
 /** "as of Fri 27 Nov" and, when the source is behind its normal lag, "· 3 weekdays old" as a chip. */
-export function asOfHtml(r) {
+export function asOfHtml(r, today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' })) {
   if (!r?.asOf) return '';
+  // the age in the site's one unit (trading days since the print), the same words Data status and Rates use for this print (2026-12-29)
+  const age = ageWords(r.asOf, today) ?? `${r.behind} weekday${r.behind === 1 ? '' : 's'} old`;
   const d = new Date(`${r.asOf}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  return r.stale ? `<span class="chip gold wm-stale" title="this source is behind its normal publishing lag">${esc(d)} · ${r.behind} weekday${r.behind === 1 ? '' : 's'} old</span>` : `<span class="muted mono">${esc(d)}</span>`;
+  return r.stale ? `<span class="chip gold wm-stale" title="this source is behind its normal publishing lag: ${r.behind} close${r.behind === 1 ? '' : 's'} of its own market missed">${esc(d)} · ${esc(age)}</span>` : `<span class="muted mono">${esc(d)}</span>`;
 }
 
 export function sectionHtml(s) {

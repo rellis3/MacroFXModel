@@ -99,6 +99,23 @@ export function sessionsBehind(rowDate, today) {
   let n = 0; for (let d = sessionBefore(t); d > r && n < 400; d = sessionBefore(d)) n++;
   return n;
 }
+/**
+ * ONE AGE FOR ONE PRINT (2026-12-29). The same 17 December print read "5 weekdays old" on World, "8 business days old" and "12 sessions behind" on Data status
+ * and "12 days old" on Rates: four counting rules. The site's one unit is sessionsBehind above (finished trading days between the print and today; weekends,
+ * 25 December and 1 January are not trading days), so that print is 6 trading days old everywhere. ageWords gives the phrase; plainAge rewrites the feeds'
+ * own phrases ("12 sessions behind", "8 business days old, limit 2") into it, given the print's date. Display only: each feed's own stale rule is unchanged.
+ */
+export function ageWords(rowDate, today) { const n = sessionsBehind(rowDate, today); return n == null ? null : `${n} trading day${n === 1 ? '' : 's'} old`; }
+export function plainAge(text, rowDate, today) {
+  const dateIn = /\b(\d{4}-\d{2}-\d{2})\b/.exec(String(text ?? ''))?.[1] ?? null, w = ageWords(/^\d{4}-\d{2}-\d{2}/.test(String(rowDate ?? '')) ? rowDate : dateIn, today);
+  if (!w) return String(text ?? '');
+  return String(text ?? '')
+    .replace(/\b\d+ sessions behind where a (\S+) cadence should be/g, `${w} on a $1 cadence`)
+    .replace(/\b\d+ sessions behind\b/g, w)
+    .replace(/\b(\d+) business days old, limit (\d+)/g, `${w} (flagged by its own check, which counts weekdays: $1 against a limit of $2)`)
+    .replace(/\b(\d+) business days old \(limit (\d+)\)/g, `${w} (flagged by its own check, which counts weekdays: $1 against a limit of $2)`)
+    .replace(/\b\d+ business days old\b/g, w);
+}
 export const staleDaily = (rowDate, today) => { const n = sessionsBehind(rowDate, today); return n != null && n > STALE_SESSIONS; };
 /** Closures between two dates (inclusive), earliest first. Weekends are never listed. Japan and other markets are not covered. */
 export function closuresBetween(fromDate, toDate) {
