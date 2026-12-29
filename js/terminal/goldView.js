@@ -19,7 +19,7 @@ const CHART_LABEL = 120;
 function volHtml(b) {
   if (!b.vol) return '';
   const r = b.vol.ratio, w = r < 0.9 ? 'well below' : r < 0.98 ? 'a little below' : r <= 1.02 ? 'about level with' : r <= 1.1 ? 'a little above' : 'well above';
-  return `<p class="in-chance quiet">Gold implied vol is <b>${b.vol.implied.toFixed(1)}</b>, ${w} the <b>${b.vol.realised.toFixed(1)}</b> gold has actually realised over the last 20 sessions (${r.toFixed(2)} times). ${b.vol.usual ? `The usual ratio is <b>${b.vol.usual.toFixed(2)}</b>, because options normally cost more than what then happens; today's is higher than on ${Math.round(b.vol.pct * 100)}% of past days.` : ''}</p>`;
+  return `<p class="in-chance quiet">Gold implied vol (the GVZ index${b.vol.impliedAt ? `, close of ${esc(b.vol.impliedAt)}` : ''}) is <b>${b.vol.implied.toFixed(b.vol.implied < 100 ? 2 : 1)}</b>, ${w} the <b>${b.vol.realised.toFixed(1)}</b> gold has actually realised over the last 20 sessions (${r.toFixed(2)} times). ${b.vol.usual ? `The usual ratio is <b>${b.vol.usual.toFixed(2)}</b>, because options normally cost more than what then happens; today's is higher than on ${Math.round(b.vol.pct * 100)}% of past days.` : ''}</p>`;
 }
 function fitHtml(b) {
   const f = b.fit; if (!f) return '<div class="in-gcard wide"><div class="in-gh"><span class="in-gl">Dollar and real yields against gold</span></div><p class="in-cap">Not enough overlapping history to fit.</p></div>';

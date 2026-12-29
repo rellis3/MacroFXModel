@@ -136,6 +136,8 @@ export function goldBoard(bundle, cot, etf, { now = Date.now() } = {}) {
   };
   const cards = [card('gold', 'var(--gold)'), card('tips', 'var(--blue)'), card(s.dxyIce ? 'dxyIce' : 'dxy', 'var(--teal)'), card('gvz', 'var(--pur2)')].filter(Boolean);
   const rv = Array.isArray(s.gold) ? realisedVol(s.gold, 20) : null, gv = lastOf(s.gvz ?? []);
+  // the date of the GVZ close in use: the same index reads 25.59 or 26.65 depending on the close, so the sentence names it (2026-12-29)
+  let gvAt = null; for (let i = (s.gvz ?? []).length - 1; i >= 0; i--) if (fin(s.gvz[i])) { gvAt = dates[i] ?? null; break; }
   const goldByDate = Array.isArray(s.gold) ? Object.fromEntries(dates.map((d, i) => [d, s.gold[i]]).filter(([, v]) => fin(v))) : null;
   const e = etfFlows(etf, goldByDate);
   if (e.state === 'ok' && e.tonnes) {
@@ -145,5 +147,5 @@ export function goldBoard(bundle, cot, etf, { now = Date.now() } = {}) {
     const goldPct = Object.fromEntries(Object.entries(e.deltas).map(([k, d]) => [k, goldByDate && fin(goldByDate[d.from]) && fin(goldByDate[e.asOf]) ? (goldByDate[e.asOf] / goldByDate[d.from] - 1) * 100 : null]));
     e.deltas = etfCheck(e.deltas, tonnesPct, goldPct);
   }
-  return { asOf: refDate, cards, vol: rv != null && gv != null ? { implied: gv, realised: rv, ratio: gv / rv, ...ratioPast(s, gv / rv) } : null, fit: goldFit(bundle), positioning: positioning(cot, now), etf: e, haveBundle: !!bundle?.ok };
+  return { asOf: refDate, cards, vol: rv != null && gv != null ? { implied: gv, impliedAt: gvAt, realised: rv, ratio: gv / rv, ...ratioPast(s, gv / rv) } : null, fit: goldFit(bundle), positioning: positioning(cot, now), etf: e, haveBundle: !!bundle?.ok };
 }
