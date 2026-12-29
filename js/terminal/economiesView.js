@@ -40,7 +40,7 @@ function tileHtml(r, isoDate) {
   const rows = readings(r, isoDate).map(x => x.arrow
     ? `<li class="in-rd"><span class="in-ar ${x.arrow}" aria-hidden="true">${arrow(x.arrow)}</span><span class="in-rl">${esc(x.label)}</span><span class="in-rw"><b>${esc(x.word)}</b> <span class="muted">${esc(x.value)}</span>${(x.ages ?? []).map(ageChip).join('')}</span></li>`
     : `<li class="in-rd na"><span class="in-ar" aria-hidden="true"></span><span class="in-rl">${esc(x.label)}</span><span class="in-rw muted">no feed</span></li>`).join('');
-  const bank = r.bank ? `<span class="in-chip" title="${esc(`central bank stance from its latest statement${r.bank.date ? ` (${r.bank.date})` : ''}`)}">bank: ${esc(r.bank.regime)}</span>` : '';
+  const bank = r.bank ? `<span class="in-chip" title="${esc(`central bank stance from its latest statement${r.bank.date ? ` (${r.bank.date})` : ''}`)}">bank, last statement: ${esc(r.bank.regime)}</span>` : '';
   const inv = r.curve && r.curve.v < 0 ? '<span class="in-chip" title="the long yield is below the short one">curve inverted</span>' : '';
   return `<div class="in-gcard"><div class="in-gh"><span class="in-gv">${esc(r.ccy)}</span><span class="in-chips">${bank}${inv}</span></div><ul class="in-rds">${rows}</ul></div>`;
 }
