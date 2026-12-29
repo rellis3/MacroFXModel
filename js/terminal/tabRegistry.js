@@ -247,10 +247,11 @@ export const SURFACES = [
   mk('panel.ana.volfc', 'panel', 'Analytics: vol forecast against what happened', 'Analytics', null, 'forecast range against the realised range'),
   mk('panel.ana.days', 'panel', 'Analytics: the desk\'s days', 'Analytics', M, 'each scored day'),
   mk('panel.ana.fans', 'panel', 'Analytics: release reactions', 'Analytics', null, 'how markets moved after past releases'),
+  mk('panel.ana.season', 'panel', 'Analytics: seasonality', 'Analytics', null, 'mean return by calendar month and weekday (moved here from Book & history, 2026-12-29)'),
   mk('panel.ana.analysts', 'panel', 'Analytics: analyst scorecard', 'Analytics', null, 'each analyst\'s calls scored'),
   mk('panel.ana.risk', 'panel', 'Analytics: factor risk and scenarios', 'Analytics', null, 'the published calls, one equal unit each, as dollar, carry, risk-on, commodity and US-rates bets, their VaR and what a shock does to them'),
   mk('panel.ana.scenmap', 'panel', 'Analytics: scenario map', 'Analytics', null, 'every scenario against every published call'),
-  mk('panel.ana.pills', 'panel', 'Analytics: section pills', 'Analytics', null, 'the pill row that splits Analytics into Market behaviour and The desks record; each block keeps its own switch, and a section with no block switched on is not offered'),
+  mk('panel.ana.pills', 'panel', 'Analytics: section pills', 'Analytics', null, 'the pill row that splits Analytics into The desks record, The calls risk and Market behaviour; each block keeps its own switch, and a section with no block switched on is not offered'),
   // ── Charts, Changed, Correlations, Macro ──
   mk('panel.pos.history', 'panel', 'Positioning: history', 'Positioning', null, 'speculators\' net share of open interest over 3 years, the top and bottom 10% shaded (moved here from the History tab; shown to the desk login as before)'),
   mk('panel.charts.bookflow', 'panel', 'History: the site\'s calls by currency', 'History', null, 'each call of the bias system drawn on the currencies it touches; the desk run does not feed them'),
