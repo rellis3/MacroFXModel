@@ -48,7 +48,7 @@ const TERMS = [
   // site review 2026-12-29: the forecast file's field names and a route printed as the source of a number
   // (the field names are spelt in two halves on purpose: js/core/rangeLine.test.mjs lists every file that READS the forecast's ladder by searching for the name,
   // and this file only puts the name into words)
-  [new RegExp(`\\s*\\((?:${'ladder'}_flat\\.hl_p50|range_line\\.ladder\\.hl\\.p50)\\)`, 'g'), ''], [new RegExp(`\\b${'ladder'}_flat\\.hl_p50\\b`, 'g'), 'the fitted median range'], [/\bhl_median\b/g, 'the older median range'], [/\bhl_p50\b/g, 'the fitted median range'],
+  [new RegExp(`\\s*\\((?:${'ladder'}_flat\\.hl_p50|range_line\\.ladder\\.hl\\.p50)\\)`, 'g'), ''], [new RegExp(`\\b${'ladder'}_flat\\.hl_p50\\b`, 'g'), 'the fitted median range'], [/\(hl_median,\s*/g, '('], [/\bhl_median\b/g, 'the older median range'], [/\bhl_p50\b/g, 'the fitted median range'],
   [/\(\/api\/cb-pricing,\s*/g, '('], [/\s*\(\/api\/[a-z0-9/_-]+\)/g, ''],
   [/\s*\(Evidence Book [a-z0-9]+(?:-[a-z0-9]+)+(?:,\s*[a-z0-9]+(?:-[a-z0-9]+)+)*\)/g, ' (tested; the entries are in the Evidence Book)'],
 ];

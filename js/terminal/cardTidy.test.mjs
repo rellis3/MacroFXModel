@@ -123,6 +123,7 @@ test('tidyText 2026-12-29: a figure survives its citation, feeds read by name, l
   assert.equal(tidyText('the feed is 30h old'), 'the feed is 30h old');
   assert.equal(tidyText(`the fitted median range (${'ladder'}_flat.hl_p50) for that market`), 'the fitted median range for that market');
   assert.equal(tidyText('scored against hl_median'), 'scored against the older median range');
+  assert.equal(tidyText("the forecaster's older median line (hl_median, the one the desk's vol check scores) was exceeded"), "the forecaster's older median line (the one the desk's vol check scores) was exceeded");
   assert.equal(tidyText('a 25bp move (/api/cb-pricing, futures and OIS)'), 'a 25bp move (futures and OIS)');
   assert.match(tidyText("global_market's global-read prints +0.5"), /^the global-market analyst's global read prints \+0\.5$/);
 });
