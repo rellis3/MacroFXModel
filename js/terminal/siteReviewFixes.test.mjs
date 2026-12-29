@@ -25,7 +25,9 @@ test('news: a read that runs against the move the headline itself states is left
   assert.equal(statedMove('Canadian dollar falls after jobs miss', 'USD'), 0); assert.equal(statedMove('Canadian dollar falls after jobs miss', 'CAD'), -1);
   assert.equal(statedMove('Gold prices rise on haven demand', 'GOLD'), 1);
   const h = tidyHeadline({ title: oil, read: { impact: { OIL: 1, EQUITIES: 1 } } });
-  assert.deepEqual(h.read.opposed, ['OIL']); assert.deepEqual(h.read.dropped, []); assert.deepEqual(h.read.impact, { EQUITIES: 1 });
+  assert.deepEqual(h.read.opposed, ['OIL']);
+  // 2026-12-29 (C10-056): an arrow also needs the market, or its stated reason, in the headline; this one never mentions shares, so that arrow is no longer drawn
+  assert.deepEqual(h.read.impact, {});
 });
 
 test('commentary: a policy gap that is nobody\'s is dropped, also when the sentence\'s subject is the dollar', () => {

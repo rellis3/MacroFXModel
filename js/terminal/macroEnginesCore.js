@@ -90,6 +90,8 @@ export function seriesCadence(event, msList = []) {
   const gaps = []; for (let i = 1; i < days.length; i++) { const g = days[i - 1] - days[i]; if (g >= 5) gaps.push(g); }
   if (!gaps.length) return cadenceOf(event);
   gaps.sort((a, b) => a - b);
+  // euro-area GDP prints two or three estimates inside a month and then nothing for two (site review 2026-12-29: 46 days after the flash it read as a late monthly release)
+  if (cadenceOf(event) === 'quarterly' && gaps[0] < 45 && gaps.filter(g => g > 50).length >= 2) return 'quarterly';
   return gaps[Math.floor(gaps.length / 2)] > 60 ? 'quarterly' : 'monthly';
 }
 
