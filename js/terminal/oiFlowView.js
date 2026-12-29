@@ -61,7 +61,7 @@ export function attachOiFlow({ host, win = window, store = null, getJson, view }
     const bars = xs.map(r => {
       const y = Y(r.K), lab = lastY - y >= 12 ? (lastY = y, `<text class="of-k${r.K === pick ? ' on' : ''}" x="${pathW + axis / 2}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle">${fmtK(r.K)}</text>`) : '';
       const bar = cp => {
-        const x = r[cp], w = x.size / max * half, tw = Math.max(0, Math.min(w, x.trade / max * half)), dir = cp === 'C' ? -1 : 1, at = (a, b) => (dir < 0 ? mid - b : mid + a);
+        const x = r[cp], w = x.size / max * half, tw = Math.max(0, Math.min(w, x.trade / max * half)), dir = cp === 'C' ? 1 : -1, at = (a, b) => (dir < 0 ? mid - b : mid + a);
         return `<rect x="${at(0, w - tw).toFixed(1)}" y="${(y - bh / 2).toFixed(1)}" width="${Math.max(0, w - tw).toFixed(1)}" height="${bh.toFixed(1)}" style="fill:${COL[cp]};opacity:.38"/><rect x="${at(w - tw, w).toFixed(1)}" y="${(y - bh / 2).toFixed(1)}" width="${tw.toFixed(1)}" height="${bh.toFixed(1)}" style="fill:${COL[cp]}"/>`;
       };
       const tip = ['C', 'P'].map(cp => `${cp === 'C' ? 'Calls' : 'Puts'} ${F.money(r[cp].size)} (price ${F.signed(r[cp].price)}, new trading ${F.signed(r[cp].trade)})`).join('\n');
@@ -69,7 +69,7 @@ export function attachOiFlow({ host, win = window, store = null, getJson, view }
     }).join('');
     return `<svg width="${W}" height="${H}" role="img" aria-label="Price through the day beside the gamma at each strike">
 ${holesSvg(d.s.slice(0, i + 1), X, top, bot)}${ticks(s0, s1, pathW).map(t => `<text class="of-t" x="${X(t).toFixed(1)}" y="${H - 5}">${hhmm(t)}</text>`).join('')}
-<text class="of-t" x="4" y="12">Future${blind ? '' : ` ${esc(d.fut ?? '')}`}</text><text class="of-t" x="${mid - 6}" y="12" text-anchor="end">calls</text><text class="of-t" x="${mid + 6}" y="12">puts</text><text class="of-t" x="${W - 2}" y="12" text-anchor="end">full bar ${F.money(max)}</text>
+<text class="of-t" x="4" y="12">Future${blind ? '' : ` ${esc(d.fut ?? '')}`}</text><text class="of-t" x="${mid - 6}" y="12" text-anchor="end">puts</text><text class="of-t" x="${mid + 6}" y="12">calls</text><text class="of-t" x="${W - 2}" y="12" text-anchor="end">full bar ${F.money(max)}</text>
 <line class="of-ax" x1="${mid}" x2="${mid}" y1="${top}" y2="${bot}"/>${bars}
 <path class="of-px" d="${linePath(path.map((p, k) => ({ s: d.s[k], p })), X, Y, 'p')}"/><line class="of-now" x1="0" x2="${W}" y1="${Y(px).toFixed(1)}" y2="${Y(px).toFixed(1)}"/><circle class="of-dot" cx="${X(d.s[i]).toFixed(1)}" cy="${Y(px).toFixed(1)}" r="3.5"/></svg>`;
   }
@@ -110,10 +110,10 @@ ${holesSvg(d.s.slice(0, i + 1), X, top, bot)}${ticks(s0, s1, pathW).map(t => `<t
     if (hs.length) warn.push(`Not recorded: ${hs.map(g => `${hhmm(g.a)} to ${hhmm(g.b)}`).join(', ')} (shaded).`);
     const last = F.balance(d, i).at(-1), mv = F.movers(rows, 8);
     const cell = x => `<td class="num">${F.signed(x)}</td>`;
-    return `<div class="of-meta muted">Capture ${hhmm(d.s[i])} London${isToday ? ' (latest)' : ''} · prices in it are 10 to 15 minutes older · ${i + 1} capture${i ? 's' : ''} so far${v.blind ? '' : bookOf(v) === 'today' ? '' : ` · ${d.expiries.length} expiries, ${esc(d.expiries[0].slice(5))} to ${esc(d.expiries.at(-1).slice(5))}`} · future ${fmtK(d.px[i])}</div>
+    return `<div class="of-meta muted">Capture ${hhmm(d.s[i])} London${isToday ? ' (latest)' : ''} · prices in it are 10 to 15 minutes older · ${i + 1} capture${i ? 's' : ''} so far${v.blind ? '' : bookOf(v) === 'today' ? '' : ` · ${d.expiries.length} expiries, ${esc(d.expiries[0].slice(5))} to ${esc(d.expiries.at(-1).slice(5))}`} · future ${fmtK(d.px[i])} · strikes and prices here are the future's own, not the spot prices of the chart above</div>
 ${warn.map(w => `<div class="or-warn">${esc(w)}</div>`).join('')}
 <div class="of-svg">${mainSvg(d, i, rows, W, v.blind)}</div>
-<p class="or-note"><b class="of-swatch"></b>Bright part: new trading since ${hhmm(d.s[b])}. Pale part: what was already there, resized by price. ${esc(F.readOf(rows, fmtK))}</p>
+<p class="or-note"><b class="of-swatch"></b>Bright part: new trading since ${hhmm(d.s[b])}. Pale part: what was already there, resized by price. ${esc(F.readOf(rows, fmtK))} Each figure is rounded on its own, so parts can miss their total by 0.1.</p>
 <div class="of-two" style="grid-template-columns:${two ? '1fr 1fr' : '1fr'}">
 <div><div class="or-h"><span class="or-k">Biggest changes since ${hhmm(d.s[b])}</span></div><div class="of-tblwrap"><table class="or-tbl"><thead><tr><th>Strike</th><th class="num">Size now</th><th class="num" title="The change in size had nobody traded since: price, volatility and the clock">Price moved</th><th class="num" title="The gamma, at today's price, of the contracts traded since">New trading</th></tr></thead><tbody>${mv.map(x => `<tr data-strike="${x.K}" class="of-pick${x.K === pick ? ' on' : ''}"><td>${fmtK(x.K)} ${x.cp === 'C' ? 'calls' : 'puts'}${x.late ? ' *' : ''}</td><td class="num">${F.money(x.size)}</td>${cell(x.price)}${cell(x.trade)}</tr>`).join('')}</tbody></table></div>${mv.some(x => x.late) ? '<p class="muted or-note">* First recorded part-way through; its change counts from then.</p>' : ''}</div>
 <div><div class="or-h"><span class="or-k">Strike ${fmtK(pick)}, calls and puts</span><span class="muted">click a strike to change it</span></div>${lineSvg(d, i, b, hw)}<p class="muted or-note">Solid: its size. Dashed: its size had nobody traded since ${hhmm(d.s[b])}. Where the two move together, it is price, not trading.</p>

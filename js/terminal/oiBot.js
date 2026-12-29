@@ -41,7 +41,7 @@ export function drawBot(g, { days, data, pair, wallSec }) {
       ctx.setLineDash([]); ctx.beginPath();   // entry: a triangle pointing the way of the trade, outlined so it reads apart from the practice ticket's
       if (t.side === 1) { ctx.moveTo(xa, y1 - 2); ctx.lineTo(xa - 5, y1 + 8); ctx.lineTo(xa + 5, y1 + 8); } else { ctx.moveTo(xa, y1 + 2); ctx.lineTo(xa - 5, y1 - 8); ctx.lineTo(xa + 5, y1 - 8); }
       ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.bg1; ctx.lineWidth = 1; ctx.stroke();
-      const lab = `bot ${KINDS[t.kind] ?? t.kind}${t.open ? '' : ' ' + rTxt(t.R)}`, tw = ctx.measureText(lab).width + 8, ly = y1 + (t.side === 1 ? 18 : -18);
+      const lab = `backtest: ${KINDS[t.kind] ?? t.kind}${t.open ? '' : ' ' + rTxt(t.R)}`, tw = ctx.measureText(lab).width + 8, ly = y1 + (t.side === 1 ? 18 : -18);
       ctx.globalAlpha = 0.9; ctx.fillStyle = C.bg2; ctx.fillRect(xa + 6, ly - 8, tw, 16); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(lab, xa + 10, ly);
       ctx.restore();
     }
@@ -61,7 +61,7 @@ export function botSideHtml({ data, pair, date, T = Infinity, fmt = String, hhmm
     : !ts.length ? `<p class="muted or-note">${T === Infinity ? 'No trade on this day: no rule fired.' : 'No trade yet at this point of the day.'}</p>`
       : `<table class="or-tbl"><thead><tr><th>In</th><th>Trade</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Result</th></tr></thead><tbody>${ts.map(t => `<tr title="${esc(`stop ${fmt(t.stop)} · target ${fmt(t.target)} · level ${fmt(t.level)}`)}"><td>${esc(hhmm(t.x1))}</td><td>${t.side === 1 ? 'buy' : 'sell'} · ${esc(KINDS[t.kind] ?? t.kind)}</td><td class="num">${fmt(t.entry)}</td><td class="num">${t.open ? 'open' : fmt(t.exit)}</td><td class="num ${t.open ? '' : t.R >= 0 ? 'or-up' : 'or-dn'}">${t.open ? '' : `${rTxt(t.R)} · ${esc(t.why)}`}</td></tr>`).join('')}</tbody></table>`;
   const tl = !blind && loaded ? botTally(data, pair, loaded.from, loaded.to) : null;
-  const here = tl && tl.n ? ` On the loaded days here: ${tl.n} trades, ${tl.sum >= 0 ? '+' : '−'}${Math.abs(tl.sum).toFixed(1)}R in total.` : '';
+  const here = tl && tl.n ? ` On the loaded days here: ${tl.n} trade${tl.n === 1 ? '' : 's'}, ${tl.sum >= 0 ? '+' : '−'}${Math.abs(tl.sum).toFixed(1)}R in total.` : '';
   const rec = `<p class="muted or-note"><b>${esc(data.verdict)}</b>. All 11 markets, ${esc(data.first)} to ${esc(data.last)}: ${data.n} trades, ${rTxt(data.meanR)} a trade after the spread (likely range ${rTxt(data.lo)} to ${rTxt(data.hi)}). The same bot at lines moved off the option levels: ${rTxt(data.shiftedMeanR)} a trade.${here} R is the result as a multiple of the distance from entry to stop.</p>`;
   return `${head}${body}${lv}${rec}`;
 }

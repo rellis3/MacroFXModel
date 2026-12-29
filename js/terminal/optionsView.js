@@ -90,7 +90,7 @@ const LTYPE = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [k, v.name
 // Two flips are listed for one expiry, and they are two sums (js/gammaFlow.js gammaFlip, js/gammaGreeks.js gexFlipPrice / js/oi.js gexFlipCrossings). Each is named by what it is
 // worked out from (site review 2026-12-28: "GEX flip 29d 3647.6" and "Gamma flip 29d 3607.8" stood in one table with nothing to tell them apart).
 export const FLIP_NOTE = FLIP_RANK;
-const LCOL = { gamma_switch: 'var(--pur2)', call_wall: 'var(--up)', put_wall: 'var(--dn)', max_pain: 'var(--gold)', gamma_flip: 'var(--pur3)', gex_flip: 'var(--pur3)', hvl: 'var(--pur3)', oi_volume: 'var(--blue)', oi_cluster: 'var(--blue)' };
+const LCOL = { gamma_switch: 'var(--pur2)', call_wall: 'var(--dn)', put_wall: 'var(--up)', max_pain: 'var(--gold)', gamma_flip: 'var(--pur3)', gex_flip: 'var(--pur3)', hvl: 'var(--pur3)', oi_volume: 'var(--blue)', oi_cluster: 'var(--blue)' };
 
 /** Put/call ratio history → { last, pct (0-100, where today sits in its own history), chg5, n, spark } */
 //   A day whose calls and puts equal the session before is a repeat, not a reading: no new CME settlement (Thanksgiving,

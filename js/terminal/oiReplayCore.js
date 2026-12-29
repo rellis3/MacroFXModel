@@ -10,18 +10,37 @@
 // replay clock time (nothing after the clock is shown), the book by strike, the day strip, and the day-to-day drift of a level.
 // Chart time everywhere = the London wall clock held as if it were UTC seconds (what /api/ohlc-range returns), so the axis reads London time.
 
+import { KIND, namedAt, profileLineName } from '../optionLevels.js';
+
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 
 /** Line types: [label, theme token, family]. Colours are theme tokens (themeTokens.test.mjs); the label and the levels panel tell same-colour types apart. */
 export const TYPES = {
   call_wall: ['Call wall', 'dn', 'walls'], put_wall: ['Put wall', 'up', 'walls'],
-  gamma_peak: ['Gamma peak', 'tx', 'gamma'], short_gamma_node: ['Short-γ node', 'dn', 'gamma'], long_gamma_node: ['Long-γ node', 'up', 'gamma'],
-  zero_gamma: ['Zero gamma', 'pur2', 'flips'], gex_flip: ['GEX flip', 'pur3', 'flips'], gamma_flip: ['Gamma flip', 'pur', 'flips'],
+  gamma_peak: ['Largest gamma strike', 'tx', 'gamma'], short_gamma_node: ['Short-gamma strike', 'dn', 'gamma'], long_gamma_node: ['Long-gamma strike', 'up', 'gamma'],
+  zero_gamma: ['Flip, re-priced (3 days)', 'pur2', 'flips'], gex_flip: ['Flip, by expiry', 'pur3', 'flips'], gamma_flip: ['Flip, strike by strike', 'pur', 'flips'],
   vanna_flip: ['Vanna flip', 'blue2', 'flips'], charm_flip: ['Charm flip', 'gold2', 'flips'],
-  max_pain: ['Max pain', 'gold', 'pain'], oi_volume: ['Volume', 'blue', 'volume'], hvl: ['HVL', 'teal', 'volume'],
-  exp_hi: ['Exp move ↑', 'flat', 'exp'], exp_lo: ['Exp move ↓', 'flat', 'exp'],
+  max_pain: ['Max pain', 'gold', 'pain'], oi_volume: ['Busiest strike', 'blue', 'volume'], hvl: ['Largest gamma, main', 'teal', 'volume'],
+  exp_hi: ['One day up', 'flat', 'exp'], exp_lo: ['One day down', 'flat', 'exp'],
 };
 export const FAMILIES = [['walls', 'Walls'], ['gamma', 'Gamma'], ['flips', 'Flips'], ['pain', 'Max pain'], ['volume', 'Volume'], ['exp', 'Exp move']];
+const GROUP_SHORT = { d0_1: '0–1d', d2_7: '2–7d', d8_45: '8–45d', d46p: '46+d' };
+/**
+ * A stored line in the site's words (js/optionLevels.js), with its book: "Call gamma wall 1 · 8–45d", "Flip, re-priced · main 28d", "Max pain · today". The archive's own label is
+ * kept as `raw`. Display only: prices, types and touches are untouched. oi = that day's capture (its strongest group, its main expiry's days, where its one-day size came from).
+ */
+export function siteLabel(l, oi) {
+  const mainDte = oi?.flips?.main?.dte, main = fin(mainDte) ? `main ${mainDte}d` : 'main expiry';
+  if (l.src === 'walls') {
+    const kind = l.type, dte = fin(l.dte) ? +l.dte : +(/(\d+)DTE/.exec(String(l.label ?? ''))?.[1] ?? NaN), when = dte === 0 ? 'today' : fin(dte) ? (dte === mainDte ? main : `${dte}d`) : main;
+    return KIND[kind] ? `${kind === 'call_wall' || kind === 'put_wall' ? namedAt({ kind, price: l.price }, oi?.spot).short : KIND[kind].name} · ${when}` : l.label;
+  }
+  const group = l.book ?? oi?.strongBook, hidden = l.src === 'book', n = profileLineName(l.type, { rank: l.rank ?? null, group, hidden, main: fin(mainDte) ? { dte: mainDte } : null });
+  if (l.type === 'exp_hi' || l.type === 'exp_lo') return `One day ${l.type === 'exp_hi' ? 'up' : 'down'} · ${oi?.dayMoveSource === 'forecast' ? 'forecast' : 'implied'}`;
+  const also = (l.alsoIn ?? []).map(b => GROUP_SHORT[b] ?? null).filter(Boolean), own = (hidden && / · (.+)$/.exec(String(l.label ?? ''))?.[1]) || (GROUP_SHORT[group] ?? '');
+  const book = l.type === 'zero_gamma' ? 'next 3 days' : l.type === 'oi_volume' ? 'all expiries' : !hidden && ['gex_flip', 'max_pain', 'vanna_flip', 'charm_flip'].includes(l.type) ? main : own;
+  return `${n.short}${book ? ` · ${book}` : ''}${also.length && book === own ? ` +${also.join('/')}` : ''}`;
+}
 export const typeLabel = t => TYPES[t]?.[0] ?? String(t ?? '').replace(/_/g, ' ');
 export const typeTone = t => TYPES[t]?.[1] ?? 'tx2';
 /** Every theme token the tab's canvas reads. */
@@ -181,7 +200,7 @@ export function buildDays(values, oiDays = {}, { futures = false } = {}) {
     const toChart = l => {
       const cp = futures && oi.futures ? (Number.isFinite(l.fut) ? l.fut + spread : P(l.price)) : l.price;
       const hit = live.find(b => b[3] <= cp && b[2] >= cp);
-      return { ...l, cp, touchT: hit ? hit[0] : null };
+      return { ...l, raw: l.label ?? null, label: siteLabel(l, oi), cp, touchT: hit ? hit[0] : null };
     };
     const lines = (oi?.lines || []).map(toChart);
     const open = live[0]?.[1] ?? null, close = live.at(-1)?.[4] ?? null;
@@ -367,8 +386,8 @@ export function ghostRead(g) {
 // ── the book by strike ──────────────────────────────────────────────────────
 export const PROFILE_MODES = [['oi', 'Open interest'], ['gex', 'Net gamma'], ['chg', 'Change'], ['off', 'Off']];
 /**
- * The selected day's book by strike in chart terms, for the bars beside the price axis. Each row has a left bar (a, calls / positive) and a right bar
- * (b, puts / negative) as a share of the biggest bar on show, 0..1.
+ * The selected day's book by strike in chart terms, for the bars beside the price axis. Each row has a right bar (a, calls / positive) and a left bar
+ * (b, puts / negative), the same way round as the Terrain, as a share of the biggest bar on show, 0..1.
  *   oi   open interest: calls and puts            (/api/oi-replay strikes)
  *   gex  net dealer gamma: positive and negative  (strikes[].netGex)
  *   chg  yesterday's session change in OI: calls and puts; fell = true draws hollow   (positioning)
@@ -391,7 +410,8 @@ export function profileRows(d, mode = 'oi') {
  */
 export function stripDays(dates, days, cfg, { T = Infinity, hidden = null } = {}) {
   const by = new Map(days.map(d => [d.date, d]));
-  const all = [...new Set([...(dates ?? []), ...days.filter(d => d.oi && !d.carried).map(d => d.date)])].sort();
+  // a Saturday or Sunday save is Friday's book again and no market trades it, so it is not a day to open (C09-147)
+  const all = [...new Set([...(dates ?? []), ...days.filter(d => d.oi && !d.carried).map(d => d.date)])].filter(d => !isWeekend(d)).sort();
   return all.map(date => {
     const d = by.get(date);
     if (!d || !d.oi) return { date, loaded: false };

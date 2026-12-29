@@ -120,11 +120,23 @@ test('zones: lines closer than the tolerance merge, a zone never spans too far, 
   assert.deepEqual(z.map(g => g.n), [1, 3, 1]);
   assert.equal(z[1].top.type, 'put_wall', 'the strongest line names the zone'); assert.equal(z[1].strength, 0.9);
   assert.deepEqual([z[1].hi, z[1].lo], [3684.6, 3672.5]);
-  assert.equal(K.zoneLabel(z[1]), '3 lines: Charm flip, Put wall, GEX flip'); assert.equal(K.zoneShort(z[1]), '3 lines · Put wall');
+  assert.equal(K.zoneLabel(z[1]), '3 lines: Charm flip, Put wall, Flip, by expiry'); assert.equal(K.zoneShort(z[1]), '3 lines · Put wall');
   assert.deepEqual(K.clusterLines(ls, 7.4, 7.4).map(g => g.n), [1, 2, 1, 1], 'span capped at the tolerance: the third line is its own');
   assert.equal(K.clusterLines(ls, 0).length, 5, 'tolerance 0 = no merging');
   const chain = [10, 9, 8, 7, 6, 5].map(cp => ({ cp, type: 'call_wall', strength: 0.5 }));
   assert.ok(K.clusterLines(chain, 1).every(g => g.hi - g.lo <= 2.5), 'a chain of near lines is cut, not one band across the chart');
+});
+
+// 2026-12-29 (C09-154 to C09-158): the archive's labels in the site's words, each with its book
+test('siteLabel: a wall, a flip and a max pain each say which expiries they came from', () => {
+  const oi = { spot: 100, strongBook: 'd8_45', dayMoveSource: 'forecast', flips: { main: { dte: 28 } } }, L = l => K.siteLabel(l, oi);
+  assert.equal(L({ src: 'profile', type: 'call_wall', rank: 1, book: 'd8_45', alsoIn: ['d0_1'], label: 'CALL WALL 1 +0–1d', price: 105 }), 'Call gamma wall 1 · 8–45d +0–1d');
+  assert.equal(L({ src: 'book', type: 'gex_flip', book: 'd8_45', label: 'GEX FLIP · 8–45d/46+d', price: 99 }), 'Flip, strike by strike · 8–45d/46+d');
+  assert.equal(L({ src: 'profile', type: 'gex_flip', book: 'd8_45', wholeBook: true, label: 'GEX FLIP', price: 99 }), 'Flip, re-priced · main 28d');
+  assert.equal(L({ src: 'walls', type: 'call_wall', dte: 28, price: 99 }), 'Call OI below price · main 28d');
+  assert.equal(L({ src: 'walls', type: 'max_pain', dte: 0, price: 101 }), 'Max pain · today');
+  assert.equal(L({ src: 'profile', type: 'exp_hi', book: 'd8_45', price: 101 }), 'One day up · forecast');
+  assert.deepEqual(K.stripDays(['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'], [], K.DEFAULTS).map(d => d.date), ['2026-12-25', '2026-12-28'], 'no weekend in the strip');
 });
 
 test('ghosts: the same lines moved by a quarter and a half of a day-move, counted the same way', () => {

@@ -101,13 +101,13 @@
 .or-tag { font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line3); border-radius: 999px; padding: 2px 8px; color: var(--tx2); }
 .or-bd-up { border-color: var(--up); color: var(--up); } .or-bd-dn { border-color: var(--dn); color: var(--dn); } .or-bd-flat { border-color: var(--flat); color: var(--flat); }
 .or-warn { font-size: 11.5px; color: var(--gold); }
-.or-tblwrap { max-height: 250px; overflow: auto; }
+.or-tblwrap { max-height: 420px; overflow: auto; }
 .or-tblwrap .or-tbl { table-layout: fixed; }
 .or-c-px { width: 76px; } .or-c-aw { width: 48px; } .or-c-rx { width: 116px; }
 .or-tbl { width: 100%; border-collapse: collapse; font: 500 11.5px var(--mono); }
 .or-tbl th { text-align: left; font-weight: 600; font-size: 10.5px; color: var(--tx3); padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line2); white-space: nowrap; position: sticky; top: 0; background: var(--bg2); }
 .or-tbl td { padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line); color: var(--tx); white-space: nowrap; }
-.or-tbl td:first-child { overflow: hidden; text-overflow: ellipsis; }
+.or-tbl td:first-child { white-space: normal; line-height: 1.3; }
 .or-tbl .num { text-align: right; padding-right: 0; padding-left: 6px; }
 .or-tbl tr[data-line] { cursor: pointer; }
 .or-tbl tr[data-line]:hover td { background: var(--bg3); }
