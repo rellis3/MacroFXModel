@@ -65,9 +65,10 @@ test('terms of trade: a column for AUD, NZD, CAD only (z vs own 3y), "untested";
   assert.doesNotMatch(h, /not a column yet/);
 });
 
-test('desk-terminal.html places the board after the bias record line and before the cards', () => {
+// 2026-12-29 (site review): the cards follow the strength board and their record line; the factor scorecard is reference and closes the tab
+test('desk-terminal.html places the board after the currency cards', () => {
   const page = fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
-  const i = page.indexOf('<div data-brec-all></div><div data-fxf></div>'), j = page.indexOf('<div class="grid g4">${D.ranking.map(c =>');
+  const i = page.indexOf('data-ccy-grid'), j = page.indexOf('<div data-fxf></div>');
   assert.ok(i > 0 && j > i);
   assert.match(page, /<script type="module" src="js\/terminal\/factorScorecardView\.js"><\/script>/);
   assert.match(page, /fxFactorsFill\?\.\(\$\('ccy'\), D\.ccy\)/);

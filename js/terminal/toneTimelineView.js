@@ -13,6 +13,8 @@ const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const sg = (v, dp = 2) => (fin(v) ? `${+v > 0 ? '+' : ''}${(+v).toFixed(dp)}` : '–');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** '2026-10-28' -> '28 Oct' (the date as written, never through a timezone). */
+/** The same with its year, for a run of meetings that spans more than one ("20 Mar · 11 Dec · 10 Dec" was two years of quarterly meetings). */
+export const dlong = d => `${dshort(d)}${/^\d{4}/.test(String(d ?? '')) ? ` ${String(d).slice(2, 4)}` : ''}`;
 export const dshort = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d ?? '')); return m ? `${+m[3]} ${MON[+m[2] - 1] ?? ''}` : '–'; };
 
 let uid = 0;
@@ -48,9 +50,10 @@ export function ribbonSvg(timeline, { w = 300, h = 86 } = {}) {
   const area = pts.length > 1 ? `${line} L${pts.at(-1)[0].toFixed(1)},${mid.toFixed(1)} L${pts[0][0].toFixed(1)},${mid.toFixed(1)} Z` : '';
   const last = pts.at(-1), lastCls = +last[2].score >= 0 ? 'var(--gold)' : 'var(--pur)';
   const showLbl = i => i === 0 || i === tl.length - 1 || (tl.length <= 6) || i === Math.floor((tl.length - 1) / 2);
+  const when = new Set(tl.map(x => String(x.date).slice(0, 4))).size > 1 ? dlong : dshort;
   const dots = tl.map((x, i) => {
     const cx = X(i).toFixed(1);
-    const lab = showLbl(i) ? `<text x="${cx}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : i === tl.length - 1 ? 'end' : 'middle'}" class="tt-d">${esc(dshort(x.date))}</text>` : '';
+    const lab = showLbl(i) ? `<text x="${cx}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : i === tl.length - 1 ? 'end' : 'middle'}" class="tt-d">${esc(when(x.date))}</text>` : '';
     if (x.unread || !fin(x.score)) return `${lab}<circle cx="${cx}" cy="${mid.toFixed(1)}" r="3" class="tt-gap"><title>${esc(dshort(x.date))}: no stored read for this meeting</title></circle>`;
     const hawk = +x.score >= 0, cy = Y(x.score).toFixed(1);
     return `${lab}<circle cx="${cx}" cy="${cy}" r="${i === tl.length - 1 ? 3.6 : 2.4}" fill="${hawk ? 'var(--gold)' : 'var(--pur)'}"><title>${esc(dshort(x.date))}: ${esc(sg(x.score))}${x.regime ? ` (${esc(String(x.regime).toLowerCase())})` : ''}${x.headline ? `. ${esc(x.headline)}` : ''}</title></circle>`;
@@ -69,10 +72,14 @@ ${dots}
 </svg>`;
 }
 
+const POLICY_WORD = /\b(hik\w+|rais\w+|reduc\w+|cut\w*|low\w+|eas(?:e|ed|ing|es)|eased|maintain\w*|keep|kept|hold|held|unchanged|tighten\w*|restrictive|accommodat\w*|inflation\w*|risks?|patient|gradual\w*|elevated|increase\w*|decrease\w*)\b/i;
 /** "Wording that changed since <previous meeting>": up to three swaps (removed in muted strike-through, added in the lead colour). */
 export function phrasesHtml(b) {
-  const ph = b?.read?.phrases;
-  if (!Array.isArray(ph) || !ph.length) return '';
+  const ALL = b?.read?.phrases;
+  if (!Array.isArray(ALL) || !ALL.length) return '';
+  // a swap of one or two words is a change of meaning only when a policy word is in it ("maintain" to "raise"); "EDT" to "EST" or "end" to "time" is not
+  const words = t => String(t ?? '').trim().split(/\s+/).length, ph = ALL.filter(p => POLICY_WORD.test(`${p.from} ${p.to}`) || (words(p.from) >= 3 && words(p.to) >= 3));
+  if (!ph.length) return `<div class="tt-ph"><span class="lbl">Wording that changed${b.change?.from ? ` since ${esc(dshort(b.change.from))}` : ''}</span><span class="muted" style="font-size:12px" title="${esc(ALL.map(p => `${p.from} → ${p.to}`).join('; '))}">only connecting words; no policy word changed (hover to read them)</span></div>`;
   const since = b.change?.from ? ` since ${esc(dshort(b.change.from))}` : '';
   return `<div class="tt-ph"><span class="lbl">Wording that changed${since}</span>${ph.map(p => `<span class="tt-sw"><s>${esc(p.from)}</s><i aria-hidden="true">→</i><b>${esc(p.to)}</b></span>`).join('')}</div>`;
 }
@@ -104,7 +111,7 @@ export function beigeChipHtml(beige) {
 export function stripHtml(b, { beige = null, compact = false } = {}) {
   if (!b) return '';
   const tl = b.timeline ?? [];
-  const svg = ribbonSvg(tl);
+  const svg = ribbonSvg(tl, compact ? { w: 900, h: 96 } : {});   // the pop-up is wide: a 300-unit drawing left two thirds of the row empty
   const unit = b.id === 'beige' || b.beige ? 'releases' : 'meetings';   // the Beige Book is a report, not a meeting
   const cov = b.coverage ? `${b.coverage.read} of the last ${b.coverage.of} ${unit} have a stored read` : '';
   if (!svg && b.status !== 'headline_only') return '';

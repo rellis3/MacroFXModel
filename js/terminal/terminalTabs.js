@@ -73,6 +73,8 @@ import { mountTfBar } from './timeframePills.js';
 import { mountShade } from './signalShade.js';
 import { historyAction, backTarget, pairHash } from './pairHistory.js';
 import './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
+import './ccyCardsLive.js';   // the Currencies cards in today's strength order, with a chip where the price runs against the desk's read
+import './liveFigures.js';   // globalThis.deskLiveText: a sentence whose figure the site now shows differently is dated, with the site's figure under it (site review 2026-12-29)
 import * as CT from './cardTidy.js';   // the tidy full view (owner 2026-11-24): status strip, then and now, one level ladder, accordions
 import { DEEP_SECTIONS, PAIR_ORDER, CARD_LABELS, LOADING_WORDS, sectionOf, deepHash, parseDeepHash } from './deepDive.js';
 import { getFavourites } from './favourites.js';

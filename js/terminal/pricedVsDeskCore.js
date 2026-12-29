@@ -31,7 +31,8 @@ export const PATH_WORDS = /\bhik(e|es|ed|ing)\b|\bcut(s|ting)?\b|\bhold(s|ing)?\
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const num = v => (v == null || v === '' ? NaN : Number(v));
 const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '');
-const bpTxt = v => `${sgn(Math.round(v))}${Math.abs(Math.round(v))}bp`;
+// one stored −46.5 prints as −47bp wherever it is a whole number (halves away from zero), and there is no signed zero
+const bpTxt = v => { const n = Math.round(Math.abs(v)); return `${n ? sgn(v) : ''}${n}bp`; };
 const biasTxt = b => `${sgn(b)}${Math.abs(b)}`;
 export const biasWord = b => (!fin(b) ? 'no bias' : b > 0 ? 'bullish' : b < 0 ? 'bearish' : 'flat');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -40,7 +41,8 @@ export const dayMonth = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(
 /** Split prose into sentences without breaking decimals ("4.00%") or initials. */
 export function sentences(text) {
   const s = String(text ?? '').replace(/\s+/g, ' ').trim(); if (!s) return [];
-  return s.split(/(?<=[.!?])\s+(?=[A-Z(“"'])/).map(x => x.trim()).filter(Boolean);
+  // "voter Michelle W. Bowman": a full stop after one capital letter is an initial, not the end of a sentence (review 2026-12-29: the quote ended at "Michelle W.")
+  return s.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+(?=[A-Z(“"'])/).map(x => x.trim()).filter(Boolean);
 }
 /** Banks outside the eight that a sentence may really be about. */
 const OTHER_BANKS = /Norges Bank|Riksbank|Bank of Korea|PBoC|People's Bank|Banxico/;
@@ -65,7 +67,10 @@ export function deskCbViews(run, ccy, { max = 2 } = {}) {
   const re = ALIASES[ccy]; if (!re || !run) return [];
   const out = [], seen = new Set();
   const take = (text, source) => {
-    for (const s of sentences(text)) {
+    const all = sentences(text);
+    // a claim stored at its 500-character limit ends in the middle of a word: its last sentence is half a sentence and is not quoted
+    if (String(text ?? '').trim().length >= CUT_AT && all.length && !/[.!?)"'”’]$/.test(all.at(-1))) all.pop();
+    for (const s of all) {
       if (!re.test(s) || !PATH_WORDS.test(s) || !isSubject(s, ccy)) continue;
       const k = s.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
       out.push({ text: s, source });   // the whole sentence: a cut quote can lose the bank's name or turn the claim

@@ -12,7 +12,7 @@ const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&
 const fin = v => Number.isFinite(v);
 const sg = (v, d = 2) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}` : '–');
 const dayFmt = ms => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(ms));
-const ageText = d => (!fin(d) ? '' : d < 1 ? 'today' : d < 60 ? `${d} days ago` : `${Math.round(d / 30)} months ago`);
+const ageText = d => (!fin(d) ? '' : d < 1 ? 'today' : d === 1 ? '1 day ago' : d < 60 ? `${d} days ago` : `${Math.round(d / 30)} months ago`);
 
 /** The 12-month ribbon: the prints oldest to newest, an area under a glowing line, the last print marked. Needs two points; '' otherwise. */
 export function ribbonSvg(history, w = 150, h = 34) {
@@ -27,6 +27,16 @@ export function ribbonSvg(history, w = 150, h = 34) {
   return `<svg class="cms-ribbon" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${E(`last ${v.length} prints, ${v[0]} to ${v.at(-1)}`)}" style="--len:${Math.ceil(len) + 4}"><line class="base" x1="4" x2="${w - 4}" y1="${h - 2}" y2="${h - 2}"/><path class="area" d="${area}"/><path class="line" d="${d}"/><circle class="dot" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6"/></svg>`;
 }
 
+/** The money a trade balance is printed in: a "−1,216.6B" with no currency is yen. */
+export const TRADE_CCY = { USD: 'USD', EUR: 'EUR', GBP: 'GBP', JPY: 'yen', CAD: 'CAD', AUD: 'AUD', NZD: 'NZD', CHF: 'CHF' };
+/** The ribbon's ends in figures: what the line runs from and to, and over how many prints. */
+export function ribbonEnds(c) {
+  const h = (c?.history ?? []).filter(x => fin(x?.v)); if (h.length < 2) return '';
+  const f = v => (Math.abs(v) >= 1e9 ? `${sgn0(v)}${(Math.abs(v) / 1e9).toFixed(1)}B` : Math.abs(v) >= 1e6 ? `${sgn0(v)}${(Math.abs(v) / 1e6).toFixed(1)}M` : Math.abs(v) >= 1e3 ? `${sgn0(v)}${Math.round(Math.abs(v) / 1e3)}K` : `${sgn0(v)}${+Math.abs(v).toFixed(2)}`);
+  const m = ms => new Date(ms).toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'Europe/London' });
+  return `${f(h[0].v)} (${m(h[0].ms)}) to ${f(h.at(-1).v)} · ${h.length} prints`;
+}
+const sgn0 = v => (v < 0 ? '−' : '');
 /** One family's row cells, in plain words. Returns the parts so the test can read them. */
 export function rowParts(ccy, fam, c) {
   const none = { fam, print: '', sub: '', dirWord: 'No read', dirCls: 'flat', arrow: '', basis: '', next: '', ribbon: '' };
@@ -42,9 +52,11 @@ export function rowParts(ccy, fam, c) {
     return { ...none, print: `feed stopped ${when}`, sub: `last print ${c.actual} · no current release in the store${eng ? ` · ${eng}` : ''}`, dirWord: 'No current read', next, stopped: true, event: c.event };
   }
   const st = c.strength, basis = c.basis === 'consensus' ? 'vs expected' : c.basis === 'prior' ? 'vs prior' : 'no comparison';
-  const word = st > 0 ? 'Stronger' : st < 0 ? 'Weaker' : st === 0 ? 'In line' : 'Printed';
+  // a price reading is higher or lower, never "weaker": 3.6% inflation against 3.7% expected is not bad news (review 2026-12-29)
+  const px = fam?.key === 'cpi' || fam?.key === 'ppi';
+  const word = st > 0 ? (px ? 'Higher' : 'Stronger') : st < 0 ? (px ? 'Lower' : 'Weaker') : st === 0 ? 'In line' : 'Printed';
   const sub = [c.estimate != null ? `expected ${c.estimate}` : '', c.prev != null ? `prior ${c.prev}` : '', c.official ? `official print for ${c.official.period}, no consensus` : ageText(c.ageDays)].filter(Boolean).join(' · ');
-  return { fam, print: `${c.actual}${c.unit && !String(c.event ?? '').toLowerCase().includes(c.unit) ? ` ${c.unit}` : ''}`, sub, dirWord: word, dirCls: st > 0 ? 'up' : st < 0 ? 'dn' : 'flat', arrow: st > 0 ? '▲' : st < 0 ? '▼' : st === 0 ? '=' : '', basis, next, stale: !!c.stale, event: c.event, z: c.z, ribbon: ribbonSvg(c.history) };
+  return { fam, print: `${c.actual}${fam?.key === 'trade' && TRADE_CCY[ccy] ? ` ${TRADE_CCY[ccy]}` : ''}${c.unit && !String(c.event ?? '').toLowerCase().includes(c.unit) ? ` ${c.unit}` : ''}`, sub, dirWord: word, dirCls: px ? 'flat' : st > 0 ? 'up' : st < 0 ? 'dn' : 'flat', arrow: st > 0 ? '▲' : st < 0 ? '▼' : st === 0 ? '=' : '', basis, next, stale: !!c.stale, event: c.event, z: c.z, ribbon: ribbonSvg(c.history) };
 }
 
 /** The Currency modal's section. board = /api/macro-engines-board, sc = /api/macro-scorecard. Returns '' when neither has this currency. */
@@ -59,12 +71,12 @@ export function stripHtml(ccy, board, sc) {
 <div class="cms-fam"><b>${E(f.label)}</b><div class="cms-sub">${E(p.event ?? '')}</div></div>
 <div><div class="cms-print">${E(p.print || '–')}${p.stale ? ' <span class="chip gold" title="older than this release\'s cadence">older</span>' : ''}</div><div class="cms-sub">${E(p.sub)}</div></div>
 <div><span class="cms-dir ${p.dirCls}"><span aria-hidden="true">${p.arrow}</span>${E(p.dirWord)}</span><div class="cms-sub">${E(p.basis)}${fin(p.z) ? ` · z ${sg(p.z, 1)}` : ''}</div></div>
-<div class="cms-sub">${p.next ? `next · ${E(p.next)}` : 'no release in the next 9 days'}</div>
-<div>${p.ribbon || '<span class="cms-sub">no 12-month history</span>'}</div></div>`;
+<div class="cms-sub">${p.next ? E(p.next) : '<span title="no release of this family in the next 9 days">none</span>'}</div>
+<div>${p.ribbon ? `${p.ribbon}<div class="cms-sub" style="font-size:10.5px">${E(ribbonEnds(cells[f.key]))}</div>` : '<span class="cms-sub">no 12-month history</span>'}</div></div>`;
   }).join('') : '';
-  const grid = rows ? `<div class="cms-grid"><div class="cms-hd">Indicator</div><div class="cms-hd">Last print</div><div class="cms-hd">Against</div><div class="cms-hd">Next</div><div class="cms-hd">Last 12 months</div>${rows}</div>` : '<div class="muted" style="font-size:12px">The macro engines board is not loaded yet.</div>';
+  const grid = rows ? `<div class="cms-grid"><div class="cms-hd">Indicator</div><div class="cms-hd">Last print</div><div class="cms-hd">Against</div><div class="cms-hd">Next, 9 days ahead</div><div class="cms-hd">Last 12 months</div>${rows}</div>` : '<div class="muted" style="font-size:12px">The macro engines board is not loaded yet.</div>';
   const stack = row ? stackHtml(row, sc) : '';
-  return `<div class="sfc" data-surface="panel.ccy.macrostrip"><div class="sec" style="margin-top:14px"><h2>Macro picture</h2><span class="lbl">what printed against what was expected, the next release and the last year · click a row for the read</span></div>${grid}${stack}<p class="muted" style="font-size:11.5px;margin-top:8px">Stronger / weaker is in economic-strength terms (a rise in unemployment reads weaker). It describes the prints; it is not a forecast for the currency.</p></div>`;
+  return `<div class="sfc" data-surface="panel.ccy.macrostrip"><div class="sec" style="margin-top:14px"><h2>Macro picture</h2><span class="lbl">what printed against what was expected, the next release and the last year · click a row for the read</span></div>${grid}${stack}<p class="muted" style="font-size:11.5px;margin-top:8px">Stronger / weaker is in economic-strength terms (a rise in unemployment reads weaker); a price reading is only higher or lower than expected. It describes the prints; it is not a forecast for the currency.</p></div>`;
 }
 
 /** One line for the Currency card: the factor bar and "n of 6". */
@@ -99,7 +111,7 @@ export function countryRows({ st = null, lab = null, mb = null, el = null } = {}
   // printed; where it does not, the cell says "released <day>" so a release day is never read as the period.
   const periodOf = (v, ms, lvX) => (lvX && /-01$/.test(String(lvX.date ?? '')) && Number.isFinite(lvX.value) && Math.abs(lvX.value - v) < 0.1 && Number.isFinite(ms) && ms > Date.parse(lvX.date) && ms - Date.parse(lvX.date) < (lvX.cadence === 'quarterly' ? 135 : 70) * 864e5 ? lvX.date : null);
   const cal = (x, plain, lvX = null) => { if (!x || x.stopped || !Number.isFinite(parseFloat(x.actual))) return null; const v = parseFloat(x.actual), per = periodOf(v, x.ms, lvX);
-    return { v, date: per ?? ctDay(x.ms), released: !per, quarter: !!per && lvX.cadence === 'quarterly', tag: plain.test(String(x.event ?? '').trim()) ? null : (x.event ?? null), src: `${x.event ?? 'calendar print'} (calendar print, released ${ctDay(x.ms)})${per && v.toFixed(1) !== lvX.value.toFixed(1) ? `. The core's own series for the same period reads ${lvX.value.toFixed(2)}%, which rounds differently: Insight, Economies names both` : ''}` }; };
+    return { v, date: per ?? ctDay(x.ms), released: !per, quarter: !!per && lvX.cadence === 'quarterly', period: x.official?.period ?? null, tag: plain.test(String(x.event ?? '').trim()) ? null : (x.event ?? null), src: `${x.event ?? 'calendar print'} (calendar print, released ${ctDay(x.ms)})${per && v.toFixed(1) !== lvX.value.toFixed(1) ? `. The core's own series for the same period reads ${lvX.value.toFixed(2)}%, which rounds differently: Insight, Economies names both` : ''}` }; };
   const qOf = ms => { const d = new Date(ms - 100 * 864e5); return `${d.getUTCFullYear()}-${String(Math.floor(d.getUTCMonth() / 3) * 3 + 1).padStart(2, '0')}-01`; };
   return CT_ORDER.filter(c => by[c] || mb?.cells?.[c]).map(c => {
     const r = by[c] ?? {}, cell = mb?.cells?.[c] ?? {}, L = lab?.byCcy?.[c]?.dims?.unemploymentTrend, u = cell.labour, pmi = cell.pmi;
@@ -138,5 +150,7 @@ export function countryTableHtml(inputs, { flag = {} } = {}) {
 <p class="muted" style="font-size:12px;margin:8px 0 0">Latest published figures, not forecasts. Hover a figure for its source. GDP is quarter on quarter and not annualised for all eight: the official print where the calendar holds one (one decimal), otherwise the growth engine's series (two decimals). The US headline is annualised, so its figure here is not the 4.3% the board below prints (4.3% annualised is about 1.05% on the quarter). A label under a figure means it is not the plain headline measure. Core inflation is all items less food and energy from each statistics office. Wages are each economy’s whole-economy headline where it publishes one (hover for which); a figure tagged manufacturing is factory pay only, so compare its direction, not its level. The surprise-against-consensus view of the same releases is the board below.</p></div>`;
 }
 
-globalThis.ccyMacro = { stripHtml, miniHtml, rowParts, ribbonSvg, scorecardHtml, plainRuling, pairFit, countryTableHtml };   // the Currencies card's wording and fit rules ride along (js/terminal/ccyCardCore.js)
+/** The one CPI figure for a currency: the official print the Economy table shows (countryRows' own rule), or null. */
+export const officialCpi = (ccy, mb, el = null) => { try { return countryRows({ mb, el }).find(r => r.ccy === ccy)?.cpi ?? null; } catch { return null; } };
+globalThis.ccyMacro = { officialCpi, countryRows, stripHtml, miniHtml, rowParts, ribbonSvg, scorecardHtml, plainRuling, pairFit, countryTableHtml };   // the Currencies card's wording and fit rules ride along (js/terminal/ccyCardCore.js)
 globalThis.ttMacroOpen = open;

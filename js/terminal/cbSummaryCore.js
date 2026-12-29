@@ -23,7 +23,7 @@ export const stanceWord = score => (!fin(score) ? null : +score >= STANCE_TH ? '
 /** A priced change in basis points as words: "+12bp", "−48bp (about 2 cuts)". null for no number. */
 export function bpText(bp) {
   if (!fin(bp)) return null;
-  const v = Math.round(+bp), moves = Math.round(Math.abs(v) / 25);
+  const v = Math.sign(+bp) * Math.round(Math.abs(+bp)), moves = Math.round(Math.abs(v) / 25);
   const sign = v > 0 ? '+' : v < 0 ? '−' : '';
   return `${sign}${Math.abs(v)}bp${moves >= 1 ? ` (about ${moves} ${v > 0 ? (moves === 1 ? 'hike' : 'hikes') : (moves === 1 ? 'cut' : 'cuts')})` : ''}`;
 }

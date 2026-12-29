@@ -53,7 +53,10 @@ export function stackHtml(row, sc, { compact = false } = {}) {
   const pos = r.states.filter(x => x.share > 0), neg = r.states.filter(x => x.share < 0);
   const rightSum = pos.reduce((a, x) => a + x.share, 0), leftSum = -neg.reduce((a, x) => a + x.share, 0);
   const scale = Math.max(0.5, rightSum, leftSum);
-  const seg = x => `<i class="msc-seg ${x.share > 0 ? 'p' : 'n'}" style="flex:${(Math.abs(x.share) / scale * 100).toFixed(2)} 0 0;opacity:${(0.55 + Math.min(0.45, Math.abs(x.score) * 0.45)).toFixed(2)}" title="${E(`${x.label} ${sg(x.score)} → ${sg(x.share)} of the composite`)}"><b>${compact ? '' : E(x.short)}</b></i>`;
+  // ONE SCALE FOR BOTH HALVES (review 2026-12-29): a segment is a share of a half's full width, so −0.12 on the left is as long as +0.12 on the right. As flex weights, a
+  // lone negative factor filled the whole left half and looked as large as five positive ones. A label is printed only where it fits; the pills below name every factor.
+  const wide = x => Math.abs(x.share) / scale * 100;
+  const seg = x => `<i class="msc-seg ${x.share > 0 ? 'p' : 'n'}" style="flex:0 0 ${wide(x).toFixed(2)}%;opacity:${(0.55 + Math.min(0.45, Math.abs(x.score) * 0.45)).toFixed(2)}" title="${E(`${x.label} ${sg(x.score)} → ${sg(x.share)} of the composite`)}"><b>${compact || wide(x) < x.short.length * 2.4 ? '' : E(x.short)}</b></i>`;
   const track = `<div class="msc-track${compact ? ' mini' : ''}" role="img" aria-label="${E(`${r.ccy} composite ${sg(r.composite)} from ${r.scored} of ${r.total} factors`)}"><div class="msc-half l">${[...neg].reverse().map(seg).join('')}</div><span class="msc-mid"></span><div class="msc-half r">${pos.map(seg).join('')}</div></div>`;
   if (compact) return `<div class="msc-line">${track}<span class="msc-cov"><span class="muted" style="font-size:10px;margin-right:4px">macro factors</span>${coverageChip(r.scored)}</span></div>`;
   const pills = r.states.map(x => x.score != null

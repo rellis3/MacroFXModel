@@ -9,12 +9,15 @@ const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const usable = p => !!(p && p.ok && Array.isArray(p.rows) && p.rows.length);
 const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '');
-const bp = v => (fin(v) ? `${sgn(v)}${Math.abs(Math.round(v))}bp` : '–');
+// one rounding for a stored half (−46.5 reads −47bp, halves away from zero) and no signed zero ("−0bp")
+const bp = v => { if (!fin(v)) return '–'; const n = Math.round(Math.abs(v)); return `${n ? sgn(v) : ''}${n}bp`; };
 const tone = v => (!fin(v) || Math.abs(v) < 0.5 ? '' : v > 0 ? 'up' : 'dn');
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dm = (d, ref) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d ?? '')); return m ? `${+m[3]} ${MON[+m[2] - 1]}${ref && String(ref).slice(0, 4) !== m[1] ? ` ${m[1]}` : ''}` : ''; };
 const FLAG_TXT = { unmoved: 'repriced, desk unmoved', moved: 'repriced, desk moved with it', opposite: 'repriced, desk moved the other way' };
 
+/** A desk sentence as HTML, with the site's own figure under it where the two differ (js/terminal/liveFigures.js). */
+const live = (t, ccy, a = '', b = '', tail = '') => { const x = globalThis.deskLiveText?.(t ?? '', { ccy, esc: E, tidy: tidyText }) ?? { text: tidyText(t), after: '' }; return `${x.dataLine ? '<span class="chip" title="The desk\'s own sentence did not pass the morning\'s figure check, so the run printed its data in place of a reason.">figures only, no reason written</span> ' : ''}${x.text ? `${a}${E(x.text)}${b}` : ''}${tail}${x.after}`; };
 /** The one line on a currency's card. '' with no payload or no row. */
 export function ccyLineHtml(p, ccy) {
   if (!usable(p)) return '';
@@ -31,11 +34,11 @@ function rowHtml(r, flag, ref) {
   const dk = d && fin(d.bias) ? `<span class="mono ${tone(d.bias)}">desk ${sgn(d.bias)}${Math.abs(d.bias)}</span>` : '<span class="muted">desk: no bias</span>';
   const wk = fin(w.pricingW1Bp) ? `<span class="mono muted" title="${E(w.text)}">1w ${bp(w.pricingW1Bp)}</span>` : '';
   const fl = w.flag ? `<span class="chip${w.flag === 'unmoved' ? ' gold' : ''}" title="${E(w.text)}">${E(FLAG_TXT[w.flag])}</span>` : '';
-  const views = r.views?.length ? r.views.map(v => `<blockquote style="margin:4px 0;padding:2px 8px;border-left:2px solid var(--line,rgba(127,127,127,.35))">“${E(tidyText(v.text))}” <span class="muted" style="font-size:11px" title="${E(v.source)}">(${E(plainSource(v.source))})</span></blockquote>`).join('')
+  const views = r.views?.length ? r.views.map(v => `<blockquote style="margin:4px 0;padding:2px 8px;border-left:2px solid var(--line,rgba(127,127,127,.35))">${live(v.text, r.ccy, '“', '”', ` <span class="muted" style="font-size:11px" title="${E(v.source)}">(${E(plainSource(v.source))}${ref ? `, written ${E(dm(ref))}` : ''})</span>`)}</blockquote>`).join('')
     : `<p class="muted" style="margin:4px 0">No stated desk view on the ${E(r.bank)} path in the saved run.</p>`;
   const nx = m.status === 'priced' && m.next ? `<p style="margin:4px 0"><b>Market:</b> ${E(m.next.text ?? '')}${fin(m.next.w1Bp) ? ` (${bp(m.next.w1Bp)} in a week)` : ''}; ${bp(m.m12?.bp)} priced by ${E(dm(m.m12?.date, ref))}. <span class="muted">${E(m.source?.label ?? '')}${m.source?.laptop ? ', laptop feed' : ''}${fin(m.source?.ageH) ? `, ${m.source.ageH > 48 ? `${Math.round(m.source.ageH / 24)} days old` : `${Math.round(m.source.ageH)}h old`}` : ''}.</span></p>`
     : `<p style="margin:4px 0"><b>Market:</b> ${E(m.note ?? 'no market pricing source')}.</p>`;
-  const why = d ? `<p style="margin:4px 0"><b>Desk:</b> ${E(r.ccy)} ${sgn(d.bias)}${Math.abs(d.bias)} (${E(plainSource(d.source))}): ${E(tidyText(d.why))}</p>` : '<p class="muted" style="margin:4px 0">The desk run has no bias on this currency.</p>';
+  const why = d ? `<p style="margin:4px 0"><b>Desk:</b> ${E(r.ccy)} ${sgn(d.bias)}${Math.abs(d.bias)} (${E(plainSource(d.source))}): ${live(d.why, r.ccy)}</p>` : '<p class="muted" style="margin:4px 0">The desk run has no bias on this currency.</p>';
   return `<details class="pvd-r" data-ccy="${E(r.ccy)}" style="border-top:1px solid var(--line,rgba(127,127,127,.25));padding:5px 0">
 <summary style="cursor:pointer;text-transform:none;letter-spacing:normal;font:13px/1.45 var(--sans);color:var(--tx)"><span style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:baseline"><span><span aria-hidden="true">${flag[r.ccy] ?? ''}</span> <b>${E(r.ccy)}</b> <span class="muted">${E(r.bank)}</span></span>${mk}${dk}${wk}${fl}</span>
 <div style="font-size:12px;margin:2px 0 0 16px;color:var(--tx2)">${E(r.gap?.text ?? '')}</div></summary>
@@ -48,7 +51,7 @@ export function panelHtml(p, { flag = {} } = {}) {
   const n = p.rows.filter(r => r.week?.flag === 'unmoved').length;
   const sub = [`desk run ${E(p.deskDate ?? '–')}`, p.prevDate ? `bias compared with ${E(p.prevDate)}` : 'no earlier run held', p.pricingOk ? 'pricing from interest-rate futures' : 'no futures pricing held'].join(' · ');
   return `<div class="card pvd-card" data-surface="panel.ccy.pricedvsdesk" style="margin-bottom:14px"><div class="ch"><span class="lbl" title="The desk side here is the desk run's currency read (-2..+2): desk commentary, untested, and not the call on any pair. A pair's call is its card, from the kept bias system.">What's priced vs what the desk thinks · the desk side is commentary, untested</span><span class="r muted">${sub}</span></div>
-${n ? `<p style="margin:4px 0 2px;font-size:12px"><span class="chip gold">${n} repriced, desk unmoved</span> <span class="muted">the 12-month pricing moved 10bp or more in a week and the desk's bias did not</span></p>` : ''}
+${n ? `<p style="margin:4px 0 2px;font-size:12px"><span class="chip gold">${n} repriced, desk unmoved</span> <span class="muted">the 12-month pricing moved 10bp or more in a week and the desk's bias did not</span></p>` : p.pricingOk ? '<p class="muted" style="margin:4px 0 2px;font-size:12px">No bank\'s 12-month pricing moved 10bp or more this week with the desk\'s bias unchanged. When one does, its row carries a gold flag. Each quote below is the desk\'s, written on the run date, about the meetings it names; the Market line is the next meeting, live.</p>' : ''}
 ${p.rows.map(r => rowHtml(r, flag, p.deskDate)).join('')}
 <p class="muted" style="font-size:11px;margin:6px 0 0">${E(tidyText(p.method))}</p></div>`;
 }

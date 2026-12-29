@@ -61,11 +61,13 @@ async function load() {
   if (asked) return; asked = true;
   const A = globalThis.deskAccessState;
   if (A && A.role === 'viewer' && typeof A.mayCall === 'function' && !A.mayCall('GET', '/api/fx-factors')) return;
-  try { const r = await fetch('/api/fx-factors', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); if (usable(j)) { P = j; fill(); } } catch { /* no board */ }
+  try { const r = await fetch('/api/fx-factors', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); if (usable(j)) { P = j; fill(); globalThis.ccyWhyFill?.(); } } catch { /* no board */ }
 }
 if (typeof document !== 'undefined') {
   if (!document.getElementById('fxfCss')) { const l = document.createElement('link'); l.id = 'fxfCss'; l.rel = 'stylesheet'; l.href = 'js/terminal/factor-scorecard.css'; document.head.appendChild(l); }
   globalThis.fxFactorsFill = (root, ccy) => { fill(root, ccy); load(); };
+  /** the payload, for the live-figures check on the desk's sentences (js/terminal/liveFigures.js) */
+  globalThis.fxFactorsData = () => P;
   /** for a render check from fixed data (no route): draw this payload. */
   globalThis.fxFactorsSet = p => { if (usable(p)) { P = p; fill(); } };
 }

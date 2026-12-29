@@ -194,7 +194,9 @@
     // a sentence that contradicts the card's own figures is left out and counted (js/terminal/textFacts.js); with no checker loaded the text is drawn as written
     var gone = [], facts = { inst: card.market || card.assetKey || card.name || null, layers: card.topLayers || null };
     var chk = function (t) { if (!t || typeof globalThis === 'undefined' || typeof globalThis.deskFactCheck !== 'function') return t; var r = globalThis.deskFactCheck(t, facts); gone = gone.concat(r.removed); return r.text; };
-    var ex = tidy(chk(opts.full ? card.explains : firstSentence(card.explains))), agreeWhy = chk(card.agreeWhy), wouldChange = chk(card.wouldChange);
+    // and one whose figure the site now shows differently is followed by the site's (js/terminal/liveFigures.js)
+    var nowNotes = '', live = function (t) { if (!t || typeof globalThis === 'undefined' || typeof globalThis.deskLiveText !== 'function') return t; var r = globalThis.deskLiveText(t, { esc: esc }); nowNotes += r.after; return r.text; };
+    var ex = tidy(live(chk(opts.full ? card.explains : firstSentence(card.explains)))), agreeWhy = live(chk(card.agreeWhy)), wouldChange = chk(card.wouldChange);
     // The morning's sentences sit beside live numbers (review 2026-12-29: "about 4% higher" to a level that was 2.4% away by 09:51, "range well below normal"
     // with 80% of the day's range used). The words stay as written; a dated line beside each says where the live number stands now.
     var liveNote = '', usedNote = '';
@@ -219,7 +221,7 @@
       (agreeWhy && (opts.full || card.agrees === false) ? '<div class="muted"><b>' + (card.agrees === false ? 'Strongest evidence against' : 'Strongest evidence for') + ':</b> ' + esc(tidy(agreeWhy)) + '</div>' : '') +
       (wouldChange ? '<div class="muted"><b>What would change it' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(wouldChange)) + liveNote + '</div>' : '') +
       (card.timing ? '<div class="muted"><b>Timing' + (at ? ' (as written ' + esc(at) + ')' : '') + ':</b> ' + esc(tidy(card.timing)) + usedNote + '</div>' : '') +
-      (gone.length && typeof globalThis !== 'undefined' && typeof globalThis.deskFactsNote === 'function' ? globalThis.deskFactsNote(gone, esc) : '') + '</div>';
+      nowNotes + (gone.length && typeof globalThis !== 'undefined' && typeof globalThis.deskFactsNote === 'function' ? globalThis.deskFactsNote(gone, esc) : '') + '</div>';
   }
 
   /**

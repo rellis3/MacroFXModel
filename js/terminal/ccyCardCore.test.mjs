@@ -9,7 +9,8 @@ test('plainRuling: bracketed source lists go, ids in sentences become words, ord
   assert.equal(plainRuling('the Fed path (fed-path 2026-11-24) prices 50bp'), 'the Fed path prices 50bp');
   assert.equal(plainRuling('the BoC hiked (boc/latest, world-rates)'), 'the BoC hiked');
   assert.equal(plainRuling('No RBNZ read (rbnz/latest empty), hawkishScore 0.55, econ-trend -1, econ-surprise -0.23'),
-    'No RBNZ read, hawkish score 0.55, economic trend -1, economic surprise -0.23');
+    // 2026-12-29: "tone score", the word every other panel uses for the same figure (was "hawkish score")
+    'No RBNZ read, tone score 0.55, economic trend -1, economic surprise -0.23');
   assert.equal(plainRuling('real yield -0.59 (z -2.56) and a weaken tell (risk-off)'), 'real yield -0.59 (z -2.56) and a weaken tell (risk-off)');
   assert.equal(plainRuling('only 0.10 gap-FX correlation'), 'only 0.10 yield-gap to FX correlation');
   assert.equal(plainRuling(''), ''); assert.equal(plainRuling(null), '');

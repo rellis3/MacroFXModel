@@ -15,7 +15,7 @@ const fin = v => v != null && v !== '' && Number.isFinite(Number(v));
 const IDS = [
   ['rbnz/latest empty', 'no RBNZ statement read'], ['rbnz/latest', 'RBNZ statement'], ['boc/latest', 'BoC statement'], ['boe/latest', 'BoE statement'],
   ['ecb/latest', 'ECB statement'], ['boj/latest', 'BoJ statement'], ['snb/latest', 'SNB statement'], ['rba/latest', 'RBA statement'], ['fed/latest', 'Fed statement'],
-  ['hawkishScore', 'hawkish score'], ['econ-surprise', 'economic surprise'], ['econ-trend', 'economic trend'], ['global-read', 'global read'],
+  ['hawkishScore', 'tone score'], ['unanimus', 'unanimous'], ['ratesMom', 'rates momentum'], ['priceMom', 'price momentum'], ['econ-surprise', 'economic surprise'], ['econ-trend', 'economic trend'], ['global-read', 'global read'],
   ['fed-path', 'Fed path'], ['policy-rates', 'policy rates'], ['rate-diff', 'rate gap'], ['real-yield', 'real yield'], ['cot-state', 'COT positioning'],
   ['macro-scorecard', 'macro scorecard'], ['speech-drift', 'speech tone'], ['world-rates', 'world rates'], ['global-yields', 'global yields'],
   ['intl-yields', 'international yields'], ['oanda-book', 'retail positioning'], ['trade-balance', 'trade balance'], ['yield-curve', 'yield curve'],
@@ -39,6 +39,10 @@ export function plainRuling(text) {
   s = s.replace(/\s*\(([^()]{2,160})\)/g, (all, inner) => (inner.split(/\s*[,;]\s*/).every(p => isIdPart(p.trim())) ? '' : all));
   s = s.replace(/\bDXY (1[1-9]\d(?:\.\d+)?)/g, 'the broad dollar index (Fed) $1');
   for (const [id, word] of IDS) s = s.replace(new RegExp(`(?<![\\w-])${id.replace(/[/.]/g, m => `\\${m}`)}(?![\\w-])`, 'gi'), word);
+  // the positioning feed's state letter: its meaning stands beside it in the text, or is put in its place
+  s = s.replace(/,?\s*\bstate A \((crowded[^)]*)\)/g, ' ($1)').replace(/crowded trends like state A\b/g, 'crowded trends like this one').replace(/\bstate A\b/g, 'crowded with the trend still running');
+  // a basis-point figure for a rate LEVEL reads as the rate ("3-month mean at 463.96 bp" is 4.64%)
+  s = s.replace(/\b(mean (?:at|of)) (\d{3}\.\d+) ?bp\b/g, (m0, w, n) => `${w} ${(Number(n) / 100).toFixed(2)}%`).replace(/\btrough scorecard (?=business confidence)/g, '');
   return s.replace(/\s+([,.;])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 
