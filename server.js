@@ -11084,14 +11084,18 @@ async function _clYield(name, tRef, nowS, frozen = false) {
   const official = (await _ylOfficial(s.daily)).slice(-12);
   const from = new Date(Date.now() - 8 * 86400e3).toISOString().slice(0, 10);
   const [b5, m1] = await Promise.all([fetchIntraday(s.cfd, 'M5', { from }), fetchIntradayOnce(s.cfd, 'M1', { count: 3, incomplete: true })]);
-  const bars = b5.map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close })), px = m1.at(-1);
+  // ONE SERIES FOR BOTH ENDS (2026-12-29). Since 28 Dec the M5 bars of a dead bond CFD are the exchange future's (the stand-in, js/bondFutures.js), but the
+  // "price now" was still the CFD's last M1 bar, of 4 Dec: the Live layer printed "US 2y implied 4.772 (-7bp)" from a 24-day-old CFD price laid on the future's
+  // anchors. When the bars are the future's, the price now is the future's newest bar too (its close, at the end of its five minutes).
+  const bars = b5.map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close }));
+  const px = b5.standIn ? (b5.length ? { time: Math.min(b5.at(-1).time + 300, nowS), close: b5.at(-1).close } : null) : m1.at(-1);
   // the bond CFD feed stopped (OANDA printed nothing after 2026-12-04 21:45 UTC): the official close, not an error and not an implied move
   const lastT = Math.max(bars.at(-1)?.t ?? -Infinity, px?.time ?? -Infinity), stale = _ylCfdStale(official, Number.isFinite(lastT) ? [{ t: lastT }] : [], s.cfd);
   if (stale) { const om = _clOfficialMove({ official, fix: s.fix, now: nowS, tRef, stale }); if (!om) throw new Error('no official print'); return { ...om, D, closed: true }; }
   if (!px || !bars.length) throw new Error('no CFD bars');
   const mv = _clYieldMove({ bars, step: 300, official, fix: s.fix, D, pNow: px.close, now: nowS, tRef });
   if (!mv) throw new Error('no anchor');
-  return { ...mv, D, asOf: new Date(px.time * 1000).toISOString(), closed: frozen || nowS - px.time > 1800 };
+  return { ...mv, D, asOf: new Date(px.time * 1000).toISOString(), closed: frozen || nowS - px.time > 1800, source: b5.standIn ? 'exchange bond future' : 'OANDA bond CFD' };
 }
 async function _chainLive(mode = 'now') {
   const C = _clCaches[mode] ??= { at: 0, v: null, p: null };

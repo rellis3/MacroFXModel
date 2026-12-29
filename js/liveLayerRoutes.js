@@ -23,7 +23,9 @@ export function makeLiveLayer(d) {
   const st = { at: 0, data: null, inflight: null, refs: { at: 0, v: null }, lastOkAt: null, lastError: null, builds: 0, parts: {} };
 
   async function indexRefs() {
-    if (st.refs.v && now() - st.refs.at < REF_TTL_MS) return st.refs.v;
+    // the reference is the last completed London day, so a copy taken before 00:00 London is the wrong day after it (2026-12-29: at 00:20 the move was still measured from the day before)
+    const lday = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(ms));
+    if (st.refs.v && now() - st.refs.at < REF_TTL_MS && lday(now()) === lday(st.refs.at)) return st.refs.v;
     const out = {};
     await Promise.all(INDEX_LIVE.map(async x => {
       try { const bars = (await d.fetchCandles(x.oanda, 'D', 3)).filter(b => b.complete !== false); const b = bars.at(-1); if (b) out[x.id] = { close: b.close, date: String(b.time).slice(0, 10) }; } catch { /* that index is simply not overlaid */ }

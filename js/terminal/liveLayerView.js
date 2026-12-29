@@ -11,7 +11,7 @@
  * stamped with the quote time. "Quiet" means small moves so far, not that there is no direction. The price read is a description of recent movement.
  */
 import { ordinal } from './ordinal.js';
-import { priceRead } from '../liveLayerCore.js';
+import { priceRead, sinceWord } from '../liveLayerCore.js';
 import { load as loadStrength } from './ccyStrengthRead.js';
 import { clockState } from '../marketClock.js';
 import { esc, fin } from './boardViz.js';
@@ -54,28 +54,35 @@ ${pts.map(r => `<circle cx="${X(r).toFixed(1)}" cy="${Y(r.implied).toFixed(1)}" 
 </svg>`;
 }
 
+const londonAt = iso => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(t)) : ''; };
+/** A row whose price is days older than the instant the move is measured from is not live (2026-12-29: 4.772 "(-7bp)" came from a price of 4 Dec). */
+export const yieldRowStale = (r, refAt) => { const a = Date.parse(r?.asOf ?? ''), b = Date.parse(refAt ?? ''); return Number.isFinite(a) && Number.isFinite(b) && b - a > 3 * 864e5; };
 function yieldsCard(y) {
   if (!y?.ok) return `<div class="card"><div class="ch"><span class="lbl">Yields, live (implied)</span></div><p class="muted">${esc(y?.error ?? 'not available')}. The official daily prints are on the global yields and curve boards.</p></div>`;
   const rows = y.rows.map(r => `<tr title="official ${r.official ? `${r.official.value}% on ${esc(r.official.date)}` : 'not loaded'}; implied from the bond CFD through a duration of ${r.D ?? '–'}">
-<td><b>${esc(r.label)}</b></td><td class="n mono">${r.official ? r.official.value.toFixed(2) : '–'}<span class="muted ll-d">${r.official ? ` · ${esc(r.official.date.slice(5))}` : ''}</span></td><td class="n mono"><b>${fin(r.implied) ? r.implied.toFixed(3) : '–'}</b></td><td class="n mono ${r.deltaBp > 0 ? 'dn' : r.deltaBp < 0 ? 'up' : ''}">${sg(r.deltaBp, 1)}bp</td></tr>`).join('');
+<td><b>${esc(r.label)}</b></td><td class="n mono">${r.official ? r.official.value.toFixed(2) : '–'}<span class="muted ll-d">${r.official ? ` · ${esc(r.official.date.slice(5))}` : ''}</span></td><td class="n mono${yieldRowStale(r, y.refAt) ? ' muted' : ''}"><b>${fin(r.implied) ? r.implied.toFixed(3) : '–'}</b></td><td class="n mono ${yieldRowStale(r, y.refAt) ? 'muted' : r.deltaBp > 0 ? 'dn' : r.deltaBp < 0 ? 'up' : ''}">${sg(r.deltaBp, 1)}bp</td><td class="n mono muted">${fin(r.vsOfficialBp) ? `${sg(r.vsOfficialBp, 1)}bp` : '–'}</td></tr>`).join('');
+  const old = y.rows.filter(r => yieldRowStale(r, y.refAt)), src = y.rows.some(r => /future/i.test(r.source ?? '')) ? 'the exchange bond futures (OANDA stopped pricing its bond CFDs on 4 Dec)' : 'the bond CFDs';
+  const how = `<p class="muted bv-note" data-ll-how>What "implied" is: the official print in the first column, moved by the price change of ${esc(src)} since that print, through each bond's duration (hover a row for it). "Since close" is the implied move since ${esc(londonAt(y.refAt) || 'the last 22:00 London close')} London, the 17:00 New York close. "Against official" is how far the implied level now sits from the dated print: a bp or two on the same day is drift, more is the market having moved since the print.</p>`;
+  const stale = old.length ? `<p class="bv-note" data-ll-stale style="color:var(--gold)">Not live: the price behind ${old.length === y.rows.length ? 'these implied yields' : esc(old.map(r => r.label).join(', '))} last traded ${esc(londonAt(old[0].asOf))} London. The implied levels and their moves are not today's. Read the Official column.</p>` : '';
   const slopes = (y.slopes ?? []).map(s => `<span class="chip ll-nc">${esc(s.label)} <b class="mono">${sg(s.nowBp, 0)}bp</b> <span class="muted mono">${sg(s.deltaBp, 1)}</span></span>`).join(' ');
   const gap = y.bundGap ? `<span class="chip ll-nc">Bund–UST 10y <b class="mono">${sg(y.bundGap.nowBp, 0)}bp</b> <span class="muted mono">${sg(y.bundGap.deltaBp, 1)}</span></span>` : '';
   return `<div class="card"><div class="ch"><span class="lbl">Yields, live (implied)</span><span class="r muted">beside the official prints, which are unchanged</span></div>
-<div><div class="scroll"><table><thead><tr><th></th><th class="n" title="the last official daily print (FRED / Bundesbank) and its date">Official</th><th class="n">Implied now</th><th class="n" title="the implied move since the last daily close, in basis points">Since close</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div><div class="scroll"><table><thead><tr><th></th><th class="n" title="the last official daily print (FRED / Bundesbank) and its date">Official</th><th class="n">Implied now</th><th class="n" title="the implied move since the last daily close (22:00 London, 17:00 New York), in basis points">Since close</th><th class="n" title="implied now minus the dated official print, in basis points">Against official</th></tr></thead><tbody>${rows}</tbody></table></div>
 <div style="margin-top:10px">${curveGlyph(y.rows)}<div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>implied now</span><span><i class="bv-dot" style="background:var(--tx3)"></i>at the last close</span></div></div></div>
 <div class="drv" style="margin-top:8px">${slopes} ${gap}</div>
-${y.line ? `<div class="bv-say card"><p>${esc(y.line)}</p></div>` : ''}
+${stale}${y.line && !old.length ? `<div class="bv-say card"><p>${esc(y.line)}</p></div>` : ''}${how}
 <p class="muted bv-note">${esc(y.basis)}. US yields are re-anchored at the 15:30 New York print; the Bund at the Bundesbank's. Expect a bp or two of drift: this is a live look, the official print is the record.</p></div>`;
 }
 
 function indicesCard(ix) {
-  if (!ix?.ok) return `<div class="card"><div class="ch"><span class="lbl">Equity indices, since the close</span></div><p class="muted">${esc(ix?.error ?? 'not available')}.</p></div>`;
+  if (!ix?.ok) return `<div class="card"><div class="ch"><span class="lbl">Equity indices, live</span></div><p class="muted">${esc(ix?.error ?? 'not available')}.</p></div>`;
   const tiles = Object.values(ix.rows).map(r => `<div class="ll-tile"><span class="lbl">${esc(r.label)}</span><div class="mono ll-big ${tone(r.chgPct)}">${sg(r.chgPct, 2)}%</div><span class="muted mono">${Number(r.live).toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span></div>`).join('');
   const sv = (k, name) => (ix[k] == null ? '' : `<span class="chip ll-nc">${name} <b class="mono ${tone(ix[k])}">${sg(ix[k], 2)}pp</b></span>`);
-  return `<div class="card"><div class="ch"><span class="lbl">Equity indices, since the close</span><span class="r muted">index CFDs vs the last daily close</span></div>
+  const since = sinceWord(Object.values(ix.rows)[0]?.refDate);
+  return `<div class="card"><div class="ch"><span class="lbl">Equity indices, ${esc(since)}</span><span class="r muted">index CFDs, the same start as the price tape</span></div>
 <div class="ll-tiles">${tiles}</div><div class="drv" style="margin-top:8px">${sv('smallVsBig', 'Russell − S&P')} ${sv('techVsBroad', 'Nasdaq − S&P')}</div>
-${ix.line ? `<p style="margin:8px 0 0">${esc(ix.line)}</p>` : ''}
-<p class="muted bv-note">The wider-market board's equity tiles are daily; this is the same question answered live. A move since the close, not a forecast.</p></div>`;
+${ix.line ? `<p style="margin:8px 0 0">${esc(String(ix.line).replace(/^Since the last daily close/, `${since[0].toUpperCase()}${since.slice(1)}`))}</p>` : ''}
+<p class="muted bv-note">The wider-market board's equity tiles are daily; this is the same question answered live. The move is measured ${esc(since)}, where the London day starts, so it is not the World monitor's 1D figure: that one is the last New York close against the close before it. Not a forecast.</p></div>`;
 }
 
 const PSTATE = { active: 'gold', quiet: '', normal: 'pur', early: '' };
@@ -140,7 +147,7 @@ const wmInner = key => {
   const ix = LL.payload?.indices; if (!ix?.ok) return '';
   if (key === 'smallVsBig') { const a = ix.rows?.RUT?.chgPct, b = ix.rows?.NQ?.chgPct; return fin(a) && fin(b) ? `<span class="ll-live"><i class="ll-pulse"></i>${sg(a - b, 2)}pp live</span>` : ''; }
   // the live price beside its move, against the close it is measured from, so it is not read against the tile's older close (review 2026-11-27)
-  const r = ix.rows?.[WM[key]]; return r && fin(r.chgPct) ? `<span class="ll-live ${tone(r.chgPct)}" title="live ${r.live} against the daily close ${r.ref}${r.refDate ? ` of ${r.refDate}` : ''}"><i class="ll-pulse"></i>live ${fin(r.live) ? `${(+r.live).toLocaleString('en-GB', { maximumFractionDigits: 1 })}, ` : ''}${sg(r.chgPct, 2)}% since the close</span>` : '';
+  const r = ix.rows?.[WM[key]]; return r && fin(r.chgPct) ? `<span class="ll-live ${tone(r.chgPct)}" title="live ${r.live} against ${r.ref}, the price ${esc(sinceWord(r.refDate).replace(/^since /, 'at '))}: the start of the London day, as on the price tape. The World monitor's 1D is a different measure: one New York close against the one before"><i class="ll-pulse"></i>live ${fin(r.live) ? `${(+r.live).toLocaleString('en-GB', { maximumFractionDigits: 1 })}, ` : ''}${sg(r.chgPct, 2)}% ${esc(sinceWord(r.refDate).replace(/ on \d+ \w+$/, ''))}</span>` : '';
 };
 export const liveWiderChip = key => (WM[key] || key === 'smallVsBig' ? ` <span data-lv="wm:${esc(key)}">${wmInner(key)}</span>` : '');
 

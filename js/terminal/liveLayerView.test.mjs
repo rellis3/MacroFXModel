@@ -66,7 +66,8 @@ test('live figures inside the existing boards are empty until data lands, then e
   assert.match(liveWiderChip('nq'), /data-lv="wm:nq"/);
   _state.payload = payload;
   assert.match(liveEmCell('USDMXN'), /\+2\.00% live/);
-  assert.match(liveWiderChip('nq'), /live .*\+1\.00% since the close/);
+  // 2026-12-29: the reference is the close of the last London day (00:00 London), so the chip no longer says "since the close"
+  assert.match(liveWiderChip('nq'), /live .*\+1\.00% since (00:00 London|Friday's close)/);
   assert.match(liveWiderChip('smallVsBig'), /−0\.90pp live/);
   _state.payload = null;
 });

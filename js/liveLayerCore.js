@@ -64,6 +64,18 @@ export function overlayEm(em, px) {
   return { ok: Object.keys(pairs).length > 0, pairs, basis: 'live price against the last daily close; USD/EM up = the EM currency weaker' };
 }
 
+/**
+ * WHAT THE INDEX MOVE IS MEASURED FROM, in words (2026-12-29). The reference is the close of the last completed LONDON-day bar (the server's daily candles
+ * are aligned to 00:00 London, as the price tape's are), so on a weekday the move is "since 00:00 London", not since the New York close: the terminal said
+ * "since the close" beside the World monitor's New York close-to-close day and the two looked like one quantity with two answers. A bar dated Friday closed
+ * when the market did (22:00 London). refDate = the bar's London date (YYYY-MM-DD).
+ */
+export function sinceWord(refDate) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(refDate ?? '')) return 'since 00:00 London';
+  const d = new Date(`${refDate}T12:00:00Z`), dm = x => `${x.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()]}`;
+  if (d.getUTCDay() === 5) return `since Friday's close (22:00 London, ${dm(d)})`;
+  return `since 00:00 London on ${dm(new Date(d.getTime() + 864e5))}`;
+}
 const sgn = (v, d = 2) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
 /** refs = { NQ: { close, date }, ... } (last completed daily close), px = parsePricing. */
 export function overlayIndices({ refs, px }) {
@@ -77,8 +89,8 @@ export function overlayIndices({ refs, px }) {
   const T = 0.15, parts = [];
   if (smallVsBig != null) parts.push(Math.abs(smallVsBig) < T ? 'small caps are keeping pace with the S&P' : `small caps are ${smallVsBig > 0 ? 'leading' : 'lagging'} the S&P by ${Math.abs(smallVsBig).toFixed(2)}pp`);
   if (techVsBroad != null) parts.push(Math.abs(techVsBroad) < T ? 'the Nasdaq is keeping pace' : `the Nasdaq is ${techVsBroad > 0 ? 'leading' : 'lagging'} by ${Math.abs(techVsBroad).toFixed(2)}pp`);
-  const line = parts.length ? `Since the last daily close ${parts.join('; ')}.` : null;
-  return { ok: Object.keys(rows).length > 0, rows, smallVsBig, techVsBroad, line, basis: 'index CFD mid price against the last completed daily close' };
+  const since = sinceWord(Object.values(rows)[0]?.refDate), line = parts.length ? `${since[0].toUpperCase()}${since.slice(1)} ${parts.join('; ')}.` : null;
+  return { ok: Object.keys(rows).length > 0, rows, smallVsBig, techVsBroad, line, since, basis: 'index CFD mid price against the close of the last completed London day (00:00 London; 22:00 on a Friday)' };
 }
 
 /**
@@ -92,7 +104,7 @@ export function overlayYields({ mvs, official = {} }) {
     const mv = mvs?.[name]; if (!mv || !fin(mv.now)) continue;
     const o = official[name] ?? null;
     const row = { key, name, label, implied: r3(mv.now), refImplied: r3(mv.ref), deltaBp: r1(mv.deltaBp), official: o && fin(o.value) ? { date: o.date, value: o.value } : null,
-      vsOfficialBp: o && fin(o.value) ? r1((mv.now - o.value) * 100) : null, D: r2(mv.D), asOf: mv.asOf ?? null, closed: !!mv.closed };
+      vsOfficialBp: o && fin(o.value) ? r1((mv.now - o.value) * 100) : null, D: r2(mv.D), asOf: mv.asOf ?? null, closed: !!mv.closed, source: mv.source ?? null };
     rows.push(row); by[key] = row;
   }
   const slope = (long, short) => { const a = by[long], b = by[short]; return a && b ? { now: r1((a.implied - b.implied) * 100), ref: r1((a.refImplied - b.refImplied) * 100) } : null; };

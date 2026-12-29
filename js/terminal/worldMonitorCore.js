@@ -74,7 +74,9 @@ export function seriesRow(id, label, raw, { unit = 'pct', dp = 2, source, today,
   const last = bars.at(-1), at = bars.length - 1;
   const chg = win => { const i = refIndex(bars, win, at); if (i < 0) return null; return unit === 'bp' ? round((last.close - bars[i].close) * 100, 1) : round((last.close / bars[i].close - 1) * 100, 2); };
   const behind = weekdaysBehind(last.date, today, d => noClose(id, d));
-  return { id, label, ok: true, unit, source, level: round(last.close, dp), dp, asOf: last.date, d1: chg('1d'), w1: chg('1w'), ytd: chg('ytd'), z: moveZ(bars, unit), behind, stale: behind > staleAfter, ...extra };
+  // the close the 1D change is measured from, so the column can say which two closes it compares (2026-12-29)
+  const i1 = refIndex(bars, '1d', at);
+  return { id, label, ok: true, unit, source, level: round(last.close, dp), dp, asOf: last.date, d1From: i1 >= 0 ? bars[i1].date : null, d1: chg('1d'), w1: chg('1w'), ytd: chg('ytd'), z: moveZ(bars, unit), behind, stale: behind > staleAfter, ...extra };
 }
 
 /** The ICE dollar index rebuilt from its six OANDA legs, on the dates all six printed. */

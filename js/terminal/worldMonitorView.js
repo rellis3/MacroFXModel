@@ -5,8 +5,11 @@ import { esc, pct, cls, dayLabel } from './fxPerfView.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 export const bp = v => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(1)}bp` : '–');
-const chg = (r, k) => `<td class="n ${cls(r[k])}"${fin(r[k]) ? '' : ' title="not enough history held for this change"'}>${r.unit === 'bp' ? bp(r[k]) : pct(r[k])}</td>`;
-const zCell = z => (fin(z) ? `<td class="n wm-z${Math.abs(z) >= 2 ? ' wm-zbig' : ''}" title="the 1d move over the spread of the past year's 1d moves">${z > 0 ? '+' : z < 0 ? '−' : ''}${Math.abs(z).toFixed(1)}</td>` : '<td class="n muted" title="fewer than 120 daily moves in the past year">–</td>');
+const dshort = iso => (iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
+// the 1D cell says which two closes it compares: it is close against close, never the move since 00:00 London that the price tape and the live chips print
+const d1Title = r => `the close of ${dshort(r.asOf)}${r.d1From ? ` against the close of ${dshort(r.d1From)}` : ' against the close before it'}${r.source === 'oanda' ? ' (17:00 New York, 22:00 London)' : ''}. Not the move since 00:00 London on the price tape.`;
+const chg = (r, k) => `<td class="n ${cls(r[k])}"${fin(r[k]) ? (k === 'd1' && r.asOf ? ` title="${esc(d1Title(r))}"` : '') : ' title="not enough history held for this change"'}>${r.unit === 'bp' ? bp(r[k]) : pct(r[k])}</td>`;
+const zCell = z => (fin(z) ? `<td class="n wm-z${Math.abs(z) >= 2 ? ' wm-zbig' : ''}" title="the 1D move divided by the usual size (standard deviation) of that market's daily moves over the past year. A different scale from the tape's u, which is the move since 00:00 London against the usual distance from the open">${z > 0 ? '+' : z < 0 ? '−' : ''}${Math.abs(z).toFixed(1)}</td>` : '<td class="n muted" title="fewer than 120 daily moves in the past year">–</td>');
 const level = r => (fin(r.level) ? (r.unit === 'bp' ? `${(+r.level).toFixed(2)}%` : (+r.level).toLocaleString('en-GB', { minimumFractionDigits: r.dp ?? 2, maximumFractionDigits: r.dp ?? 2 })) : '–');
 
 /** "as of Fri 27 Nov" and, when the source is behind its normal lag, "· 3 weekdays old" as a chip. */
@@ -34,7 +37,7 @@ export function sourcesHtml(data) {
 export function worldMonitorHtml(data) {
   if (!data?.ok) return `<div class="card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span></div><p class="muted">${esc(data?.error ?? 'The world monitor is not available yet.')}</p></div>`;
   return `<div class="card wm-card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span><span class="r">${sourcesHtml(data)}</span></div>
-<div class="scroll fxp-box"><table class="wm-t"><thead><tr><th>Market</th><th class="n" title="The last finished daily close, dated in the As of column: not the live price on the tape">Last close</th><th class="n">1D</th><th class="n">1W</th><th class="n">YTD</th><th class="n" title="z of the 1d move against the past year of 1d moves">z 1D</th><th class="n">As of</th></tr></thead>
+<div class="scroll fxp-box"><table class="wm-t"><thead><tr><th>Market</th><th class="n" title="The last finished daily close, dated in the As of column: not the live price on the tape">Last close</th><th class="n" title="One finished daily close against the one before it; hover a figure for the two dates. Not the move since 00:00 London that the price tape shows.">1D close to close</th><th class="n">1W</th><th class="n">YTD</th><th class="n" title="The 1D move against the past year of daily moves: the move divided by their standard deviation. Not the tape's u (the move since 00:00 London against the usual distance from the open), so +1.0 here and +3.4u there can be the same day.">z 1D (vs past year)</th><th class="n">As of</th></tr></thead>
 ${(data.sections ?? []).map(sectionHtml).join('')}</table></div>
 <p class="muted fxp-foot">${esc(data.note ?? '')}</p></div>`;
 }

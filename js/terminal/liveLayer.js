@@ -261,7 +261,9 @@ function patchTape(doc) {
   if (!src) { if (liveErr && !el.dataset.key) el.innerHTML = '<span>No live prices: the markets are closed and no stored close was found.</span>'; return; }
   const names = tapeOrder(Object.keys(src)), key = (closed ? `close ${closed.date}|` : '') + names.join(',');
   if (el.dataset.key !== key) {   // the set of markets changed: build it (twice, so the scroll loops), then fill in place from here on
-    const lead = closed ? `<span class="pk-close" title="Markets are closed: these are the last prices of ${E(closed.date)}, and each change is that day's move">CLOSE ${E(closeLabel(closed.date))}</span>` : '';
+    // the live tape names what its changes are measured from (2026-12-29: "+0.18%" stood beside the World monitor's "-0.05%" for the S&P with no word on either)
+    const lead = closed ? `<span class="pk-close" title="Markets are closed: these are the last prices of ${E(closed.date)}, and each change is that day's move">CLOSE ${E(closeLabel(closed.date))}</span>`
+      : '<span class="pk-close" data-pk-since title="Each change on this tape is the move since 00:00 London today (the start of the London day), in percent and in u: 1u is that market\'s usual distance from its open by the end of the day. It is not the close-to-close day the World monitor prints.">SINCE 00:00 LONDON</span>';
     const one = lead + names.map(n => `<span data-pt="${E(n)}"><span class="s">${E(n)}</span> <span class="v"></span> <span class="c"></span> <span class="u"></span></span>`).join('');
     el.innerHTML = one + one; el.dataset.key = key;
   }
@@ -271,6 +273,7 @@ function patchTape(doc) {
       const v = sp.querySelector('.v');
       if (v.textContent && v.textContent !== b.v) { sp.classList.remove('tick'); void sp.offsetWidth; sp.classList.add('tick'); }      // the price changed since the last update: a brief flash (terminal-tabs.css pk-tick)
       v.textContent = b.v; const c = sp.querySelector('.c'); c.textContent = b.c; c.className = `c ${b.cls}`; sp.querySelector('.u').textContent = b.u;
+      if (!sp.title) sp.title = closed ? `${n}: the last price of ${closed.date} and that day's move` : `${n}: the move since 00:00 London today`;
     }
   }
 }
