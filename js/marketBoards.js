@@ -6,7 +6,9 @@
  * Pure. Tested in js/marketBoards.test.mjs.
  */
 import { netLiquidityBn } from './netLiquidity.js';
-import { changeBp } from './terminal/ratesBoardCore.js';   // "20d" = 28 calendar days before the last print, the one definition the rates board and /api/rates use
+// "20d" for a yield = 20 trading sessions (prints) to the last print, the core rates read's d20 and the one definition the rates board, the curve card and
+// /api/rates use since 2026-12-29 (ratesBoardCore changeObs); a series that does not print daily falls back to 28 calendar days there.
+import { changeBpSess, changeFromSess } from './terminal/ratesBoardCore.js';
 const r1 = x => (Number.isFinite(x) ? +x.toFixed(1) : null), r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const last = s => (s?.length ? s.at(-1) : null);
 /** The value n observations before the last (or null). */
@@ -80,10 +82,10 @@ export function yieldBoard(series, fx = {}) {
     const s2 = both ? asOf(s.y2, both) : null, s10 = both ? asOf(s.y10, both) : null;
     return { ...c, y2: y2?.value ?? null, y10: y10?.value ?? null, asOf: both,
       slope: y2 && y10 && Number.isFinite(s2) && Number.isFinite(s10) ? r1((s10 - s2) * 100) : null,
-      // 20d = 28 calendar days before the last print (until 2026-12-12 it was 20 prints back, so the US 2y "20d" read +22bp here, +5 on the rates board, -10 on /api/rates)
-      chg2y20d: r1(changeBp(s.y2, 28)), chg10y20d: r1(changeBp(s.y10, 28)),
+      // 20d = 20 sessions to the last print, the site's one rule (2026-12-29). It was 28 calendar days from 2026-12-12 and 20 prints of an unaligned store before that.
+      chg2y20d: r1(changeBpSess(s.y2, 20)), chg10y20d: r1(changeBpSess(s.y10, 20)), chg2y20dFrom: changeFromSess(s.y2, 20), chg10y20dFrom: changeFromSess(s.y10, 20),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
-      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBp(gap10, 28)), gap10AsOf: gap10.at(-1).date } : {}),
+      ...(gap10?.length ? { gap10ToUs: r1(gap10.at(-1).value * 100), gap10Chg20d: r1(changeBpSess(gap10, 20)), gap10AsOf: gap10.at(-1).date } : {}),
       ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };

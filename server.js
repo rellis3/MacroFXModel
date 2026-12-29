@@ -450,7 +450,7 @@ import { readEntry as _zipReadEntry, readRemoteEntry as _zipReadRemote } from '.
 import { releaseHistory as _relHistory } from './js/releaseHistory.js';   // the Calendar drill's past prints of one release (route /api/release-history)
 import { SHARED_KV as _SR_KV, SHARED_KINDS as _SR_KINDS, dayKey as _srDayKey, rollStore as _srRoll, readToday as _srReadToday, readLatest as _srReadLatest, putRead as _srPutRead, countCall as _srCountCall, callsToday as _srCallsToday, decideRead as _srDecide, createSingleFlight as _srCreateSingleFlight, normInst as _srNormInst, CHAIN_WINDOWS as _SR_CHAIN_WINDOWS } from './js/deskSharedReads.js';
 import { CB_BANKS as _CB_BOARD_BANKS, CB_HISTORY as _CB_BOARD_HISTORY, pastDates as _cbbPastDates, shapeBank as _cbbShape, boardPayload as _cbbPayload, stanceOf as _cbbStance } from './js/terminal/cbBoardCore.js';
-import { buildRatesBoard as _buildRatesBoard, ratesChange20d as _rbChange20d } from './js/terminal/ratesBoardCore.js';
+import { buildRatesBoard as _buildRatesBoard, ratesChange20d as _rbChange20d, ratesChange20dFrom as _rbChange20dFrom } from './js/terminal/ratesBoardCore.js';
 import { buildPricing as _cbpBuildPricing, datesOf as _cbpDatesOf } from './js/terminal/cbPricingCore.js';   // meeting-by-meeting pricing, all eight banks (route /api/cb-pricing)
 import { MEETINGS as _CBMP_MEETINGS } from './js/cbMeetingPath.js';   // the 2027 ECB / BoE / BoJ decision days (route /api/cb-pricing)
 import { buildPricedVsDesk as _pvdBuild } from './js/terminal/pricedVsDeskCore.js';   // what's priced vs what the desk thinks, per currency (route /api/priced-vs-desk)
@@ -26109,13 +26109,14 @@ app.get('/api/rates', async (_req, res) => {
     const S = _rates.series; const last = k => S[k]?.[S[k].length - 1] ?? null;
     const pct = (k, years) => { const v = last(k)?.value; if (v == null) return null; const from = new Date(Date.now() - years * 365.25 * 864e5).toISOString().slice(0, 10); const w = S[k].filter(o => o.date >= from).map(o => o.value); return w.length ? Math.round(100 * w.filter(x => x <= v).length / w.length) : null; };
     const now = Object.fromEntries([...Object.keys(_RATES_IDS), 'policyLower'].map(k => [k, last(k)]));
-    // change20d: 28 calendar days before the LAST PRINT (the rates board's and global yields' "20d", ratesBoardCore changeBp), in bp for rates; the amounts
+    // change20d: to the LAST PRINT. Treasury yields over 20 trading sessions (the site's one "20d" for yields since 2026-12-29, the core rates read's d20);
+    // policy and money-market rates over 28 calendar days (ratesBoardCore ratesChange20d). change20dFrom carries each figure's start date. In bp for rates; the amounts
     // (srf, rrp in $bn, dw in $m) change in their own units. Until 2026-12-12 it was 28 days back from today and every key x100, dw included (-40900 for -$409m).
     const trim = k => S[k].filter(o => o.date >= new Date(Date.now() - 3 * 365.25 * 864e5).toISOString().slice(0, 10)).map(o => [o.date, o.value]);
     const keys = Object.keys(S);
     const plumbing = (() => { const l = k => S[k]?.[S[k].length - 1]; const iorb = l('iorb')?.value, sofr = l('sofr')?.value, s99 = l('sofr99')?.value, effr = l('effr')?.value; return { sofr: l('sofr'), sofr99: l('sofr99'), effr: l('effr'), iorb: l('iorb'), srf: l('srf'), dw: l('dw'), rrp: l('rrp'), sofrFloorBp: sofr != null && iorb != null ? Math.round((sofr - iorb) * 100) : null, sofr99FloorBp: s99 != null && iorb != null ? Math.round((s99 - iorb) * 100) : null, effrFloorBp: effr != null && iorb != null ? Math.round((effr - iorb) * 100) : null }; })();
-    res.json({ ok: true, now, change20d: _rbChange20d(S),
-      fieldNotes: { policy: 'Fed funds target range UPPER bound (DFEDTARU); policyLower is DFEDTARL; the midpoint is /api/policy-rates rates.USD.rate', real: '10y TIPS real yield (DFII10)', change20d: 'change over the 28 calendar days (~20 trading days) before each series\' last print: bp for yields and rates; srf and rrp in $bn, dw in $m' },
+    res.json({ ok: true, now, change20d: _rbChange20d(S), change20dFrom: _rbChange20dFrom(S),
+      fieldNotes: { policy: 'Fed funds target range UPPER bound (DFEDTARU); policyLower is DFEDTARL; the midpoint is /api/policy-rates rates.USD.rate', real: '10y TIPS real yield (DFII10)', change20d: 'change to each series\' last print: the Treasury yields (us2y, us5y, us10y, us30y, real, bei) over 20 trading sessions, the same window as /api/core/rates-read d20; the policy and money-market rates over 28 calendar days; change20dFrom is the start date of each. bp for yields and rates; srf and rrp in $bn, dw in $m' },
       pct5y: { tp: pct('tp', 5), real: pct('real', 5), bei: pct('bei', 5), us10y: pct('us10y', 5) }, pct10y: { tp: pct('tp', 10) }, plumbing, series: Object.fromEntries(keys.map(k => [k, trim(k)])), at: new Date(_rates.at).toISOString() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -42564,6 +42565,23 @@ async function _pcRun() {
   const vxG = (vb?.gauges ?? []).find(g => g.id === 'VIX'), vxP = (dvx?.series?.vix ?? []).map((v, i) => [dvx.dates?.[i], v]).filter(p => Number.isFinite(p[1]));
   if (vxG?.chg20Window === '20 sessions' && vxP.length >= 21 && vxP.at(-1)[0] === vxG.asOf && vxP.at(-21)[0] === vxG.chg20From)
     same.push({ key: 'vix20', label: 'The VIX change over 20 sessions (%)', tol: 0.11, items: [{ route: '/api/vol-board', value: vxG.chg20Pct, date: vxG.asOf }, { route: '/api/drill-series', value: (vxP.at(-1)[1] / vxP.at(-21)[1] - 1) * 100, date: vxP.at(-1)[0] }] });
+  // site review 2026-12-29 (third walk): the US 2y and 10y "20D" read +16/+10bp on the rates read and +11/+11bp on the curve card, the rates board and the Pair
+  // card (20 sessions against 28 calendar days), and the "5D" +4 against -1. One window now (20 and 5 trading sessions); each route's figure is held against the
+  // rates read's when both start and end on the same dates. /api/rates rounds to a whole bp and is read as held in memory.
+  const [rtb, cvb] = await Promise.all(['rates-board', 'curve-board'].map(soft));
+  const rrU2 = rr?.data?.ccys?.USD?.y2, rrU10 = rr?.data?.us?.y10, gyU = (gy?.rows ?? []).find(r => r.ccy === 'USD'), rCh = _rates?.series ? { v: _rbChange20d(_rates.series), f: _rbChange20dFrom(_rates.series) } : null;
+  for (const [ten, core, gk, rk] of [['2y', rrU2, 'chg2y20d', 'us2y'], ['10y', rrU10, 'chg10y20d', 'us10y']]) {
+    const bT = (rtb?.tenors ?? []).find(t => t.k === ten), cT = ten === '2y' ? cvb?.t2 : cvb?.t10;
+    for (const [w, d, bk, fk] of [['20', core?.chg?.d20, 'chg20d', 'from20d'], ['5', core?.chg?.d5, 'chg5d', 'from5d']]) {
+      if (!d || !Number.isFinite(d.bp)) continue;
+      const items = [{ route: '/api/core/rates-read', value: d.bp, date: d.toDate }];
+      if (bT && bT[fk] === d.fromDate) items.push({ route: '/api/rates-board', value: bT[bk], date: bT.asOf });
+      if (cT && cT[fk] === d.fromDate && cvb?.asOf) items.push({ route: '/api/curve-board', value: cT[bk], date: cvb.asOf });
+      if (w === '20' && gyU && gyU[`${gk}From`] === d.fromDate) items.push({ route: '/api/global-yields', value: gyU[gk], date: gyU.asOf });
+      if (w === '20' && rCh && rCh.f[rk] === d.fromDate) items.push({ route: '/api/rates', value: rCh.v[rk], date: _rates.series[rk]?.at(-1)?.date });
+      if (items.length > 1) same.push({ key: `us${ten}:d${w}`, label: `The US ${ten} change over ${w} sessions (bp)`, tol: 0.6, items });
+    }
+  }
   const cbBanks = Array.isArray(cbp?.data?.banks) ? cbp.data.banks : Object.values(cbp?.data?.banks ?? {});
   for (const b of cbBanks) same.push({ key: `policy:${b.ccy}`, label: `${b.ccy} policy rate`, tol: 0.0011, items: [{ route: '/api/policy-rates', value: prt?.rates?.[b.ccy]?.rate }, { route: '/api/core/cb-pricing', value: b.policy }] });
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);

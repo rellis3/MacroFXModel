@@ -752,7 +752,11 @@ function pairGR(n, g) {
 function pairRates(n, g) {
   const box = el('tt-p-rates'); if (!box) return;
   const legs = PV.legsOf(n);
-  if (!legs?.[0]) { const R = D.rates?.now ?? {}, ch = D.rates?.change20d ?? {}; box.innerHTML = `<div class="lbl">Rates</div><p class="muted">${h(nice(n))} has no currency pair of rates. The US curve it trades against:</p><div class="tt-kv">${['us2y', 'us10y', 'real'].filter(k => R[k]).map(k => `<b>${k}</b><span class="mono">${R[k].value}% ${ch[k] != null ? `<span class="${dirCls(ch[k])}">${sg(ch[k], 0)}bp / 20d</span>` : ''}</span>`).join('')}</div>`; return; }
+  // 2026-12-29: the rows are named for what they are (the bare word "real" stood for the 10-year TIPS yield here and for "10y minus inflation" on the Chain),
+  // and "20d" is 20 trading sessions to the last print with its start date (the site's one 20-day change for yields; /api/rates change20dFrom).
+  if (!legs?.[0]) { const R = D.rates?.now ?? {}, ch = D.rates?.change20d ?? {}, fr = D.rates?.change20dFrom ?? {};
+    const NM = { us2y: ['US 2y', 'US 2-year Treasury yield'], us10y: ['US 10y', 'US 10-year Treasury yield'], real: ['TIPS real yield, 10y', 'The 10-year TIPS yield (the market-traded real yield, FRED DFII10). Not the same figure as "10y minus inflation" on the Chain and the currency cards, which is the 10-year yield less the latest CPI.'] };
+    box.innerHTML = `<div class="lbl">Rates</div><p class="muted">${h(nice(n))} has no currency pair of rates. The US curve it trades against:</p><div class="tt-kv">${['us2y', 'us10y', 'real'].filter(k => R[k]).map(k => `<b title="${h(NM[k][1])}">${h(NM[k][0])}</b><span class="mono" title="${h(`last print ${R[k].date ?? ''}${ch[k] != null ? `; change over 20 trading sessions${fr[k] ? ` (from ${fr[k]})` : ''}` : ''}`)}">${R[k].value}% ${ch[k] != null ? `<span class="${dirCls(ch[k])}">${sg(ch[k], 0)}bp / 20 sessions</span>` : ''}</span>`).join('')}</div>`; return; }
   const gap = PV.rateGap(n, { rd: D.rd, ry: D.ry, policy: D.pr?.rates }), [a, b] = legs, ca = g?.currencies?.[a]?.state, cb = g?.currencies?.[b]?.state;
   // the page's bundle can carry a rate-diff answer from before the server had built it ("No rate differential data yet"): ask once more
   if (!D.rd?.ok && !T.rdRetry) { T.rdRetry = true; J('/api/rate-diff').then(r => { if (r?.ok) { D.rd = r; if (T.pair === n) pairRates(n, g); } }); }

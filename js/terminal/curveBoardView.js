@@ -24,7 +24,7 @@ function slopesCard(cb) {
   return `<div class="card"><div class="ch"><span class="lbl">Where each slope sits in its own history</span><span class="r muted">${esc(cb.asOf)}</span></div>
 ${pctRails(rows, { w: 520 })}
 <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Slope</th><th class="n">Now</th><th class="n">1D</th><th class="n">5D</th><th class="n">20D</th><th class="n">3y range</th></tr></thead><tbody>${table}</tbody></table></div>
-<p class="muted bv-note">The marker is the 3-year percentile; the dashed tick is the 5-year one. Changes are basis points over 1, 7 and 28 calendar days (the chain's 1D, 5D and 20D). The fed funds–2y gap is the market's priced policy path in one number.</p></div>`;
+<p class="muted bv-note">The marker is the 3-year percentile; the dashed tick is the 5-year one. Changes are basis points over 1, 5 and 20 trading sessions${cb.slopes[0]?.from20d ? ` (5D from ${esc(cb.slopes[0].from5d ?? '')}, 20D from ${esc(cb.slopes[0].from20d)}, to ${esc(cb.slopes[0].asOf)})` : ''}: the site's one 5D and 20D for yields, the same windows as the Chain chips and the Rates overnight card. The fed funds–2y gap is the market's priced policy path in one number.</p></div>`;
 }
 
 function memoryCard(cb) {

@@ -44,10 +44,10 @@ const dim = age => (age != null && age > STALE_DAYS ? ' style="opacity:.55"' : '
  */
 export function boardHtml(rb, fp, gy, h = {}) {
   if (!rb?.ok) return '';
-  // 5d / 20d = 5 and 20 trading days (7 and 28 calendar days), the windows every other rates card uses; a payload from before that fix carries them
-  // as chg7d / chg28d
-  const win = x => ({ ...x, chg5d: x.chg7d ?? x.chg5d, chg20d: x.chg28d ?? x.chg20d });
-  rb = { ...rb, tenors: (rb.tenors ?? []).map(win), slopes: (rb.slopes ?? []).map(win) };
+  // 2026-12-29: 5d / 20d = 5 and 20 trading sessions, the board's own chg5d / chg20d (the core rates read's d5 / d20, one definition site-wide). Until
+  // then this view drew the 7- and 28-calendar-day fields (chg7d / chg28d) in their place, which is how the 2y read +11bp here and +16bp on the rates read.
+  rb = { ...rb, tenors: rb.tenors ?? [], slopes: rb.slopes ?? [] };
+  const t2w = rb.tenors.find(t => t.k === '2y') ?? rb.tenors[0];
   const esc = h.esc ?? defEsc, sgn = h.sgn ?? defSgn, spk = h.spk ?? (() => '');
   const bp = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${Math.round(v)}bp`);
   const pct = (p, n) => (p == null ? '–' : `${p}<span class="muted" style="font-size:10px"> n${n}</span>`);
@@ -60,7 +60,7 @@ export function boardHtml(rb, fp, gy, h = {}) {
   const curveCard = `<div class="card"><div class="ch"><span class="lbl">US Treasury curve</span><span class="r muted">${esc(rb.asOf)}${ageChip(rb.asOf, rb.tenors[0]?.ageDays)}</span></div>
 <div class="grid g4">${tenorCells}</div>
 <div style="margin-top:10px">${curveSvg(rb.curve, esc)}</div>
-<p class="muted" style="font-size:12px">Constant-maturity yields, daily (FRED H.15), so the last print is the prior close. 5d and 20d are 5 and 20 trading days${rb.curve?.w1?.date && rb.curve?.m1?.date ? ` (against ${esc(rb.curve.w1.date)} and ${esc(rb.curve.m1.date)})` : ''}, the same windows as the Fed-path and curve cards.</p></div>`;
+<p class="muted" style="font-size:12px">Constant-maturity yields, daily (FRED H.15), so the last print is the prior close. 5d and 20d are 5 and 20 trading sessions${t2w?.from5d && t2w?.from20d ? ` (from ${esc(t2w.from5d)} and ${esc(t2w.from20d)} to ${esc(t2w.asOf ?? rb.asOf)})` : ''}: the site's one 5-day and 20-day change for yields, the same figures as the Rates overnight card, the Chain chips and the curve card.</p></div>`;
 
   const slopeRows = rb.slopes.map(s => `<tr${dim(s.ageDays)}><td><b>${esc(s.k)}</b> <span class="muted">${esc(s.label)}</span>${s.inverted ? ' <span class="chip dn">inverted</span>' : ''}</td><td class="n mono">${bp(s.bp)}</td><td class="n mono">${bp(s.chg1d)}</td><td class="n mono">${bp(s.chg5d)}</td><td class="n mono">${bp(s.chg20d)}</td><td class="n mono">${pct(s.pct1y, s.n1y)}</td><td class="n mono">${pct(s.pct5y, s.n5y)}</td><td>${spk(s.spark, 90, 22)}</td></tr>`).join('');
   const slopeCard = `<div class="card"><div class="ch"><span class="lbl">Slopes · where each sits in its own history</span><span class="r muted">${esc(rb.slopes[0]?.asOf ?? '')}${ageChip(rb.slopes[0]?.asOf, rb.slopes[0]?.ageDays)}</span></div>
@@ -74,13 +74,15 @@ export function boardHtml(rb, fp, gy, h = {}) {
   if (path?.rows?.length) {
     const r = path.rows, hz = path.horizons;
     const wk = path.week;
+    // 2026-12-29: the same 5-session change as the Rates overnight card and the Chain (it read -1bp here beside +4bp there while it counted 7 calendar days)
+    const wkTitle = wk.from ? `the yields' change over 5 trading sessions, ${wk.from} to ${wk.to ?? 'the last print'}: the site's one 5-day change for yields` : "the yields' change over 5 trading sessions";
     const rowsHtml = r.map(m => `<tr><td class="mono">${esc(m.meeting)}${m.thin ? ' <span class="chip gold" title="that contract traded almost nothing; the price is stale">thin</span>' : ''}</td><td class="n mono ${m.moveBp > 0 ? 'up' : m.moveBp < 0 ? 'dn' : ''}">${sgn(m.moveBp, 0)}bp</td><td class="n mono">${m.probPct ?? '–'}% ${esc(m.direction ?? '')}</td><td class="n mono">${sgn(m.cumBp, 0)}bp</td><td class="n mono muted">${m.weekAgoMoveBp != null ? `${sgn(m.weekAgoMoveBp, 0)}bp` : '–'}</td><td class="n mono ${m.dMoveBp > 0 ? 'up' : m.dMoveBp < 0 ? 'dn' : ''}">${m.dMoveBp != null ? `${sgn(m.dMoveBp, 1)}bp` : '–'}</td></tr>`).join('');
     const hzHtml = hz.map(x => `<tr><td><b>Priced ${esc(x.label)}</b> <span class="muted mono">${esc(x.meeting)}</span>${x.thin ? ' <span class="chip gold" title="a contract on the way to this meeting traded almost nothing">thin</span>' : ''}</td><td class="n mono">${sgn(x.steps, 1)} steps</td><td class="n mono muted">${x.weekAgoSteps != null ? `${sgn(x.weekAgoSteps, 1)} a week ago` : '–'}</td><td class="n mono">${x.dSteps != null ? `${sgn(x.dSteps, 1)} on the week` : '–'}</td></tr>`).join('');
     pathCard = `<div class="card"><div class="ch"><span class="lbl">Policy path beside the curve · fed funds futures</span><span class="r muted">${esc(String(path.asOf ?? '').slice(0, 10))}</span></div>
 <div class="scroll"><table><thead><tr><th>Meeting</th><th class="n">Move</th><th class="n">Odds</th><th class="n">Cumulative</th><th class="n">A week ago</th><th class="n">Change</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
 ${hz.length ? `<div class="scroll" style="margin-top:8px"><table><tbody>${hzHtml}</tbody></table></div>` : ''}
-<div class="grid g4" style="margin-top:10px"><div><span class="lbl">2Y, 5 days</span><div class="mono" style="font-size:18px">${bp(wk.y2)}</div></div><div><span class="lbl">10Y, 5 days</span><div class="mono" style="font-size:18px">${bp(wk.y10)}</div></div><div><span class="lbl">2s10s, 5 days</span><div class="mono" style="font-size:18px">${bp(wk.s2s10)}</div></div><div><span class="lbl">Path vs a week ago</span><div class="mono" style="font-size:18px">${hz[0]?.dSteps != null ? `${sgn(hz[0].dSteps, 1)} steps` : '–'}</div></div></div>
-<p class="muted" style="font-size:12px">A step is 25bp. Hikes green, cuts red, as on every rates board. This sets the repricing of the policy path and the week's move in the 2Y, 10Y and 2s10s side by side: it does not say one caused the other, and only one week of per-meeting history is served, so there is no correlation to show. Odds above 100% mean more than one step is priced. The back half of the strip trades thinly and is flagged.</p>${stamp}</div>`;
+<div class="grid g4" style="margin-top:10px"><div title="${esc(wkTitle)}"><span class="lbl">2Y, 5 sessions</span><div class="mono" style="font-size:18px">${bp(wk.y2)}</div></div><div title="${esc(wkTitle)}"><span class="lbl">10Y, 5 sessions</span><div class="mono" style="font-size:18px">${bp(wk.y10)}</div></div><div title="${esc(wkTitle)}"><span class="lbl">2s10s, 5 sessions</span><div class="mono" style="font-size:18px">${bp(wk.s2s10)}</div></div><div><span class="lbl">Path vs a week ago</span><div class="mono" style="font-size:18px">${hz[0]?.dSteps != null ? `${sgn(hz[0].dSteps, 1)} steps` : '–'}</div></div></div>
+<p class="muted" style="font-size:12px">A step is 25bp. Hikes green, cuts red, as on every rates board. This sets the repricing of the policy path and the 5-session move in the 2Y, 10Y and 2s10s${wk.from ? ` (${esc(wk.from)} to ${esc(wk.to ?? '')})` : ''} side by side: it does not say one caused the other, and only one week of per-meeting history is served, so there is no correlation to show. Odds above 100% mean more than one step is priced. The back half of the strip trades thinly and is flagged.</p>${stamp}</div>`;
   } else {
     pathCard = `<div class="card"><div class="ch"><span class="lbl">Policy path beside the curve · fed funds futures</span></div><p class="muted">The per-meeting fed funds futures strip is not loaded (it is pulled nightly from the laptop). The curve and slopes above stand on their own.</p>${stamp}</div>`;
   }

@@ -25,7 +25,9 @@ t('yield board: gaps to the US, changes, the currency link', () => {
   assert.equal(b.rows.find(r => r.ccy === 'USD').gapToUs, null); assert.equal(b.rows.find(r => r.ccy === 'JPY').y2, null);
   // the 10y gap is taken on the issuer's own last date, not against a later Treasury print
   const u10 = days(80, i => 4 + i * 0.01), au = days(74, () => 4.5), g = yieldBoard({ USD: { y2: us.y2, y10: u10 }, AUD: { y2: au, y10: au } }).rows.find(r => r.ccy === 'AUD');
-  assert.equal(g.gap10AsOf, au.at(-1).date); assert.equal(g.gap10ToUs, -23); assert.equal(g.gap10Chg20d, -28);
+  assert.equal(g.gap10AsOf, au.at(-1).date); assert.equal(g.gap10ToUs, -23);
+  // 2026-12-29: "20d" is 20 sessions (prints) site-wide, no longer 28 calendar days; this fixture prints every calendar day, so 20 prints = 20 days
+  assert.equal(g.gap10Chg20d, -20);
   const a = days(60, i => Math.sin(i)), bb = a.map(p => ({ ...p, value: p.value * 2 })); assert.equal(changeCorr(a, bb), 1);
 });
 t('credit board: bp, changes, percentiles and the state', () => {
@@ -93,11 +95,14 @@ t('yield board: the curve direction and the gap move are computed and worded (20
   assert.match(st.curve20d, /steepened 20bp/);
   assert.equal(yieldBoard({ USD: { y2: days(10, () => 4), y10: days(10, () => 4.5) } }).rows.find(x => x.ccy === 'USD').chgSlope20d, undefined);
 });
-t('yield board: "20d" is 28 calendar days before the last print (the rates board\'s definition), not 20 prints', () => {
+// 2026-12-29: the owner's review set ONE "20d" for yields site-wide: 20 trading sessions (prints), the core rates read's d20. This test pinned the 28-calendar-day
+// rule of 2026-12-12 (+3); the same fixture now reads -2, the figure 20 prints back gives.
+t('yield board: "20d" is 20 sessions (prints) before the last print, the rates read\'s definition, not 28 calendar days', () => {
   const pts = [['2026-11-09', 4.56], ['2026-11-10', 4.73], ['2026-11-11', 4.75], ...Array.from({ length: 21 }, (_, i) => [new Date(Date.parse('2026-11-12') + i * 864e5).toISOString().slice(0, 10), 4.8]), ['2026-12-09', 4.78]];
   const y2 = pts.map(([date, value]) => ({ date, value }));
   const b = yieldBoard({ USD: { y2, y10: y2 } });
-  assert.equal(b.rows.find(r => r.ccy === 'USD').chg2y20d, 3);   // 12-09 4.78 vs 11-11 4.75 (28 days before); 20 prints back (11-13, 4.80) would say -2
+  assert.equal(b.rows.find(r => r.ccy === 'USD').chg2y20d, -2);   // 12-09 4.78 vs 20 prints back (4.80); 28 calendar days before (11-11, 4.75) would say +3
+  assert.equal(b.rows.find(r => r.ccy === 'USD').chg2y20dFrom, y2.at(-21).date);
 });
 t('overnightToPolicy: a hike after the fixing\'s date is added (SOFR 3.91 on 12-09, range top 4.00 -> 4.25 on 12-10)', () => {
   const sofr = [{ date: '2026-12-08', value: 3.92 }, { date: '2026-12-09', value: 3.91 }], top = [{ date: '2026-12-09', value: 4 }, { date: '2026-12-10', value: 4.25 }];

@@ -10,6 +10,7 @@
  * repo) unless a banked test bears on it, in which case the ledger id and its audit status are shown. Nothing here is
  * a forecast or a trade. Pure; tested in js/statePlaybook.test.mjs.
  */
+import { curveShape20 } from './curveBoardCore.js';
 
 const R = (doc, key) => {
   for (const t of [...(doc?.tiers ?? []), doc?.drivers ?? {}]) for (const r of t.readings ?? []) if (r.key === key && !r.missing) return r;
@@ -102,6 +103,11 @@ export function curveRegime(doc) {
   const s2 = R(doc, 'us2y'), s10 = R(doc, 'us10y');
   if (!s2 || !s10 || s2.d20 == null || s10.d20 == null) return { id: 'curve', name: 'Policy & the curve', state: null, why: '2Y or 10Y not loaded' };
   const slope = s10.d20 - s2.d20, level = (s2.d20 + s10.d20) / 2;
+  // 2026-12-29: the shape word comes from the one rule the curve card uses (js/curveBoardCore.js curveShape20). The quiet band and the four named states
+  // are unchanged; what is new is that a move whose slope changed by under 3bp is a parallel rise or fall (it was named a steepener or flattener by the
+  // sign of a 1bp slope change). The theory map has no expectations for a parallel move, so none are drawn.
+  const shape = curveShape20(s2.d20, s10.d20);
+  if (shape && (shape.key === 'up' || shape.key === 'down')) return { id: 'curve', name: 'Policy & the curve', state: shape.key === 'up' ? 'Parallel rise' : 'Parallel fall', why: `both ends moved together: 2Y ${s2.d20 > 0 ? '+' : ''}${s2.d20.toFixed(0)}bp, 10Y ${s10.d20 > 0 ? '+' : ''}${s10.d20.toFixed(0)}bp over 20d`, expectations: [], conformity: score([]), evidence: { status: 'theory' } };
   if (Math.abs(slope) < 5 && Math.abs(level) < 8) return { id: 'curve', name: 'Policy & the curve', state: 'Quiet curve', why: `2Y ${s2.d20.toFixed(0)}bp, 10Y ${s10.d20.toFixed(0)}bp`, expectations: [], conformity: score([]), evidence: { status: 'theory' } };
   const bull = level < 0, steep = slope > 0;
   const state = `${bull ? 'Bull' : 'Bear'} ${steep ? 'steepener' : 'flattener'}`;

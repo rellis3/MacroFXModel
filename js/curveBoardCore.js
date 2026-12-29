@@ -10,7 +10,7 @@
  * where each sits against 1, 3 and 5 years, how many of the last 156 weeks the 2s10s was inverted / flat / upward, and the two coupling reads
  * that were only in the analysts' pack (yield spread vs EURUSD; the SOFR-Euribor spread turn log). No 2y-vs-model, no forecast.
  */
-import { onOrBefore, changeBp, spreadSeries, pctile } from './terminal/ratesBoardCore.js';
+import { onOrBefore, changeBp, changeBpSess, changeFromSess, changeObs, OBS_CAL_DAYS, spreadSeries, pctile } from './terminal/ratesBoardCore.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 const DAY = 864e5, ts = d => Date.parse(`${String(d).slice(0, 10)}T00:00:00Z`), iso = t => new Date(t).toISOString().slice(0, 10);
@@ -31,6 +31,19 @@ export function shapeMove(d2, d10, eps = 3) {
   if (Math.abs(ds) < eps) return Math.abs(avg) < eps ? { key: 'still', word: 'little changed' } : { key: avg > 0 ? 'up' : 'down', word: avg > 0 ? 'a parallel rise' : 'a parallel fall' };
   if (ds > 0) return avg < 0 ? { key: 'bullsteep', word: 'a bull steepener' } : { key: 'bearsteep', word: 'a bear steepener' };
   return avg < 0 ? { key: 'bullflat', word: 'a bull flattener' } : { key: 'bearflat', word: 'a bear flattener' };
+}
+/**
+ * THE 20-DAY CURVE-SHAPE WORD, one rule for every panel that prints one (2026-12-29: the Seven lenses card read "Bear flattener" where the curve card read
+ * "a parallel rise"). d2, d10 = the 2y and 10y changes in bp over 20 sessions (the core rates read's d20).
+ *   quiet     the slope moved under 5bp AND the level under 8bp (the lens card's "Quiet curve" band)   -> key 'still'
+ *   parallel  otherwise, the slope moved under 3bp                                                      -> 'up' / 'down'
+ *   else      bull / bear (the level fell / rose) x steepener / flattener (10y minus 2y rose / fell)
+ */
+export function curveShape20(d2, d10) {
+  if (!fin(d2) || !fin(d10)) return null;
+  const ds = d10 - d2, avg = (+d2 + +d10) / 2;
+  if (Math.abs(ds) < 5 && Math.abs(avg) < 8) return { key: 'still', word: 'little changed' };
+  return shapeMove(d2, d10, 3);
 }
 const SHAPE_WHY = { bullsteep: 'yields fell, the front end most', bearsteep: 'yields rose, the long end most', bullflat: 'yields fell, the long end most', bearflat: 'yields rose, the front end most' };
 
@@ -57,7 +70,9 @@ export function buildCurveBoard({ S, coupling = null, episodes = null, now = Dat
     const chg = n => { const ref = onOrBefore(sr, iso(ts(l.date) - n * DAY)); return ref && ref.date !== l.date ? Math.round(l.value - ref.value) : null; };
     const p1 = pctile(sr, 1), p3 = pctile(sr, 3, 120), p5 = pctile(sr, 5, 250), w3 = sr.filter(p => p.date >= from3);
     const weekly = every(w3, 5);
-    return { k, label, bp: Math.round(l.value), asOf: l.date, chg1d: chg(1), chg5d: chg(7), chg20d: chg(28), pct1y: p1.pct, pct3y: p3.pct, pct5y: p5.pct,
+    // 2026-12-29: 5D and 20D are 5 and 20 trading sessions (the core rates read's d5 / d20, ratesBoardCore changeObs), no longer 7 and 28 calendar days
+    const sess = n => { const o = changeObs(sr, n, 1); return o ? Math.round(o.bp) : chg(OBS_CAL_DAYS[n]); };
+    return { k, label, bp: Math.round(l.value), asOf: l.date, chg1d: chg(1), chg5d: sess(5), chg20d: sess(20), from5d: changeFromSess(sr, 5), from20d: changeFromSess(sr, 20), pct1y: p1.pct, pct3y: p3.pct, pct5y: p5.pct,
       lo3y: w3.length ? Math.round(Math.min(...w3.map(p => p.value))) : null, hi3y: w3.length ? Math.round(Math.max(...w3.map(p => p.value))) : null,
       weeks: weekly.map(p => Math.round(p.value)), inverted: l.value < 0 };
   }).filter(Boolean);
@@ -65,10 +80,10 @@ export function buildCurveBoard({ S, coupling = null, episodes = null, now = Dat
   // curve memory: weekly 2s10s over three years as inverted / flat / upward
   const memory = s2s10 ? s2s10.weeks.map(v => (v < 0 ? 'inverted' : v < 50 ? 'flat' : 'upward')) : [];
   const tally = ['inverted', 'flat', 'upward'].map(w => ({ w, n: memory.filter(x => x === w).length }));
-  const tenor = k => { const key = TENORS.find(t => t[0] === k)[1], a = S[key]; const l = last(a); return l ? { k, level: l.value, chg1d: changeBp(a, 1), chg5d: changeBp(a, 7), chg20d: changeBp(a, 28) } : null; };
+  const tenor = k => { const key = TENORS.find(t => t[0] === k)[1], a = S[key]; const l = last(a); return l ? { k, level: l.value, chg1d: changeBp(a, 1), chg5d: changeBpSess(a, 5), chg20d: changeBpSess(a, 20), from5d: changeFromSess(a, 5), from20d: changeFromSess(a, 20) } : null; };
   const t2 = tenor('2y'), t10 = tenor('10y');
   const move = {};
-  for (const [w, key] of [['5D', 'chg5d'], ['20D', 'chg20d']]) { const m = shapeMove(t2?.[key], t10?.[key]); move[w] = m ? { ...m, why: SHAPE_WHY[m.key] ?? null, d2: Math.round(t2[key]), d10: Math.round(t10[key]) } : null; }
+  for (const [w, key] of [['5D', 'chg5d'], ['20D', 'chg20d']]) { const m = w === '20D' ? curveShape20(t2?.[key], t10?.[key]) : shapeMove(t2?.[key], t10?.[key]); move[w] = m ? { ...m, why: SHAPE_WHY[m.key] ?? null, d2: Math.round(t2[key]), d10: Math.round(t10[key]), from: t2[w === '5D' ? 'from5d' : 'from20d'] ?? null } : null; }
   const cp = coupling?.spreads?.find(s => s.tenor === '10Y' && s.available) ?? null;
   const cp2 = coupling?.spreads?.find(s => s.tenor === '2Y' && s.available) ?? null;
   const evs = episodes?.events ?? [];
@@ -94,8 +109,9 @@ export function describeCurve(cb) {
   if (c) p.push(`10s30s ${sg(c.bp)}bp`);
   let out = p.join('; ');
   const m = cb.move?.['20D'];
-  if (m && m.key !== 'still') out += `. Over 20 days the curve made ${m.word}${m.why ? ` (${m.why}: 2y ${sg(m.d2)}bp, 10y ${sg(m.d10)}bp)` : ` (2y ${sg(m.d2)}bp, 10y ${sg(m.d10)}bp)`}`;
-  else if (m) out += '. Over 20 days the curve was little changed';
+  const span = m?.from ? `20 sessions (from ${m.from})` : '20 sessions';
+  if (m && m.key !== 'still') out += `. Over ${span} the curve made ${m.word}${m.why ? ` (${m.why}: 2y ${sg(m.d2)}bp, 10y ${sg(m.d10)}bp)` : ` (2y ${sg(m.d2)}bp, 10y ${sg(m.d10)}bp)`}`;
+  else if (m) out += `. Over ${span} the curve was little changed (2y ${sg(m.d2)}bp, 10y ${sg(m.d10)}bp)`;
   const inv = cb.memory?.tally?.find(t => t.w === 'inverted');
   if (inv && cb.memory.weeks.length) out += `. The 2s10s was inverted in ${inv.n} of the last ${cb.memory.weeks.length} weeks`;
   return out ? `${out}.` : null;

@@ -32,19 +32,51 @@ export function onOrBefore(a, date) {
 
 /** Change in basis points over n calendar days (the same rule the rest of the terminal uses: the last print against
  *  the last print on or before n days earlier). null when the series cannot answer. */
-/** /api/rates change20d: per series, the change over the 28 calendar days before its last print. Yields and rates in bp (changeBp, rounded); the
- *  amount series (srf and rrp in $bn, dw in $m) in their own units, never x100. */
+/** /api/rates change20d: per series, the change to its last print. The Treasury yields (RATES_SESSION_KEYS) over 20 trading sessions, the site's one "20D"
+ *  for yields (changeBpSess, the core rates read's d20); the policy and money-market rates over 28 calendar days (several print every calendar day, so
+ *  "20 prints" is not 20 sessions for them). Yields and rates in bp, rounded; the amount series (srf and rrp in $bn, dw in $m) in their own units, never x100. */
 export const RATES_AMOUNT_KEYS = ['srf', 'dw', 'rrp'];
+export const RATES_SESSION_KEYS = ['us2y', 'us5y', 'us10y', 'us30y', 'real', 'bei'];
+/** The date each /api/rates change20d figure starts from, so a reader can print it. */
+export function ratesChange20dFrom(S) {
+  const out = {};
+  for (const [k, a] of Object.entries(S ?? {})) {
+    if (!a?.length) { out[k] = null; continue; }
+    if (RATES_SESSION_KEYS.includes(k)) { out[k] = changeFromSess(a, 20); continue; }
+    const l = a[a.length - 1], ref = onOrBefore(a, iso(ts(l.date) - 28 * DAY));
+    out[k] = ref && ref.date !== l.date ? ref.date : null;
+  }
+  return out;
+}
 export function ratesChange20d(S) {
   const out = {};
   for (const [k, a] of Object.entries(S ?? {})) {
     if (!a?.length) { out[k] = null; continue; }
-    if (!RATES_AMOUNT_KEYS.includes(k)) { const v = changeBp(a, 28); out[k] = v == null ? null : Math.round(v); continue; }
+    if (!RATES_AMOUNT_KEYS.includes(k)) { const v = RATES_SESSION_KEYS.includes(k) ? changeBpSess(a, 20) : changeBp(a, 28); out[k] = v == null ? null : Math.round(v); continue; }
     const l = a[a.length - 1], ref = onOrBefore(a, iso(ts(l.date) - 28 * DAY));
     out[k] = ref && ref.date !== l.date ? +(l.value - ref.value).toFixed(1) : null;
   }
   return out;
 }
+/**
+ * THE SITE'S "5D" AND "20D" FOR A YIELD (2026-12-29, one answer per quantity): the last print against the print k OBSERVATIONS earlier, i.e. k trading
+ * sessions on a daily series. It is the core rates read's rule (js/core/ratesRead.js HORIZONS d1 1, d5 5, d20 20; a pair of dates further apart than
+ * MAX_SPAN_D there is a gap in the series and is refused). Until this date the rates board, the curve card, /api/rates change20d and the global yields
+ * counted 7 and 28 CALENDAR days back, so over Christmas week the US 2y read +11bp "20D" on those and +16bp on the rates read (27 Nov against 30 Nov).
+ * changeObs -> { bp, from, to } or null; changeBpSess(a, k) -> the bp, falling back to the calendar rule (1, 7, 28 days) only for a series that does not
+ * print daily (a monthly yield has no 20-session change).
+ */
+export const OBS_MAX_SPAN_D = { 1: 5, 5: 12, 20: 40 }, OBS_CAL_DAYS = { 1: 1, 5: 7, 20: 28 };
+export function changeObs(a, k, scale = 100) {
+  if (!Array.isArray(a) || a.length <= k) return null;
+  const l = a[a.length - 1], ref = a[a.length - 1 - k];
+  if (!l || !ref || !fin(l.value) || !fin(ref.value)) return null;
+  if ((ts(l.date) - ts(ref.date)) / DAY > (OBS_MAX_SPAN_D[k] ?? 2 * k)) return null;
+  return { bp: +((l.value - ref.value) * scale).toFixed(1), from: ref.date, to: l.date };
+}
+export function changeBpSess(a, k) { const o = changeObs(a, k); return o ? o.bp : changeBp(a, OBS_CAL_DAYS[k] ?? k); }
+/** The date the k-session change starts from (the calendar rule's date for a series that does not print daily), or null. */
+export function changeFromSess(a, k) { const o = changeObs(a, k); if (o) return o.from; const l = last(a); if (!l) return null; const ref = onOrBefore(a, iso(ts(l.date) - (OBS_CAL_DAYS[k] ?? k) * DAY)); return ref && ref.date !== l.date ? ref.date : null; }
 export function changeBp(a, n) {
   const l = last(a); if (!l) return null;
   const ref = onOrBefore(a, iso(ts(l.date) - n * DAY));
@@ -92,9 +124,12 @@ export function buildRatesBoard(S, now = Date.now()) {
   const asOf = [us2.date, us10.date, us30.date].sort().at(-1);
   const tenors = TENORS.map(([k, y, key]) => {
     const l = last(S[key]); if (!l) return null;
-    // 5d and 20d are 5 and 20 TRADING days, i.e. 7 and 28 calendar days: the chain's 5D and 20D, the curve board's and the Fed-path card's windows.
-    // (Until 2026-11-27 they were 5 and 20 calendar days, so this card's "5d" and the Fed-path card's "5D" disagreed: 2Y -2bp against -19bp.)
-    return { k, y, level: l.value, asOf: l.date, ageDays: ageDays(l.date, now), chg1d: changeBp(S[key], 1), chg5d: changeBp(S[key], 7), chg20d: changeBp(S[key], 28),
+    // 2026-12-29: 5d and 20d are 5 and 20 trading SESSIONS (prints), the core rates read's d5 and d20 and the site's one definition (changeObs above);
+    // from5d / from20d are the dates they start from. chg7d and chg28d stay as named: 7 and 28 calendar days, read only by the Fed-path card as its
+    // fall-back when the board carries no dated prints for the day its futures strip was taken.
+    // (Until 2026-11-27 chg5d / chg20d were 5 and 20 calendar days, then 7 and 28 until 2026-12-29.)
+    return { k, y, level: l.value, asOf: l.date, ageDays: ageDays(l.date, now), chg1d: changeBp(S[key], 1), chg5d: changeBpSess(S[key], 5), chg20d: changeBpSess(S[key], 20),
+      from5d: changeFromSess(S[key], 5), from20d: changeFromSess(S[key], 20),
       chg7d: changeBp(S[key], 7), chg28d: changeBp(S[key], 28),
       ...(k === '2y' || k === '10y' ? { recent: S[key].slice(-32).map(p => [p.date, p.value]) } : {}) };   // the last prints with their dates: the Fed-path card measures the yields from the day its strip starts
   }).filter(Boolean);
@@ -102,10 +137,12 @@ export function buildRatesBoard(S, now = Date.now()) {
     const sr = spreadSeries(S[long], S[short]); const l = last(sr); if (!l) return null;
     const p1 = pctile(sr, 1), p5 = pctile(sr, 5, 250);
     const chg = n => { const ref = onOrBefore(sr, iso(ts(l.date) - n * DAY)); return ref && ref.date !== l.date ? +(l.value - ref.value).toFixed(1) : null; };
-    return { k, label, bp: Math.round(l.value), asOf: l.date, ageDays: ageDays(l.date, now), chg1d: chg(1), chg5d: chg(7), chg20d: chg(28), chg7d: chg(7), chg28d: chg(28),
+    const sess = k => { const o = changeObs(sr, k, 1); return o ? o.bp : chg(OBS_CAL_DAYS[k]); };
+    return { k, label, bp: Math.round(l.value), asOf: l.date, ageDays: ageDays(l.date, now), chg1d: chg(1), chg5d: sess(5), chg20d: sess(20), from5d: changeFromSess(sr, 5), from20d: changeFromSess(sr, 20), chg7d: chg(7), chg28d: chg(28),
       pct1y: p1.pct, n1y: p1.n, pct5y: p5.pct, n5y: p5.n, inverted: l.value < 0, spark: sr.slice(-60).map(p => p.value) };
   }).filter(Boolean);
-  const wk = iso(ts(asOf) - 7 * DAY), mo = iso(ts(asOf) - 28 * DAY);
+  // the ghost curves sit on the dates the 5d and 20d changes start from (5 and 20 sessions back), so the drawing and the numbers are one window
+  const wk = changeFromSess(S.us10y, 5) ?? iso(ts(asOf) - 7 * DAY), mo = changeFromSess(S.us10y, 20) ?? iso(ts(asOf) - 28 * DAY);
   const curve = { now: curveAt(S, asOf), w1: curveAt(S, wk), m1: curveAt(S, mo) };
   const effr = last(S.effr);
   const policy = effr ? (() => {
@@ -148,7 +185,7 @@ export function fedPathRows(zq, board, { count = 3 } = {}) {
   const horizons = [horizon(dec, 'by December'), horizon(jun, 'by June')].filter(Boolean);
   const tn = k => board?.tenors?.find(t => t.k === k);
   return { asOf: zq.asOf, weekAgoAsOf: zq.weekAgo?.asOf ?? null, rows, horizons,
-    week: { y2: tn('2y')?.chg5d ?? null, y10: tn('10y')?.chg5d ?? null, s2s10: board?.slopes?.find(s => s.k === '2s10s')?.chg5d ?? null },
+    week: { y2: tn('2y')?.chg5d ?? null, y10: tn('10y')?.chg5d ?? null, s2s10: board?.slopes?.find(s => s.k === '2s10s')?.chg5d ?? null, from: tn('2y')?.from5d ?? null, to: tn('2y')?.asOf ?? null },
     thinAny: now.slice(0, count).some(m => m.thin) };
 }
 
