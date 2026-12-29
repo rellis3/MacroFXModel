@@ -26,6 +26,11 @@ const CCY = { US: 'USD', EU: 'EUR', DE: 'EUR', FR: 'EUR', GB: 'GBP', JP: 'JPY', 
 const CCY_ORDER = ['EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
 /** The prereg's crowding rule for this question: share-of-OI percentile >= 80 (long) or <= 20 (short). */
 export const CROWD_HI = 80, CROWD_LO = 20;
+/** THE SITE'S WORD "crowded" (2026-12-29, one rule and one word): past the 10th or 90th percentile with the position on that side, the rule of the Today
+ *  tile and the Trader's read. A book past the registered study's 20th / 80th but inside the 10th / 90th is "leaning", not crowded: this panel read "crowded
+ *  short EUR, GBP, CHF (17th percentile)" beside "2 crowded" on Today. `crowded` (the study's rule) is kept as the field the finding is about; `word` is what a reader sees. */
+export const SITE_CROWD_HI = 90, SITE_CROWD_LO = 10;
+export const crowdWord = p => (!p?.side ? null : (p.side === 'long' ? p.pct >= SITE_CROWD_HI : p.pct <= SITE_CROWD_LO) ? 'crowded' : 'leaning');
 
 /** The leveraged-fund position per currency, in "long the currency" terms (the JPY / CAD / CHF futures rows are quoted the other way round).
     Crowded needs the percentile AND the sign to agree: a net long at the 10th percentile is a trimmed book, not a crowded short (the prereg's rule). */
@@ -97,11 +102,13 @@ export function describeReleases(rb) {
   if (!rb?.ok) return null;
   const p = [], ahead = rb.releases.filter(r => !r.done);
   p.push(ahead.length ? `${ahead.length} high-impact release${ahead.length === 1 ? '' : 's'} on the calendar in the next seven days` : 'No high-impact release is on the calendar yet for the next seven days (next week fills in over the weekend)');
-  const crowded = rb.positions.filter(x => x.crowded);
-  if (crowded.length) p.push(`leveraged funds are crowded ${crowded.map(c => `${c.side} ${c.ccy} (${ord(c.pct)} percentile)`).join(', ')}`);
-  else if (rb.positions.length) p.push('no currency is crowded either way among the seven');
+  const crowded = rb.positions.filter(x => x.crowded), hard = crowded.filter(x => crowdWord(x) === 'crowded'), lean = crowded.filter(x => crowdWord(x) === 'leaning');
+  const list = xs => xs.map(c => `${c.side} ${c.ccy} (${ord(c.pct)} percentile)`).join(', ');
+  if (hard.length) p.push(`leveraged funds are crowded ${list(hard)}`);
+  if (lean.length) p.push(`${hard.length ? 'and' : 'leveraged funds are'} leaning ${list(lean)}: past the ${CROWD_LO}th or ${CROWD_HI}th percentile, the registered study's line, but not past the ${SITE_CROWD_LO}th or ${SITE_CROWD_HI}th the site calls crowded`);
+  if (!crowded.length && rb.positions.length) p.push('no currency is crowded or leaning either way among the seven');
   let out = `${p.join('; ')}.`;
   const hit = ahead.filter(r => r.pos?.crowded);
-  if (hit.length) out += ` ${hit.map(r => `${r.ccy} is crowded ${r.pos.side} into ${r.prints[0].event}`).slice(0, 3).join('; ')}: that is the side that would have to act on a surprise against it.`;
+  if (hit.length) out += ` ${hit.map(r => `${r.ccy} is ${crowdWord(r.pos) ?? 'leaning'} ${r.pos.side} into ${r.prints[0].event}`).slice(0, 3).join('; ')}: that is the side that would have to act on a surprise against it.`;
   return out;
 }
