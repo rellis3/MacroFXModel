@@ -46,9 +46,14 @@ ${ring}<path d="${arc(A0, A0 + SWEEP, R)}" fill="none" class="vc-track" stroke-w
 </svg>`;
 }
 
-const clockCaption = t => {
+// A dial's hours are the hourly bars that market has traded since 00:00 London (the live layer's bar count). Gold and the US index markets stop for an hour at
+// 22:00 London (their daily break), so late in the evening their dials read "22h" beside the currencies' "23h" in the same row (2026-12-29). The caption says
+// so when a market has had fewer trading hours than the clock has had hours.
+const londonHours = now => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(now)).map(x => [x.type, x.value])); return +p.hour + +p.minute / 60; };
+export const behindClock = (hours, now = Date.now()) => { if (!fin(hours)) return ''; const gap = Math.ceil(londonHours(now)) - Math.round(hours); return gap < 1 ? '' : ` (hours in which it traded: ${gap} fewer than the clock, for its daily break at 22:00 London or a shut session, so it reads behind the currencies)`; };
+const clockCaption = (t, now = Date.now()) => {
   const c = t.clock ?? {};
-  if (c.mode === 'live') return c.used == null ? `Too early in the London day to judge the range used` : `Range so far ${pct(c.used)} of the forecast median, ${Math.round(c.hours ?? 0)}h into the London day${c.state && c.state !== 'early' ? ` · ${esc(c.state)}` : ''}`;
+  if (c.mode === 'live') return c.used == null ? `Too early in the London day to judge the range used` : `Range so far ${pct(c.used)} of the forecast median, ${Math.round(c.hours ?? 0)}h into the London day${behindClock(c.hours, now)}${c.state && c.state !== 'early' ? ` · ${esc(c.state)}` : ''}`;
   if (c.mode === 'last') return `Last session (${esc(c.date)}): range ${pct(c.used)} of the forecast median`;
   return 'No range reading yet';
 };
