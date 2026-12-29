@@ -25692,7 +25692,8 @@ async function _stockBondCorr() {
     fetchYahooOHLC('SPY', fromUnix),
     fetchYahooOHLC('TLT', fromUnix),
   ]);
-  const dates = [...spyMap.keys()].filter(d => tltMap.has(d)).sort();
+  // finished New York closes only, as the lights beside it (the session in progress was the 20th return, dated today: site review 2026-12-29)
+  const ny = _nyNow(), dates = [...spyMap.keys()].filter(d => tltMap.has(d) && (d < ny.date || (d === ny.date && ny.hour >= 17))).sort();
   if (dates.length < 21) return null;
   const win = dates.slice(-21);           // 21 closes -> 20 daily returns
   const spyRet = [], tltRet = [];
@@ -25777,12 +25778,12 @@ async function computeRiskFlags() {
   const flags = [
     { key: 'vix_level', label: 'VIX elevated',
       on: vix != null ? vix >= 25 : null, value: vix, asOf: fred.vix?.asOf ?? null,   // dated: other cards show a later Cboe close, so the reader can tell which day each number is
-      detail: vix != null ? `VIX ${vix.toFixed(1)}${fred.vix?.asOf ? ` (${fred.vix.source ?? 'FRED'} close ${fred.vix.asOf})` : ''} (flag ≥25)` : 'VIX unavailable' },
+      detail: vix != null ? `VIX ${vix.toFixed(2)}${fred.vix?.asOf ? ` (${fred.vix.source ?? 'FRED'} close ${fred.vix.asOf})` : ''} (flag ≥25)` : 'VIX unavailable' },
     { key: 'vix_term', label: 'VIX curve backwardated',
       on: vt ? vt.ratio >= 1.0 : null,
       value: vt ? Math.round(vt.ratio * 100 + 1e-9) / 100 : null, asOf: vt?.date ?? null, dayN: vt?.dayN ?? null,
       detail: vt
-        ? `VIX/VIX3M ${(Math.round(vt.ratio * 100 + 1e-9) / 100).toFixed(2)}${vt.date ? ` on ${vt.date}, the last date both printed` : ''} (flag ≥1.00 — near-term fear above 3-month)${vt.inverted && vt.dayN > 1 ? `; inverted ${vt.dayN} sessions in a row` : ''}`
+        ? `VIX/VIX3M ${vt.ratio.toFixed(3)}${vt.date ? ` on ${vt.date}, the last date both printed` : ''} (flag ≥1.00 — near-term fear above 3-month)${vt.inverted && vt.dayN > 1 ? `; inverted ${vt.dayN} sessions in a row` : ''}`
         : 'VIX3M (VXVCLS) unavailable' },
     { key: 'hy_speed', label: 'Credit widening fast',
       on: hyChg != null ? hyChg >= 0.25 : null,
@@ -25790,8 +25791,9 @@ async function computeRiskFlags() {
       detail: hyChg != null ? `HY OAS ${hyChg >= 0 ? '+' : ''}${(hyChg * 100).toFixed(0)}bp over the last 5 daily prints${Array.isArray(hyHist) && hyHist.at(-1)?.date ? ` to ${hyHist.at(-1).date}` : ''} (flag ≥+25bp)` : 'HY OAS history unavailable' },
     { key: 'jpy_bid', label: 'JPY safe-haven bid',
       on: jpyChg != null ? jpyChg <= -1.5 : null,
-      value: jpyChg != null ? +jpyChg.toFixed(2) : null,
-      detail: jpyChg != null ? `USD/JPY ${jpyChg >= 0 ? '+' : ''}${jpyChg.toFixed(1)}% / 5 obs (flag ≤−1.5%)` : 'USD/JPY history unavailable' },
+      value: jpyChg != null ? +jpyChg.toFixed(2) : null, asOf: jpyHist.at(-1)?.date ?? null,
+      // the Fed's own USD/JPY fixing, published weekly: its five days end earlier than the live boards' five (+0.1% here beside +0.59% there, review 2026-12-29), so it says which five
+      detail: jpyChg != null ? `USD/JPY ${jpyChg >= 0 ? '+' : ''}${jpyChg.toFixed(1)}% from ${jpyHist.at(-6)?.date} to ${jpyHist.at(-1)?.date}, the last five daily fixings the Federal Reserve has published (noon New York, released weekly, so it ends earlier than the live price boards; flag ≤−1.5%)` : 'USD/JPY history unavailable' },
     { key: 'evz_stress', label: 'FX implied vol stressed',
       on: evzPct != null ? evzPct >= 80 : null, value: evzPct,
       detail: evzPct != null

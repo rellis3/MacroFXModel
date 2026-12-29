@@ -6,7 +6,7 @@
 import { returnsGrid, corrMatrix, corrWords, rotation, QUADRANT_TEXT, CORR_BASKET, ASSET_BASKET } from './matrixCore.js';
 import { GROUPS, metaFor } from './insightSeries.js';
 import { esc } from './boardViz.js';
-import { corrPast } from './matrixCore.js';
+import { corrPast, lastFull, MIN_CHANGE } from './matrixCore.js';
 import { pastRows, standing, standingText } from './boardHistory.js';
 
 const nth = p => { const n = Math.round(p * 100); return `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th')}`; };
@@ -41,7 +41,7 @@ export function corrHtml(c, mode = 'short', st = null) {
   const tabs = [['short', `${c.short} sessions`], ['long', `${c.long} sessions`], ['chg', 'What changed']].map(([m, t]) => `<button type="button" class="in-pill" data-mode="${m}" aria-pressed="${mode === m}">${t}</button>`).join('');
   return `<div class="in-pills" role="group" aria-label="Correlation window">${tabs}</div>
 <div class="in-tblw"><table class="in-corr"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
-<p class="in-chance ${st?.word === 'high' ? 'busy' : 'quiet'}"><b>${c.flagged.length}</b> of ${c.pairs.length} pairs have a ${c.short} session correlation further from their ${c.long} session one than one correlation's own noise (a ringed cell). ${esc(standingText(st))} Twenty daily moves are few: a single correlation is only good to about plus or minus 0.4.</p>
+<p class="in-chance ${st?.word === 'high' ? 'busy' : 'quiet'}"><b>${c.flagged.length}</b> of ${c.pairs.length} pairs have a ${c.short} session correlation further from their ${c.long} session one than one correlation's own noise, and by at least ${MIN_CHANGE} (a ringed cell). ${esc(standingText(st))} Twenty daily moves are few: a single correlation is only good to about plus or minus 0.4.</p>
 ${f ? `<p class="in-foot"><b>The biggest changes</b></p><ul class="in-ul">${f}</ul>` : ''}
 <p class="in-foot muted">Correlation of daily moves (a log change for prices and volatility, a plain difference for yields and spreads). Blue = move together, gold = move opposite ways, brighter = closer. It describes the last few weeks; it does not say the link will hold. As at the close of ${esc(c.asOf)}.</p>`;
 }
@@ -51,35 +51,47 @@ export function crossHtml(grid, corr, mode, st = null) { return `<h3 class="in-h
 // ── the rotation map ──
 const W = 640, H = 420, PADL = 46, PADR = 14, PADT = 16, PADB = 40;
 export function rotationSvg(r) {
-  const xs = r.items.flatMap(i => [i.now.rs, ...i.trail.map(t => t.rs)]), ys = r.items.flatMap(i => [i.now.mom, ...i.trail.map(t => t.mom)]);
-  const xr = Math.max(2, ...xs.map(v => Math.abs(v - 100))) * 1.15, yr = Math.max(1, ...ys.map(v => Math.abs(v))) * 1.15;
+  // the scale is set by where the sectors are now and were a week ago; older tail points can run off the plot, where they are cut at its edge
+  const near = r.items.flatMap(i => [i.now, ...i.trail.slice(-1)]);
+  const xr = Math.max(2, ...near.map(p => Math.abs(p.rs - 100))) * 1.15, yr = Math.max(1, ...near.map(p => Math.abs(p.mom))) * 1.15;
   const X = v => PADL + ((v - 100 + xr) / (2 * xr)) * (W - PADL - PADR), Y = v => PADT + (1 - (v + yr) / (2 * yr)) * (H - PADT - PADB);
   const cx = X(100), cy = Y(0), q = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="in-q ${c}"/>`;
   const ticks = [-xr * 0.66, 0, xr * 0.66].map(d => `<text x="${X(100 + d).toFixed(1)}" y="${H - 22}" class="in-ax" text-anchor="middle">${(100 + d).toFixed(1)}</text>`).join('')
     + [-yr * 0.66, 0, yr * 0.66].map(d => `<text x="${PADL - 6}" y="${(Y(d) + 3).toFixed(1)}" class="in-ax" text-anchor="end">${d >= 0 ? '+' : ''}${d.toFixed(1)}</text>`).join('');
+  // labels: beside the dot; one that would sit on another label or dot moves to the left of its dot, or down, until it is clear
+  const used = r.items.map(i => [X(i.now.rs) - 6, Y(i.now.mom) - 6, 12, 12]), hit = b => used.some(u => b[0] < u[0] + u[2] && u[0] < b[0] + b[2] && b[1] < u[1] + u[3] && u[1] < b[1] + b[3]);
+  const tagAt = i => {
+    const x = X(i.now.rs), y = Y(i.now.mom), w = i.key.length * 6.6 + 2;
+    for (const [dx, dy] of [[8, 0], [-8 - w, 0], [8, 12], [8, -12], [-8 - w, 12], [-8 - w, -12], [8, 24], [8, -24]]) { const b = [x + dx, y + dy - 6, w, 11]; if (b[0] + w <= W - PADR && b[0] >= PADL && !hit(b)) { used.push(b); return [x + dx, y + dy + 3.5]; } }
+    return [x + 8, y + 3.5];
+  };
   const dots = r.items.map(i => {
     const pts = [...i.trail, i.now].map(p => [X(p.rs), Y(p.mom)]);
-    const path = pts.map(([x, y], k) => `${k ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+    // the last week of the tail is drawn plainly and each older week fainter: eleven full tails were a tangle over the dots
+    const path = pts.slice(1).map(([x, y], k) => `<path d="M${pts[k][0].toFixed(1)},${pts[k][1].toFixed(1)}L${x.toFixed(1)},${y.toFixed(1)}" class="in-trail" style="opacity:${[0.6, 0.16, 0.08, 0.05][pts.length - 2 - k] ?? 0.05}"/>`).join('');
+    const [tx, ty] = tagAt(i);
     const [ex, ey] = pts[pts.length - 1];
     return `<g class="in-sec ${i.quadrant}"><title>${esc(`${i.label}: ${QUADRANT_TEXT[i.quadrant]}. 20 session relative strength ${i.now.rs.toFixed(1)}, momentum ${i.now.mom >= 0 ? '+' : ''}${i.now.mom.toFixed(1)}.`)}</title>
-<path d="${path}" class="in-trail bv-sweep" pathLength="1"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" class="in-glow"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.6" class="in-pt"/>
-<text x="${(ex + 8).toFixed(1)}" y="${(ey + 3.5).toFixed(1)}" class="in-tag">${esc(i.key.toUpperCase())}</text></g>`;
+<g clip-path="url(#in-rotclip)">${path}</g><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" class="in-glow"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.6" class="in-pt"/>
+<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" class="in-tag">${esc(i.key.toUpperCase())}</text></g>`;
   }).join('');
-  return `<svg class="in-rot" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Sector rotation map: relative strength against the S&amp;P 500 across, momentum up. ${r.counts.map(c => `${c.n} ${c.q}`).join(', ')}.">
+  return `<svg class="in-rot" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Sector rotation map: relative strength against the S&amp;P 500 across, momentum up. ${r.counts.map(c => `${c.n} ${c.q}`).join(', ')}."><defs><clipPath id="in-rotclip"><rect x="${PADL}" y="${PADT}" width="${W - PADR - PADL}" height="${H - PADB - PADT}"/></clipPath></defs>
 ${q(cx, PADT, W - PADR - cx, cy - PADT, 'leading')}${q(PADL, PADT, cx - PADL, cy - PADT, 'improving')}${q(cx, cy, W - PADR - cx, H - PADB - cy, 'weakening')}${q(PADL, cy, cx - PADL, H - PADB - cy, 'lagging')}
 <line x1="${cx}" x2="${cx}" y1="${PADT}" y2="${H - PADB}" class="in-axl"/><line x1="${PADL}" x2="${W - PADR}" y1="${cy}" y2="${cy}" class="in-axl"/>
 <text x="${W - PADR - 6}" y="${PADT + 14}" class="in-ql" text-anchor="end">LEADING</text><text x="${PADL + 6}" y="${PADT + 14}" class="in-ql">IMPROVING</text><text x="${W - PADR - 6}" y="${H - PADB - 8}" class="in-ql" text-anchor="end">WEAKENING</text><text x="${PADL + 6}" y="${H - PADB - 8}" class="in-ql">LAGGING</text>
 ${ticks}<text x="${(PADL + W - PADR) / 2}" y="${H - 4}" class="in-ax" text-anchor="middle">relative strength over ${r.rsWin} sessions (100 = level with the S&amp;P 500)</text>
 <text transform="translate(11 ${(PADT + H - PADB) / 2}) rotate(-90)" class="in-ax" text-anchor="middle">momentum (change over ${r.momWin} sessions)</text>${dots}</svg>`;
 }
+/** The quadrant names are about the sector AGAINST the S&P 500, not its own price: "weakening" stood beside a sector up on the week (review 2026-12-29). */
+const REL_WORD = { leading: 'ahead, still gaining', weakening: 'ahead, lead shrinking', lagging: 'behind, still losing', improving: 'behind, catching up' };
 export function rotationHtml(r) {
   if (!r) return '<div class="in-empty">The bundle has no S&amp;P 500 ETF or no sector ETFs, so the rotation map cannot be drawn.</div>';
-  const rows = r.items.map(i => `<tr><td class="in-rk">${i.rank}</td><th scope="row">${esc(i.label)} <i class="in-gr">${esc(i.key.toUpperCase())}</i></th><td><span class="in-mv ${i.rel20 >= 0 ? 'u' : 'd'}" style="--s:${Math.min(1, Math.abs(i.rel20) / 10).toFixed(2)}">${i.rel20 >= 0 ? '+' : '-'}${Math.abs(i.rel20).toFixed(1)}</span></td><td>${i.abs20 == null ? 'n/a' : pct1(i.abs20)}</td><td>${i.abs5 == null ? 'n/a' : pct1(i.abs5)}</td><td class="in-qc ${i.quadrant}">${i.quadrant}</td></tr>`).join('');
+  const rows = r.items.map(i => `<tr><td class="in-rk">${i.rank}</td><th scope="row">${esc(i.label)} <i class="in-gr">${esc(i.key.toUpperCase())}</i></th><td><span class="in-mv ${i.rel20 >= 0 ? 'u' : 'd'}" style="--s:${Math.min(1, Math.abs(i.rel20) / 10).toFixed(2)}">${i.rel20 >= 0 ? '+' : '-'}${Math.abs(i.rel20).toFixed(1)}</span></td><td>${i.abs20 == null ? 'n/a' : pct1(i.abs20)}</td><td>${i.abs5 == null ? 'n/a' : pct1(i.abs5)}</td><td class="in-qc ${i.quadrant}">${i.quadrant} <i class="in-gr">${REL_WORD[i.quadrant]}</i></td></tr>`).join('');
   const lead = r.items.filter(i => i.quadrant === 'leading').map(i => i.label), imp = r.items.filter(i => i.quadrant === 'improving').map(i => i.label);
   const read = `Over the last ${r.rsWin} sessions ${r.counts.find(c => c.q === 'leading').n + r.counts.find(c => c.q === 'weakening').n} of 11 sectors beat the S&P 500. ${lead.length ? `Still gaining: ${lead.join(', ')}. ` : 'None is both ahead and still gaining. '}${imp.length ? `Closing the gap: ${imp.join(', ')}.` : ''}`;
-  return `<p class="in-chance quiet">${esc(read)}</p>${rotationSvg(r)}
-<div class="in-tblw"><table class="in-tbl"><thead><tr><th>#</th><th>Sector</th><th>vs S&amp;P ${r.rsWin}s (pts)</th><th>${r.rsWin} sessions</th><th>5 sessions</th><th>Where on the map</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="in-foot muted">Each dot is where a sector stands against the S&amp;P 500 now; the tail is where it stood in the last four weeks, five sessions apart. Describes where money has been going. It is not a forecast: we have not found that rotation continues, so read it as context. As at the close of ${esc(r.asOf)}.</p>`;
+  return `<p class="in-chance quiet">${esc(read)}</p><div class="in-rotw">${rotationSvg(r)}
+<div class="in-tblw"><table class="in-tbl"><thead><tr><th>#</th><th>Sector</th><th>vs S&amp;P ${r.rsWin}s (pts)</th><th>${r.rsWin} sessions</th><th>5 sessions</th><th>Against the S&amp;P</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+<p class="in-foot muted">Each dot is where a sector stands against the S&amp;P 500 now; the bright tail is the last five sessions and the faint ones the three weeks before (cut where they leave the map). "Weakening" and "improving" are about the lead over the S&amp;P 500, not the sector's own price, which can still be up. Describes where money has been going. It is not a forecast: we have not found that rotation continues, so read it as context. As at the close of ${esc(r.asOf)}.</p>`;
 }
 
 function wire(host, ctx, redraw, state) {
@@ -96,7 +108,7 @@ export function mountCross(host, ctx) {
   const redraw = () => { if (g && c) host.innerHTML = crossHtml(g, c, state.mode, st); };
   const off = wire(host, ctx, redraw, state);
   host.innerHTML = '<div class="in-empty">Reading the daily market bundle…</div>';
-  ctx.getBundle().then(b => { if (!alive) return; if (!b?.ok) { host.innerHTML = `<div class="in-empty">${esc(b?.error || 'The daily market bundle is not available.')}</div>`; return; } g = returnsGrid(b, ASSET_BASKET); c = corrMatrix(b, CORR_BASKET); st = standing(c.flagged.length, corrPast(b, pastRows(b.dates.length, { from: 125 }), CORR_BASKET, c.pairs.length)); redraw(); });
+  ctx.getBundle().then(b => { if (!alive) return; if (!b?.ok) { host.innerHTML = `<div class="in-empty">${esc(b?.error || 'The daily market bundle is not available.')}</div>`; return; } g = returnsGrid(b, ASSET_BASKET); const end = lastFull(b, CORR_BASKET); c = corrMatrix(b, CORR_BASKET, { end }); st = standing(c.flagged.length, corrPast(b, pastRows(end + 1, { from: 125 }), CORR_BASKET, c.pairs.length)); redraw(); });
   return { destroy() { alive = false; off(); } };
 }
 export function mountRotation(host, ctx) {

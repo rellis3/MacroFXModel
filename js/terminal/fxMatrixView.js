@@ -81,7 +81,9 @@ export function mountFxPointer(host, ctx) {
   Promise.resolve(loadStrength(ctx.fetchJson)).catch(() => null).then(async p => {
     if (!alive) return;
     const { summaryLineHtml } = await import('./ccyStrengthView.js');
-    host.innerHTML = `${summaryLineHtml(p)}<p class="in-cap muted">The currency matrix is on the Currencies tab: one board for currency strength (today, with 1H, 4H, 1D and 1W as a switch), live, with who has out-run whom under it. Every strength figure on the terminal is the core dataset's.</p>`;
+    // a live figure needs its time: the line read -1.5 and -0.7 forty minutes apart with nothing to tell them apart (review 2026-12-29)
+    const at = p?.ok && p.asOf ? `As of ${new Date(p.asOf).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London; it moves with the market, so open the board for the current read. ` : '';
+    host.innerHTML = `${summaryLineHtml(p)}<p class="in-cap muted">${at}The currency matrix is on the Currencies tab: one board for currency strength (today, with 1H, 4H, 1D and 1W as a switch), live, with who has out-run whom under it. Every strength figure on the terminal is the core dataset's.</p>`;
   });
   return { destroy() { alive = false; host.removeEventListener('click', onClick); } };
 }

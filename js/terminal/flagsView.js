@@ -34,21 +34,30 @@ export function flagRows(rf, evidence = DESK_EVIDENCE) {
 }
 
 const light = (on, ended = null) => `<i class="in-light ${on === true ? 'on' : on === null ? 'na' : 'off'}" aria-hidden="true"></i><b class="in-ls"${on === null && ended ? ` title="${esc(ended)}"` : ''}>${on === true ? 'ON' : on === null ? (ended ? 'SOURCE ENDED' : 'NOT AVAILABLE') : 'off'}</b>`;
+/** The verdict in one plain line, for a test that did not validate: its own technical words go in a fold (review 2026-12-29: "re-run after DATA_SPEC ..." stood on the card). */
+const PLAIN = { context: 'Background only: not strong enough to act on.', underpowered: 'Too few past cases to say either way, so nothing is leaned on it.', null: 'Tested, and nothing was found.' };
+const evHtml = (e, r) => {
+  const near = r.nearest ? ' <i class="in-gr">nearest test, not the same measure</i>' : '', use = `<p class="in-cap"><b>How to use it:</b> ${esc(e.use)}</p>`;
+  const head = `<span class="in-vd ${esc(e.verdict)}">${esc(e.word)}</span> <b>${esc(e.claim)}</b>${near}`;
+  if (e.verdict === 'validated') return `<div class="in-ev">${head}<p class="in-cap">${esc(e.result)}</p>${use}</div>`;
+  return `<div class="in-ev">${head}<p class="in-cap">${esc(PLAIN[e.verdict] ?? 'Not a finding to lean on.')}</p><details class="in-fold"><summary>The study's own wording</summary><p class="in-cap">${esc(e.result)}</p>${use}</details></div>`;
+};
 function cardHtml(r) {
-  const ev = r.evidence.map(e => `<div class="in-ev"><span class="in-vd ${esc(e.verdict)}">${esc(e.word)}</span> <b>${esc(e.claim)}</b>${r.nearest ? ' <i class="in-gr">nearest test, not the same measure</i>' : ''}<p class="in-cap">${esc(e.result)}</p><p class="in-cap"><b>How to use it:</b> ${esc(e.use)}</p></div>`).join('')
+  const ev = (r.evidence.length ? `<div class="in-evs">${r.evidence.map(e => evHtml(e, r)).join('')}</div>` : '')
     || '<p class="in-cap">No test of its own in the Evidence Book: this is a light, not a finding. It says where a market is today and nothing about what follows.</p>';
   return `<div class="in-gcard${r.on === true ? ' in-hot' : ''}"><div class="in-gh"><span class="in-gl">${esc(r.label)}</span><span class="in-lt">${light(r.on, flagEnded(r.key))}</span></div><p class="in-cap">${esc(r.detail)}${r.on === null && flagEnded(r.key) ? `${/[.!?]$/.test(String(r.detail ?? '').trim()) ? '' : '.'} ${esc(flagEnded(r.key))}.` : ''}</p>${ev}</div>`;
 }
 
+const stamp = t => { const d = new Date(t); return Number.isFinite(d.getTime()) ? `${d.toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London` : String(t); };
 export function flagsHtml(m) {
   if (!m.ok) return `<div class="in-empty">${esc(m.error)}.</div>`;
   // a light whose source ended is left out (2026-11-29), with its one line in the foot
   const live = m.rows.filter(r => !flagRetired(r.key)), gone = m.rows.map(r => flagRetired(r.key)).filter(Boolean);
   const rng = live.filter(r => r.validatedRange), other = live.filter(r => !r.validatedRange);
-  const head = `<p class="in-chance ${m.active ? 'busy' : 'quiet'}"><b>${m.active}</b> of ${m.available} measurable flags are on${m.level ? ` (state: ${esc(m.level)})` : ''}. A flag that is off says nothing about the days ahead; one that is on says only what its test found, and only when that test is validated.</p>`;
+  const head = `<p class="in-chance ${m.active ? 'busy' : 'quiet'}"><b>${m.active}</b> of ${m.available} measurable flags are on${m.level ? `, which this count calls ${esc(String(m.level).replace('_', '-').toLowerCase())}` : ''}. That is a count of stress alarms; the RISK word in the page header is a different read (the direction of stocks, the VIX and credit), so the two can differ. A flag that is off says nothing about the days ahead; one that is on says only what its test found, and only when that test is validated.</p>`;
   return `${head}<h3 class="in-h">Flags with a validated range finding</h3><div class="in-ggrid">${rng.map(cardHtml).join('') || '<p class="in-cap">None of the lights has a validated range finding.</p>'}</div>
 <h3 class="in-h">Other lights (no validated finding)</h3><div class="in-ggrid">${other.map(cardHtml).join('')}</div>${gone.map(t => `<p class="in-cap muted" data-retired>${esc(t)}</p>`).join('')}
-<p class="in-foot muted">Range means how big the moves run, never which way. The validated finding is the Evidence Book's own wording, with its sample and interval in the source study. Lights are re-read on every visit${m.at ? ` (last computed ${esc(m.at)})` : ''}.</p>`;
+<p class="in-foot muted">Range means how big the moves run, never which way. The validated finding is the Evidence Book's own wording, with its sample and interval in the source study. Lights are re-read on every visit${m.at ? ` (last computed ${esc(stamp(m.at))})` : ''}.</p>`;
 }
 
 export function mountFlags(host, ctx) {

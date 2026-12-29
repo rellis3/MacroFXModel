@@ -35,7 +35,8 @@ test('model: six rows in order, plain sentences, honest depth, and the empty cas
   const m = C.model(points, { flagEvidence: FLAG_EVIDENCE, evidence }); assert.ok(m.ok); assert.deepEqual(m.rows.map(r => r.key), C.FLAGS.map(f => f.key));
   const byKey = Object.fromEntries(m.rows.map(r => [r.key, r.text]));
   assert.match(byKey.vix_term, /on for 27% of 30 readings in 2 episodes; off now, last changed 6 hours ago/); assert.match(byKey.vix_level, /off at every one of 30 readings/); assert.match(byKey.evz_stress, /could not be read at any of the 30 captures/);
-  assert.match(m.headline, /1 of 5 readable flags are on now; 2 of the six have been on at some point since 14 Nov/); assert.match(m.depth, /30 saved captures from 14 Nov to 15 Nov/); assert.equal(m.ticks.length, 1);
+  // 2026-12-29: "0 of 5 readable" and "3 of the six" in one breath became two sentences that say what each counts
+  assert.match(m.headline, /1 of the 5 lights that can be read is on now\. Since 14 Nov, 2 of all 6 have been on at some point/); assert.match(m.depth, /30 saved captures from 14 Nov to 15 Nov/); assert.equal(m.ticks.length, 1);
   assert.equal(C.model([], {}).ok, false); assert.match(C.model([pt(0)], {}).why, /Only one saved capture/); assert.match(C.model([], {}).depth, /No saved snapshots/);
   for (const r of m.rows) assert.doesNotMatch(r.text, /\b(bullish|bearish|will|signal|buy|sell)\b/i, r.text);
 });
@@ -44,7 +45,7 @@ test('the picture: tokens only, one block per run of captures, the hatch for a g
   const m = C.model(points, { flagEvidence: FLAG_EVIDENCE, evidence }), svg = ribbonSvg(m.rows[1], m, { id: 'x' });
   assert.equal((svg.match(/<rect x=/g) ?? []).length, 5, 'off, on, off, on, off'); assert.match(svg, /role="img" aria-label="VIX term structure: on for 27%/); assert.doesNotMatch(svg, /#[0-9a-fA-F]{3,8}\b|rgb\(/); assert.match(svg, /var\(--dn\)/);
   const gap = ribbonSvg(m.rows[4], m, { id: 'y' }); assert.match(gap, /url\(#y-gap\)/); assert.doesNotMatch(gap, /var\(--dn\)/);
-  const b = boardHtml(m); assert.match(b, /data-surface="panel.risk.strip"/); assert.match(b, /range finding: VALIDATED/); assert.match(b, /nearest test only/); assert.match(b, /a light, not a finding/); assert.match(b, /data-rfs-csv/); assert.match(b, /never which way/); assert.doesNotMatch(b, /undefined|NaN/);
+  const b = boardHtml(m); assert.match(b, /data-surface="panel.risk.strip"/); assert.match(b, /validated: a wider range follows/); assert.match(b, /nearest test only/); assert.match(b, /a light, not a finding/); assert.match(b, /data-rfs-csv/); assert.match(b, /never which way/); assert.doesNotMatch(b, /undefined|NaN/);
   const c = compactHtml(m); assert.match(c, /data-rfs-compact/); assert.equal((c.match(/class="rfs-mini"/g) ?? []).length, 2, 'a ribbon only for the two flags that have been on'); assert.equal(compactHtml({ ok: false }), ''); assert.match(boardHtml({ ok: false, why: 'x <y>', depth: 'd' }), /x &lt;y&gt;/);
   const csv = C.csv(m).split('\n'); assert.equal(csv.length, 31); assert.match(csv[0], /^time_utc,vix_level,vix_term/); assert.match(csv[1], /^2026-11-14T18:00:00.000Z,0,0,0,0,,0$/);
 });

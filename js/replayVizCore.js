@@ -16,7 +16,7 @@
  */
 
 import { londonDate, prevDate, INSTRUMENTS, oneSided } from './replayCore.js';
-import { corrMatrix, CORR_BASKET, WIN_SHORT, WIN_LONG } from './terminal/matrixCore.js';
+import { corrMatrix, lastFull, CORR_BASKET, WIN_SHORT, WIN_LONG } from './terminal/matrixCore.js';
 
 /** Frames per second at each speed. x1 is slow enough to read a curve change; x16 runs 90 days in under 2 seconds. */
 export const SPEEDS = { 1: 3, 4: 12, 16: 48 };
@@ -253,7 +253,9 @@ export function corrFrames(bundle, { sessions = 90, keys = CORR_BASKET } = {}) {
   const have = keys.filter(k => Array.isArray(series[k]));
   if (have.length < 4) return { ok: false, error: 'the daily market bundle lacks the basket', frames: [], keys: [] };
   const frames = []; let noise = null;
-  for (let e = Math.max(WIN_LONG + 8, dates.length - sessions); e < dates.length; e++) {
+  // the last frame is the last day most of the basket has printed, the day the board itself ends on
+  const stop = lastFull({ dates, series }, have) + 1;
+  for (let e = Math.max(WIN_LONG + 8, stop - sessions); e < stop; e++) {
     const cut = { dates: dates.slice(0, e + 1), series: Object.fromEntries(have.map(k => [k, series[k].slice(0, e + 1)])) };
     const m = corrMatrix(cut, have); noise = m.noise;
     const r = x => (x ? Math.round(x.r20 * 1000) / 1000 : null);
@@ -261,14 +263,14 @@ export function corrFrames(bundle, { sessions = 90, keys = CORR_BASKET } = {}) {
     const top = m.flagged[0] ? { a: m.flagged[0].a, b: m.flagged[0].b, r20: Math.round(m.flagged[0].r20 * 100) / 100, r120: Math.round(m.flagged[0].r120 * 100) / 100 } : null;
     frames.push({ t: dates[e], data: { r: m.cells.map(row => row.map(r)), moved: m.cells.map(row => row.map(c => !!c?.moved)), nMoved: m.flagged.length, nPairs: m.pairs.length, top, stale } });
   }
-  return { ok: frames.length > 1, keys: have, frames, noise, short: WIN_SHORT, long: WIN_LONG, asOf: dates[dates.length - 1] };
+  return { ok: frames.length > 1, keys: have, frames, noise, short: WIN_SHORT, long: WIN_LONG, asOf: dates[stop - 1] };
 }
 /** The middle count of ringed pairs over the sessions shown: what a day's count is read against (the pairs overlap, so "5% by chance" is the wrong yardstick). */
 export const usualCount = frames => { const a = frames.map(x => x.data.nMoved).sort((x, y) => x - y); return a[Math.floor((a.length - 1) / 2)]; };
 export function corrCaption(frames, i, labelOf = k => k) {
   const f = frames?.[i]; if (!f) return '';
   const d = f.data, t = d.top;
-  return `${niceDate(f.t)}: ${d.nMoved} of ${d.nPairs} pairs have a ${WIN_SHORT} session correlation further from their ${WIN_LONG} session one than one correlation's own noise. The usual count over these ${frames.length} sessions was ${usualCount(frames)}.${t ? ` Biggest change: ${labelOf(t.a)} and ${labelOf(t.b)}, ${t.r20.toFixed(2)} over ${WIN_SHORT} sessions against ${t.r120.toFixed(2)} over ${WIN_LONG}.` : ''}${d.stale?.length ? ` Behind this date, so read from their last value: ${d.stale.map(x => `${labelOf(x.k)} (${x.to ? niceDate(x.to) : 'none'})`).join(', ')}.` : ''}`;
+  return `${niceDate(f.t)}: ${d.nMoved} of ${d.nPairs} pairs have a ${WIN_SHORT} session correlation further from their ${WIN_LONG} session one than one correlation's own noise. The usual count over these ${frames.length} sessions was ${usualCount(frames)} (the board's own usual count looks back over about three years, so it can differ).${t ? ` Biggest change: ${labelOf(t.a)} and ${labelOf(t.b)}, ${t.r20.toFixed(2)} over ${WIN_SHORT} sessions against ${t.r120.toFixed(2)} over ${WIN_LONG}.` : ''}${d.stale?.length ? ` Behind this date, so read from their last value: ${d.stale.map(x => `${labelOf(x.k)} (${x.to ? niceDate(x.to) : 'none'})`).join(', ')}.` : ''}`;
 }
 
 // ── the growth and inflation regime ────────────────────────────────────────────────────────────────────────────────────────
