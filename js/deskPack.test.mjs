@@ -305,3 +305,11 @@ console.log(`deskPack: ${n} tests passed`);
   assert.equal(e.data.banks.USD.m3.bp, 47, 'packEntry hands the joined core to the trim');
   console.log('deskPack: core cb-pricing joins ok');
 }
+
+// The retail book's latest row reaches the analyst with names (2026-12-29: the shorts-under-water share was quoted as the share long)
+{
+  const { retailNamed } = await import('./deskPack.js');
+  const r = retailNamed({ ok: true, instruments: { USD_JPY: { fine: 1, latest: [1, 160.1, 65.6, 26.8, 34.8, 99.4, 74.2] } } }).instruments.USD_JPY.latest;
+  if (r.percentOfBookLong !== 65.6 || r.percentOfShortsUnderWater !== 99.4) throw new Error('retailNamed names the long share and the shorts-under-water share');
+  if (retailNamed(null) !== null) throw new Error('retailNamed passes a missing payload through');
+}

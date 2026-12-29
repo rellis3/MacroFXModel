@@ -19,7 +19,7 @@ const dollarHtml = all => { const w = [dollarWord(all.h1, 1), dollarWord(all.h5,
 /** The one-line total at the top of the Currencies tab. '' with no record. */
 export function totalLineHtml(rec) {
   if (!usable(rec) || !rec.all) return '';
-  return `<p class="muted brec-t" style="font-size:12px;margin:0 0 10px" title="${E([rec.startNote, rec.note].filter(Boolean).join('. '))}">Desk bias record since ${E(rec.from ?? '–')}: ${E(recordWord(rec.all.h1, 1))}; ${E(recordWord(rec.all.h5, 5))}.${dollarHtml(rec.all)}</p>`;
+  return `<p class="brec-t" style="font-size:13px;line-height:1.5;margin:0 0 12px;padding:9px 13px;border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:8px;background:var(--bg2)" title="${E([rec.startNote, rec.note].filter(Boolean).join('. '))}">Desk bias record since ${E(rec.from ?? '–')}: ${E(recordWord(rec.all.h1, 1))}; ${E(recordWord(rec.all.h5, 5))}.${dollarHtml(rec.all)}</p>`;
 }
 
 let REC = null, asked = false;

@@ -39,6 +39,8 @@ export function robustScale(h) {
  * sign +1 = a higher number is a stronger labour market; w = the weight in the score. The first matching row with a
  * consensus wins, so a renamed series (UK earnings, NZ employment) still lands on its part.
  */
+/** UK average earnings come with and without bonuses under one name (3.3% total pay and 3.4% ex bonus on 15 Dec 2026): the row says which the calendar printed. */
+const partLabel = (p, row) => (p.label !== "Average earnings" ? p.label : /ex bonus/i.test(row.event) ? "Average earnings ex bonus" : "Average earnings with bonus");
 export const JOBS = {
   US: { label: 'US jobs report', ccy: 'USD', parts: [
     { key: 'jobs', label: 'Payrolls', re: /^non-?farm (employment change|payrolls)$/i, sign: 1, w: 0.40 },
@@ -142,10 +144,10 @@ export function readReport(rows, country, at) {
     const row = cands.find(r => parseValue(r.estimate)) ?? cands[0];
     if (!row) continue;
     const h = historyFor(rows, row, { before: Number(row.ms) }), s = surprise({ actual: row.actual, estimate: row.estimate, history: h });
-    if (!s.ok) { parts.push({ key: p.key, label: p.label, event: row.event, actual: row.actual, estimate: row.estimate ?? null, score: null, weight: p.w, note: s.why }); continue; }
+    if (!s.ok) { parts.push({ key: p.key, label: partLabel(p, row), event: row.event, actual: row.actual, estimate: row.estimate ?? null, score: null, weight: p.w, note: s.why }); continue; }
     const scale = robustScale(h); s.sd = scale == null ? null : +scale.toPrecision(3); s.n = h.length;
     const z = scale == null ? null : p.sign * s.diff / scale, score = z == null ? (s.diff === 0 ? 0 : 0.5 * p.sign * Math.sign(s.diff)) : clip(z / 2);
-    parts.push({ key: p.key, label: p.label, event: row.event, ms: Number(row.ms), actual: row.actual, estimate: row.estimate, prev: row.prev ?? null, revised: row.revised ?? null, diffText: s.diffText, z: r2(z), n: s.n ?? 0, sd: s.sd ?? null,
+    parts.push({ key: p.key, label: partLabel(p, row), event: row.event, ms: Number(row.ms), actual: row.actual, estimate: row.estimate, prev: row.prev ?? null, revised: row.revised ?? null, diffText: s.diffText, z: r2(z), n: s.n ?? 0, sd: s.sd ?? null,
       score: r2(score), weight: p.w, note: z == null ? `only ${s.n ?? 0} past surprises, so no z: counted at half a point the way it went` : null });
   }
   // the revision (US): last month as revised (BLS) against its first print (the calendar's "previous"), in payroll-surprise SDs

@@ -55,3 +55,13 @@ test('monthOf adds the year only when it differs', () => {
   assert.equal(monthOf('2025-12-01', '2026-11-01'), 'Dec 25');
   assert.equal(monthOf(null), '');
 });
+
+test('withOfficial: the country picker\'s official figure replaces the engine\'s, a release day is said as one, and an older quarter never replaces a newer', async () => {
+  const { withOfficial } = await import('./worldEconomies.js');
+  const w = withOfficial(worldEconomies({ gdp, cpi, labor, curve }), [
+    { ccy: 'GBP', gdp: { v: 0.6, date: '2026-07-01', src: 'Final GDP q/q' }, cpi: null, core: null, unemp: { v: 4.7, date: '2026-12-15', released: true, src: 'print' }, wages: null },
+    { ccy: 'USD', gdp: { v: 9, date: '2026-04-01', src: 'an older print' }, cpi: null, core: null, unemp: null, wages: null }]);
+  const gb = w.rows.find(r => r.ccy === 'GBP'), us = w.rows.find(r => r.ccy === 'USD');
+  assert.equal(gb.growth.v, 0.6); assert.equal(gb.jobs.unemp, 4.7); assert.equal(us.growth.v, 0.8); assert.equal(us.inflation.head, 4.0);
+  assert.match(worldEconomiesHtml(w, esc, '2026-12-29'), /4\.7% <small>out of work<\/small>.*out 15 Dec/);
+});

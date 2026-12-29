@@ -78,7 +78,7 @@ export function mountEconomies(host, ctx) {
   let alive = true;
   host.innerHTML = '<div class="in-empty">Reading the economy prints…</div>';
   const J = p => ctx.fetchJson(`/api/${p}`).catch(() => null);
-  Promise.all(['gdp', 'cpi', 'labor-market', 'retail-sales', 'consumer-confidence', 'trade-balance', 'real-yield', 'yield-curve', 'macro-scorecard', 'macro-engines-board', 'state', 'core/econ-levels'].map(J)).then(([gdp, cpi, labor, retail, conf, trade, real, curve, scorecard, mb, st, el]) => {
+  Promise.all(['gdp', 'cpi', 'labor-market', 'retail-sales', 'consumer-confidence', 'trade-balance', 'real-yield', 'yield-curve', 'macro-scorecard', 'macro-engines-board', 'state?part=countries', 'core/econ-levels'].map(J)).then(([gdp, cpi, labor, retail, conf, trade, real, curve, scorecard, mb, st, el]) => {
     if (!alive) return;
     host.innerHTML = economiesHtml(withOfficial(worldEconomies({ gdp, cpi, labor, retail, conf, trade, real, curve, scorecard }), countryRows({ st: st?.data ?? st, lab: labor, mb, el: el?.data ?? el })), new Date().toISOString().slice(0, 10), mb);
   });

@@ -43,7 +43,7 @@ import { countryRows } from './js/terminal/ccyMacroStrip.js';
 import { policyWeek, policyWeekHtml } from './js/policyWeek.js';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const J = p => fetch('/api/' + p).then(r => r.json()).catch(() => null);
-const [gdp, cpi, labor, retail, conf, trade, real, curve, scorecard, mb, st, el] = await Promise.all(['gdp', 'cpi', 'labor-market', 'retail-sales', 'consumer-confidence', 'trade-balance', 'real-yield', 'yield-curve', 'macro-scorecard', 'macro-engines-board', 'state', 'core/econ-levels'].map(J));
+const [gdp, cpi, labor, retail, conf, trade, real, curve, scorecard, mb, st, el] = await Promise.all(['gdp', 'cpi', 'labor-market', 'retail-sales', 'consumer-confidence', 'trade-balance', 'real-yield', 'yield-curve', 'macro-scorecard', 'macro-engines-board', 'state?part=countries', 'core/econ-levels'].map(J));
 const w = withOfficial(worldEconomies({ gdp, cpi, labor, retail, conf, trade, real, curve, scorecard }), countryRows({ st: st?.data ?? st, lab: labor, mb, el: el?.data ?? el }));
 document.getElementById('t').innerHTML = worldEconomiesHtml(w, esc, new Date().toISOString().slice(0, 10));
 const BK = { USD: 'fomc', EUR: 'ecb', GBP: 'boe', JPY: 'boj', AUD: 'rba', CAD: 'boc', CHF: 'snb', NZD: 'rbnz' };

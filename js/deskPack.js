@@ -125,6 +125,14 @@ export function cotOneScale(j) {
   const instruments = j.instruments.map(r => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).filter(([k]) => !COT_RAW_RETIRED.includes(k))) : r));
   return { ...j, instruments, scale: 'percentiles are net as a SHARE of open interest ranked against the prior up to 155 weekly reports (specSharePct, commSharePct); the raw contract-count ranking is retired. JPY, CAD and CHF rows are in USD-pair terms (long = long USDJPY).' };
 }
+/** /api/oanda-book/history with its latest row NAMED. The row is a bare array [t, spot, longPct, staleShare, longsUW, shortsUW, nearShare] (js/positionBookHistory.js COLS), and the
+ *  desk text read the sixth as the share long: "99.4% long USD/JPY" where 65.6% of the book was long and 99.4% of the shorts were under water (2026-12-29). */
+export function retailNamed(j) {
+  if (!j || typeof j !== 'object' || !j.instruments || typeof j.instruments !== 'object') return j;
+  const NAMES = ['at', 'spot', 'percentOfBookLong', 'staleShare', 'percentOfLongsUnderWater', 'percentOfShortsUnderWater', 'nearShare'];
+  const instruments = Object.fromEntries(Object.entries(j.instruments).map(([k, r]) => [k, Array.isArray(r?.latest) ? { ...r, latest: Object.fromEntries(NAMES.map((n, i) => [n, r.latest[i] ?? null])) } : r]));
+  return { ...j, instruments, fields: 'percentOfBookLong is the retail positioning figure (how much of the book is long the pair). percentOfShortsUnderWater is how many of the SHORTS are losing: never quote it as positioning.' };
+}
 // ── CORE BRAIN (2026-12-03): the analysts read the core central-bank pricing store's numbers (js/core/cbPricing.js, /api/core/cb-pricing) under the SAME feed
 // keys and shapes. A feed with `join: 'core/cb-pricing'` is fetched with the core alongside (server.js _dpFetchFeed) and its trim(json, core) swaps the numbers.
 // The core down = the numbers go null (a gap the analyst sees), never the old reading.
@@ -262,7 +270,7 @@ export const DESK_FEEDS = [
   F('macro_economy', 'macro-changes', 7 * D),
   F('cot_positioning', 'cot-state', 12 * D),   // CFTC: Tuesday's report lands on Friday, so the newest is ~10.9 days old just before the next release
   F('cot_positioning', 'cot-extremes', 12 * D, { trim: cotOneScale }),   // one scale: the raw contract-count percentile is cut (2026-12-03)
-  F('cot_positioning', 'oanda-book/history', 2 * D),
+  F('cot_positioning', 'oanda-book/history', 2 * D, { trim: retailNamed }),   // the unnamed latest row is given names: the text called the shorts-under-water share the long share (2026-12-29)
   // ── asset ───────────────────────────────────────────────────────────────────
   F('vol_iv', 'vol-forecast', 1 * D, { maxBytes: 400_000 }),   // the core vol feed: every instrument's lines; ~200 KB raw
   F('vol_iv', 'vol-forecast/session', 1 * D),

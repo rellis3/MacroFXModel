@@ -76,7 +76,8 @@ export function withOfficial(world, country) {
   const has = x => x && Number.isFinite(x.v);
   const rows = world.rows.map(r => {
     const c = by[r.ccy]; if (!c) return r;
-    const growth = has(c.gdp) ? { ...(r.growth ?? { z: null, recession: false }), v: c.gdp.v, date: c.gdp.date, src: c.gdp.src } : r.growth;
+    // never an older quarter than the engine already holds: with the country document missing, the picker fell back to Japan's Q2 print (2026-12-29)
+    const growth = has(c.gdp) && !(r.growth?.date && c.gdp.date && c.gdp.date < r.growth.date) ? { ...(r.growth ?? { z: null, recession: false }), v: c.gdp.v, date: c.gdp.date, src: c.gdp.src ?? 'official print' } : r.growth;
     const inflation = has(c.cpi) ? { ...(r.inflation ?? { core: null, aim: BANK_AIM[r.ccy] }), head: c.cpi.v, date: c.cpi.date, released: !!c.cpi.released, src: c.cpi.src, ...(c.cpi.quarter ? { cadence: 'quarterly' } : {}), ...(has(c.core) ? { core: c.core.v } : {}) } : r.inflation;
     const jobs = has(c.unemp) || has(c.wages) ? { ...(r.jobs ?? { unemp: null, wage: null, payroll: null }),
       ...(has(c.unemp) ? { unemp: c.unemp.v, unempDate: c.unemp.date, unempReleased: !!c.unemp.released, unempSrc: c.unemp.src, ...(c.unemp.quarter ? { unempCadence: 'quarterly' } : {}) } : {}),

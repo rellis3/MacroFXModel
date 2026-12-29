@@ -44,7 +44,7 @@ ${rows ? `<div class="scroll"><table><thead><tr><th>When</th><th></th><th>Releas
 }
 
 function mk(m) {
-  return `<span class="chip ${LAB[m.label30] ?? ''}" style="white-space:nowrap" title="${esc(m.label)} 30 minutes after: ${sg(m.m30, 2)}${esc(m.unit)}${m.label240 ? `; 4 hours: ${sg(m.m240, 2)}${esc(m.unit)} (${esc(m.label240)})` : ''}">${esc(m.label)} ${sg(m.m30, 2)}${esc(m.unit)}${m.label30 ? ` · ${esc(WORDS[m.label30] ?? m.label30)}` : ''}</span><span class="muted" style="font-size:11px;white-space:nowrap">${fin(m.m240) ? `4h ${sg(m.m240, 2)}${esc(m.unit)}${m.label240 ? `, ${esc(WORDS[m.label240] ?? m.label240)}` : ''}` : ''}</span>`;
+  return `<span style="display:flex;gap:6px;align-items:center;flex-basis:100%;min-width:0"><span class="chip ${LAB[m.label30] ?? ''}" style="white-space:nowrap" title="${esc(m.label)} 30 minutes after: ${sg(m.m30, 2)}${esc(m.unit)}${m.label240 ? `; 4 hours: ${sg(m.m240, 2)}${esc(m.unit)} (${esc(m.label240)})` : ''}">${esc(m.label)} ${sg(m.m30, 2)}${esc(m.unit)}</span><span class="muted" style="font-size:11px">${m.label30 ? `${esc(WORDS[m.label30] ?? m.label30)}${fin(m.m240) ? ' · ' : ''}` : ''}${fin(m.m240) ? `4h ${sg(m.m240, 2)}${esc(m.unit)}${m.label240 ? `, ${esc(WORDS[m.label240] ?? m.label240)}` : ''}` : ''}</span></span>`;
 }
 function recentCard(rb) {
   if (!rb.recent?.length) return '';
@@ -63,12 +63,12 @@ function regimeCard(rb) {
   if (!rb.regimes?.length) return '';
   const rows = rb.regimes.map(r => {
     const L = r.m30.labels, tot = SEG.reduce((s, k) => s + (L[k] ?? 0), 0) || 1;
-    return `<div class="bv-reg"><span class="bv-zl"><b>${esc(r.regime)}</b> <span class="muted">${r.n} releases</span></span><div class="bv-stack" title="${esc(SEG.map(k => `${k} ${L[k] ?? 0}`).join(' · '))}">${SEG.map(k => `<i style="width:${((L[k] ?? 0) / tot * 100).toFixed(1)}%;background:${SEGC[k]}"></i>`).join('')}</div><span class="mono muted bv-zv" title="releases with enough earlier ones of their kind to be judged">${tot} judged</span></div>`;
+    return `<div class="bv-reg"><span class="bv-zl"><b>${esc(r.regime)}</b> <span class="muted">${r.n} releases</span></span><div class="bv-stack" title="${esc(SEG.map(k => `${k} ${L[k] ?? 0}`).join(' · '))}">${SEG.map(k => `<i style="width:${((L[k] ?? 0) / tot * 100).toFixed(1)}%;background:${SEGC[k]}"></i>`).join('')}</div><span class="mono muted bv-zv" style="white-space:nowrap;font-size:11px" title="releases with enough earlier ones of their kind to be judged">${tot}</span></div>`;
   }).join('');
   const N = rb.regimes.reduce((s, r) => s + (r.n ?? 0), 0), J = rb.regimes.reduce((s, r) => s + SEG.reduce((a, k) => a + (r.m30.labels[k] ?? 0), 0), 0);
   const sh = rb.regimes.filter(r => fin(r.m30.asExpected)).map(r => ({ w: r.regime, v: Math.round(r.m30.asExpected * 100) })), lo = Math.min(...sh.map(x => x.v)), hi = Math.max(...sh.map(x => x.v));
   const finding = sh.length >= 2 ? `<p style="font-size:13px;margin:8px 0 0">${hi - lo <= 5 ? 'The regime makes little difference' : 'The share differs by regime'}: ${sh.map(x => `${x.v}% as expected when ${x.w}`).join(', ')}.</p>` : '';
-  return `<div class="card"><div class="ch"><span class="lbl">How releases ran, by volatility regime</span><span class="r muted">30 minutes after · ${N} releases, ${J} with enough history to judge</span></div>${rows}${finding}
+  return `<div class="card"><div class="ch"><span class="lbl">How releases ran, by volatility regime</span><span class="r muted">30 minutes after · ${N} releases, ${J} with enough history to judge (the count at the right of each bar)</span></div>${rows}${finding}
 <div class="bv-legend">${SEG.map(k => `<span><i class="bv-dot" style="background:${SEGC[k]}"></i>${esc(WORDS[k] ?? k)}</span>`).join('')}</div>
 <p class="muted bv-note">The VIX close before the release sets the regime (calm under 16, stressed from 24). Most reactions are the usual size for the surprise. History with its count, not a forecast.</p></div>`;
 }
@@ -95,7 +95,8 @@ export function boardHtml(rb) {
   const links = ownerOnly(` ${ownerLink('event-response.html', 'Event Response page')} · ${ownerLink('release-reaction.html', 'Release Reaction page')} · ${ownerLink('cot-extremes.html', 'COT page')}.`);
   return `<div class="sfc" data-surface="panel.macro.releases">${head}
 ${stamp}${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
-<div class="grid g2" style="margin-top:14px">${positionCard(rb)}${releasesCard(rb)}</div>
-<div class="grid g2" style="margin-top:14px">${recentCard(rb)}<div class="grid" style="align-content:start;gap:14px">${regimeCard(rb)}${legsCard(rb)}</div></div>
+<div class="grid g2" style="margin-top:14px;align-items:start">${positionCard(rb)}${releasesCard(rb)}</div>
+<div style="margin-top:14px">${recentCard(rb)}</div>
+<div class="grid g2" style="margin-top:14px;align-items:start">${regimeCard(rb)}${legsCard(rb)}</div>
 <p class="muted bv-note" style="margin-top:8px">${links}</p></div>`;
 }

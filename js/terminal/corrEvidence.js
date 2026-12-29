@@ -62,7 +62,8 @@ export function chipFor(id, why = '', list = DESK_EVIDENCE, opts = {}) {
   list = list ?? DESK_EVIDENCE;
   const e = list.find(x => x.id === id); if (!e) return '';
   const c = citable(e), unconf = opts.word ? '' : c.audit && c.audit.status !== 'stands' ? ' · unconfirmed' : '';
-  const title = `${e.id} (${e.date}): ${e.claim}. ${why ? why + ' ' : ''}${c.tag}. USE: ${e.use ?? ''}`;
+  // a pill with its own plain name keeps its hover plain too: the claim, what it means here and the date, not the registry's audit wording
+  const title = opts.name ? `${e.claim}. ${why} Tested ${e.date}.` : `${e.id} (${e.date}): ${e.claim}. ${why ? why + ' ' : ''}${c.tag}. USE: ${e.use ?? ''}`;
   // the pill reads the test in plain words (its id stays in the tooltip and data-ev): review 2026-11-27, "Evidence Book ids on every pill"
   return `<span class="chip ${opts.cls ?? CLS[e.verdict] ?? ''} ct-ev" title="${esc(title)}" data-ev="${esc(e.id)}">${esc(opts.word ?? WORD[e.verdict] ?? String(e.verdict).toUpperCase())}${esc(unconf)} · ${esc(opts.name ?? plainName(e.id, why))}</span>`;
 }
