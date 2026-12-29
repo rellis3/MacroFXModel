@@ -240,6 +240,8 @@ const pctW = p => `${Math.round(p * 100)}%`;
 const fmtR = r => `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(Math.abs(r) < 10 ? 2 : 1)}R`;
 
 /** Plain words for the book river. */
+/** "7 Dec" from a trade's id ("2026-12-07-XAUUSD"): the day it was opened. */
+export const openedOn = l => { const m = /^(\d{4}-\d{2}-\d{2})-/.exec(String(l?.id ?? '')); return m ? new Date(`${m[1]}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
 export function bookWords(b) {
   if (!b?.ok) return null;
   const [lo, , , , hi] = b.q, [ilo, , , , ihi] = b.independent.q, cm = b.comovement;
@@ -247,7 +249,7 @@ export function bookWords(b) {
     : cm < 0.85 ? ` The trades partly offset each other: the book's range is ${cm.toFixed(1)} times what independent trades would give.` : ' The trades neither stack up nor offset much: the book is about as wide as independent trades would make it.';
   return `Nine in ten of ${b.n.toLocaleString('en-GB')} past sessions like today end the book between ${fmtR(lo)} and ${fmtR(hi)} by 22:00 (independent trades: ${fmtR(ilo)} to ${fmtR(ihi)}).${together} ` +
     `At least one stop is reached in ${pctW(b.pAnyStop)} of them, two or more in ${pctW(b.pTwoStops)} (independent: ${pctW(b.independent.pAnyStop)} and ${pctW(b.independent.pTwoStops)}). ` +
-    `${b.covered} of ${b.total} open trades are covered. It says how wide, never which way.`;
+    `${b.covered} of ${b.total} open trades are covered. These are trades opened on earlier days and still held, not today's calls: a market whose card reads FLAT or no call today can have a long or short here until its stop or its holding period ends. It says how wide, never which way.`;
 }
 
 /**
@@ -266,7 +268,7 @@ export function drawBook(ctx, box, b, opts = {}) {
   const X = r => left + (r - x0) / (x1 - x0) * (right - left), base = top + histH;
   // title
   ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.font = `600 ${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'left';
-  ctx.fillText('THE BOOK · the rest of today, every open trade together', left, box.y + fs);
+  ctx.fillText('THE SWING BOOK\'S OPEN TRADES · opened on earlier days, still held · the rest of today together', left, box.y + fs);
   ctx.font = F; ctx.fillStyle = C.tx2; ctx.fillText(`${b.covered} of ${b.total} trades · ${b.n.toLocaleString('en-GB')} shared past sessions · effective ${Math.round(b.ess)} · in R · being scored, not yet calibrated`, left, box.y + fs * 2.4);
   // the joint distribution: a lit curve over a soft fill; the independent one as a dashed gold line
   const sm = m => m.map((v, i) => 0.25 * (m[i - 1] ?? v) + 0.5 * v + 0.25 * (m[i + 1] ?? v));   // light smoothing: the bins carry sampling noise
@@ -293,10 +295,10 @@ export function drawBook(ctx, box, b, opts = {}) {
   ctx.fillText(compact ? 'glow = together · dashed = independent' : 'glow = the trades on the same past dates (moving together)   dashed gold = the same trades drawn independently', left, base + fs * 2.4);
   // the legs: stop odds today
   let y = base + fs * 5.4;
-  const nameW = compact ? fs * 7 : fs * 9, barX = left + nameW, barW = (right - barX) * (compact ? 0.55 : 0.6);
+  const nameW = compact ? fs * 7 : fs * 14, barX = left + nameW, barW = (right - barX) * (compact ? 0.55 : 0.6);
   ctx.globalAlpha = fade * 0.8; ctx.fillStyle = C.tx2; ctx.fillText('chance of reaching the stop before 22:00', barX, y - rowH * 0.55);
   for (const l of legs.slice(0, nRows)) {
-    ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.textAlign = 'left'; ctx.fillText(`${l.side > 0 ? 'LONG' : 'SHORT'} ${l.inst}`.slice(0, compact ? 12 : 16), left, y);
+    ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.textAlign = 'left'; ctx.fillText(`${l.side > 0 ? 'LONG' : 'SHORT'} ${l.inst}`.slice(0, compact ? 12 : 16), left, y); if (!compact && openedOn(l)) { ctx.fillStyle = C.tx2; ctx.fillText(openedOn(l), left + fs * 9, y); }
     ctx.globalAlpha = fade * 0.25; ctx.fillStyle = C.tx2; ctx.fillRect(barX, y - fs * 0.45, barW, fs * 0.9);
     ctx.globalAlpha = fade * 0.9; ctx.fillStyle = l.already ? C.tx2 : l.pStop >= 0.2 ? C.gold : C.acc; ctx.fillRect(barX, y - fs * 0.45, barW * Math.min(1, l.pStop) * reveal, fs * 0.9);
     ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.fillText(l.already ? 'already past its stop' : `${pctW(l.pStop)}  ·  stop ${l.toStopSigma.toFixed(1)} sigma away`, barX + barW + fs, y);

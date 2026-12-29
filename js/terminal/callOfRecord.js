@@ -149,7 +149,7 @@
   function callChip(card) {
     if (!card) return '';
     var c = card.call, d = c === 'LONG' ? 1 : c === 'SHORT' ? -1 : 0;
-    return '<span class="chip ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '" data-call="' + esc(c) + '" title="' + esc('The site\'s call: the kept bias system (swing book and asset bias). ' + (card.label && card.label !== c ? 'Read: ' + card.label + '. ' : '') + (card.callWhy || '')) + '">' + (d > 0 ? '▲ ' : d < 0 ? '▼ ' : c === 'FLAT' ? '● ' : '') + esc(c === 'UNAVAILABLE' ? UNAVAILABLE : c) + '</span>';
+    return '<span class="chip ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '" data-call="' + esc(c) + '" title="' + esc('The site\'s call: the kept bias system (swing book and asset bias). ' + (card.label && card.label !== c ? 'Read: ' + card.label + '. ' : '') + (card.callWhy || '') + (c === 'FLAT' ? ' This is what the book would do today; a trade it opened on an earlier day and still holds is listed apart, in Markets, River, Open trades.' : '')) + '">' + (d > 0 ? '▲ ' : d < 0 ? '▼ ' : c === 'FLAT' ? '● ' : '') + esc(c === 'UNAVAILABLE' ? UNAVAILABLE : c) + '</span>';
   }
   /** "Rates and policy +0.21 · Dollar −0.08": the layers pushing the call hardest. */
   function layersText(card) {
