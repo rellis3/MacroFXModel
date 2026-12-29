@@ -26,6 +26,8 @@ import { surpriseRollup, rollupHtml, pairStripHtml } from './surpriseRollup.js';
 import { legChartHtml, mountLegChart } from './legChartView.js';
 import { trimInputs } from './jarvisCore.js';
 import { analogueHtml, mountAnalogue } from './analogueView.js';
+import { keepFolds } from './keepFolds.js';
+globalThis.keepFolds = keepFolds;
 import { seasonUsual, seasonNoise } from './boardHistory.js';
 import { reportedHtml } from '../earningsReported.js';
 import { reviewState, stateChip, unreviewedNote } from './reviewState.js';

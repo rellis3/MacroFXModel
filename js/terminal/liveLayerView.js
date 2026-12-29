@@ -15,6 +15,7 @@ import { priceRead, sinceWord } from '../liveLayerCore.js';
 import { load as loadStrength } from './ccyStrengthRead.js';
 import { clockState } from '../marketClock.js';
 import { esc, fin } from './boardViz.js';
+import { keepFolds } from './keepFolds.js';
 import { tagWords } from '../core/rangeLine.js';   // which daily range line a figure is on ('' while the switch is off)
 
 const sg = (v, d = 1) => (!fin(v) ? '–' : Number(Math.abs(+v).toFixed(d)) === 0 ? (0).toFixed(d) : `${v > 0 ? '+' : '−'}${Math.abs(+v).toFixed(d)}`);
@@ -154,7 +155,7 @@ export const liveWiderChip = key => (WM[key] || key === 'smallVsBig' ? ` <span d
 function applyLive() {
   if (typeof document === 'undefined') return;
   for (const el of document.querySelectorAll('[data-lv]')) { const [kind, key] = el.dataset.lv.split(':'); el.innerHTML = kind === 'em' ? emInner(key) : wmInner(key); }
-  const root = document.querySelector('[data-llroot]'); if (root && LL.payload?.ok) root.innerHTML = inner(LL.payload);
+  const root = document.querySelector('[data-llroot]'); if (root && LL.payload?.ok) keepFolds(root, () => { root.innerHTML = inner(LL.payload); });
   paintPriceRead();
 }
 

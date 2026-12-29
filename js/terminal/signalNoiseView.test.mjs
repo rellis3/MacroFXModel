@@ -16,4 +16,7 @@ assert.match(h, /Not read: only 40 days/); assert.match(h, /to 16 Dec/); assert.
 assert.match(spark(env.data.items[1]), /<circle/); assert.equal(spark({ history: [] }), '');
 assert.doesNotMatch(h, /\b(buy|sell|long|short|bullish|bearish)\b/i);
 assert.match(moveHtml({ unit: '%', total: 6.1, explained: 2, left: 4.1, usual: 1.5, outsized: true }), /\+6\.1%.*drivers \+2\.0.*left over \+4\.1.*more than the usual ±3\.0/); assert.match(moveHtml({ unit: 'bp of yield', total: -12, explained: -10, left: -2, usual: 9, outsized: false }), /−12\.0 bp.*within the usual ±18\.0/); assert.match(h, /left over/);
+// 2026-12-29: a market five days or more behind the newest row is marked old; the 10-year's link is said to be the price's
+const late = structuredClone(env); late.data.items[0].asOf = '2026-12-28'; late.data.items[1].id = 'US10Y';
+assert.match(panelHtml(late), /sn-old">old: to 16 Dec/); assert.match(panelHtml(late), /The price: falls on days/); assert.doesNotMatch(h, /sn-old/);
 console.log('signal or noise panel: ok');

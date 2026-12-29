@@ -227,7 +227,7 @@ textarea:focus{outline:none;border-color:var(--pur)}
 .mx-fold[open]>.mx-fold-b{margin-top:10px}
 .mx-fold-b>.card:first-child,.mx-fold-b>div:first-child>.card:first-child{margin-top:0}
 .mx-fold-note{font-size:12px;margin:10px 0 0}
-.mx-index{position:sticky;top:0;z-index:6;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:thin;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--bgrgb),.92);backdrop-filter:blur(8px)}
+.mx-index{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;max-height:104px;overflow-y:auto;scrollbar-width:thin;margin:0 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--bgrgb),.92);backdrop-filter:blur(8px)}
 .mx-index .lbl{flex:0 0 auto;margin-right:4px}
 .mx-index button{flex:0 0 auto;white-space:nowrap;cursor:pointer;background:var(--bg1);border:1px solid var(--line);color:var(--tx2);padding:4px 10px;border-radius:999px;font:500 11px var(--sans)}
 .mx-index button:hover{border-color:var(--pur2);color:var(--tx)}
@@ -1274,7 +1274,10 @@ function paintMacro() {
   MSUB = m.pickSub({ hash: location.hash, saved: MSUB || mxSavedSub(), visible });
   pills.innerHTML = visible.length > 1 ? m.pillsHtml(MSUB, visible) : '';
   const had = E; if (!E) E = {};
-  try { host.innerHTML = MSUB ? mxSection(MSUB) : '<div class="card muted">Nothing in Macro is switched on for this login.</div>'; } catch (e) { console.warn('macro section', e); host.innerHTML = '<div class="card muted">This section did not load.</div>'; } finally { if (!had) E = null; }
+  // the folds the reader opened stay open through a redraw of the same section (js/terminal/keepFolds.js)
+  const draw = () => { host.innerHTML = MSUB ? mxSection(MSUB) : '<div class="card muted">Nothing in Macro is switched on for this login.</div>'; }, same = host.dataset.sub === (MSUB ?? '');
+  host.dataset.sub = MSUB ?? '';
+  try { if (same && globalThis.keepFolds) globalThis.keepFolds(host, draw); else draw(); } catch (e) { console.warn('macro section', e); host.innerHTML = '<div class="card muted">This section did not load.</div>'; } finally { if (!had) E = null; }
   MX_DIRTY = false;
   host.setAttribute('aria-labelledby', MSUB ? `msubtab-${MSUB}` : '');
   pills.querySelectorAll('[data-msub]').forEach(b => { b.onclick = () => setMacroSub(b.dataset.msub); b.onkeydown = ev => { const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (d) { ev.preventDefault(); setMacroSub(m.stepSub(MSUB, d, visible), { focus: true }); } }; });
@@ -1289,7 +1292,9 @@ function mxIndex() {
   const host = $('msub'); if (!host || $('macro').hidden) return;
   const box = b => (getComputedStyle(b).display === 'contents' ? b.firstElementChild : b);   // a surface wrapper has no box of its own
   const blocks = [...host.querySelectorAll('[data-surface^="panel.macro."]')].filter(b => !b.parentElement?.closest('#msub [data-surface^="panel.macro."]') && (box(b)?.offsetHeight ?? 0) > 8);
-  const name = b => { const t = b.querySelector('.sec h2, .ch .lbl, summary .lbl, .hhead .lbl, .tt-head h2, h2, h3, .lbl'); return String(t?.textContent ?? '').split(/[·(]|: /)[0].trim().replace(/\s+/g, ' ').slice(0, 36); };
+  // full names (2026-12-29: cut at 36 characters two chips read the same, and three were all "Research"): a board may carry its own short name, a "Research:" fold is
+  // named by what it is about, and a tag printed inside a heading is left out
+  const name = b => { const own = b.querySelector('[data-jump]')?.dataset.jump; if (own) return own; const t0 = b.querySelector('.sec h2, .ch .lbl, summary .lbl, .hhead .lbl, .tt-head h2, h2, h3, .lbl'), t = t0?.cloneNode(true); t?.querySelectorAll('.cs-tag, .chip').forEach(x => x.remove()); return String(t?.textContent ?? '').replace(/^\s*Research: (.)/, (m, c) => c.toUpperCase()).split(/[·(]|: /)[0].trim().replace(/\s+/g, ' ').slice(0, 60); };
   const items = blocks.map(b => [b.dataset.surface, name(b)]).filter(x => x[1]);
   const sig = items.length < 8 ? '' : items.map(x => x.join('=')).join('|'), old = host.querySelector('.mx-index');
   if ((old?.dataset.sig ?? '') === sig) return;
