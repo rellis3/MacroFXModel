@@ -1,7 +1,7 @@
 // node --test js/core/morningSheet.test.mjs: the morning sheet copies, never works out (js/core/morningSheet.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sheetOf, withLive, answer, compose, chanceText, pcText, sizesOf, clockOf, eventsOf, callOf, leadOf, FOOT, EVIDENCE, BOARD_DEFAULT } from './morningSheet.js';
+import { LEANS, sheetOf, withLive, answer, compose, chanceText, pcText, sizesOf, clockOf, eventsOf, callOf, leadOf, FOOT, EVIDENCE, BOARD_DEFAULT } from './morningSheet.js';
 import { ccysOf, evCcy } from './marketCcys.js';
 import { levelCard } from '../terminal/levelEngineCore.js';
 import { londonOpenMs } from '../terminal/reachCore.js';
@@ -12,7 +12,9 @@ import { DESK_EVIDENCE } from '../deskEvidence.js';
 
 const AM = Date.parse('2026-12-30T07:30:00Z'), DATE = '2026-12-30';   // a Wednesday morning, London = UTC
 const lad = s => ({ ladder: { sigma_daily_pct: s, sigma_used_pct: s, event_tag: 'none', oh: { p50: s * 0.6, p75: s * 1.05, p90: s * 1.6 }, ol: { p50: s * 0.6, p75: s * 1.05, p90: s * 1.6 } } });
-const lv = (o, s) => ({ open: o, up: { p50: o * (1 + s * 0.006), p75: o * (1 + s * 0.0105), p90: o * (1 + s * 0.016) }, down: { p50: o * (1 - s * 0.006), p75: o * (1 - s * 0.0105), p90: o * (1 - s * 0.016) }, source: 'chosen' });
+const lv = (o, s) => ({ open: o, up: { p50: o * (1 + s * 0.006), p75: o * (1 + s * 0.0105), p90: o * (1 + s * 0.016) }, down: { p50: o * (1 - s * 0.006), p75: o * (1 - s * 0.0105), p90: o * (1 - s * 0.016) }, source: s > 2 ? 'plain' : 'chosen' });
+// the chosen forecast's own sizes: NQ's is well under the standard one, as on 29 Dec 2026 (1.02 against 1.62)
+const CH = { EURUSD: { sigma_used_pct: 0.33, form: 'persist+iv' }, GOLD: { sigma_used_pct: 1.3, form: 'persist+iv' }, NQ: { sigma_used_pct: 0.8, form: 'persist+iv' }, GBPJPY: { sigma_used_pct: 0.45, form: 'persist' } };
 const M = { EURUSD: [1.0628, 0.33], GOLD: [3543, 1.3], NQ: [27400, 1.2], GBPJPY: [211.4, 0.5], SILVER: [58.2, 2.2] };
 const mkt = (o, s, k = 0) => ({ open: o, last: o * (1 + k / 100), hi: o * (1 + Math.max(k, 0.05) / 100), lo: o * (1 - 0.08 / 100), u: o * s * 0.006, rangeUsed: 0.31, at: AM - 60e3, nowU: 0.2, ref: { pdh: o * 1.004, pdl: o * 0.996, pdc: o * 0.9995, wo: o * 1.007 }, path: [1, 2, 3], pathT: [1, 2, 3] });
 const FOMC = { key: 'US|fomc', ms: Date.parse('2026-12-30T19:00:00Z'), ccy: 'USD', event: 'FOMC Meeting Minutes', impact: 'high', certainty: 'confirmed' };
@@ -20,6 +22,7 @@ const inputs = (over = {}) => ({
   live: { date: DATE, at: new Date(AM - 60e3).toISOString(), markets: Object.fromEntries(Object.entries(M).map(([k, [o, s]]) => [k, mkt(o, s, 0.02)])) },
   run: { date: DATE, instruments: Object.fromEntries(Object.entries(M).map(([k, [o, s]]) => [k, { levels: lv(o, s) }])) },
   fc: { date: DATE, instruments: Object.fromEntries(Object.entries(M).map(([k, [, s]]) => [k, lad(s)])) },
+  chosen: { date: DATE, instruments: CH },
   ru: { data: { markets: Object.fromEntries(Object.keys(M).map(k => [k, { medianPct: 0.47, forecastDate: DATE }])) } },
   calls: { data: { calls: { EURUSD: { call: 'FLAT', label: 'NEUTRAL', score: 0.02, why: 'no layer leans far enough either way', evidence: { tag: '-' }, topLayers: [{ name: 'Data surprises', contribution: -0.06 }] }, GOLD: { call: 'LONG', label: 'BULLISH', score: 0.5, why: 'Risk and credit leans bullish', evidence: { tag: 'V', text: 'x' }, topLayers: [] } } } },
   oi: { EURUSD: { oiAsOf: '2026-12-29', levels: [{ kind: 'call_wall', book: 'main', code: 'EUUF7', dte: 9, price: 1.0672, headline: true }, { kind: 'put_wall', book: 'main', price: 1.02, headline: false }, { kind: 'max_pain', book: 'main', price: 1.1167, headline: true }] } },
@@ -59,7 +62,9 @@ test('forecast lines are the desk card\'s prices, and an older run\'s lines are 
   assert.ok(s.rows.some(r => r.prices.some(p => Math.abs(p - up) < 1e-9) && /high p90/.test(r.labels.join())));
   const o = S('EURUSD', { run: { date: '2026-12-29', instruments: inputs().run.instruments } });
   assert.equal(o.lines.ok, false); assert.match(o.lines.why, /dated 2026-12-29, not today/);
-  assert.ok(!o.rows.some(r => /p50|p75|p90/.test(r.labels.join()))); assert.ok(!o.says.some(t => /p90/.test(t)));
+  const old = o.rows.filter(r => /p50|p75|p90/.test(r.labels.join()));
+  assert.equal(old.length, 6); assert.ok(old.every(r => r.kinds.join() === 'old' && r.labels.length === 1 && /^yesterday's forecast, /.test(r.labels[0]) && r.p === null)); assert.ok(!o.says.some(t => /p90/.test(t)));
+  assert.ok(![o.near.above, o.near.below].some(r => r?.kinds.includes('old')));
 });
 test('a level already traded today says so and carries no chance', () => {
   const s = S('EURUSD'), r = s.rows.find(x => /today's open/.test(x.labels.join()));
@@ -69,7 +74,7 @@ test('price past the p90 line: said in plain words, with no line beyond it', () 
   const I = inputs(), m = I.live.markets.EURUSD; m.last = 1.0705; m.hi = 1.0706; m.rangeUsed = 1.7; I.oi = {};
   const s = sheetOf('EURUSD', I, AM);
   assert.equal(s.past90, 'above'); assert.equal(s.near.above, null);
-  assert.ok(s.says.some(t => t === 'Price is above every level on the list.')); assert.ok(s.says.some(t => /gone past its p90 line above \(1\.0684\d\).*one day in ten/.test(t)));
+  assert.ok(s.says.some(t => /^Price is above every level on the list, apart from the day's own/.test(t))); assert.ok(s.says.some(t => /gone past its p90 line above \(1\.0684\d\).*one day in ten/.test(t)));
 });
 test('no option vol, an old one, and one still loading are three different sentences', () => {
   assert.equal(S('GBPJPY').sizes.words, 'No option vol for this market.'); assert.equal(S('GBPJPY').optionsWhy, 'no option levels are held for this market');
@@ -81,8 +86,13 @@ test('the two days are compared on one basis, one standard deviation, and the wi
   const z = S('EURUSD').sizes;
   assert.equal(z.basis, 'one standard deviation of a day'); assert.equal(z.forecast.pct, 0.33); assert.equal(z.implied.pct, 0.407);
   assert.equal(z.wider, 'options'); assert.equal(z.words, 'Options price a day 23% bigger than the forecast.');
-  assert.equal(S('NQ').sizes.words, 'Options price a day 25% smaller than the forecast.'); assert.equal(S('GOLD').sizes.wider, 'same');
-  assert.equal(sizesOf({ market: 'EURUSD', fc: null, implied: { sigmaDayPct: 0.4, savedAtMs: AM }, now: AM }).words, 'No forecast held for today to set beside it.');
+  // NQ: the lines are the chosen forecast's, so the size is too (0.8). Against the standard one (1.2) the sheet said options were 25% smaller, the opposite of the truth
+  assert.equal(S('NQ').sizes.forecast.pct, 0.8); assert.equal(S('NQ').sizes.words, 'Options price a day 13% bigger than the forecast.'); assert.equal(S('NQ').sizes.note, LEANS);
+  assert.equal(S('GBPJPY').sizes.note, undefined); assert.equal(S('SILVER').sizes.forecast.family, 'standard'); assert.equal(S('SILVER').sizes.forecast.pct, 2.2);
+  const none = S('NQ', { chosen: { date: null, instruments: {} } }); assert.equal(none.sizes.forecast, null); assert.match(none.sizes.words, /chosen forecast for today is not held/); assert.ok(none.rows.some(r => r.p > 0), 'the chance reads its own input');
+  assert.deepEqual(S('NQ').rows.map(r => r.p), none.rows.map(r => r.p), 'the chosen size never touches a chance');
+ assert.equal(S('GOLD').sizes.wider, 'same');
+  assert.equal(sizesOf({ market: 'EURUSD', size: null, implied: { sigmaDayPct: 0.4, savedAtMs: AM }, now: AM }).words, 'No forecast held for today to set beside it.');
 });
 test('after 22:00 the sheet says the day is over and gives no chance, never a zero', () => {
   const now = Date.parse('2026-12-30T22:30:00Z'), I = inputs(); for (const m of Object.values(I.live.markets)) m.at = now - 60e3;
@@ -109,9 +119,9 @@ test('gold, an index, a cross and a market outside the model', () => {
   const ag = S('SILVER'); assert.ok(ag.rows.every(r => r.p === null)); assert.ok(ag.rows.some(r => /not fitted/.test(r.why ?? '')));
 });
 test('a source that has not answered is named, and the rest of the sheet still stands', () => {
-  const s = S('EURUSD', { calls: null, oi: null, cal: null, run: null, fc: null, horizon: null, refs: null, ru: null });
+  const s = S('EURUSD', { calls: null, oi: null, cal: null, run: null, fc: null, chosen: null, horizon: null, refs: null, ru: null });
   assert.equal(s.call.line, 'Call unavailable: the bias system did not answer.'); assert.match(s.optionsWhy, /not answered/); assert.ok(s.price > 0);
-  assert.deepEqual(s.late, ['the desk run', 'the forecast', 'the range used', 'the call', 'the option levels', 'the calendar']); assert.ok(s.rows.every(r => r.p === null));
+  assert.deepEqual(s.late, ['the desk run', 'the forecast', 'the chosen forecast', 'the range used', 'the call', 'the option levels', 'the calendar']); assert.ok(s.rows.every(r => r.p === null));
   assert.equal(sheetOf('EURUSD', { live: null }, AM).clock.state, 'noprice');
 });
 test('events: the next one is the Pair tile\'s, a held usual move goes on its own release only, holidays are named', () => {

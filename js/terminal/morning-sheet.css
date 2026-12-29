@@ -20,7 +20,7 @@
 .ms-p { font-weight: 600; color: var(--tx); } .ms-r[data-k="line"] .ms-p { color: var(--gold); } .ms-r[data-k="opt"] .ms-p { color: var(--pur2); }
 .ms-l { color: var(--tx2); font-size: 12px; line-height: 1.3; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ms-d { font-size: 11.5px; color: var(--tx2); white-space: nowrap; } .ms-d i { font-style: normal; color: var(--tx3); }
-.ms-r.near { background: var(--purbg); } .ms-r.tr .ms-p, .ms-r.tr .ms-l { opacity: .62; } .ms-r.now { background: var(--bg2, var(--purbg)); border: 1px solid var(--tx3); } .ms-r.now .ms-l { grid-column: 2 / -1; }
+.ms-r.near { background: var(--purbg); } .ms-r.tr .ms-p, .ms-r.tr .ms-l { opacity: .62; } .ms-r[data-k="old"] { opacity: .5; } .ms-r.now { background: var(--bg2, var(--purbg)); border: 1px solid var(--tx3); } .ms-r.now .ms-l { grid-column: 2 / -1; }
 .ms-c { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--tx); min-width: 0; } .ms-c em { font-style: normal; white-space: nowrap; } .ms-c.done, .ms-c.none { color: var(--tx3); }
 .ms-cb { flex: 1 1 auto; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .ms-cb b { display: block; height: 100%; background: var(--pur); border-radius: 3px; }
 .ms-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .ms-b { border-top: 1px solid var(--line); padding-top: 9px; } .ms-b:first-child { border-top: 0; padding-top: 0; }
