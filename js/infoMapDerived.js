@@ -1574,6 +1574,7 @@ export const DERIVED = {
      "js/terminal/askChat.js",
      "js/terminal/broadcastCore.js",
      "js/terminal/broadcastPanels.js",
+     "js/terminal/cardTidy.js",
      "js/terminal/cotHoloCore.js",
      "js/terminal/deepDive.js",
      "js/terminal/fedPathYieldsView.js",
