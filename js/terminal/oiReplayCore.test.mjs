@@ -203,3 +203,25 @@ test('history: two picked dates become a range inside the archive', () => {
   assert.deepEqual(K.dateRange(dates, '2026-01-01', '2027-01-01'), { from: '2026-08-20', to: '2026-12-21' });
   assert.equal(K.dateRange(dates, '2026-01-01', '2026-02-01'), null); assert.equal(K.dateRange(dates, '', '2026-09-01'), null);
 });
+
+// site review 2026-12-28: gold's call wall printed 3,612.63 here and 3,612.4 on the Options tab on the same day: the capture's futures-to-spot gap against the live one
+test('the live day is put on the gap the Options tab uses; a past day and an unproven match stay as captured', () => {
+  const oi = { savedAtMs: 1000, spot: 3605.3, dayMove: 48.67, dayMoveSource: 'forecast', futures: { basis: 12.37, spotFut: 3617.67, slope: 1 }, flips: { main: { gammaFlip: 3608.03, gexFlip: 3647.8, dte: 29 }, day: null, range: null },
+    strikes: [{ price: 3587.63, callOI: 1, putOI: 2 }], positioning: [{ price: 3587.63, callChg: 1, putChg: 0 }],
+    lines: [{ src: 'profile', type: 'call_wall', price: 3612.63, fut: 3625, sig: 0.15, rank: 1 }, { src: 'walls', type: 'put_wall', price: 3587.63, fut: 3600, dte: 29 }] };
+  const live = { basis: 13.37, capturedAt: 1000, at: Date.UTC(2026, 11, 28, 23, 23), anchors: [3786.63, 3586.63, 3826.63] };
+  const m = K.onLiveBasis(oi, live);
+  assert.equal(m.lines[0].price, 3611.63); assert.equal(m.lines[0].fut, 3625, 'the strike is not moved'); assert.equal(m.lines[1].price, 3586.63);
+  assert.equal(m.strikes[0].price, 3586.63); assert.equal(m.positioning[0].price, 3586.63); assert.equal(m.flips.main.gammaFlip, 3607.03); assert.equal(m.flips.main.dte, 29);
+  assert.ok(Math.abs(m.liveBasis.shift + 1) < 1e-9); assert.equal(m.spot, oi.spot, 'the capture price is a fact of the capture');
+  const P = (o, p) => o.futures.spotFut + o.futures.slope * (p - o.spot); assert.ok(Math.abs(P(m, m.strikes[0].price) - P(oi, oi.strikes[0].price)) < 1e-9, 'futures terms come out the same');
+  assert.equal(oi.lines[0].price, 3612.63, 'the input is not changed'); assert.equal(K.onLiveBasis(m, live), m, 'never moved twice');
+  assert.equal(K.onLiveBasis(oi, { ...live, capturedAt: 999 }), oi, 'another capture: a past day keeps its own gap');
+  assert.equal(K.onLiveBasis(oi, { ...live, anchors: [3700, 3500, 3800] }), oi, 'no main-expiry line lands on the core price: not moved');
+  assert.equal(K.onLiveBasis(oi, { ...live, basis: null }), oi); assert.equal(K.onLiveBasis(null, live), null); assert.equal(K.onLiveBasis(oi, null), oi);
+  const f = v => (+v).toFixed(2);
+  assert.match(K.basisWords(m, f), /Today's lines are on the futures-to-spot gap as last read at 23:23 London \(13\.37\), the same one the Options tab uses.*taken at 12\.37/);
+  assert.match(K.basisWords(oi, f), /this capture's own futures-to-spot gap \(12\.37\)/); assert.equal(K.basisWords({ futures: {} }, f), '');
+  assert.equal(K.dayMoveWords(oi, '2026-12-28'), "the vol forecast's one-day σ for Mon 28 Dec, 1.35% of the capture price, before its event adjustment");
+  assert.match(K.dayMoveWords({ ...oi, dayMoveSource: 'options implied (no forecast that day)' }), /^options implied \(no forecast that day\), 1\.35% of the capture price$/);
+});

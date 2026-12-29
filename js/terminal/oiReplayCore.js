@@ -195,6 +195,46 @@ export function buildDays(values, oiDays = {}, { futures = false } = {}) {
 }
 
 /**
+ * TODAY'S capture on the futures-to-spot gap the Options tab is using now. A line in spot terms is its strike less that gap. The replay takes the gap as it stood at the
+ * 06:45 capture; the Options tab re-reads it through the day (js/core/oi.js `basis`), so on the live day one strike printed two prices (gold, 28 Dec 2026: 3,612.63 here,
+ * 3,612.4 there). For the live day only, every spot-terms price of the capture is moved by the difference, so both pages print one price. A past day keeps its own capture's gap.
+ * oi: one day of /api/oi-replay. live: { basis, capturedAt, anchors: [the core's main-expiry call wall, put wall, max pain] } from /api/core/oi for the same market.
+ * Nothing moves unless the capture is the very book the core is serving AND a main-expiry line of the capture lands on one of the core's own prices after the move
+ * (that check fails in a roll week, when the two gaps are measured on different futures; the day then stays as captured). Returns the day, with `liveBasis` set when moved.
+ */
+export function onLiveBasis(oi, live) {
+  const cap = oi?.futures?.basis, now = live?.basis;
+  if (!oi || !fin(cap) || !fin(now) || !fin(oi.savedAtMs) || oi.savedAtMs !== live.capturedAt || oi.liveBasis) return oi;
+  const d = cap - now;
+  if (!d || !(Math.abs(d) < Math.abs(oi.spot) * 0.01)) return oi;
+  const anchors = (live.anchors ?? []).filter(fin), tol = v => Math.abs(v) * 2e-6;
+  const ok = (oi.lines ?? []).some(l => l.src === 'walls' && fin(l.price) && anchors.some(a => Math.abs(l.price + d - a) <= tol(a)));
+  if (!ok) return oi;
+  const s = v => (fin(v) ? +(v + d).toFixed(8) : v), fl = f => (f ? { ...f, gammaFlip: s(f.gammaFlip), gexFlip: s(f.gexFlip) } : f);
+  return { ...oi,
+    lines: oi.lines.map(l => ({ ...l, price: s(l.price), sig: fin(l.sig) && oi.dayMove > 0 ? +(l.sig + d / oi.dayMove).toFixed(3) : l.sig })),
+    strikes: (oi.strikes ?? []).map(q => ({ ...q, price: s(q.price) })), positioning: (oi.positioning ?? []).map(q => ({ ...q, price: s(q.price) })),
+    flips: oi.flips ? { ...oi.flips, main: fl(oi.flips.main), day: fl(oi.flips.day), range: fl(oi.flips.range) } : oi.flips,
+    // futures terms are strikes: unchanged. The chart's futures mapping is spotFut + slope x (price - spot), so it gives the same contract price as before.
+    futures: { ...oi.futures, spotFut: fin(oi.futures.spotFut) ? oi.futures.spotFut - (oi.futures.slope || 1) * d : oi.futures.spotFut },
+    liveBasis: { capture: cap, live: now, shift: d, at: fin(live.at) ? live.at : null } };
+}
+/** Which futures-to-spot gap a day's prices are on, in words (the live day says it is the Options tab's; a past day says it is its own capture's). */
+export function basisWords(oi, fmt = v => String(v)) {
+  const b = oi?.futures?.basis; if (!oi || !fin(b)) return '';
+  const lb = oi.liveBasis;
+  if (lb) return `Today's lines are on the futures-to-spot gap as last read${fin(lb.at) ? ` at ${hhmm(wallSec(lb.at))} London` : ''} (${fmt(lb.live)}), the same one the Options tab uses, so a strike prints one price on both. The capture itself was taken at ${fmt(lb.capture)}.`;
+  return `Prices are on this capture's own futures-to-spot gap (${fmt(b)}). The Options tab re-reads that gap through the day, so the same strike there can print a little differently.`;
+}
+/** What the day's one-day move is, in words: which forecast, of which price. */
+export function dayMoveWords(oi, date = null) {
+  if (!oi || !(oi.dayMove > 0)) return '';
+  const pct = oi.spot > 0 ? `${(oi.dayMove / oi.spot * 100).toFixed(2)}% of the capture price` : null;
+  if (oi.dayMoveSource === 'forecast') return `the vol forecast's one-day σ for ${date ? dayLabel(date, { year: false }) : 'that day'}${pct ? `, ${pct}` : ''}, before its event adjustment`;
+  return `${oi.dayMoveSource}${pct ? `, ${pct}` : ''}`;
+}
+
+/**
  * One level, one day: the first touch from the capture on, the side price came from, then 0.25 day-move back that way (reacted) or through (not),
  * whichever comes first. A bar that does both counts as through (no intrabar order is known). t = the bar that settled it.
  */

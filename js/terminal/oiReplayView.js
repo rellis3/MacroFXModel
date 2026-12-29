@@ -170,6 +170,13 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
     }
     return out;
   }
+  // the Options tab's book for the same market (the core option book), asked once a load: today's capture is put on the futures-to-spot gap that tab is using (K.onLiveBasis)
+  async function liveBook(pair) {
+    try {
+      const m = (await getJson('/api/core/oi'))?.data?.markets?.[pair];
+      return m ? { basis: m.basis, capturedAt: m.gamma?.capturedAt ?? Date.parse(m.savedAt ?? ''), at: m.basisAt, anchors: [m.callWall, m.putWall, m.maxPain] } : null;
+    } catch { return null; }
+  }
   async function fetchCandles(pair, from, to, gran, source) {
     if (source === 'futures') {
       const j = await getJson(`/api/oi-replay/futures?pair=${encodeURIComponent(pair)}&from=${from}&to=${to}&granularity=${gran}`);
@@ -186,8 +193,9 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
     stop(); prac?.leaveDay(); loading = true; tipEl.hidden = true;
     try {
       say('Loading candles…');
-      const [cr, oi] = await Promise.all([fetchCandles(pair, from, to, cfg.tf, cfg.source), fetchOi(pair, from, to)]);
+      const [cr, oi, lb] = await Promise.all([fetchCandles(pair, from, to, cfg.tf, cfg.source), fetchOi(pair, from, to), liveBook(pair)]);
       if (my !== seq) return;
+      if (lb) for (const k of Object.keys(oi.days)) oi.days[k] = K.onLiveBasis(oi.days[k], lb);
       const vals = cr.values.filter(c => { const s = K.sessOf(K.chartT(c)); return s >= from && s <= to; });
       if (cr.error || !vals.length) { const m = (cr.error || 'No candles for those days.') + (cfg.source === 'futures' ? ' Switch the candles to Spot to see these days.' : ''); say(m); days = []; barTimes = []; rows = []; hintEl.hidden = false; hintEl.textContent = m; paintStrip(); paintSide(); return; }
       const built = K.buildDays(vals, oi.days, { futures: cfg.source === 'futures' });
@@ -323,10 +331,13 @@ ${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from h
     const reg = d.reg && T >= d.act ? `<span class="or-tag or-bd-${K.REGIME_TONE[d.reg.label]}" title="Where this day's open sat against the main expiry's gamma flip. A label for the replay day, not the dealer gamma state on the Options read (that is the whole book, now).">open vs the main-expiry flip: ${esc(d.reg.label === 'neutral' ? 'near it' : d.reg.label === 'long γ' ? 'above' : 'below')}</span>` : '';
     const head = `<div class="or-h"><span class="or-k">Selected day</span>${reg}</div>
 <div class="or-date">${blind ? 'Blind day' : esc(K.dayLabel(d.date))}</div>
-<div class="muted or-sub">${esc(K.nameOf(meta.pair))}${!oi ? ' · no capture for this day' : T < d.act ? ' · the book has not landed yet' : ` · one-day move ${fmt(d.dm)} (${esc(oi.dayMoveSource)}) · ${d.carried ? `capture carried from ${blind ? 'an earlier day' : esc(d.carried.slice(5))}` : `capture ${K.hhmm(d.capT)}`}${oi.strongBook ? ` · strongest book ${esc(K.SOURCES.find(s => s.id === oi.strongBook)?.label.replace(' book', '') ?? oi.strongBook)}` : ''}`}</div>
-${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>` : ''}${d.oi?.rollNote && T >= d.act ? `<div class="or-warn">${esc(d.oi.rollNote)}</div>` : ''}
+<div class="muted or-sub">${esc(K.nameOf(meta.pair))}${!oi ? ' · no capture for this day' : T < d.act ? ' · the book has not landed yet' : ` · one-day move ${fmt(d.dm)} (${esc(K.dayMoveWords(oi, d.oiKey) || oi.dayMoveSource)}) · ${d.carried ? `capture carried from ${blind ? 'an earlier day' : esc(d.carried.slice(5))}` : `capture ${K.hhmm(d.capT)}`}${oi.strongBook ? ` · strongest book ${esc(K.SOURCES.find(s => s.id === oi.strongBook)?.label.replace(' book', '') ?? oi.strongBook)}` : ''}`}</div>
+${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>` : ''}${d.oi?.rollNote && T >= d.act ? `<div class="or-warn">${esc(d.oi.rollNote)}</div>` : ''}${oi && T >= d.act && !blind && cfg.source !== 'futures' && K.basisWords(oi, fmt) ? `<div class="muted or-sub" data-or-basis>${esc(K.basisWords(oi, fmt))}</div>` : ''}
 <div class="or-acts">${replay() ? '<button type="button" class="btn" data-act="explore">Back to every day</button>' : '<button type="button" class="btn or-go" data-act="replay">Replay this day</button><button type="button" class="btn" data-act="blind" title="A random loaded day with its date hidden, played from 07:00">Blind day</button>'}</div>`;
     const lv = K.levelRows(d, cfg, { T, price, hidden, all: true });
+    // every wall says which expiry group it is read from: a line of the strongest group carried no tag, so "CALL WALL 1" here read as the same thing as the main-expiry call wall of the Options read
+    const strong = oi?.strongBook ? (K.SOURCES.find(s => s.id === oi.strongBook)?.label.replace(' book', '') ?? null) : null;
+    const bookTag = l => (strong && l?.src === 'profile' && !l.wholeBook && !/·|\+/.test(String(l.label ?? '')) ? ` <span class="muted">· ${esc(strong)}</span>` : '');
     let body = '';
     if (!oi) body = '<p class="muted">No option book was captured for this day.</p>';
     else if (T < d.act) body = `<p class="muted">The book lands at ${K.hhmm(d.act)}. Nothing is drawn before it.</p>`;
@@ -336,9 +347,10 @@ ${d.spreadNote && T >= d.act ? `<div class="or-warn">${esc(d.spreadNote)}</div>`
       const tr = r => {
         const [olab, ocls] = OUTCOME[r.outcome] ?? ['', ''];
         const mark = !placed && Number.isFinite(price) && r.cp < price ? (placed = true, `<tr class="or-now"><td colspan="4">price ${replay() ? 'now' : 'at the day end'} ${fmt(price)}</td></tr>`) : '';
-        return `${mark}<tr class="${r.off ? 'off' : ''}" data-line="${esc(r.key)}" title="${esc(`${r.label} · ${K.srcLabel(r.line)}${r.strength != null ? ` · strength ${r.strength}` : ''}${r.line.expect ? ` · ${r.line.expect}` : ''} · click to hide or show`)}"><td><i class="or-ln or-${r.dash}" style="border-top-color:${tv(r.tone)}"></i>${esc(r.label)}</td><td class="num">${fmt(r.cp)}</td><td class="num">${r.away == null ? '' : `${r.away >= 0 ? '+' : ''}${r.away.toFixed(2)}`}</td><td class="num ${ocls}">${r.touchT != null ? `${K.hhmm(r.touchT)}${olab ? ` <span class="or-out">${olab}</span>` : ''}` : '–'}</td></tr>`;
+        return `${mark}<tr class="${r.off ? 'off' : ''}" data-line="${esc(r.key)}" title="${esc(`${r.label} · ${K.srcLabel(r.line)}${r.strength != null ? ` · strength ${r.strength}` : ''}${r.line.expect ? ` · ${r.line.expect}` : ''} · click to hide or show`)}"><td><i class="or-ln or-${r.dash}" style="border-top-color:${tv(r.tone)}"></i>${esc(r.label)}${bookTag(r.line)}</td><td class="num">${fmt(r.cp)}</td><td class="num">${r.away == null ? '' : `${r.away >= 0 ? '+' : ''}${r.away.toFixed(2)}`}</td><td class="num ${ocls}">${r.touchT != null ? `${K.hhmm(r.touchT)}${olab ? ` <span class="or-out">${olab}</span>` : ''}` : '–'}</td></tr>`;
       };
-      body = `<div class="or-tblwrap"><table class="or-tbl"><colgroup><col><col class="or-c-px"><col class="or-c-aw"><col class="or-c-rx"></colgroup><thead><tr><th>Level</th><th class="num">Price</th><th class="num" title="Distance from the price, in day-moves (that day's expected one-day move)">Away</th><th class="num" title="The first candle after the capture that traded through the level, and what came next: reacted = a quarter of a day-move back the way price came, through = a quarter of a day-move on, neither = not settled by the day end">First reached</th></tr></thead><tbody>${lv.map(tr).join('')}</tbody></table></div>`;
+      body = `<div class="or-tblwrap"><table class="or-tbl"><colgroup><col><col class="or-c-px"><col class="or-c-aw"><col class="or-c-rx"></colgroup><thead><tr><th>Level</th><th class="num">Price</th><th class="num" title="Distance from the price, in day-moves (that day's expected one-day move)">Away</th><th class="num" title="The first candle after the capture that traded through the level, and what came next: reacted = a quarter of a day-move back the way price came, through = a quarter of a day-move on, neither = not settled by the day end">First reached</th></tr></thead><tbody>${lv.map(tr).join('')}</tbody></table></div>
+<p class="muted or-note" data-or-walls>Wall 1 and wall 2 are the two strikes with the most call gamma above the capture price (the most put gamma below it) in the expiry group named beside them. They are not the main-expiry walls of the Options read: those are the rows ending in a day count, such as "29DTE".</p>`;
     }
     const prof = `<div class="or-h"><span class="or-k">Book by strike</span></div>${seg('profile', K.PROFILE_MODES, cfg.profile, 'Book by strike')}
 <p class="muted or-note">${cfg.profile === 'oi' ? 'Bars at the right of the chart: open interest at each strike, calls to the left and puts to the right.' : cfg.profile === 'gex' ? 'Bars at the right of the chart: net dealer gamma at each strike, positive to the left and negative to the right.' : cfg.profile === 'chg' ? 'Bars at the right of the chart: the change in open interest over yesterday\'s session, calls left and puts right. A hollow bar fell.' : 'The strike bars are off.'}${oi && cfg.profile !== 'off' && !(cfg.profile === 'chg' ? oi.positioning : oi.strikes)?.length ? ' This capture has none to draw.' : ''}</p>`;
