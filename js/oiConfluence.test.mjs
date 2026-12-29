@@ -1,6 +1,6 @@
 // Synthetic test for the OI forward-test tagging brick (no network).
 //   node js/oiConfluence.test.mjs
-import { parseOILevels, normOIType, nearRoundNumber, tagTradeOI, tradePctReturn, oiAudit, oiStoreToLevels, oiBias, oiDeltas, wallStrengthTier, oiSkew, classifyOIChange, oiConcentration, clusterStrikes, oiWallStability, wallFreshness, volumePCRatio, oiPriceConfirmation } from './oiConfluence.js';
+import { parseOILevels, normOIType, nearRoundNumber, tagTradeOI, tradePctReturn, oiAudit, oiStoreToLevels, oiBias, oiDeltas, wallStrengthTier, wallPeers, oiSkew, classifyOIChange, oiConcentration, clusterStrikes, oiWallStability, wallFreshness, volumePCRatio, oiPriceConfirmation } from './oiConfluence.js';
 
 let failures = 0;
 const ok = (n, c, e = '') => { console.log(`  ${c ? '✓' : '✗ FAIL'} ${n}${e ? '  ' + e : ''}`); if (!c) failures++; };
@@ -425,11 +425,22 @@ console.log('[wallStrengthTier — dense chains are untouched]');
   // The 3× rule must be bit-identical wherever neighbours actually exist; `ref` is only
   // consulted when the multiple cannot be computed.
   const cases = [[9000, [2000, 3000, 2500, 2800]], [300, [100, 200, 150, 180]], [200, [1, 2, 1, 2]], [500, [0, 500, 0, 600]]];
-  ok('ref does not change a wall that has neighbours',
-     cases.every(([oi, ns]) => {
-       const a = wallStrengthTier(oi, ns), b = wallStrengthTier(oi, ns, { ref: 9000 });
-       return a.tier === b.tier && a.multiple === b.multiple;
-     }));
+  // 2026-12-29: `ref` never changes the MULTIPLE, and never the grade of a wall that is at least a tenth of the biggest on its side.
+  // A wall under a tenth of it gets no grade whatever its multiple (a 200-lot strike beside 1-lot strikes is not a wall in a 9,000-lot book).
+  ok('ref never changes the multiple',
+     cases.every(([oi, ns]) => wallStrengthTier(oi, ns).multiple === wallStrengthTier(oi, ns, { ref: 9000 }).multiple));
+  ok('ref does not change the grade of a wall at least a tenth of it',
+     cases.every(([oi, ns]) => wallStrengthTier(oi, ns).tier === wallStrengthTier(oi, ns, { ref: oi * 10 }).tier));
+  ok('a wall under a tenth of the biggest on its side gets no grade',
+     wallStrengthTier(200, [1, 2, 1, 2]).tier === 'strong' && wallStrengthTier(200, [1, 2, 1, 2], { ref: 9000 }).tier === null && wallStrengthTier(200, [1, 2, 1, 2], { ref: 9000 }).multiple === 133.33);
+  { // wallPeers: a wall is measured against strikes that hold real size, not empty slots on a finer grid
+    const fine = [5, 2, 300, 3, 2, 1, 4, 500, 2, 3, 1, 2, 250, 1, 4].map(c => ({ c }));   // traded strikes at 2, 7, 12; the rest are 1-5 lots
+    ok('fine grid: the peers are the traded strikes, not the 2-lot slots beside the wall', JSON.stringify(wallPeers(fine, 7, 'c')) === JSON.stringify([300, 250]), JSON.stringify(wallPeers(fine, 7, 'c')));
+    ok('fine grid: the multiple is against those peers (was ×182 against the slots)', wallStrengthTier(500, wallPeers(fine, 7, 'c')).multiple === 1.82 && wallStrengthTier(500, [1, 4, 2, 3]).multiple === 200);
+    const even = [2000, 3000, 9000, 2500, 2800].map(c => ({ c }));
+    ok('even grid with real neighbours: the two either side, as before', JSON.stringify(wallPeers(even, 2, 'c')) === JSON.stringify([3000, 2000, 2500, 2800]));
+    ok('no peer within eight strikes: isolated ([0]), graded by its share of the biggest', JSON.stringify(wallPeers([1, 1, 400, 1, 1].map(c => ({ c })), 2, 'c')) === '[0]' && wallStrengthTier(400, [0], { ref: 500 }).tier === 'strong');
+  }
   ok('3× rule still grades as documented',
      wallStrengthTier(9000, [2000, 3000, 2500, 2800]).tier === 'strong'
      && wallStrengthTier(9000, [2000, 3000, 2500, 2800]).multiple === 3.5);

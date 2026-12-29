@@ -88,6 +88,26 @@ export function nearRoundNumber(price, pip, tolPips = 10) {
 // neighbours to be a multiple of and nothing to be a share of, so it stays visible but
 // can no longer outrank a wall that earned its tier.
 const _ISO_STRONG = 0.5, _ISO_MODERATE = 0.25, _ISO_WEAK = 0.10;
+
+// WHICH STRIKES A WALL IS MEASURED AGAINST (2026-12-29). The two listed strikes either side were used, whatever they held. On a book with a fine
+// strike grid (Nasdaq lists every 5-10 points and trades the 50s and 100s) those neighbours hold two or three lots, so every traded strike came out
+// as a huge multiple: NQ's walls read "strong ×204" and "×79", and all twenty of gold's were strong. A wall is compared with its PEERS instead: the
+// two nearest strikes each side that hold at least `floor` (5%) of the wall's own open interest, looked for up to `span` (8) strikes out. A strike
+// with less than a twentieth of the wall is an empty slot on a finer grid, not a neighbour. Finding no peer gives [0], which wallStrengthTier reads
+// as an isolated wall (graded by its share of the biggest wall on its side). On an even grid whose neighbours all hold real size this is the old rule.
+// rows: [{...}] sorted by strike; key: the open-interest field ('c' / 'p').
+export function wallPeers(rows, i, key, { perSide = 2, span = 8, floor = 0.05 } = {}) {
+  const own = rows?.[i]?.[key]; if (!(own > 0)) return [];
+  const out = [];
+  for (const dir of [-1, 1]) {
+    let got = 0;
+    for (let d = 1; d <= span && got < perSide; d++) { const v = rows[i + dir * d]?.[key]; if (v >= floor * own) { out.push(v); got++; } }
+  }
+  return out.length ? out : [0];
+}
+
+// A wall that is under a tenth of the biggest wall on its side of the book gets no grade, whatever its multiple: a 26-lot strike beside 3-lot
+// strikes is "8× its neighbours" and still not a wall (2026-12-29: the day books graded 26 to 110 lot strikes strong). Only applied when `ref` is given.
 export function wallStrengthTier(oi, neighbourOIs, { ref = null } = {}) {
   const ns = (Array.isArray(neighbourOIs) ? neighbourOIs : []).filter(n => Number.isFinite(n) && n >= 0);
   if (!(oi > 0) || !ns.length) return { multiple: null, tier: null };
@@ -100,7 +120,8 @@ export function wallStrengthTier(oi, neighbourOIs, { ref = null } = {}) {
     return { multiple: null, tier };                            // no neighbour ratio exists to report
   }
   const mult = +(oi / avg).toFixed(2);
-  const tier = mult >= 3 ? 'strong' : mult >= 2 ? 'moderate' : mult >= 1.5 ? 'weak' : null;
+  const small = Number.isFinite(ref) && ref > 0 && oi / ref < _ISO_WEAK;
+  const tier = small ? null : mult >= 3 ? 'strong' : mult >= 2 ? 'moderate' : mult >= 1.5 ? 'weak' : null;
   return { multiple: mult, tier };
 }
 

@@ -6,7 +6,7 @@ import { kvGet, kvSet } from './utils.js';
 async function coreGet(key) {
   try { const r = await fetch(`/api/core/raw?key=${encodeURIComponent(key)}&who=oi-page`); if (!r.ok) return null; const o = await r.json(); return o.miss ? null : o; } catch { return null; }
 }
-import { wallStrengthTier, oiSkew, oiConcentration, clusterStrikes, wallFreshness, volumePCRatio } from './oiConfluence.js';
+import { wallStrengthTier, wallPeers, oiSkew, oiConcentration, clusterStrikes, wallFreshness, volumePCRatio } from './oiConfluence.js';
 import { gammaFlip, distanceToFlip } from './gammaFlow.js';
 import { charmVannaExposure, gexFlipPrice, gexFlipCrossings } from './gammaGreeks.js';
 import { fullBookGex } from './fullBookGex.js';
@@ -1332,6 +1332,13 @@ export function oiRefMove(inst, pair) {
   if (!inverted && Number.isFinite(em) && em > 0
       && em > spot * 0.0005 && em < spot * 0.25) return { move: em, source: 'implied' };
   const dte = Number.isFinite(inst?.dte) && inst.dte > 0 ? inst.dte : 14;
+  // No usable straddle (always the case on the inverted pairs): the captured at-the-money implied vol of the expiry nearest this one, before the flat
+  // guess. USD/JPY's scale was 3.23 yen on the flat 12% where the captured vol was about 7% (2026-12-29); every "far" tag and reach window read off it.
+  const pts = (inst?.ivTermStructure?.points || []).filter(q => q && q.iv > 0 && Number.isFinite(q.dte));
+  if (pts.length) {
+    const q = pts.reduce((m, x) => (Math.abs(x.dte - dte) < Math.abs(m.dte - dte) ? x : m));
+    return { move: spot * (q.iv / 100) * Math.sqrt(dte / 365), source: 'term-structure' };
+  }
   const sig = oiFlatVol(pair || inst?.pair || '');
   return { move: spot * sig * Math.sqrt(dte / 365), source: 'flat-vol' };
 }
@@ -1786,6 +1793,37 @@ export function oiCalcExposures(strikes, calls, puts, spot, pair, T = OI_GREEK_T
   return { gex, dex };
 }
 
+// THE HEADLINE CALL WALL AND PUT WALL of one book (owner, 2026-12-29: "fix the headline walls").
+// The call wall is the strike with the MOST call open interest at or above the price; the put wall the most put open interest at or below it. That is
+// the course's definition (Lesson 4: "the largest call OI"), read on the side of the price where a wall can be one.
+// It used to be the NEAREST strike above (below) the price among the top `numLevels` by size, so with numLevels 30 it was simply the next strike with
+// any size: GBP/USD's headline call wall held 20 contracts and USD/CAD's put wall was 0.08× its neighbours (2026-12-29).
+// Looked for over the whole ladder, not only the top-N list, so a book whose biggest strikes all sit on the wrong side of the price still gets its own
+// side's biggest; that strike is then added to the list (with its grade) so every reader that looks the headline up in callWalls/putWalls finds it.
+// WITHIN REACH: "largest on its side" alone picks the tail hedges (S&P 500's put wall came out 18% below the price, gold's call wall 10% above), which
+// is the far-dated-tail mistake the course names (Lesson 6, mistake 2: a wall far from the price near expiry has almost no gamma left). So the search is
+// first over strikes within `reach` of the price: WALL_REACH (2.5) times the move the options imply to that expiry, the same 2.5 that already marks a
+// level "far" (js/levelExpectation.js). Nothing within reach on that side: the largest on that side anywhere, and `far: true` on it.
+// No strike on that side at all: the biggest wall anywhere, as before.
+export const WALL_REACH = 2.5;
+/** The biggest open interest on one side of the book within `reach` of the price: what a wall's size is measured against (a tail hedge 15% away is not the yardstick for a strike beside the price). Falls back to `all`. */
+export function reachRef(strikes, ois, spot, reach, all = null) {
+  if (!(reach > 0) || !(spot > 0)) return all;
+  let m = 0; for (let i = 0; i < strikes.length; i++) if (Math.abs(strikes[i] - spot) <= reach && ois[i] > m) m = ois[i];
+  return m > 0 ? m : all;
+}
+export function headlineWalls(strikes, calls, puts, spot, callWalls, putWalls, { minOI = 1, neigh = null, reach = null, cRef = null, pRef = null } = {}) {
+  const scan = (ois, ok) => { let b = null; for (let i = 0; i < strikes.length; i++) { const v = ois[i] || 0; if (v >= minOI && ok(strikes[i]) && (!b || v > b.oi)) b = { strike: strikes[i], oi: v }; } return b; };
+  const best = (ois, ok) => { const near = reach > 0 ? scan(ois, k => ok(k) && Math.abs(k - spot) <= reach) : null; if (near) return near; const any = scan(ois, ok); return any && reach > 0 ? { ...any, far: true } : any; };
+  const pick = (list, hit, key) => {
+    if (!hit) return list[0] ?? null;
+    const have = list.find(w => w.strike === hit.strike); if (have) { if (hit.far) have.far = true; return have; }
+    const ref = (key === 'c' ? cRef : pRef) ?? list[0]?.oi ?? null, t = neigh ? wallStrengthTier(hit.oi, neigh(hit.strike, key), { ref }) : { multiple: null, tier: null };
+    const w = { ...hit, chg: 0, persistence: 0, mult: t.multiple, tier: t.tier, headline: true }; list.push(w); return w;
+  };
+  return { cw: pick(callWalls, best(calls, k => k >= spot), 'c'), pw: pick(putWalls, best(puts, k => k <= spot), 'p') };
+}
+
 // Levels for ONE expiry from its spot-equivalent ladder — the compact bundle the bot
 // trades and the chart/export draw, computed with the SAME bricks the primary path uses
 // (wallStrengthTier, oiCalcMaxPain, buildGexProfile, oiCalcExposures, gammaFlip) so a
@@ -1815,7 +1853,7 @@ export function computeExpiryLevels(strikes, calls, puts, spot, pair, { dte = nu
   const sIdx = new Map(byStrike.map((o, i) => [o.s, i]));
   const neigh = (strike, key) => {
     const i = sIdx.get(strike); if (i == null) return [];
-    return [i - 2, i - 1, i + 1, i + 2].filter(j => byStrike[j]).map(j => byStrike[j][key]);
+    return wallPeers(byStrike, i, key);   // its peers, not the two listed strikes either side (js/oiConfluence.js wallPeers)
   };
   const callWalls = strikes.map((s, i) => ({ strike: s, oi: calls[i] || 0 })).filter(w => w.oi >= minOI)
     .sort((a, b) => b.oi - a.oi).slice(0, numLevels);
@@ -1824,14 +1862,14 @@ export function computeExpiryLevels(strikes, calls, puts, spot, pair, { dte = nu
   // `ref` = the biggest wall on that side of this book, so an ISOLATED wall (all
   // neighbours empty, no multiple definable) is graded by its share of it rather than
   // waved through as 'strong'. Lists are already sorted by OI, so [0] is the max.
-  const cRef = callWalls[0]?.oi ?? null, pRef = putWalls[0]?.oi ?? null;
+  const _sig = sigmaFn ? sigmaFn(spot) : null, _reach = WALL_REACH * spot * (_sig > 0 ? _sig : oiFlatVol(pair)) * Math.sqrt(T);
+  const cRef = reachRef(strikes, calls, spot, _reach, callWalls[0]?.oi ?? null), pRef = reachRef(strikes, puts, spot, _reach, putWalls[0]?.oi ?? null);
   for (const w of callWalls) { const t = wallStrengthTier(w.oi, neigh(w.strike, 'c'), { ref: cRef }); w.mult = t.multiple; w.tier = t.tier; }
   for (const w of putWalls)  { const t = wallStrengthTier(w.oi, neigh(w.strike, 'p'), { ref: pRef }); w.mult = t.multiple; w.tier = t.tier; }
   const maxPain = oiCalcMaxPain(strikes, calls, puts);
   const gexProfile = buildGexProfile(strikes, calls, puts, spot, pair, T, sigmaFn, cs);
   const exposures = oiCalcExposures(strikes, calls, puts, spot, pair, T, sigmaFn);
-  const cwHead = callWalls.filter(w => w.strike >= spot).sort((a, b) => a.strike - b.strike)[0] ?? callWalls[0] ?? null;
-  const pwHead = putWalls.filter(w => w.strike <= spot).sort((a, b) => b.strike - a.strike)[0] ?? putWalls[0] ?? null;
+  const { cw: cwHead, pw: pwHead } = headlineWalls(strikes, calls, puts, spot, callWalls, putWalls, { minOI, neigh, reach: _reach, cRef, pRef });
   // Zero-gamma crossings for THIS expiry. The primary chain stores its own `gexFlips`
   // and the day set had none, so the producer had to null the field when it swapped the
   // day expiry in — which silently disabled the localRegime gate (oiRegimeBands needs
@@ -2524,9 +2562,12 @@ export async function buildOIEntry({
   const sIdx = new Map(byStrike.map((o, i) => [o.s, i]));
   const neigh = (strike, key) => {
     const i = sIdx.get(strike); if (i == null) return [];
-    return [i - 2, i - 1, i + 1, i + 2].filter(j => byStrike[j]).map(j => byStrike[j][key]);
+    return wallPeers(byStrike, i, key);   // its peers, not the two listed strikes either side (js/oiConfluence.js wallPeers)
   };
-  const cRef = callWalls[0]?.oi ?? null, pRef = putWalls[0]?.oi ?? null;   // see computeExpiryLevels
+  const _refMove = oiRefMove({ spot, dte: dteEff, expectedMove: expMove, ivTermStructure: ivTerm }, pair);
+  const _reach = _refMove?.move > 0 ? WALL_REACH * _refMove.move : null;
+  // the yardstick: the biggest strike on that side within reach of the price (see computeExpiryLevels and reachRef)
+  const cRef = reachRef(parsed.strikes, parsed.calls, spot, _reach, callWalls[0]?.oi ?? null), pRef = reachRef(parsed.strikes, parsed.puts, spot, _reach, putWalls[0]?.oi ?? null);
   for (const w of callWalls) { const t = wallStrengthTier(w.oi, neigh(w.strike, 'c'), { ref: cRef }); w.mult = t.multiple; w.tier = t.tier; }
   for (const w of putWalls)  { const t = wallStrengthTier(w.oi, neigh(w.strike, 'p'), { ref: pRef }); w.mult = t.multiple; w.tier = t.tier; }
   const skew = oiSkew(parsed.strikes, parsed.calls, parsed.puts, spot);
@@ -2608,8 +2649,7 @@ export async function buildOIEntry({
   }
 
   // Headline wall = nearest spot-relative wall (call above spot, put below spot)
-  const _cwHead = callWalls.filter(w => w.strike >= spot).sort((a,b) => a.strike - b.strike)[0] ?? callWalls[0] ?? null;
-  const _pwHead = putWalls.filter(w => w.strike <= spot).sort((a,b) => b.strike - a.strike)[0] ?? putWalls[0] ?? null;
+  const { cw: _cwHead, pw: _pwHead } = headlineWalls(parsed.strikes, parsed.calls, parsed.puts, spot, callWalls, putWalls, { minOI, neigh, reach: _reach, cRef, pRef });
 
   // Spot must sit INSIDE the parsed ladder. A truncated paste can leave spot above the
   // top strike, which is the tell that levels were lost — checked below via _hiK.
@@ -2727,7 +2767,7 @@ export async function buildOIEntry({
     // One distance scale, computed once, shared by wall relevance / reachability /
     // anything else that needs "how far can price plausibly go". Implied when the
     // straddle is trustworthy, flat-vol otherwise — never absent, never absurd.
-    refMove: oiRefMove({ spot, dte: dteEff, expectedMove: expMove }, pair),
+    refMove: _refMove,
     ivDynamics: ivDyn,       // ATM IV change + skew steepening (tail-hedge demand)
     riskReversal: ivRR,      // OTM put−call IV skew (directional sentiment tilt)
     ivSmile,                 // per-strike IV (+ prior) for the smile-curve viz — render-only
