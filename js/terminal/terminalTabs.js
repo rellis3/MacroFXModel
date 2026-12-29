@@ -1333,8 +1333,11 @@ function drawNews(filters = false) {
   if (!NS.items) { if (NS.err) el('nt-list').innerHTML = `<p class="muted">The news wire is not available right now (${h(NS.err)}).</p>`; return; }
   const xs = NV.filterNews(NS.items, { tier: NS.tier, keys: NS.keys, onlyBook: NS.onlyBook, book: liveBook(), q: NS.q });
   el('nt-top').innerHTML = NV.topStripHtml(NS.items, now);
-  el('nt-list').innerHTML = NV.listHtml(xs, { now, printed: NS.printed });
-  el('nt-n').textContent = `${xs.length} headline${xs.length === 1 ? '' : 's'}`;
+  // grouped by story (js/terminal/newsStories.js): one card per story, the rest of its headlines one click away; a story the reader opened stays open across the refresh
+  NS.openStories ??= new Set();
+  if (!el('nt-list').dataset.storyWired) { el('nt-list').dataset.storyWired = '1'; el('nt-list').addEventListener('toggle', e => { const s = e.target.closest?.('.nt-story')?.dataset.story; if (!s || !e.target.matches?.('.nt-story-more')) return; if (e.target.open) NS.openStories.add(s); else NS.openStories.delete(s); }, true); }
+  el('nt-list').innerHTML = NV.storyListHtml(xs, { now, printed: NS.printed, open: NS.openStories });
+  el('nt-n').textContent = NV.storyCountText(NV.groupStories(xs));
   el('nt-upd').textContent = NS.updatedAt ? `wire ${new Date(NS.updatedAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London · refreshes every 2 min` : '';
 }
 
@@ -1375,6 +1378,7 @@ globalThis.openNewsTab = openNews;
 globalThis.newsLatestLine = (items, inst, rating) => NV.latestLine(items, inst, rating);
 // the Overview wire card (desk-terminal.html wireCard): the same tidied read, and the book line worked out from the arrows and the cards
 globalThis.newsTidyAll = newsTidyAll;
+globalThis.newsStories = NV.groupStories;   // the Overview wire card groups by story the same way
 globalThis.newsRecordHtml = NV.recordHtml;
 globalThis.newsBookNote = NV.bookNoteHtml;
 globalThis.newsPrintChip = x => NV.printChip(NV.printFor(x, NS.printed));

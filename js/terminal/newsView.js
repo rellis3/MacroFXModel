@@ -12,6 +12,7 @@
  */
 import { marketKeys, stance as cardStance, TITLE_RX, titledImpact, statedMove, pairImpacts, capPairs, isPreview } from '../newsImpact.js';
 
+import { groupStories, storyCountText } from './newsStories.js';
 export const NEWS_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
 export const NEWS_ASSETS = ['EQUITIES', 'GOLD', 'OIL'];
 export const NEWS_KEYS = [...NEWS_CCYS, ...NEWS_ASSETS];
@@ -263,6 +264,23 @@ export function listHtml(items, { now, limit = 120, printed = null } = {}) {
   if (!items?.length) return '<p class="muted" style="margin:8px 0">No headlines match. Try a wider tier or clear the filters.</p>';
   return items.slice(0, limit).map(h => rowHtml(h, { now, printed })).join('') + (items.length > limit ? `<p class="muted">${items.length - limit} older headlines not shown; narrow the filters.</p>` : '');
 }
+/**
+ * The list grouped by story (js/terminal/newsStories.js, site review 2026-12-29): one card per story with its count, its first print and its latest headline in full;
+ * the rest open underneath. A headline on its own is drawn as before. `open` = the story names the reader has opened (kept across the two-minute refresh).
+ */
+export function storyListHtml(items, { now, limit = 120, printed = null, open = null } = {}) {
+  if (!items?.length) return listHtml(items, { now, limit, printed });
+  const entries = groupStories(items), parts = []; let shown = 0, left = 0;
+  for (const e of entries) {
+    if (shown >= limit) { left += e.items.length; continue; }
+    shown += e.items.length;
+    if (!e.story) { parts.push(rowHtml(e.latest, { now, printed })); continue; }
+    const rest = e.items.slice(1);
+    parts.push(`<div class="nt-story" data-story="${esc(e.name)}"><div class="nt-story-h"><span class="chip gold">story</span> <b>${esc(e.label)}</b> <span class="muted">${e.count} headlines · first print ${esc(whenTxt(e.firstMs, now))} · latest ${esc(whenTxt(e.lastMs, now))}</span></div>${rowHtml(e.latest, { now, printed })}<details class="nt-story-more"${open?.has?.(e.name) ? ' open' : ''}><summary>the other ${rest.length} headline${rest.length === 1 ? '' : 's'} on this story</summary>${rest.map(h => rowHtml(h, { now, printed })).join('')}</details></div>`);
+  }
+  return parts.join('') + (left ? `<p class="muted">${left} older headlines not shown; narrow the filters.</p>` : '');
+}
+export { groupStories, storyCountText };
 export function topStripHtml(items, now) {
   const xs = topStories(items, now);
   if (!xs.length) return '<div class="nt-top muted">No tier-1 headlines in the last 24 hours.</div>';
