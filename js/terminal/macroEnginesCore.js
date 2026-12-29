@@ -56,6 +56,10 @@ const RULES = {
 const PICK_WINDOW_DAYS = { cpi: 10 };
 
 /** The unit a print is in, from its title; a few vendor titles carry none and are y/y by definition. '' when the title does not say. */
+/** The unit of a cell for one economy: the US GDP headline is quarter on quarter at an ANNUALISED rate (the calendar's title says only "q/q"; 2026-12-29: 4.3% read as a plain quarter). */
+export const unitFor = (ccy, family, event) => { const u = unitOf(event); return ccy === 'USD' && family === 'gdp' && u === 'q/q' && /gdp/i.test(String(event ?? '')) && !/price|deflator/i.test(String(event ?? '')) ? 'q/q annualised' : u; };
+/** The same rule for a cell already built (an older server's payload says "q/q"). */
+export const shownUnit = (ccy, c) => (c?.unit === 'q/q' ? unitFor(ccy, c.family, c.event) : c?.unit ?? '');
 export function unitOf(event) {
   const t = String(event ?? '').trim().toLowerCase();
   const m = t.match(/(m\/m|q\/q|y\/y|3m\/3m|3m\/y)/); if (m) return m[1];
@@ -203,7 +207,7 @@ export function buildMacroBoard({ rows = [], scorecard = null, ahead = [], now =
     if (ambiguousSeries(s.rows)) continue;
     // the last year of prints, oldest first, for the per-currency strip's 12-month sparkline (additive: nothing else reads it)
     const history = s.rows.filter(r => r.ms >= s.rows[0].ms - 400 * DAY).slice(0, 14).map(r => ({ ms: r.ms, v: parseCalNumber(r.actual) })).filter(x => Number.isFinite(x.v)).reverse();
-    series.push({ ccy: s.ccy, family: s.family, rank: s.rank, event: s.event, cadence: seriesCadence(s.event, s.rows.map(r => r.ms)), unit: unitOf(s.event), latestMs: s.rows[0].ms, history, prints: s.rows.slice(0, 6).map(r => printOf(s, r)) });
+    series.push({ ccy: s.ccy, family: s.family, rank: s.rank, event: s.event, cadence: seriesCadence(s.event, s.rows.map(r => r.ms)), unit: unitFor(s.ccy, s.family, s.event), latestMs: s.rows[0].ms, history, prints: s.rows.slice(0, 6).map(r => printOf(s, r)) });
   }
 
   const engineRow = ccy => (scorecard?.ranked ?? []).find(r => r.ccy === ccy) ?? null;

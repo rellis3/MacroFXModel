@@ -16,12 +16,12 @@ const NEAR = 0.3;   // percentage points either side of a target that count as "
 /** The four readings of one economy as { key, label, arrow: 'up'|'down'|'flat'|null, word, value, date } rows. null arrow = no feed. */
 export function readings(r, isoDate) {
   const now = Date.parse(`${isoDate}T00:00:00Z`), age = (d, cadence, what = '') => { const a = d ? releaseAge(d, cadence, now) : null; return a ? [{ ...a, what }] : []; };
-  const g = r.growth ? { arrow: r.growth.v >= 0 ? 'up' : 'down', word: r.growth.v >= 0 ? 'growing' : 'shrinking', value: `${sg(r.growth.v, 2, '%')} in the quarter${r.growth.recession ? ' (recession flag on)' : ''}`, ages: age(r.growth.date, 'quarterly') } : null;
+  const g = r.growth ? { arrow: r.growth.v >= 0 ? 'up' : 'down', word: r.growth.v >= 0 ? 'growing' : 'shrinking', value: `${sg(r.growth.v, 2, '%')} in the quarter${r.growth.official ? ` on the growth engine's series (the official print was ${sg(r.growth.official.v, 1, '%')}, the figure on Macro, Economy)` : ''}${r.growth.recession ? ' (recession flag on)' : ''}`, ages: age(r.growth.date, 'quarterly') } : null;
   let p = null;
   if (r.inflation && r.inflation.head != null) {
     const t = r.inflation.aim, band = t && t.hi > t.lo, h = r.inflation.head, d = !t ? null : h > t.hi ? h - t.hi : h < t.lo ? h - t.lo : 0;
     p = { arrow: d == null ? 'flat' : Math.abs(d) <= NEAR ? 'flat' : d > 0 ? 'up' : 'down', word: d == null ? 'no target on file' : band && d === 0 ? 'inside target' : Math.abs(d) <= NEAR ? 'near target' : d > 0 ? 'above target' : 'below target',
-      value: `${pl(r.inflation.head, 1, '%')} a year${r.inflation.core != null ? `, core ${pl(r.inflation.core, 1, '%')}` : ''}${t != null ? `, target ${t.text ?? pl(t.hi, 1, '%')}` : ''}`, ages: age(r.inflation.date, r.inflation.cadence) };
+      value: `${pl(r.inflation.head, 1, '%')} a year${r.inflation.official ? ` on the inflation engine's series (the official print for the same month was ${pl(r.inflation.official.v, 1, '%')}, the figure on Macro, Economy)` : ''}${r.inflation.core != null ? `, core ${pl(r.inflation.core, 1, '%')}` : ''}${t != null ? `, target ${t.text ?? pl(t.hi, 1, '%')}` : ''}`, ages: age(r.inflation.date, r.inflation.cadence) };
   }
   let j = null;
   if (r.jobs && (r.jobs.unemp != null || r.jobs.wage != null)) {
@@ -45,9 +45,29 @@ function tileHtml(r, isoDate) {
   return `<div class="in-gcard"><div class="in-gh"><span class="in-gv">${esc(r.ccy)}</span><span class="in-chips">${bank}${inv}</span></div><ul class="in-rds">${rows}</ul></div>`;
 }
 
-/** The whole board from the server payloads. Pure. */
-export function economiesHtml(world, isoDate) {
+/**
+ * ONE INFLATION FIGURE, OR BOTH NAMED (2026-12-29: euro inflation read 3.6% here and 3.7% on Macro, Economy). This board reads the inflation engine's series
+ * (3.63, worked out from the price index); the country table prints the statistics office's headline as the calendar carries it (3.7). Where the two round
+ * differently for the same month the tile names both, so neither reads as a second answer. mb = /api/macro-engines-board. Returns the print or null.
+ */
+export function officialCpi(r, mb) {
+  const c = mb?.cells?.[r?.ccy]?.cpi, h = r?.inflation?.head, d = r?.inflation?.date;
+  if (!c || c.stopped || !Number.isFinite(h) || !/^(final |flash |prelim\w* )?cpi y\/y$/i.test(String(c.event ?? '').trim())) return null;
+  const v = parseFloat(c.actual), t = Date.parse(/^\d{4}-\d{2}$/.test(String(d ?? '')) ? `${d}-01` : d ?? '');
+  if (!Number.isFinite(v) || !Number.isFinite(t) || !Number.isFinite(c.ms) || c.ms <= t || c.ms - t > 135 * 864e5) return null;
+  return v.toFixed(1) !== h.toFixed(1) && Math.abs(v - h) < 0.15 ? { v, event: c.event, ms: c.ms } : null;
+}
+/** The same for growth: the official quarter-on-quarter print when it rounds differently from the growth engine's series (the UK's 0.74 beside a final print of 0.6). Not the US: its print is annualised. */
+export function officialGdp(r, mb) {
+  const g0 = mb?.cells?.[r?.ccy]?.gdp, h = r?.growth?.v, t = Date.parse(r?.growth?.date ?? '');
+  if (!g0 || r.ccy === 'USD' || !Number.isFinite(h) || !Number.isFinite(t)) return null;
+  const c = [g0, ...(g0.also ?? [])].filter(x => x && !(x === g0 && x.stopped) && /q\/q/i.test(x.event ?? '') && Number.isFinite(parseFloat(x.actual)) && Number.isFinite(x.ms) && x.ms - t > 90 * 864e5 && x.ms - t < 200 * 864e5).sort((a, b) => b.ms - a.ms)[0];
+  const v = c ? parseFloat(c.actual) : NaN;
+  return c && v.toFixed(1) !== h.toFixed(1) ? { v, event: c.event, ms: c.ms } : null;
+}
+export function economiesHtml(world, isoDate, mb = null) {
   if (!world?.rows?.length) return '<div class="in-empty">No economy data came back.</div>';
+  if (mb) world = { ...world, rows: world.rows.map(r => { const o = officialCpi(r, mb), g = officialGdp(r, mb); return o || g ? { ...r, ...(o ? { inflation: { ...r.inflation, official: o } } : {}), ...(g ? { growth: { ...r.growth, official: g } } : {}) } : r; }) };
   const lines = world.lines?.length ? `<p class="in-chance quiet">${world.lines.map(esc).join(' ')}</p>` : '';
   return `${lines}<div class="in-ggrid in-tiles">${world.rows.map(r => tileHtml(r, isoDate)).join('')}</div>
 <p class="in-foot muted">The arrows compare each reading with its own anchor (zero for growth and spending, the bank's own target for prices, prices for pay). EUR prices are the euro area; the other EUR readings are Germany, so its pay is not set against euro-area prices. They say where a reading sits, not whether it is getting better or worse. The date is the month or quarter the number describes; "behind" means more than two later releases should be out by now. Prints are as the server holds them; nothing here is scored or forecast.</p>`;
@@ -57,9 +77,9 @@ export function mountEconomies(host, ctx) {
   let alive = true;
   host.innerHTML = '<div class="in-empty">Reading the economy prints…</div>';
   const J = p => ctx.fetchJson(`/api/${p}`).catch(() => null);
-  Promise.all(['gdp', 'cpi', 'labor-market', 'retail-sales', 'consumer-confidence', 'trade-balance', 'real-yield', 'yield-curve', 'macro-scorecard'].map(J)).then(([gdp, cpi, labor, retail, conf, trade, real, curve, scorecard]) => {
+  Promise.all(['gdp', 'cpi', 'labor-market', 'retail-sales', 'consumer-confidence', 'trade-balance', 'real-yield', 'yield-curve', 'macro-scorecard', 'macro-engines-board'].map(J)).then(([gdp, cpi, labor, retail, conf, trade, real, curve, scorecard, mb]) => {
     if (!alive) return;
-    host.innerHTML = economiesHtml(worldEconomies({ gdp, cpi, labor, retail, conf, trade, real, curve, scorecard }), new Date().toISOString().slice(0, 10));
+    host.innerHTML = economiesHtml(worldEconomies({ gdp, cpi, labor, retail, conf, trade, real, curve, scorecard }), new Date().toISOString().slice(0, 10), mb);
   });
   return { destroy() { alive = false; } };
 }

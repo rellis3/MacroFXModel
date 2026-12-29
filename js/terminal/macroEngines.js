@@ -5,7 +5,7 @@
  * The colour is the size of the surprise against that release's own history, in economic-strength terms (unemployment,
  * claims and deficits inverted); it is never a market direction. Pure string builders, tested in macroEngines.test.mjs.
  */
-import { FAMILIES, FAMILY_BY_KEY, CCYS, isStopped } from './macroEnginesCore.js';
+import { FAMILIES, FAMILY_BY_KEY, CCYS, isStopped, shownUnit } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 
 const escD = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -47,7 +47,7 @@ export function cellHtml(ccy, f, c, esc = escD) {
   const bg = c.basis === 'consensus' ? heat(c) : 'transparent';
   const bits = [c.basis === 'consensus' && fin(c.z) ? `z ${sg(c.z, 1)}` : c.basis === 'prior' ? 'vs prior' : c.basis === 'consensus' ? '' : 'no consensus', ageText(c.ageDays)].filter(Boolean).join(' · ');
   const tip = `${ccy} ${f.label}: ${c.event} printed ${c.actual}${c.estimate != null ? ` against ${c.estimate} expected` : ''}${c.prev != null ? ` (prior ${c.prev})` : ''}, ${when(c.ms)}.${c.stale ? ' OLDER THAN ITS CADENCE: dimmed.' : ''}`;
-  return `<td class="mecell${sel}${dim}" ${open} style="background:${bg}" title="${esc(tip)}"><div class="mono${faceCls}" style="font-weight:600">${esc(c.actual)}${c.unit ? ` <span class="muted" style="font-size:10px;font-weight:400">${esc(c.unit)}</span>` : ''}</div><div class="mono" style="font-size:11px;color:var(--tx2)">${arrow ? `<b>${arrow}</b> ` : ''}${esc(bits)}</div></td>`;
+  return `<td class="mecell${sel}${dim}" ${open} style="background:${bg}" title="${esc(tip)}"><div class="mono${faceCls}" style="font-weight:600">${esc(c.actual)}${shownUnit(ccy, c) ? ` <span class="muted" style="font-size:10px;font-weight:400">${esc(shownUnit(ccy, c))}</span>` : ''}</div><div class="mono" style="font-size:11px;color:var(--tx2)">${arrow ? `<b>${arrow}</b> ` : ''}${esc(bits)}</div></td>`;
 }
 
 /** The sparkline of the last six prints' values (an inline svg; a plain line, last point marked). */

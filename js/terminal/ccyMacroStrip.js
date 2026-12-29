@@ -94,16 +94,30 @@ const ctDay = ms => (Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 1
 const ctWageTag = (c, x) => (c === 'USD' ? null : !x?.source || /manufactur/i.test(x.source) ? 'manufacturing' : null);
 export function countryRows({ st = null, lab = null, mb = null, el = null } = {}) {
   const by = Object.fromEntries((st?.rows ?? []).map(r => [r.ccy, r]));
-  const cal = (x, plain) => (x && !x.stopped && Number.isFinite(parseFloat(x.actual)) ? { v: parseFloat(x.actual), date: ctDay(x.ms), tag: plain.test(String(x.event ?? '').trim()) ? null : (x.event ?? null), src: `${x.event ?? 'calendar print'} (calendar print)` } : null);
+  // THE DATE UNDER A FIGURE IS ITS PERIOD (2026-12-29). A calendar print is dated by its release, so US CPI read "3.7% Dec 26" beside core "2.9% Nov 26" for the same
+  // month. Where the core holds the same figure by period (the same value within a tenth, a month or quarter start, released within 70 days of a month's start or 135 of a quarter's) the period is
+  // printed; where it does not, the cell says "released <day>" so a release day is never read as the period.
+  const periodOf = (v, ms, lvX) => (lvX && /-01$/.test(String(lvX.date ?? '')) && Number.isFinite(lvX.value) && Math.abs(lvX.value - v) < 0.1 && Number.isFinite(ms) && ms > Date.parse(lvX.date) && ms - Date.parse(lvX.date) < (lvX.cadence === 'quarterly' ? 135 : 70) * 864e5 ? lvX.date : null);
+  const cal = (x, plain, lvX = null) => { if (!x || x.stopped || !Number.isFinite(parseFloat(x.actual))) return null; const v = parseFloat(x.actual), per = periodOf(v, x.ms, lvX);
+    return { v, date: per ?? ctDay(x.ms), released: !per, quarter: !!per && lvX.cadence === 'quarterly', tag: plain.test(String(x.event ?? '').trim()) ? null : (x.event ?? null), src: `${x.event ?? 'calendar print'} (calendar print, released ${ctDay(x.ms)})${per && v.toFixed(1) !== lvX.value.toFixed(1) ? `. The core's own series for the same period reads ${lvX.value.toFixed(2)}%, which rounds differently: Insight, Economies names both` : ''}` }; };
+  const qOf = ms => { const d = new Date(ms - 100 * 864e5); return `${d.getUTCFullYear()}-${String(Math.floor(d.getUTCMonth() / 3) * 3 + 1).padStart(2, '0')}-01`; };
   return CT_ORDER.filter(c => by[c] || mb?.cells?.[c]).map(c => {
     const r = by[c] ?? {}, cell = mb?.cells?.[c] ?? {}, L = lab?.byCcy?.[c]?.dims?.unemploymentTrend, u = cell.labour, pmi = cell.pmi;
-    const uCal = u && !u.stopped && /unemployment rate/i.test(u.event ?? '') && Number.isFinite(parseFloat(u.actual)) ? { v: parseFloat(u.actual), date: ctDay(u.ms), src: `${u.event} (calendar print)` } : null;
-    const lv = el?.ccys?.[c] ?? {}, lev = (x, tag, what) => (Number.isFinite(x?.value) ? { v: x.value, date: x.date ?? null, quarter: x.cadence === 'quarterly', tag, src: x.source ?? what } : null);
-    const uLab = Number.isFinite(L?.latestLevel) ? { v: L.latestLevel, date: L.latestDate ?? null, src: L.source ?? 'labour store' } : null;
+    const lv = el?.ccys?.[c] ?? {}, notPeriod = d => !!d && !/-01$/.test(String(d));
+    const uCal = u && !u.stopped && /unemployment rate/i.test(u.event ?? '') ? cal(u, /./, lv.unemployment) : null;
+    const lev = (x, tag, what) => (Number.isFinite(x?.value) ? { v: x.value, date: x.date ?? null, quarter: x.cadence === 'quarterly', released: x.cadence !== 'quarterly' && notPeriod(x.date), tag, src: x.source ?? what } : null);
+    const uLab = Number.isFinite(L?.latestLevel) ? { v: L.latestLevel, date: L.latestDate ?? null, released: notPeriod(L.latestDate), src: L.source ?? 'labour store' } : null;
+    // ONE GDP FIGURE PER ECONOMY (2026-12-29: this table read UK 0.74% and NZ 0.60% beside the board below's 0.6% and 0.3% for the same quarter). The growth
+    // engine's publisher series lags a final or revised print by weeks. Where the calendar holds an official quarter-on-quarter print, that print is the
+    // figure and the engine's is named in the hover; the US calendar print is annualised, so the US keeps the engine's quarter-on-quarter figure.
+    const eng = r.growth?.gdpQoq ?? r.growth?.gdpYoy, g0 = cell.gdp;
+    const gq = c === 'USD' ? null : [g0, ...(g0?.also ?? [])].filter(x => x && !(x === g0 && x.stopped) && /q\/q/i.test(x.event ?? '') && Number.isFinite(parseFloat(x.actual)) && Number.isFinite(x.ms)).sort((a, b) => b.ms - a.ms)[0] ?? null;
+    const gqOk = gq && (!r.growth?.gdpQuarter || qOf(gq.ms) >= r.growth.gdpQuarter);
     return { ccy: c, economy: r.economy ?? c,
-      gdp: Number.isFinite(r.growth?.gdpQoq ?? r.growth?.gdpYoy) ? { v: r.growth.gdpQoq ?? r.growth.gdpYoy, date: r.growth.gdpQuarter ?? null, quarter: true, tag: null, src: 'real GDP, quarter on quarter, not annualised' } : null,
+      gdp: gqOk ? { v: parseFloat(gq.actual), dp: 1, date: qOf(gq.ms), quarter: true, tag: null, src: `${gq.event}, not annualised (calendar print, released ${ctDay(gq.ms)})${Number.isFinite(eng) && Math.abs(eng - parseFloat(gq.actual)) > 0.1 ? `. The growth engine's publisher series still reads ${eng.toFixed(2)}% for ${r.growth?.gdpQuarter ?? 'its latest quarter'}: it has not caught up with this print` : ''}` }
+        : Number.isFinite(eng) ? { v: eng, date: r.growth.gdpQuarter ?? null, quarter: true, tag: null, src: 'real GDP, quarter on quarter, not annualised' } : null,
       // the statistics office's own all-items figure where the core holds one and the calendar's print is another measure (Japan: its print is the national core)
-      cpi: (c0 => (c0?.tag && lv.cpiHeadline?.source && !/calendar prints/i.test(lv.cpiHeadline.source) ? lev(lv.cpiHeadline, null, 'CPI all items, y/y') : c0))(cal(cell.cpi, /^(final |flash |prelim\w* )?cpi y\/y$/i)),
+      cpi: (c0 => (c0?.tag && lv.cpiHeadline?.source && !/calendar prints/i.test(lv.cpiHeadline.source) ? lev(lv.cpiHeadline, null, 'CPI all items, y/y') : c0))(cal(cell.cpi, /^(final |flash |prelim\w* )?cpi y\/y$/i, lv.cpiHeadline)),
       core: lev(lv.cpiCore, /indirect taxes/.test(lv.cpiCore?.differs ?? '') ? 'also less indirect taxes' : null, 'CPI less food and energy, y/y'),
       unemp: uCal ?? uLab,
       wages: lev(lv.wageGrowth, ctWageTag(c, lv.wageGrowth), c === 'USD' ? 'average hourly earnings, total private, y/y' : 'hourly earnings, manufacturing, y/y'),
@@ -114,12 +128,14 @@ export function countryTableHtml(inputs, { flag = {} } = {}) {
   const rows = countryRows(inputs); if (!rows.length) return '';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   const md = d => (/^\d{4}-\d{2}/.test(String(d ?? '')) ? `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+d.slice(5, 7) - 1]} ${d.slice(2, 4)}` : '');
-  const when = x => (x.quarter && /^\d{4}-\d{2}/.test(String(x.date ?? '')) ? `Q${Math.floor((+x.date.slice(5, 7) - 1) / 3) + 1} ${x.date.slice(2, 4)}` : md(x.date));
-  const td = (x, dp, unit) => (x ? `<td class="n" title="${esc(x.src)}${x.date ? ` · ${esc(x.date)}` : ''}">${x.v.toFixed(dp)}${unit}<br><span class="muted" style="font-size:11px">${esc([x.tag, when(x)].filter(Boolean).join(' · '))}</span></td>` : '<td class="n muted" title="not held">–</td>');
-  return `<div class="card scroll" style="margin-bottom:14px"><div class="ch"><span class="lbl">The eight economies, side by side</span><span class="r muted">same units in every row · the date under each figure is the period or release it belongs to</span></div>
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const when = x => (x.quarter && /^\d{4}-\d{2}/.test(String(x.date ?? '')) ? `Q${Math.floor((+x.date.slice(5, 7) - 1) / 3) + 1} ${x.date.slice(2, 4)}`
+    : x.released && /^\d{4}-\d{2}-\d{2}/.test(String(x.date ?? '')) ? `released ${+x.date.slice(8, 10)} ${MON[+x.date.slice(5, 7) - 1]}` : md(x.date));
+  const td = (x, dp, unit) => (x ? `<td class="n" title="${esc(x.src)}${x.date ? ` · ${x.released ? 'released ' : 'for the period starting '}${esc(x.date)}` : ''}">${x.v.toFixed(x.dp ?? dp)}${unit}<br><span class="muted" style="font-size:11px">${esc([x.tag, when(x)].filter(Boolean).join(' · '))}</span></td>` : '<td class="n muted" title="not held">–</td>');
+  return `<div class="card scroll" style="margin-bottom:14px"><div class="ch"><span class="lbl">The eight economies, side by side</span><span class="r muted">same units in every row · under each figure: the month or quarter it is for, or "released" and the day when we hold only its release</span></div>
 <table><thead><tr><th>Economy</th><th class="n">GDP<br><span class="muted" style="font-weight:400">% on the quarter, not annualised</span></th><th class="n">Inflation<br><span class="muted" style="font-weight:400">CPI % y/y</span></th><th class="n">Core inflation<br><span class="muted" style="font-weight:400">less food and energy, % y/y</span></th><th class="n">Unemployment<br><span class="muted" style="font-weight:400">%</span></th><th class="n">Wages<br><span class="muted" style="font-weight:400">% y/y</span></th><th class="n">Factory survey<br><span class="muted" style="font-weight:400">PMI, 50 = flat</span></th></tr></thead>
 <tbody>${rows.map(r => `<tr><td><b>${flag[r.ccy] ?? ''} ${esc(r.economy)}</b></td>${td(r.gdp, 2, '%')}${td(r.cpi, 1, '%')}${td(r.core, 1, '%')}${td(r.unemp, 1, '%')}${td(r.wages, 1, '%')}${td(r.pmi, 1, '')}</tr>`).join('')}</tbody></table>
-<p class="muted" style="font-size:12px;margin:8px 0 0">Latest published figures, not forecasts. Hover a figure for its source. GDP is one method for all eight, so the US figure is not the annualised headline (4.3% annualised is about 1.05% on the quarter). A label under a figure means it is not the plain headline measure. Core inflation is all items less food and energy from each statistics office. Wages are each economy’s whole-economy headline where it publishes one (hover for which); a figure tagged manufacturing is factory pay only, so compare its direction, not its level. The surprise-against-consensus view of the same releases is the board below.</p></div>`;
+<p class="muted" style="font-size:12px;margin:8px 0 0">Latest published figures, not forecasts. Hover a figure for its source. GDP is quarter on quarter and not annualised for all eight: the official print where the calendar holds one (one decimal), otherwise the growth engine's series (two decimals). The US headline is annualised, so its figure here is not the 4.3% the board below prints (4.3% annualised is about 1.05% on the quarter). A label under a figure means it is not the plain headline measure. Core inflation is all items less food and energy from each statistics office. Wages are each economy’s whole-economy headline where it publishes one (hover for which); a figure tagged manufacturing is factory pay only, so compare its direction, not its level. The surprise-against-consensus view of the same releases is the board below.</p></div>`;
 }
 
 globalThis.ccyMacro = { stripHtml, miniHtml, rowParts, ribbonSvg, scorecardHtml, plainRuling, pairFit, countryTableHtml };   // the Currencies card's wording and fit rules ride along (js/terminal/ccyCardCore.js)
