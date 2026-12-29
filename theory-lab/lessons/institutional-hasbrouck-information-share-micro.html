@@ -79,7 +79,7 @@
       <p data-who="Trader">How much can that matter?</p>
       <p data-who="Quant">In the lesson's example, a lot. Same fitted model, same numbers. List venue Y first and it gets fifty-seven percent of the price discovery. List the other venue first and Y gets under eleven percent.</p>
       <p data-who="Trader">That's not a measurement, that's a coin toss.</p>
-      <p data-who="Quant">It is a range. Hasbrouck's own advice is to compute both orderings and report the range, or its midpoint. Here the midpoint for Y is about thirty-four percent. Other measures, like Gonzalo and Granger's component share, avoid the ordering step altogether.</p>
+      <p data-who="Quant">It is a range. Hasbrouck's own advice is to compute both orderings and report the range. Later papers often add the midpoint. Here the midpoint for Y is about thirty-four percent. Other measures, like Gonzalo and Granger's component share, avoid the ordering step altogether.</p>
       <p data-who="Trader">Has it found anything useful?</p>
       <p data-who="Quant">Yes. Hasbrouck found the New York Stock Exchange dominated price discovery for the Dow stocks he studied. Later work found E-mini futures leading the S and P 500, and credit default swaps leading corporate bonds.</p>
       <p data-who="Trader">And for me?</p>
@@ -265,7 +265,7 @@
           <div class="sl-calc-result"><div class="sl-calc-result-label">X first — IS_X</div><div class="sl-calc-result-val" id="hc-isX2">0.8929</div></div>
         </div>
         <div class="sl-calc-steps">
-          <div id="hc-mid">Midpoint (Hasbrouck's own fix): IS_Y ≈ 0.3393, IS_X ≈ 0.6607</div>
+          <div id="hc-mid">Midpoint (the usual single number): IS_Y ≈ 0.3393, IS_X ≈ 0.6607</div>
         </div>
         <button type="button" class="sl-reset-btn" id="hc-reset">Reset to worked-example numbers</button>
         <div class="sl-note">Blank, non-numeric, or invalid-covariance input shows "—" instead of breaking the formula.</div>
@@ -277,7 +277,7 @@
       <h2 class="sl-h2">Two ways the literature responds</h2>
       <div class="sl-compare">
         <div class="sl-ccard green">
-          <span class="sl-ctag green">Hasbrouck's own fix</span>
+          <span class="sl-ctag green">The usual fix</span>
           <ul>
             <li>Compute IS under both orderings</li>
             <li>Report the midpoint, or the full range</li>
@@ -354,7 +354,7 @@
         <button class="sl-quiz-opt" data-correct="true">Report both orderings' midpoint or range (Hasbrouck), or use Gonzalo-Granger's Component Share / Putniņš' Information Leadership Share instead</button>
         <button class="sl-quiz-opt">Always order the more liquid venue first — that fully resolves it</button>
         <button class="sl-quiz-opt">There is no known response in the literature</button>
-        <div class="sl-quiz-explain">Hasbrouck's own suggested fix is the midpoint/range; Gonzalo-Granger (1995) and Putniņš (2013) offer alternative measures without the same ordering dependence.</div>
+        <div class="sl-quiz-explain">Hasbrouck's own fix is to report the range from both orderings, and later papers often add the midpoint; Gonzalo-Granger (1995) and Putniņš (2013) offer alternative measures without the same ordering dependence.</div>
       </div>
 
       <div class="sl-quiz-q" data-q="6">
@@ -378,7 +378,7 @@
     <ol class="tl-drill-options">
       <li data-verdict="bad">Nothing. 57% is above half, so spot leads.<div class="tl-drill-why">With correlated shocks, the venue ordered first claims the whole shared part of the variance. A 57% share from that ordering alone could fall to 11% with the other ordering, as in the lesson's worked example. The number reflects the ordering as much as the market.</div></li>
       <li data-verdict="bad">Re-run with futures first and report that number instead.<div class="tl-drill-why">Swapping one arbitrary ordering for the other is the same mistake facing the other way. Neither ordering is right, and choosing the one that tells the story you prefer is worse.</div></li>
-      <li data-verdict="good">Report both orderings as a range with the midpoint, and add a measure that does not depend on ordering, such as the component share.<div class="tl-drill-why">This is Hasbrouck's own advice plus the standard literature response. If the range is wide, the honest conclusion is that this sample cannot say which venue leads, and the note should say so.</div></li>
+      <li data-verdict="good">Report both orderings as a range with the midpoint, and add a measure that does not depend on ordering, such as the component share.<div class="tl-drill-why">Reporting both orderings is Hasbrouck's own advice. The midpoint and the second measure are standard follow-ups in later papers. If the range is wide, the honest conclusion is that this sample cannot say which venue leads, and the note should say so.</div></li>
       <li data-verdict="ok">Drop the information share and compare the two adjustment speeds from the VECM instead.<div class="tl-drill-why">It avoids the ordering problem, but it answers a different question: who gets pulled back harder, not where news shows up first. Useful as a cross-check, not a replacement.</div></li>
     </ol>
     <div class="tl-drill-outcome"><p><strong>The point.</strong> This is an illustrative situation, not a real study or a real result for EUR/USD. Whenever the venues' shocks are correlated, a single-ordering information share is half an answer. The range between the two orderings is the result; its width tells you how much the data can really say.</p></div>
@@ -524,7 +524,7 @@
       isX1.textContent = v_isX1.toFixed(4);
       isY2.textContent = v_isY2.toFixed(4);
       isX2.textContent = v_isX2.toFixed(4);
-      midOut.textContent = 'Midpoint (Hasbrouck’s own fix): IS_Y ≈ ' + ((v_isY1+v_isY2)/2).toFixed(4) + ', IS_X ≈ ' + ((v_isX1+v_isX2)/2).toFixed(4);
+      midOut.textContent = 'Midpoint (the usual single number): IS_Y ≈ ' + ((v_isY1+v_isY2)/2).toFixed(4) + ', IS_X ≈ ' + ((v_isX1+v_isX2)/2).toFixed(4);
     }
 
     [aY, aX, sYY, sXX, sYX].forEach(function(el){ el.addEventListener('input', recompute); });

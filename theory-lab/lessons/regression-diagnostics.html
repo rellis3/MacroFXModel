@@ -102,6 +102,8 @@
       <p data-who="Quant">Three things, and there is one test for each. Are the misses sticky, so today's miss predicts tomorrow's? That is Durbin-Watson. Does their size fan out in some part of the data? That is Breusch-Pagan. Is their shape lopsided or fat-tailed? That is Jarque-Bera.</p>
       <p data-who="Trader">So run all three on my regression.</p>
       <p data-who="Quant">Say Durbin-Watson comes back at nought point six. Two means no stickiness. Nought point six means today's miss carries about seventy percent into tomorrow.</p>
+      <p data-who="Trader">Are next-day returns ever that sticky?</p>
+      <p data-who="Quant">Hardly ever. You meet it when you regress price levels, or returns over several days that overlap. Take this as a clean example of the arithmetic.</p>
       <p data-who="Trader">Why does that hurt the p-value?</p>
       <p data-who="Quant">Because the formula thinks every day is a fresh, independent piece of evidence. Sticky days mostly repeat each other. With five hundred days and that much stickiness, you have the evidence of about eighty-eight independent days.</p>
       <p data-who="Trader">Eighty-eight out of five hundred.</p>
@@ -365,7 +367,7 @@
     A researcher regresses next-day FX returns for a currency pair on a yield-spread signal. The idea is that a widening rate gap should predict tomorrow's direction. Two years of daily data give a p-value of 0.01. By the usual 5% bar that is striking, the kind of number that gets an idea approved without a second look.
   </p>
     <p>
-    First the researcher checks the residuals<!-- DESK:START -->, as the house rule requires<!-- DESK:END -->. Durbin-Watson is 0.6, far below 2. From \(DW \approx 2(1-\hat\rho)\), \(\hat\rho \approx 0.7\): today's miss strongly predicts tomorrow's. That fits a yield-spread signal, which changes slowly, so the model can be wrong in the same direction for days.
+    First the researcher checks the residuals<!-- DESK:START -->, as the house rule requires<!-- DESK:END -->. Durbin-Watson is 0.6, far below 2. From \(DW \approx 2(1-\hat\rho)\), \(\hat\rho \approx 0.7\): today's miss strongly predicts tomorrow's. (Real next-day FX returns are barely linked from one day to the next, so their DW usually sits near 2. You meet values like 0.6 when you regress a price <em>level</em>, or returns over several days that overlap: three-day returns measured every day give about 0.67. The next-day setup is kept here because the arithmetic is easy to follow.)
   </p>
     <p>
     With 500 days and \(\hat\rho \approx 0.7\), the rule of thumb gives \(n_{eff} \approx n \cdot \frac{1-\hat\rho}{1+\hat\rho} \approx 500 \times \frac{0.3}{1.7} \approx 88\). The usual standard error counted 500 independent days; the evidence is closer to 88. The better fix is Newey-West standard errors, also called HAC (heteroskedasticity-and-autocorrelation-consistent), which correct for this directly. Once corrected, the p-value is nowhere near 0.01 and is plausibly back to noise. The slope \(\hat\beta\) has not changed and may still be a fair read of direction and rough size. Only the confidence was false.
@@ -506,7 +508,7 @@
   <details class="tl-quiz">
     <summary>Q6. In the FX yield-spread scenario, why doesn't a good Durbin-Watson-adjusted p-value estimate mean the original 0.01 p-value was fraudulent or the researcher did anything wrong by computing it?</summary>
     <div class="tl-answer">
-    The arithmetic was right. The formula answers "how significant would this be if the misses were independent?", and here they weren't. That is a fact about the data: a slow-moving signal gives slow-moving misses. The mistake would be to quote the number without checking, which is what the diagnostics are for.
+    The arithmetic was right. The formula answers "how significant would this be if the misses were independent?", and here they weren't. That is a fact about the data: the misses carry over from one day to the next. The mistake would be to quote the number without checking, which is what the diagnostics are for.
   </div>
   </details>
 
@@ -545,7 +547,7 @@
         <li><a href="walk-forward-purged-cv.html">Walk-Forward &amp; Purged Cross-Validation</a> <span>· the out-of-sample test diagnostics cannot replace</span></li>
       </ul>
     </div>
-    <p class="tl-fits-why"><strong>Why you'd care:</strong> most "significant" signals built on daily data have sticky residuals, and this is the check that tells you how much evidence you really have.</p>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> many "significant" signals are built on price levels or overlapping returns, where the residuals are sticky, and this is the check that tells you how much evidence you really have.</p>
   </nav>
 
   <div class="tl-footer-nav">
