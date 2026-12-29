@@ -16,6 +16,7 @@ import { load as loadStrength } from './ccyStrengthRead.js';
 import { clockState } from '../marketClock.js';
 import { esc, fin } from './boardViz.js';
 import { keepFolds } from './keepFolds.js';
+import { rangeLineRecord } from './paperBoardsView.js';
 import { tagWords } from '../core/rangeLine.js';   // which daily range line a figure is on ('' while the switch is off)
 
 const sg = (v, d = 1) => (!fin(v) ? '–' : Number(Math.abs(+v).toFixed(d)) === 0 ? (0).toFixed(d) : `${v > 0 ? '+' : '−'}${Math.abs(+v).toFixed(d)}`);
@@ -99,7 +100,7 @@ function rangeCard(rs) {
   const rows = `${pins.length ? cap('Core markets') + pins.map(row).join('') : ''}${top.length ? cap('Widest of the rest, for the hours each has traded') + top.map(row).join('') : ''}`;
   return `<div class="card"><div class="ch"><span class="lbl">Range used so far</span><span class="r"><span class="chip ${rs.market === 'active' ? 'gold' : ''}">${esc(rs.market ?? 'too early')}</span></span></div>
 ${rows}<p style="margin:8px 0 0">${esc(rs.line)}${quiet.length ? ` Quiet so far: ${esc(quiet.map(r => pairName(r.name)).join(', '))}.` : ''}</p>
-<p class="muted bv-note">Each row: share of the usual day's range used, the range itself as % of price, and hours traded. Rows are in order of the share used against the hours gone, so a market with fewer hours can sit above one with a bigger share.</p>
+<p class="muted bv-note">Each row: share of the usual day's range used, the range itself as % of price, and hours traded. The median line used here is the fitted one, which its own check keeps near half.${rangeLineRecord(LL.coverage) ? ` ${esc(rangeLineRecord(LL.coverage))}` : ''} Rows are in order of the share used against the hours gone, so a market with fewer hours can sit above one with a bigger share.</p>
 <p class="muted bv-note">Range used, the site's one definition (the core): today's high minus low since 00:00 London as a share of the forecast's fitted median daily high-low range${rs.forecastDate ? ` (forecast of ${esc(rs.forecastDate)})` : ''}; the tick is 100%. The same number as the asset cards and the Monitor. A range grows with the square root of time, so "active" means wider than the forecast day implies for the hours this market has traded (shown beside the share): a market that has traded fewer hours is active at a smaller share. A size reading, not a direction: quiet means small moves so far.</p></div>`;
 }
 
@@ -114,7 +115,9 @@ function corrCard(c) {
 }
 
 /** The Macro tab block. p = /api/live-layer (or the freshest copy the refresh holds). */
-export function boardHtml(p0) {
+export function boardHtml(p0, extra = {}) {
+  // the range lines' own record (the 60-session audit), printed under the range card; kept for the redraws between page loads
+  LL.coverage = extra?.E?.['markets-extra']?.coverage ?? LL.coverage;
   const p = LL.payload ?? p0;
   const head = `<div class="sec"><h2>Live layer <span class="cs-tag">price-based, live</span></h2><span class="lbl">the daily boards stay the reference; this is how far the market has moved since · refreshes about every 90 seconds while the page is open</span></div>`;
   if (!p?.ok) return `<div class="sfc" data-surface="panel.macro.livelayer">${head}<div class="card"><p class="muted">${esc(p?.error ?? 'the live layer has not loaded yet')}.</p></div></div>`;

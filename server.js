@@ -42611,6 +42611,14 @@ async function _pcRun() {
   // behind the core). One ratio at two decimals; the dates-differ fault fires if a route is again a close behind.
   const vtC = risk?.data?.components?.vixTerm, vtF = (rfl?.flags ?? []).find(f => f.key === 'vix_term');
   same.push({ key: 'vix-term', label: 'VIX / VIX3M', tol: 0.011, items: [{ route: '/api/core/risk-state', value: vtC?.ratio, date: vtC?.asOf }, { route: '/api/risk-flags', value: vtF?.value, date: vtF?.asOf }, { route: '/api/vol-board', value: vb?.term?.ratio, date: vb?.term?.asOf }] });
+  // site review 2026-12-29 (credit and markets): the fear complex closed on 24 Dec (VIX 14.82, SKEW 152.37) while the same page carried 28 Dec (15.43, 153.7) elsewhere, and the
+  // junk-bond spread and the reverse repo's percentile each had two answers. One close and one rank per quantity, whichever panel prints it.
+  const [mxB, crB, hmmH] = await Promise.all(['markets-extra', 'credit-board', 'hmm-daily-history'].map(soft)), skG = (vb?.gauges ?? []).find(g => g.id === 'SKEW');
+  const hyB = (crB?.rows ?? []).find(r => r.id === 'BAMLH0A0HYM2');
+  same.push({ key: 'vix-close', label: 'The VIX close', tol: 0.06, items: [{ route: '/api/core/risk-state', value: core.vix?.value, date: core.vix?.date }, { route: '/api/vol-board', value: vxG?.last, date: vxG?.asOf }] },
+    { key: 'skew-close', label: 'The SKEW close', tol: 0.06, items: [{ route: '/api/vol-board', value: skG?.last, date: skG?.asOf }, { route: '/api/markets-extra', value: mxB?.skew?.value, date: mxB?.skew?.asOf }] },
+    { key: 'hy-oas', label: 'The US high-yield spread (bp)', tol: 0.6, items: [{ route: '/api/core/macro-series', value: Number.isFinite(core.hy?.value) ? core.hy.value * 100 : null, date: core.hy?.date }, { route: '/api/credit-board', value: hyB?.oas, date: hyB?.asOf }] });
+  if (rrpL?.asOf && rrpL.asOf === rrpF?.date) same.push({ key: 'rrp-rank', label: 'The reverse repo five-year percentile', tol: 2.1, items: [{ route: '/api/liquidity-board', value: rrpL?.pctile }, { route: '/api/funding-read', value: rrpF?.pctile }] });
   // site review 2026-12-29 (third walk): the US 2y and 10y "20D" read +16/+10bp on the rates read and +11/+11bp on the curve card, the rates board and the Pair
   // card (20 sessions against 28 calendar days), and the "5D" +4 against -1. One window now (20 and 5 trading sessions); each route's figure is held against the
   // rates read's when both start and end on the same dates. /api/rates rounds to a whole bp and is read as held in memory.
@@ -42664,6 +42672,7 @@ async function _pcRun() {
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },
     { id: 'flags-count', ok: rfl?.flags ? rfl.available === readable && (rfl.total ?? rfl.flags.length) === rfl.flags.length : null, text: `/api/risk-flags counts ${rfl?.available} readable of ${rfl?.total} flags; its own list has ${readable} readable of ${rfl?.flags?.length}` },
     { id: 'drift-alerts', ok: dal?.alerting && sdr?.banks ? driftOn.length === 0 : null, text: `Desk alerts hold a speech-drift alert the statements board does not show: ${driftOn.join(', ')}` },
+    { id: 'quiet-active-record', ok: hmmH?.recordedSince && wdL >= 1 && wdL <= 5 && ldnH >= 12 && hmmH.days?.at(-1) === day ? Object.values(hmmH.pairs ?? {}).some(s => s.at(-1) !== '.') : null, text: 'Quiet or active has not recorded today: the server stores each weekday itself, so a missing day means the hourly snapshot or the two-state fits have stopped' },
     { id: 'fci-sources', ok: fci?.regions ? Object.keys(fci.errors ?? {}).length === 0 : null, text: `The financial-conditions board is missing a source: ${Object.entries(fci?.errors ?? {}).map(([k, v]) => `${k} (${String(v).slice(0, 60)})`).join('; ')}` },
   ];
   const panelFaults = [...PC.checkSame(same), ...PC.checkRules(rules)];

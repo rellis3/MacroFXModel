@@ -11,6 +11,7 @@ import { creditWords, dayMon } from '../creditWords.js';
 import { arcGauge, stateStrip, esc, fin, uid } from './boardViz.js';
 import { chipFor } from './corrEvidence.js';
 import { ownerLink, ownerOnly } from './links.js';
+import { rangeLineRecord } from './paperBoardsView.js';
 
 const sg = (v, d = 2) => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
 
@@ -89,7 +90,7 @@ ${rows}<p class="muted bv-note">${h?.recordedSince ? `The server has recorded ev
 
 // the measured size of each effect, from its Evidence Book entry (2026-12-29: the row said a condition mattered, not by how much)
 const EDGE_SIZE = { 'forecast-miss-shock-fx': 'FX ranges ran 6% beyond the forecast with 4 of the 5 on, 15% with all 5 (2020 to 2026)', 'forecast-miss-shock-idx': 'index ranges ran 6% beyond the forecast with both on, 4% inside it with neither (2020 to 2026)', 'forecast-miss-month-end-fx': 'FX ranges ran about 7% beyond the forecast on these sessions (2020 to 2026)', 'vix-inversion': 'on the first day it inverts, the next week was wider by 0.8 average days on the S&P 500 and Nasdaq, 0.4 on USD/JPY and gold (86 cases since 2008)' };
-function edgesCard(rb) {
+function edgesCard(rb, cov) {
   if (!rb.edges?.length) return '';
   const GR = { ROBUST: 'up', PLAUSIBLE: 'gold', FRAGILE: '' };
   // a broker's symbol never reaches the reader (site review 2026-12-29: "SPX500_USD" in a reading)
@@ -98,7 +99,7 @@ function edgesCard(rb) {
   const rows = rb.edges.map(e => `<tr><td>${esc(plain(e.label))}</td><td><span class="chip ${GR[e.grade] ?? ''}">${esc(String(e.grade ?? '').toLowerCase())}</span></td><td>${e.active === true ? '<span class="chip gold">on today</span>' : e.active === false ? '<span class="chip">off today</span>' : '<span class="chip">not scored</span>'}</td><td class="bv-why">${esc(plain(e.why ?? ''))}${EDGE_SIZE[e.id] ? `<div class="muted" style="font-size:11px">Measured: ${esc(EDGE_SIZE[e.id])}.</div>` : ''}</td></tr>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Registered range edges</span><span class="r muted">conditions that have been shown to change the size of the day</span></div>
 <div class="scroll"><table><thead><tr><th>Condition</th><th>Grade</th><th>Today</th><th>Reading</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="muted bv-note">These are range effects (how wide the day tends to run), never direction. "On today" means the condition is met now. How often the plain range lines held is measured in "Did the range lines hold?" further down.</p></div>`;
+<p class="muted bv-note">These are range effects (how wide the day tends to run), never direction. "On today" means the condition is met now. How often the plain range lines held, market by market, is in "Did the range lines hold?" further down.</p>${rangeLineRecord(cov) ? `<p style="font-size:12.5px;margin:6px 0 0"><span class="chip gold">measured</span> ${esc(rangeLineRecord(cov))}</p>` : ''}</div>`;
 }
 
 /** The whole board. rb = /api/regime-board. */
@@ -119,6 +120,6 @@ export function boardHtml(rb, extra = {}) {
 ${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
 <div style="margin-top:14px">${topTiles(rb, E)}</div>
 <div class="grid g2" style="margin-top:14px;align-items:start">${lensesCard(rb, E)}${hmmCard(rb)}</div>
-<div style="margin-top:14px">${edgesCard(rb)}</div>
+<div style="margin-top:14px">${edgesCard(rb, E?.['markets-extra']?.coverage)}</div>
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div>`;
 }
