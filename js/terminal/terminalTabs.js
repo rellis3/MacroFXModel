@@ -1262,7 +1262,9 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   }
   T.optRedraw = Object.assign(() => { showGroup(); drawMarket(); }, { book: drawBookPanels, ahead: drawAhead });   // a function that also carries the two width redraws watchBox calls (assigning a bare function here dropped them)
   showGroup();
-  const vx = el('opt-vix'); if (vx) vx.innerHTML = OPV.vixHtml(hist) || '<div class="card muted">No VIX series.</div>';
+  // the level, percentile and ratio are the core risk state's (the risk chip's figures): read once, then the card is drawn again with it
+  const vx = el('opt-vix'); if (vx) { vx.innerHTML = OPV.vixHtml(hist, T.coreRisk ?? null) || '<div class="card muted">No VIX series.</div>';
+    if (!T.coreRisk && !T.coreRiskAsked) { T.coreRiskAsked = true; J('/api/core/risk-state').then(r => { if (r?.ok) { T.coreRisk = r; const e2 = el('opt-vix'), h2 = OPV.vixHtml(hist, r); if (e2 && h2) e2.innerHTML = h2; } }).catch(() => {}); } }
   const drawPath = async (inst, anchor = T.optAnchor ?? 'gammaCentre') => {
     const box = el('opt-path'); if (!box) return;
     box.innerHTML = loading(`the ${inst} path`);
