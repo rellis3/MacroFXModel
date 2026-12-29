@@ -501,3 +501,14 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 .oo-ord{margin:3px 0;font-size:12.5px;line-height:1.5}
 .oo-buy{color:var(--up)} .oo-sell{color:var(--dn)}
 .oo-skip{font-size:11.5px;margin-top:3px}
+/* Assets (2026-12-29): one slim row for the data line, the starred list and the gold link; in the grid the call sits on the card's foot, so cards of one row line up with no hole */
+.ax-row{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin:0 0 12px}
+.ax-row .lv-speeds,.ax-row .fav-tools,.ax-row .fl-promos{margin:0}
+.ax-row [data-lv-speeds]:has(details[open]),.ax-row .fav-tools[open]{flex-basis:100%}
+#assetgrid>.card{display:flex;flex-direction:column}
+#assetgrid>.card>.acall{margin-top:auto}
+#assetgrid>.card>:has(+ .acall){margin-bottom:10px}
+#assets>[data-cs-sum]{margin-bottom:12px}
+.ax-row .fl-promos{flex:1 1 300px;min-width:0;flex-wrap:nowrap}
+.acall .cor-lines .cor-call{color:var(--tx);font-size:13px!important}
+.acall .cor-lines .cor-evidence,.acall .cor-lines .cor-layers{padding-left:9px;border-left:2px solid var(--line2);margin-top:3px}

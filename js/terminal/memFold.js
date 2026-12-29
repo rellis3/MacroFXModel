@@ -14,6 +14,7 @@ export function memFold({ id, title, preview = '', body = '', open = false, cls 
 }
 export function setPreview(id, html, doc = globalThis.document) { for (const e of doc?.querySelectorAll?.(`[data-mf-pre="${id}"]`) ?? []) if (e.innerHTML !== html) e.innerHTML = html; }
 export const MF_CSS = '.mfold>summary>b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx)}.mf-pre{font-size:12.5px;color:var(--tx2);font-weight:400;letter-spacing:0;text-transform:none;min-width:0;overflow-wrap:anywhere}.mf-pre:empty{display:none}.mfold>.ct-acc-body>.card:first-child{margin-top:0}';
+try { globalThis.deskMemFold = memFold; } catch { /* the page script draws its folds with this one */ }
 if (typeof document !== 'undefined' && !globalThis.__deskMemFold) {
   globalThis.__deskMemFold = true;
   const st = document.createElement('style'); st.id = 'memFoldCss'; st.textContent = MF_CSS; document.head?.appendChild(st);

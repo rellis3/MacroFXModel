@@ -12,6 +12,7 @@
 import { ordinal } from './ordinal.js';
 import { esc, fin } from './boardViz.js';
 import { chipFor } from './corrEvidence.js';
+import { memFold } from './memFold.js';
 import { describeVolClock, TAGS, DIAL_MAX, DESIGN_P75 } from '../volClockCore.js';
 
 const pct = v => (fin(v) ? `${Math.round(v * 100)}%` : '–');
@@ -116,6 +117,13 @@ export function rangeUsedNote(vc) {
   const f = r.check?.fitted, chk = fin(f?.share) ? ` <span class="chip" style="white-space:normal" title="over ${f.n?.toLocaleString?.('en-GB') ?? '?'} market-days, ${esc(r.check.from ?? '')} to ${esc(r.check.to ?? '')}">check: forecast median passed on ${Math.round(f.share * 100)}% of days, target ${Math.round((r.check.target ?? 0.5) * 100)}%</span>` : '';
   return `<details class="muted bv-note" data-ru-note data-fold="ru"><summary style="cursor:pointer">What range used means${chk}</summary><b>Range used</b>, the one definition on this site: ${esc((globalThis.deskTidy ?? (t => t))(r.definition ?? ''))}.${vc.closed ? ' While the market is shut each dial shows the last finished session against that day\'s forecast median.' : fd}${r.check?.text ? ` <span data-ru-check>${esc((globalThis.deskTidy ?? (t => t))(r.check.text[0].toUpperCase() + r.check.text.slice(1)))}.</span>` : ''}</details>`;
 }
+/** The three counts the board turns on, as chips, with the markets in each (2026-12-29: two paragraphs stood before the dials). */
+export function countChips(vc) {
+  const T = vc?.tiles ?? [], names = k => T.filter(t => t.tag === k).sort((a, b) => b.ratio - a.ratio);
+  const chip = (k, word, cls) => { const xs = names(k); return `<span class="chip ${cls}" title="${esc(TAGS[k].short)}"><b>${xs.length}</b> ${word}</span>${xs.length ? `<span class="muted" style="font-size:12px">${esc(xs.slice(0, 5).map(t => `${t.sym} ${t.ratio.toFixed(2)}×`).join(', '))}</span>` : ''}`; };
+  return T.length ? `<div class="vc-counts" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px"><span class="lbl">Options price</span>${chip('continue', 'more than the forecast', 'gold')}${chip('fair', 'about the forecast', '')}${chip('exhaust', 'less than the forecast', 'pur')}</div>` : '';
+}
+const recordLine = vc => { const a = vc.record?.rows?.find(x => x.tag === 'continue'), b = vc.record?.rows?.find(x => x.tag === 'exhaust'); return a && b ? `record so far: ${(a.p75Rate * 100).toFixed(0)}% of "more" days (n=${a.n}) and ${(b.p75Rate * 100).toFixed(0)}% of "less" days (n=${b.n}) ended past the 75th-percentile line, 25% by design` : ''; };
 export function boardHtml(vc) {
   const head = `<div class="sec"><h2>Implied vol against the forecast</h2><span class="lbl">what the options price for the day against what the forecast lines assume, and how much of the day's range the session has used · size, never direction</span></div>`;
   if (vc == null) return `<div class="sfc" data-surface="panel.asset.volclock">${head}<div class="card muted">Reading the vol surface…</div></div>`;
@@ -129,11 +137,12 @@ export function boardHtml(vc) {
     chipFor('vol-curve-front', 'The front of the S&P vol curve tells whether the index range lines are too tight or too wide: range passes, trades fail.', undefined, { name: 'Front of the S&P vol curve: index lines tight or wide' }),
   ].filter(Boolean).join('');
   return `<div class="sfc" data-surface="panel.asset.volclock">${head}
-${say ? `<div class="card vc-say"><p>${esc(say)}</p></div>` : ''}
+${countChips(vc)}
 <div class="vc-bar"><span class="lbl">Vol clock</span>${stateChip}<span class="muted">arc = range used against the forecast median (marks: median, p75, p90) · ring = hours of the London day gone · centre = IV ÷ σ</span></div>
 <div class="vc-grid" style="--vc-rest:${6 - (vc.tiles.length % 6) >= 2 ? 6 - (vc.tiles.length % 6) : 6}">${vc.tiles.map(tileHtml).join('')}${recordCard(vc)}</div>
 ${rangeUsedNote(vc)}
-${rankHtml(vc)}
+${memFold({ id: 'assets.volsay', title: 'What the dials say', preview: recordLine(vc), body: say ? `<p style="margin:0">${esc(say)}</p>` : '' })}
+${memFold({ id: 'assets.volrank', title: 'Every market the vol intelligence covers', preview: `${vc.counts?.total ?? 0} markets, ${vc.counts?.tagged ?? 0} with an options-implied number`, body: rankHtml(vc) })}
 <div class="bv-stamp vc-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Implied vol has told us how big a move to expect; none of it has been shown to say which way, so a high or low reading is not a signal to buy or sell.</span></div></div>`;
 }
 
