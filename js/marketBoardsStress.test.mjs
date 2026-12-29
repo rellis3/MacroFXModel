@@ -31,6 +31,10 @@ test('credit: a 20-day rise is "widening" and the tile says so with the move', (
   assert.equal(n.stateName, n.state);
   if (n.state === 'normal') assert.match(worldStress({ credit: n }).tiles[0].detail, /^HY \d+bp \(/);
 });
+test('credit: the stress level prints too, on the level alone and on a fast rise (the other branches never reached it)', () => {
+  const slow = creditBoard({ BAMLH0A0HYM2: days(300, i => 7 + ((i * 7) % 100) * 0.01 + (i > 290 ? 0.6 : 0)) }), fast = creditBoard({ BAMLH0A0HYM2: days(300, i => (i < 280 ? 5 : 5 + (i - 279) * 0.1)) });
+  for (const b of [slow, fast]) { const x = worldStress({ credit: b }).tiles[0]; assert.equal(b.state, 'stress'); assert.equal(x.level, 'stress'); assert.match(x.detail, /HY \d+bp/); assert.doesNotMatch(x.detail, /undefined|NaN/); }
+});
 test('basis: the state is set by the most negative of the four, and the tile prints that currency when it is not EUR or JPY', () => {
   const leg = (bp, fxb = 360) => { const S = 1.1, t = 60, ru = 3.9, rf = 2.0; // solve F for a target basis
     const F = S * (1 + (ru / 100) * t / 360) / (1 + ((bp / 100 + rf) / 100) * t / fxb); return { F, S, t, contract: '2027-03' }; };

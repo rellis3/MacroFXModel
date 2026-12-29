@@ -224,6 +224,7 @@ export function worldStress(i = {}) {
       const base = `HY ${h.oas}bp (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)`, pc = h.pctile1y != null ? `${ordinal(h.pctile1y)} percentile of 1 year` : null;
       // level and direction in one phrase, the same one the Credit section prints (js/creditWords.js, 2026-12-29)
       const w = creditWords(i.credit); if (w && lvl === 'watch') return `${w.word}: HY ${h.oas}bp, ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)`;
+      const easing = h.chg20d < 0 ? `, ${Math.abs(h.chg20d)}bp tighter` : `, ${h.chg20d >= 0 ? '+' : ''}${h.chg20d}`;
       const byLevel = lvl !== 'ok' && !(h.chg20d >= (lvl === 'stress' ? 75 : 30));   // the colour came from the level against the year, not from the 20-day move
       return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc}${easing} in 20d` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })(), i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2')?.asOf); }
   if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} funding warning${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => i.funding.items.find(x => x.id === id)?.label ?? String(id)).join('; ')}` : 'plumbing quiet'); }
