@@ -29,7 +29,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-007 | Markets > (above the pills) > World stress tiles | The strip repeats the stress panels on Today and Macro. | MOVE | - | LATER |
 | B03-008 | Markets > (above the pills) > World stress tiles and Money globe | The strip's and the globe's numbers were not checked against their data routes by the reviewer. | CHECK | - | CHECKED |
 | B03-009 | Markets > (above the pills) > The money globe 3D | In the default view the USD and JPY rates are on the far side of the globe, so the two rates wanted first are not visible. | LAYOUT | FREE | FIXED |
-| B03-010 | Markets > (above the pills) > The money globe 3D | Rate labels overlap over Europe, so the globe cannot be read in five seconds. | LAYOUT | FREE | NOT FIXED |
+| B03-010 | Markets > (above the pills) > The money globe 3D | Rate labels overlap over Europe, so the globe cannot be read in five seconds. | LAYOUT | FREE | LATER |
 | B03-011 | Markets > (above the pills) > The money globe 3D | A `>20%` tag is shown with no explanation. | WORDING | FREE | FIXED |
 | B03-012 | Markets > (above the pills) > The money globe 3D | The G10 policy rates are not pinned in the corner box, so the globe is a showpiece and not a morning answer. | MISSING | FREE | FIXED |
 | B03-013 | Markets > (above the pills) > The money globe 3D | Only the Rates / World view was opened; Bank credit, Rate gaps, Who funds America, Dollar stress and the four regions were not reviewed. | CHECK | - | OPEN |
@@ -42,8 +42,8 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-020 | Markets > Assets strength line, globe, World matrix, Currencies tab | Currency strength is shown in four places on three time windows: the Assets line (since 00:00 London) has AUD strongest while World's matrix (to Monday's close) has USD strongest. | MISLEADING | FREE | LABELLED |
 | B03-021 | Markets > Assets > DATA: what is live and what is not (fold) | The fold does not show the time of the next scheduled refresh. | MISSING | FREE | LATER |
 | B03-022 | Markets > Assets > Filters, sort and favourites | The `The call` sort is nearly empty: SILVER, then 40 `FLAT`, then 10 `NO VIEW`. | LAYOUT | - | NOT A FAULT |
-| B03-023 | Markets > Assets > Filters, sort and favourites | There is no "has a lean" filter (score beyond ±0.15). | MISSING | FREE | LATER |
-| B03-024 | Markets > Assets > Filters, sort and favourites | There is no "line hit today" filter. | MISSING | FREE | LATER |
+| B03-023 | Markets > Assets > Filters, sort and favourites | There is no "has a lean" filter (score beyond ±0.15). | MISSING | FREE | FIXED |
+| B03-024 | Markets > Assets > Filters, sort and favourites | There is no "line hit today" filter. | MISSING | FREE | FIXED |
 | B03-025 | Markets > Assets > Filters, sort and favourites | The last filter chosen is not remembered. | MISSING | FREE | FIXED |
 | B03-026 | Markets > Assets > Asset card grid | The call is `FLAT` or `NO VIEW` on 50 of 51 cards, so a morning reader leaves with size and context but no trade direction. | MISSING | - | LATER |
 | B03-027 | Markets > Assets > Asset card grid | The two end prices on each card's scale have no label (e.g. EURUSD `1.06173` and `1.07272`): which line, which percentile. | MISSING | FREE | FIXED |
@@ -52,7 +52,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-030 | Markets > Assets > Asset card grid | One euro headline (`Euro revisits 21-month low against US Dollar in countdown to FOMC minutes`) is the news on GBPUSD, USDJPY, AUDUSD, NZDUSD, USDCHF, USDNOK, USDSEK and five EUR crosses. | MISLEADING | FREE | FIXED |
 | B03-031 | Markets > Assets > Asset card grid (Sugar) | Sugar says `No forecast lines on this card: this run was made Tuesday 06:46 ... The weekday morning run carries them` on a weekday, while the same card prints `range used 32% of the forecast median day`, so a forecast exists. | WRONG | FREE | FIXED |
 | B03-032 | Markets > Assets > Asset card grid | `Touched the day's open at 09:32: 21% chance the hour after it is a big one (usual 18%)` is hard to parse, and on quiet cards reads `1% (usual 22%)`. | WORDING | FREE | FIXED |
-| B03-033 | Markets > Assets > Asset card grid | Card heights differ (387 to 480 px), leaving dead space in the grid. | LAYOUT | FREE | NOT FIXED |
+| B03-033 | Markets > Assets > Asset card grid | Card heights differ (387 to 480 px), leaving dead space in the grid. | LAYOUT | FREE | FIXED |
 | B03-034 | Markets > Assets > Asset card grid | Each card carries three faint grey bullet lines that are hard to read. | LAYOUT | FREE | FIXED |
 | B03-035 | Markets > Assets cards, Monitor, Today book-against-tape | The same per-market facts (now, range used, call) are shown three times: Assets cards, the Monitor table and Today's book-against-tape. | MOVE | - | OPEN |
 | B03-036 | Markets > Assets > Asset card grid | The scale has no ticks for the p50 and p75 lines. | MISSING | FREE | FIXED |
@@ -63,7 +63,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-041 | Markets > Assets > Asset card grid | Cards carry no context row (2-year rate gap and its 20-day change, COT percentile, retail long %, next release for the market's own currency) and no link to them except `Read full analysis`. | MISSING | FREE | OPEN |
 | B03-042 | Markets > Assets > card > "The call" fold | The 0.35 line between flat and a call is only in a hover, so Gold at `-0.33` `FLAT` and Silver at `-0.35` `SHORT` look arbitrary. | MISSING | FREE | FIXED |
 | B03-043 | Markets > Assets > card > "The call" fold (Silver) | Silver's `about 4% higher` is from 06:52; from the live price 42.63 it is 2.5%. | STALE | FREE | FIXED |
-| B03-044 | Markets > Assets > card > "The call" fold | Option levels have two names (`the options level` on Gold, `the dealer point` on NQ), and neither is the name the Options tab uses. | WORDING | FREE | NOT FIXED |
+| B03-044 | Markets > Assets > card > "The call" fold | Option levels have two names (`the options level` on Gold, `the dealer point` on NQ), and neither is the name the Options tab uses. | WORDING | FREE | FIXED |
 | B03-045 | Markets > Assets > card > "The call" fold | The `EVIDENCE FOR` chip (gold) against `EVIDENCE AGAINST` (EURUSD, silver) has no explanation. | WORDING | FREE | FIXED |
 | B03-046 | Markets > Assets > card > "The call" fold (Platinum) | Platinum, `+4.68%` on the day with a bearish lean, carries no `DAY AGAINST` chip although it is the most contradicted lean on the page. | MISSING | FREE | FIXED |
 | B03-047 | Markets > Assets > card > "The call" fold | The fold is six text lines in three shades of grey. | LAYOUT | FREE | NOT FIXED |
@@ -73,7 +73,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-051 | Markets > Assets > card > "The call" fold | The "The call" folds of 42 cards were not opened by the reviewer. | CHECK | - | OPEN |
 | B03-052 | Markets > Assets > Options pointer card | A full-width card holds one sentence (`Skew, dealer gamma ... are on the Options tab.`); merge it into the section header below. | MOVE | FREE | OPEN |
 | B03-053 | Markets > Assets > Options pointer card | The pointer shows no live chips (VIX, gold gamma sign, NQ gamma sign) linking to the Options tab. | MISSING | FREE | OPEN |
-| B03-054 | Markets > Assets > Implied vol against the forecast | Two paragraphs of prose come before the dials; the sentence should be three count chips plus the record. | LAYOUT | FREE | LATER |
+| B03-054 | Markets > Assets > Implied vol against the forecast | Two paragraphs of prose come before the dials; the sentence should be three count chips plus the record. | LAYOUT | FREE | FIXED |
 | B03-055 | Markets > Assets > Implied vol against the forecast | The block should sit directly under the cards' filter as the size read of the day. | MOVE | FREE | OPEN |
 | B03-056 | Markets > Assets > Implied vol against the forecast | The per-market verdict (`lines likely too tight`) is not on each asset card. | MISSING | FREE | OPEN |
 | B03-057 | Markets > Assets > Implied vol against the forecast | Only 9 of 51 markets have an implied number; SPX (VIX) and oil (OVX) are missing though free from CBOE. | MISSING | FREE | OPEN |
@@ -128,22 +128,22 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-106 | Markets > Assets > The wider market | The headline says `Large moves underneath` while dispersion fell 5.29 (z -1.2). | MISLEADING | FREE | FIXED |
 | B03-107 | Markets > Assets > The wider market; World > World monitor | Natural gas is `3 sessions behind (last 2026-12-22)` on Assets while World shows natural gas as of Mon 28 Dec. | CONTRADICTION | FREE | FIXED |
 | B03-108 | Markets > Assets > The wider market | Nine tiles leave a tenth slot empty. | LAYOUT | FREE | FIXED |
-| B03-109 | Markets > Assets > The wider market | The block belongs with indices (Macro > Markets, or only under the Indices filter), not at the foot of an all-asset page. | MOVE | FREE | LATER |
+| B03-109 | Markets > Assets > The wider market | The block belongs with indices (Macro > Markets, or only under the Indices filter), not at the foot of an all-asset page. | MOVE | FREE | FIXED |
 | B03-110 | Markets > Assets > The wider market | The tiles are description but are not marked as such. | MISSING | FREE | FIXED |
 | B03-111 | Markets > Assets > The wider market | Tiles lack a one-line meaning ("small caps lag large by 6.4 points over 20 days") and a 60-day spark line. | MISSING | FREE | OPEN |
 | B03-112 | Markets > Assets > EM and credit | No tile carries a date. | STALE | FREE | FIXED |
 | B03-113 | Markets > Assets > EM and credit | `CCC spread 13.36` and `EM dollar index 133.79` have no units. | MISSING | FREE | FIXED |
 | B03-114 | Markets > Assets > EM and credit | The change window is given as `over 20 prints`. | WORDING | FREE | FIXED |
-| B03-115 | Markets > Assets > EM and credit; The wider market | `MOVE 88.69 (-6.61)` is printed twice on the tab, four tiles apart (and again on Rates / Macro). | MOVE | FREE | LATER |
+| B03-115 | Markets > Assets > EM and credit; The wider market | `MOVE 88.69 (-6.61)` is printed twice on the tab, four tiles apart (and again on Rates / Macro). | MOVE | FREE | FIXED |
 | B03-116 | Markets > Assets > EM and credit; stress strip | High yield is `353bp` on the stress strip while CCC is `13.36` (presumably %) here: two unit styles for one family. | WORDING | FREE | FIXED |
 | B03-117 | Markets > Assets > EM and credit | The tiles show levels but do not say good or bad; no 1-year percentile. | MISSING | FREE | LATER |
 | B03-118 | Markets > Assets > EM and credit | The sparklines have no axis. | LAYOUT | FREE | FIXED |
-| B03-119 | Markets > Assets > EM and credit | The block duplicates credit panels on Macro and the stress strip; fold or merge it into the strip. | MOVE | FREE | LATER |
+| B03-119 | Markets > Assets > EM and credit | The block duplicates credit panels on Macro and the stress strip; fold or merge it into the strip. | MOVE | FREE | FIXED |
 | B03-120 | Markets > Assets (whole tab) | Order on page: it should run strength line, filters, cards, vol clock (chips, dials, forward record), vol table folded, When markets move, then the reference folds. | LAYOUT | FREE | OPEN |
 | B03-121 | Markets > Monitor > Toolbar | `updated 09:37 UTC` where the rest of the slice says London (the two differ in summer). | WORDING | FREE | FIXED |
 | B03-122 | Markets > Monitor > Toolbar | `Saved monitors: sign in first` showed under the reviewer's stubbed owner login; probably the harness, to be checked on the live site. | CHECK | - | NOT A FAULT |
 | B03-123 | Markets > Monitor > Toolbar | The Density button tightens rows (35 to 29 px) but its label did not visibly change. | CHECK | FREE | NOT A FAULT |
-| B03-124 | Markets > Monitor > Toolbar | There are no preset monitors for FX crosses, Metals and energy, or My favourites. | MISSING | FREE | LATER |
+| B03-124 | Markets > Monitor > Toolbar | There are no preset monitors for FX crosses, Metals and energy, or My favourites. | MISSING | FREE | FIXED |
 | B03-125 | Markets > Monitor > Toolbar | The stars set on the Assets tab are not offered as a monitor here. | MISSING | FREE | NOT A FAULT |
 | B03-126 | Markets > Monitor > Toolbar | Save, Save as, Delete, Add, row move and remove, and the "high and medium" release option were not tested by the reviewer. | CHECK | - | OPEN |
 | B03-127 | Markets > Monitor > Table; Assets cards; World > What moved | Three unlabelled "today" figures for one market: WTI `-0.25%` (Monitor 24h) against `+1.00%` (card); SPX500 `+0.24%` against `-0.04%`; NQ `+0.57%` against `-0.16%`; silver `+1.90%` against `+1.29%` (card) and `+1.85%` (What moved). | CONTRADICTION | FREE | FIXED |
@@ -151,14 +151,14 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-129 | Markets > Monitor > Table | UK100's 24h is a dash (`–`) with no reason given (the UK was shut on Monday). | MISSING | FREE | FIXED |
 | B03-130 | Markets > Monitor > Table | The next release is `USD FOMC Meeting Minutes in 33h` on all 17 rows, including DAX, FTSE and Bitcoin, so the column and its sort carry nothing. | MISLEADING | FREE | FIXED |
 | B03-131 | Markets > Monitor > Table | The range-used bar is small. | LAYOUT | FREE | FIXED |
-| B03-132 | Markets > Monitor > Table | The table cannot answer "where are the levels": no distance to the nearest unhit line. | MISSING | FREE | LATER |
+| B03-132 | Markets > Monitor > Table | The table cannot answer "where are the levels": no distance to the nearest unhit line. | MISSING | FREE | FIXED |
 | B03-133 | Markets > Monitor > Table | There is no "since open (u)" column beside 24h to tie the table to the cards. | MISSING | FREE | FIXED |
-| B03-134 | Markets > Monitor > Table | There is no yesterday's-range column. | MISSING | FREE | LATER |
+| B03-134 | Markets > Monitor > Table | There is no yesterday's-range column. | MISSING | FREE | FIXED |
 | B03-135 | Markets > Monitor > Table | There is no spread column. | MISSING | FREE | LATER |
 | B03-136 | Markets > Monitor > Table | The next-release column does not use the market's own currency (DAX should show a euro-area release). | MISSING | FREE | FIXED |
-| B03-137 | Markets > Monitor > Table | Rows have no sparkline. | MISSING | FREE | LATER |
-| B03-138 | Markets > Monitor | There is no session view (Asia / London / New York range and where price sits in each). | MISSING | FREE | LATER |
-| B03-139 | Markets > Monitor > Levels & trade plan (fold) | The fold is empty (`No market here has a sized card with a plan today.`) on any day without a sized card; it should then list the forecast lines and the distance to each. | MISSING | FREE | LATER |
+| B03-137 | Markets > Monitor > Table | Rows have no sparkline. | MISSING | FREE | FIXED |
+| B03-138 | Markets > Monitor | There is no session view (Asia / London / New York range and where price sits in each). | MISSING | FREE | FIXED |
+| B03-139 | Markets > Monitor > Levels & trade plan (fold) | The fold is empty (`No market here has a sized card with a plan today.`) on any day without a sized card; it should then list the forecast lines and the distance to each. | MISSING | FREE | FIXED |
 | B03-140 | Markets > Monitor > Footnote | The footnote explains `u` (`u is the day's usual move from the open`) but no column is in u. | WORDING | FREE | FIXED |
 | B03-141 | Markets > World > World monitor | The chip `Yields Mon 28 Dec · 2 rows older` sits over nine yield rows dated before 28 Dec; "older" means behind its own normal lag, which the chip does not say. | MISLEADING | FREE | LABELLED |
 | B03-142 | Markets > World > World monitor | The chip `OANDA Mon 28 Dec · 1 row older` sits over two rows dated 24 Dec. | MISLEADING | FREE | LABELLED |
@@ -172,7 +172,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B03-150 | Markets > World > World monitor | There is no 2s10s (curve) row per country. | MISSING | FREE | LATER |
 | B03-151 | Markets > World > World monitor | There is no 1M column. | MISSING | FREE | LATER |
 | B03-152 | Markets > World > World monitor | Rows with a z of 2 or more (either sign) are not highlighted. | MISSING | FREE | FIXED |
-| B03-153 | Markets > World > World monitor | There is no "today so far" column from live prices, so World does not tie to the tape. | MISSING | FREE | LATER |
+| B03-153 | Markets > World > World monitor | There is no "today so far" column from live prices, so World does not tie to the tape. | MISSING | FREE | FIXED |
 | B03-154 | Markets > World > World monitor | Asian indices are CFD prints, not cash index closes (free from the exchanges' files; otherwise a paid index feed). | MISSING | FREE | LATER |
 | B03-155 | Markets > World > What moved and why | It says `No market has moved more than one ordinary day's move; the largest is EUR/NOK -0.29% (z -0.7)` while Assets shows Platinum `+4.04u (+4.68%, range used 177%)` and Palladium `+3.16u (+3.97%)`. | WRONG | FREE | FIXED |
 | B03-156 | Markets > World > What moved and why | Its 46 markets leave out platinum, palladium, natural gas and the four agriculturals, and the sentence does not say so. | MISSING | FREE | FIXED |
@@ -194,15 +194,15 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 
 | ID | Where | Issue | Kind | Data | Status |
 |---|---|---|---|---|---|
-| B04-001 | Markets > Pair > "Level engine" promo strip | A link about another tab (`The chance price touches a level today or this week ... open ›`) is the first thing on a market page; it should sit beside the level ladder. | MOVE | FREE | LATER |
+| B04-001 | Markets > Pair > "Level engine" promo strip | A link about another tab (`The chance price touches a level today or this week ... open ›`) is the first thing on a market page; it should sit beside the level ladder. | MOVE | FREE | FIXED |
 | B04-002 | Markets > Pair > "Level engine" promo strip | The touch odds themselves are not on the ladder rows; the reader is sent off the page for them. | MISSING | FREE | LATER |
 | B04-003 | Markets > Pair > Market picker, favourites | A red `SILVER` chip sits beside the favourites pill with no explanation, stays `SILVER` on every market and reads as an alert. | WORDING | FREE | FIXED |
 | B04-004 | Markets > Pair > Market picker, favourites | The opened favourites fold (three buttons and a paragraph) takes 90 px above the price for a feature with nothing in it (`FAVOURITES 0`); it should stay shut by default. | LAYOUT | FREE | NOT A FAULT |
-| B04-005 | Markets > Pair > Market picker, favourites | There is no row of the owner's few traded markets as one-click chips with today's move in u. | MISSING | FREE | LATER |
+| B04-005 | Markets > Pair > Market picker, favourites | There is no row of the owner's few traded markets as one-click chips with today's move in u. | MISSING | FREE | FIXED |
 | B04-006 | Markets > Pair > Price strip | The strip does not show its update time (hover only). | MISSING | FREE | FIXED |
 | B04-007 | Markets > Pair > Price strip | `u` is not explained on the strip (only in a hover lower down). | WORDING | FREE | FIXED |
 | B04-008 | Markets > Pair > Price strip | The move is shown in u only; pips/points and % are not beside it. | MISSING | FREE | LABELLED |
-| B04-009 | Markets > Pair > Price strip; NOW block | Price, u and range used repeat in the NOW block 500 px lower; merge the two. | MOVE | FREE | LATER |
+| B04-009 | Markets > Pair > Price strip; NOW block | Price, u and range used repeat in the NOW block 500 px lower; merge the two. | MOVE | FREE | FIXED |
 | B04-010 | Markets > Pair > Header chips and "Next levels" | One fact in three wordings: `NO CALL` chip here, `FLAT` on the strip, `● FLAT / NO CALL` in the call fold. | WORDING | FREE | FIXED |
 | B04-011 | Markets > Pair > Header chips and "Next levels" | The odds of touching each next level today are not shown. | MISSING | FREE | LATER |
 | B04-012 | Markets > Pair > Chart with timeframe pills | On 4h and 1d the day's lines collapse into a stack of overlapping labels at the right edge (1d spans two years; today's lines mean nothing there). | LAYOUT | FREE | FIXED |
@@ -220,16 +220,16 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-024 | Markets > Pair > NOW block (USDJPY) | The NOW block says `retail long 65%` while the analysts' point on the same page says `Retail is heavily short JPY (USD_JPY 99.4% long USD)`. | CONTRADICTION | FREE | FIXED |
 | B04-025 | Markets > Pair > NOW block (EURUSD) | EURUSD showed `−0.00%`. | WORDING | FREE | FIXED |
 | B04-026 | Markets > Pair > NOW block | The block's time is in the hover only; the retail figure's own time is not visible. | MISSING | FREE | LABELLED |
-| B04-027 | Markets > Pair > NOW block | Five short lines in three colours and sizes. | LAYOUT | FREE | LATER |
-| B04-028 | Markets > Pair > NOW block | The Asia and London session ranges are in u only, not pips/points. | MISSING | FREE | LATER |
-| B04-029 | Markets > Pair > NOW block | There is no New York row once New York opens. | MISSING | FREE | LATER |
+| B04-027 | Markets > Pair > NOW block | Five short lines in three colours and sizes. | LAYOUT | FREE | FIXED |
+| B04-028 | Markets > Pair > NOW block | The Asia and London session ranges are in u only, not pips/points. | MISSING | FREE | FIXED |
+| B04-029 | Markets > Pair > NOW block | There is no New York row once New York opens. | MISSING | FREE | FIXED |
 | B04-030 | Markets > Pair > Level ladder | The price-now row shows the move from the open (EURUSD `−0.01u`, NQ `−0.42u`, USDJPY `+0.50u`) in a column the footnote defines as `the distance from the price now`; on NQ `today's low −0.02u` sits under `price now −0.42u`. | WRONG | FREE | FIXED |
 | B04-031 | Markets > Pair > Level ladder; Markets > Chart > Forecast lines | Same market, same day, two sets of forecast lines: EURUSD high p50 `1.06931` on Pair, `1.06956` on Chart; p75 `1.07091` vs `1.07151`; p90 `1.07272` vs `1.07335`; low p50 `1.06515` vs `1.06493`; Gold high p50 `3631.8` vs `3632.50`; low p75 `3554.4` vs `3556.11`. The footnote admits `three ladders`. | CONTRADICTION | FREE | FIXED |
-| B04-032 | Markets > Pair > Level ladder | No option level is in the ladder although the page states a gamma sign-change price and two walls 600 px lower. | MISSING | FREE | LATER |
+| B04-032 | Markets > Pair > Level ladder | No option level is in the ladder although the page states a gamma sign-change price and two walls 600 px lower. | MISSING | FREE | FIXED |
 | B04-033 | Markets > Pair > Level ladder | The panel does not say the lines are an untested size forecast, not a signal. | MISSING | FREE | LABELLED |
 | B04-034 | Markets > Pair > Level ladder | The footnote is a 70-word wall. | LAYOUT | FREE | FIXED |
 | B04-035 | Markets > Pair > Level ladder | The ladder should come straight after the price strip and does not. | LAYOUT | FREE | FIXED |
-| B04-036 | Markets > Pair > Level ladder | There is no "pips from price" column. | MISSING | FREE | LATER |
+| B04-036 | Markets > Pair > Level ladder | There is no "pips from price" column. | MISSING | FREE | FIXED |
 | B04-037 | Markets > Pair > Level ladder | There is no "reached so far today / odds of reaching by 22:00" column, nor "which comes first" for the two nearest levels. | MISSING | FREE | LATER |
 | B04-038 | Markets > Pair > "The call" fold | Gold's score `−0.33` and EURUSD's `−0.15` both read `too weak for a call` while the hover says `0.15 is a lean, 0.35 firm`; the threshold for a call is not shown. | MISLEADING | FREE | FIXED |
 | B04-039 | Markets > Pair > "The call" fold | The top layers shown do not sum to the score (USDJPY `+0.056` vs `+0.13`; NQ `+0.238` vs `+0.26`) and nothing says so. | MISLEADING | FREE | FIXED |
@@ -241,14 +241,14 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-045 | Markets > Pair > "The call" fold | On a FLAT day the trader gets no plan at all: no size plan (range left today, the two nearest levels and their touch odds, the hour ranges usually expand). | MISSING | FREE | LATER |
 | B04-046 | Markets > Pair > "The call" fold | Six lines of small grey text, with three chips saying the same thing. | LAYOUT | FREE | LATER |
 | B04-047 | Markets > Pair > "The call" fold | The fold does not open by itself when there is a call. | MISSING | FREE | FIXED |
-| B04-048 | Markets > Pair > "The call" fold | The score is not drawn on a small scale bar with the call threshold marked. | MISSING | FREE | LATER |
+| B04-048 | Markets > Pair > "The call" fold | The score is not drawn on a small scale bar with the call threshold marked. | MISSING | FREE | FIXED |
 | B04-049 | Markets > Pair > "The desk's full reasoning" fold | Empty on 4 of 4 markets: a titled box opens onto `The desk wrote nothing beyond the commentary above for this market`; hide the row when empty. | LAYOUT | FREE | FIXED |
 | B04-050 | Markets > Pair > "What drives this" (short) | It answers what pushes the dollar, not this market: `11 of the 18 points are about the dollar alone` (EURUSD), 15 of 15 on Gold, 13 of 20 on USDJPY; for Gold not one point is about gold. | MISLEADING | FREE | FIXED |
 | B04-051 | Markets > Pair > "What drives this" (short) (NQ) | NQ shows a red `HEADWIND` chip directly under a call section that says `LEAN BULLISH ... score +0.26`: two opposite one-word reads 150 px apart. | CONTRADICTION | FREE | FIXED |
 | B04-052 | Markets > Pair > "What drives this" (short) | The figures inside are dated to 24 Dec (`HY 353bp`, `IG 96bp`, `SOFR−IORB +7bp`); inputs 5 to 6 days old are said only in the full view. | STALE | FREE | FIXED |
 | B04-053 | Markets > Pair > "What drives this" (short) | Phrases a reader cannot use: `the CSI exposure tiers tested as null (no-gate)`; `The board calls the state 'widening / wide vs 1 year' on the percentile rule`. | WORDING | FREE | FIXED |
 | B04-054 | Markets > Pair > "What drives this" (short) | Four 60-word paragraphs in solid green and red; no number stands out; cut each point to one line with one bold figure. | LAYOUT | FREE | FIXED |
-| B04-055 | Markets > Pair > "What drives this" (short) | It sits before the rates and options cards; it should follow them. | LAYOUT | FREE | LATER |
+| B04-055 | Markets > Pair > "What drives this" (short) | It sits before the rates and options cards; it should follow them. | LAYOUT | FREE | FIXED |
 | B04-056 | Markets > Pair > "What drives this" (short) (Gold) | Gold has no gold-specific drivers: real-yield change, central-bank and ETF demand, COT (ETF holdings free from issuers). | MISSING | FREE | LATER |
 | B04-057 | Markets > Pair > "What drives this" (short) (NQ) | Nasdaq has no index-specific drivers: earnings dates, breadth, real yields, VIX term structure. | MISSING | FREE | LATER |
 | B04-058 | Markets > Pair > "What drives this" (short) (USDJPY) | USDJPY has no pair-specific drivers: the intervention zone and BoJ meeting pricing. | MISSING | FREE | LATER |
@@ -264,7 +264,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-068 | Markets > Pair > "What drives this" (full) | `(figures for several countries; the analyst marked it without saying why)` is appended to about half the points. | WORDING | FREE | FIXED |
 | B04-069 | Markets > Pair > "What drives this" (full) | The list of missing inputs (RBNZ statement, Credit quality 6 days old, two yield feeds `no data`, Fed path 5 days old) is honest but placed at the bottom of the full view only. | LAYOUT | FREE | FIXED |
 | B04-070 | Markets > Pair > "What drives this" (full) | It is the same dollar essay on every market with the sign flipped, about 2,000 px of prose. | LAYOUT | FREE | LABELLED |
-| B04-071 | Markets > Pair > "What drives this" (full) | This is the Macro tab's content; the full view belongs in Deep dive > Context, with shared dollar points shown once under "The dollar today". | MOVE | FREE | LATER |
+| B04-071 | Markets > Pair > "What drives this" (full) | This is the Macro tab's content; the full view belongs in Deep dive > Context, with shared dollar points shown once under "The dollar today". | MOVE | FREE | FIXED |
 | B04-072 | Markets > Pair > "What drives this" (full) | Figures in the text are not run through the same core values the cards use, so text and card can disagree. | MISSING | FREE | FIXED |
 | B04-073 | Markets > Pair > "What drives this" (full) | The full text was read only for Gold and USDJPY; EURUSD and NQ full text was not captured by the reviewer. | CHECK | - | NOT A FAULT |
 | B04-074 | Markets > Pair > Rates card | The 2-year gap chip reads `STALE · 24 DEC` but does not say why (Europe's and Japan's curves have not printed since 24 Dec, holiday). | MISSING | FREE | FIXED |
@@ -280,7 +280,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-084 | Markets > Pair > Options card | EURUSD max pain (`1.11655`, 4.6% above price for a 10-day expiry) gets a long excuse paragraph; Gold's (`3816.69`, 5.7% above) gets none. | MISLEADING | FREE | LABELLED |
 | B04-085 | Markets > Pair > Options card | The card's `1.25 puts per call` (EURUSD) and `0.53` (Gold) are the whole book; the main-expiry ratio is 1.49 / 0.52, so another tab could show 1.49 for EURUSD. | CHECK | FREE | LABELLED |
 | B04-086 | Markets > Pair > Options card; Deep dive > Carry against vol | The option-book data holds a risk reversal of `+2.35` (EURUSD) and `+0.55` (Gold) while Deep dive's skew shows `RR 1M −0.71` and `−1.09`: opposite signs for one name (flagged for the Options reviewer). | CHECK | FREE | LABELLED |
-| B04-087 | Markets > Pair > Options card | A 70-word caveat paragraph in small grey text sits under the gauge. | LAYOUT | FREE | LATER |
+| B04-087 | Markets > Pair > Options card | A 70-word caveat paragraph in small grey text sits under the gauge. | LAYOUT | FREE | FIXED |
 | B04-088 | Markets > Pair > Options card | Strikes are not shown as the exchange strike with its spot equivalent beside it (`6E 1.0750 strike ≈ 1.0715 spot`). | MISSING | FREE | FIXED |
 | B04-089 | Markets > Pair > Options card | The implied move to expiry is not shown as a band (`±0.96%` appears only inside the max-pain paragraph). | MISSING | FREE | LATER |
 | B04-090 | Markets > Pair > Options card (NQ) | There are no 0-1 day expiry option levels for NQ; needs the IBKR data allowance (paid, already captured for futures options). | MISSING | PAID LATER | PAID LATER |
@@ -292,15 +292,15 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-096 | Markets > Pair > "The desk's view" fold | Machine phrasing throughout: `Leg read is clean`, `currency ruling`, `the state card is BEAR (the levels read)`, `rally signal true`. | WORDING | FREE | FIXED |
 | B04-097 | Markets > Pair > "The desk's view" fold (NQ) | NQ's note ends on a fragment: `Swing 0-10d and 11-30d open`. | WORDING | FREE | FIXED |
 | B04-098 | Markets > Pair > "The desk's view" fold | EURUSD's `state card is BEAR` and USDJPY's `BULL` sit on pages whose call is `FLAT`, with only `it does not set the call` to reconcile them. | MISLEADING | FREE | FIXED |
-| B04-099 | Markets > Pair > "The desk's view" fold | Its one useful fact (each leg's bias and conviction) belongs as two chips beside the currency chips at the top; the fold is reference and should stay shut. | MOVE | FREE | LATER |
+| B04-099 | Markets > Pair > "The desk's view" fold | Its one useful fact (each leg's bias and conviction) belongs as two chips beside the currency chips at the top; the fold is reference and should stay shut. | MOVE | FREE | FIXED |
 | B04-100 | Markets > Pair > Surprises since the last close | The panel hides itself when nothing printed and the page does not say "no high-impact prints in the last 24 hours". | MISSING | FREE | FIXED |
-| B04-101 | Markets > Pair > Surprises since the last close | Nothing on the Pair page lists today's or this week's events for the market (releases, central-bank dates, option expiries, usual size of reaction); the only mention is `Fed minutes 30 Dec 19:00` inside commentary. The reviewer calls it the biggest gap on the page. | MISSING | FREE | LATER |
+| B04-101 | Markets > Pair > Surprises since the last close | Nothing on the Pair page lists today's or this week's events for the market (releases, central-bank dates, option expiries, usual size of reaction); the only mention is `Fed minutes 30 Dec 19:00` inside commentary. The reviewer calls it the biggest gap on the page. | MISSING | FREE | FIXED |
 | B04-102 | Markets > Pair > Surprises since the last close | The panel was hidden on all four markets, so it was never seen populated. | CHECK | - | NOT FIXED |
-| B04-103 | Markets > Pair > "More on <market>" links | There are no links to the same market on Chart and River. | MISSING | FREE | LATER |
-| B04-104 | Markets > Pair (whole page) | Order on page: it should run strip merged with NOW, ladder, chart, events, the call, Rates and Options, What drives this (short), then Analyse box, desk view and links. | LAYOUT | FREE | LATER |
+| B04-103 | Markets > Pair > "More on <market>" links | There are no links to the same market on Chart and River. | MISSING | FREE | FIXED |
+| B04-104 | Markets > Pair (whole page) | Order on page: it should run strip merged with NOW, ladder, chart, events, the call, Rates and Options, What drives this (short), then Analyse box, desk view and links. | LAYOUT | FREE | FIXED |
 | B04-105 | Markets > Pair > chart | The "Levels & trade plan" entry zone and invalidation never appeared (all four calls FLAT), so it was not reviewed. | CHECK | - | NOT A FAULT |
 | B04-106 | Markets > Pair | There is no same-day correlation with the three closest markets or a hedge suggestion on the Pair page. | MISSING | FREE | LATER |
-| B04-107 | Markets > Deep dive > header | There is no "all sections" view for a morning read-through. | MISSING | FREE | LATER |
+| B04-107 | Markets > Deep dive > header | There is no "all sections" view for a morning read-through. | MISSING | FREE | FIXED |
 | B04-108 | Markets > Deep dive > Rates and value > Rates | On EURUSD the card is 663 px tall with 300 px of content (forced to the tallest card's height). | LAYOUT | FREE | FIXED |
 | B04-109 | Markets > Deep dive > Rates and value > Rates; Short-term fair value | The fair value card's `2Y gap now −1.78` and `10Y gap now −1.71` disagree with the Rates card beside it (`−182.8 bp` and `−1.67pp`). | CONTRADICTION | FREE | FIXED |
 | B04-110 | Markets > Deep dive > Rates and value > Fair value · both legs | The sparklines have no axis or dates. | MISSING | FREE | LATER |
@@ -317,7 +317,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-121 | Markets > Deep dive > Positioning and options > Positioning | The net-share sparkline has no axis. | MISSING | FREE | LATER |
 | B04-122 | Markets > Deep dive > Positioning and options > Positioning | The percentile window (1 year? 3 years?) is not stated on the card (`0th pct`). | MISSING | FREE | FIXED |
 | B04-123 | Markets > Deep dive > Positioning and options > Positioning | The week-on-week change in contracts is not shown. | MISSING | FREE | LATER |
-| B04-124 | Markets > Deep dive > Positioning and options > Positioning | Its headline (percentile and state) deserves a chip on the Pair page. | MOVE | FREE | LATER |
+| B04-124 | Markets > Deep dive > Positioning and options > Positioning | Its headline (percentile and state) deserves a chip on the Pair page. | MOVE | FREE | FIXED |
 | B04-125 | Markets > Deep dive > Positioning and options > Carry against vol | The skew figures are 2.5 hours old and "delayed" in the data, but the card shows no time or "delayed" mark. | STALE | FREE | FIXED |
 | B04-126 | Markets > Deep dive > Positioning and options > Carry against vol | The realised-vol window is not stated (`realised vol 6.95%`). | MISSING | FREE | FIXED |
 | B04-127 | Markets > Deep dive > Carry against vol (Gold); Pair > What drives this | Gold `ATM 1M 23.9` here against the analysts' `front 26.65 vs back 25.02` on the Pair page. | CONTRADICTION | FREE | LABELLED |
@@ -331,8 +331,8 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-135 | Markets > Deep dive > How it behaves > When it moves | Hour values are only in hovers; the strip has five tick labels and no scale. | MISSING | FREE | LABELLED |
 | B04-136 | Markets > Deep dive > How it behaves > When it moves (Gold) | Gold's 22:00 cell is 0% (the daily break), unexplained. | MISSING | FREE | LABELLED |
 | B04-137 | Markets > Deep dive > How it behaves > When it moves | The card is 695 px tall with 300 px of content. | LAYOUT | FREE | FIXED |
-| B04-138 | Markets > Deep dive > How it behaves > When it moves | The hours strip would be more useful on the Pair page beside the NOW block. | MOVE | FREE | LATER |
-| B04-139 | Markets > Deep dive > How it behaves > When it moves | "Now" is not marked on the strip and the share of the day's range still to come by clock is not shown. | MISSING | FREE | LATER |
+| B04-138 | Markets > Deep dive > How it behaves > When it moves | The hours strip would be more useful on the Pair page beside the NOW block. | MOVE | FREE | FIXED |
+| B04-139 | Markets > Deep dive > How it behaves > When it moves | "Now" is not marked on the strip and the share of the day's range still to come by clock is not shown. | MISSING | FREE | FIXED |
 | B04-140 | Markets > Deep dive > How it behaves > Memory in prices | The data ends `2026-08-21`, four months ago, yet `last 60d −0.39` is shown as current with no stale mark. | STALE | FREE | FIXED |
 | B04-141 | Markets > Deep dive > How it behaves > Memory in prices | `halves −0.02 / +0.00` is unexplained shorthand; the stats line is cryptic. | WORDING | FREE | FIXED |
 | B04-142 | Markets > Deep dive > How it behaves > Memory in prices | `last 60d −0.39` is a large negative figure given no comment beside a `NO MEMORY` chip. | MISLEADING | FREE | FIXED |
@@ -345,10 +345,10 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B04-149 | Markets > Deep dive > Context > Global Read | The paragraph mixes clocks: `by 09:00 London` and `the 20–22 UTC hour`. | WORDING | FREE | FIXED |
 | B04-150 | Markets > Deep dive > Context > Global Read | The rule `≥ 0.6 ATR by 09:00 London` was not evaluated for today although it was past 09:00. | MISSING | FREE | LABELLED |
 | B04-151 | Markets > Deep dive > Context > Global Read | The card is undated. | MISSING | FREE | FIXED |
-| B04-152 | Markets > Deep dive > Context > Global Read | Its one live fact (size conditioner on or off, fast-start rule fired or not) belongs as a chip in the Pair NOW block. | MOVE | FREE | LATER |
+| B04-152 | Markets > Deep dive > Context > Global Read | Its one live fact (size conditioner on or off, fast-start rule fired or not) belongs as a chip in the Pair NOW block. | MOVE | FREE | FIXED |
 | B04-153 | Markets > Deep dive > Context > Latest news | Headline times have no date or zone. | MISSING | FREE | LABELLED |
-| B04-154 | Markets > Deep dive > Context > Latest news | The newest tier-1 headline deserves a line on the Pair page, not three clicks down. | MOVE | FREE | LATER |
-| B04-155 | Markets > Deep dive > Context > Latest news | The market's scheduled events for today and tomorrow are not shown beside the news. | MISSING | FREE | LATER |
+| B04-154 | Markets > Deep dive > Context > Latest news | The newest tier-1 headline deserves a line on the Pair page, not three clicks down. | MOVE | FREE | FIXED |
+| B04-155 | Markets > Deep dive > Context > Latest news | The market's scheduled events for today and tomorrow are not shown beside the news. | MISSING | FREE | FIXED |
 | B04-156 | Markets > Deep dive > Context > Precedent (On the chain, Gold) | Gold's own 20-day move is `Gold −1.6%` in one row and `Gold +1.3%` in the next under one "20-day" heading; the reviewer could not reconcile it. | CONTRADICTION | FREE | FIXED |
 | B04-157 | Markets > Deep dive > Context > Precedent (EURUSD); Pair > What drives this | The chain row says `Bund − UST 10Y gap −10bp` while the analysts say `EUR −171bp (chg −9bp)`. | CONTRADICTION | FREE | NOT A FAULT |
 | B04-158 | Markets > Deep dive > Context > Precedent | `seven windows in ten` is unexplained. | WORDING | FREE | FIXED |
@@ -442,7 +442,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-002 | Markets > Correlations & hedges > Header card | On first open it sat on `Loading the correlation panel…` for more than 9 s (about 30 s under load). | BROKEN | FREE | NOT A FAULT |
 | B05-003 | Markets > Correlations & hedges > Header card | The tab is not marked tested or untested on the header. | MISSING | FREE | LABELLED |
 | B05-004 | Markets > Correlations & hedges > Header card | `The web of today's published calls is on Analytics` points away with no link. | MISSING | FREE | FIXED |
-| B05-005 | Markets > Correlations & hedges > Header card | There is no one-line "what is different today" under the title (the six pairs that changed by more than luck). | MISSING | FREE | LATER |
+| B05-005 | Markets > Correlations & hedges > Header card | There is no one-line "what is different today" under the title (the six pairs that changed by more than luck). | MISSING | FREE | FIXED |
 | B05-006 | Markets > Correlations & hedges > Matrix > Correlation matrix | Cells are shown ×100 (`90`) with no sign legend, while the hover gives `+0.90`. | WORDING | FREE | FIXED |
 | B05-007 | Markets > Correlations & hedges > Matrix > Correlation matrix | The evidence chips (`UNDERPOWERED`, `BASE RATE`) are cut off with `…`. | WORDING | FREE | FIXED |
 | B05-008 | Markets > Correlations & hedges > Matrix > Correlation matrix | In the Key and Currencies sets the map fills under half the card and the right half is empty. | LAYOUT | FREE | FIXED |
@@ -453,7 +453,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-013 | Markets > Correlations & hedges > Matrix > Changed most vs 120d | `USD/JPY · Silver −0.15 → +0.07 WEAKENING` reads oddly: the sign changed but it is under the 0.2 bar for "flipped". | MISLEADING | FREE | FIXED |
 | B05-014 | Markets > Correlations & hedges > Matrix > Changed most vs 120d | On the 120-day map the card silently compares the 20-day instead (only its right-hand caption says so). | MISLEADING | FREE | FIXED |
 | B05-015 | Markets > Correlations & hedges > Matrix > Changed most vs 120d; Insight > Cross-asset | It does the same job as Cross-asset's "The biggest changes" (20 v 120 sessions there); keep one "what changed" card. | MOVE | FREE | LATER |
-| B05-016 | Markets > Correlations & hedges > Matrix > Changed most vs 120d | There is no plain-reading sentence on top ("the yen has started trading with equities"). | MISSING | FREE | LATER |
+| B05-016 | Markets > Correlations & hedges > Matrix > Changed most vs 120d | There is no plain-reading sentence on top ("the yen has started trading with equities"). | MISSING | FREE | FIXED |
 | B05-017 | Markets > Correlations & hedges > Matrix > At an extreme for the pair | The card always uses the 60-day whatever window pill is pressed (the caption says so, the pills do not). | MISLEADING | FREE | FIXED |
 | B05-018 | Markets > Correlations & hedges > Matrix > At an extreme for the pair | It does not say how many pairs are outside their range and how many are expected (as the sister card does). | MISSING | FREE | FIXED |
 | B05-019 | Markets > Correlations & hedges > Matrix > At an extreme for the pair | It could merge with "Changed most" as one "what moved" card with two tabs. | MOVE | FREE | LATER |
@@ -476,7 +476,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-036 | Markets > Correlations & hedges > Hedges > Hedge finder | The window pills keep whatever was last pressed on Factors (the reviewer arrived on 120-day without choosing it). | BROKEN | FREE | FIXED |
 | B05-037 | Markets > Correlations & hedges > Hedges > Hedge finder | Six small figures per row in two lines is a lot; `held 100%` on every row adds nothing. | LAYOUT | FREE | FIXED |
 | B05-038 | Markets > Correlations & hedges > Hedges > Hedge finder | Some rows have no carry: `carry: no ZAR rate`, `carry: no CNH rate`. | MISSING | FREE | LATER |
-| B05-039 | Markets > Correlations & hedges > Hedges > Hedge finder | There is no one-line recommendation in words at the top ("the cleanest offset for long EUR/USD has been short GBP/USD at 0.94 units"). | MISSING | FREE | LATER |
+| B05-039 | Markets > Correlations & hedges > Hedges > Hedge finder | There is no one-line recommendation in words at the top ("the cleanest offset for long EUR/USD has been short GBP/USD at 0.94 units"). | MISSING | FREE | FIXED |
 | B05-040 | Markets > Correlations & hedges > Hedges > Book hedge | Grammar: `None of the 1 published call is on a currency pair`. | WORDING | FREE | FIXED |
 | B05-041 | Markets > Correlations & hedges > Hedges > Book hedge | The chips `VALIDATED` and `UNDERPOWERED` are shown though there is nothing on the card. | MISLEADING | FREE | FIXED |
 | B05-042 | Markets > Correlations & hedges > Hedges > Book hedge | A half-width card with two lines when empty; fold it into the finder when empty. | LAYOUT | FREE | FIXED |
@@ -489,7 +489,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-049 | Markets > Insight > Board pills and intro | Nothing says which boards changed since yesterday (no "N hot" count on a pill, no "since yesterday" marker on any board). | MISSING | FREE | OPEN |
 | B05-050 | Markets > Insight > Unusual now > Head, chance line and sky map | `9 of 257 readings are hot` against 8 hot series (`2 separate stories, not 8`) is right but takes a second read. | WORDING | FREE | FIXED |
 | B05-051 | Markets > Insight > Unusual now > Head, chance line and sky map | The sky strip of 77 cells has no labels and reads as decoration until hovered. | LAYOUT | FREE | LABELLED |
-| B05-052 | Markets > Insight > Unusual now > Head, chance line and sky map | The two stories are not named as headlines above the list ("implied vol collapsed", "long yields at six-year highs"). | MISSING | FREE | LATER |
+| B05-052 | Markets > Insight > Unusual now > Head, chance line and sky map | The two stories are not named as headlines above the list ("implied vol collapsed", "long yields at six-year highs"). | MISSING | FREE | FIXED |
 | B05-053 | Markets > Insight > Unusual now > Ranked list and open row | `sits at the bottom 0.6% of its own 6.0 years` beside `99th` is confusing: the 99th is how extreme, not where; the right-hand figure is not labelled "how unusual". | MISLEADING | FREE | FIXED |
 | B05-054 | Markets > Insight > Unusual now; Gold | The DXY reads `top 10.8% of its own 6.0 years` here and `89th percentile of its own 6.2 years` on Gold. | CONTRADICTION | FREE | FIXED |
 | B05-055 | Markets > Insight > Unusual now > Ranked list and open row | Rows dated 24 Dec (FTSE, HY spread) are not marked on the row (Cross-asset marks them `TO 12-24`). | STALE | FREE | FIXED |
@@ -499,7 +499,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-059 | Markets > Insight > Cross-asset > Moves across markets | It overlaps the Assets / Monitor price boards. | MOVE | - | LATER |
 | B05-060 | Markets > Insight > Cross-asset > How markets have been moving together; Spreads & ratios | S&P against the 10-year yield is `.40` (20 sessions) and `.10` (120) here; Spreads & ratios gives `0.41` on a 60-session window that its row does not state. | CONTRADICTION | FREE | LABELLED |
 | B05-061 | Markets > Insight > Cross-asset > How markets have been moving together | DXY·EURUSD `−.99` v `−.97` is ringed as a change "beyond noise": a trivial ring. | MISLEADING | FREE | FIXED |
-| B05-062 | Markets > Insight > Cross-asset > How markets have been moving together | There is no one-sentence read ("oil has started moving with equities; everything else is as it was"). | MISSING | FREE | LATER |
+| B05-062 | Markets > Insight > Cross-asset > How markets have been moving together | There is no one-sentence read ("oil has started moving with equities; everything else is as it was"). | MISSING | FREE | FIXED |
 | B05-063 | Markets > Insight > Cross-asset > Replay | `5 is usual over these sessions` here against `the usual count was 7` on the board (different spans). | CONTRADICTION | FREE | LABELLED |
 | B05-064 | Markets > Insight > Cross-asset > Replay | The axis says `DXYICE` where the board says `DXY`. | WORDING | FREE | FIXED |
 | B05-065 | Markets > Insight > Cross-asset > Replay | The ringed-count caption is clipped at the right edge. | LAYOUT | FREE | FIXED |
@@ -509,7 +509,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B05-069 | Markets > Insight > Sector rotation > Map | The card stops at 930 px wide with the rest empty. | LAYOUT | FREE | FIXED |
 | B05-070 | Markets > Insight > Sector rotation > Map | It is background for an FX and macro trader; fold it below the table or move it to an Equities group. | MOVE | FREE | LATER |
 | B05-071 | Markets > Insight > Sector rotation > Table | `Weakening` for a sector up 2.2% in five sessions needs the word "relative". | WORDING | FREE | FIXED |
-| B05-072 | Markets > Insight > Sector rotation > Table | There is no single cyclicals-v-defensives number on top. | MISSING | FREE | LATER |
+| B05-072 | Markets > Insight > Sector rotation > Table | There is no single cyclicals-v-defensives number on top. | MISSING | FREE | FIXED |
 | B05-073 | Markets > Insight > Currency matrix (pointer) | A live figure with no time on it: `weakest JPY −0.7×` (it read `−1.5×` forty minutes earlier). | MISSING | FREE | FIXED |
 | B05-074 | Markets > Insight > Currency matrix (pointer) | A whole pill holds one line; fold the line into the Insight intro (dropping the pill needs the owner's yes). | MOVE | FREE | LATER |
 | B05-075 | Markets > Insight > Gold > Summary and four cards | `GVZ 26.65, well above the 23.8 gold has actually realised` and then `higher than on 43% of past days` (lower than usual) pull against each other in one paragraph. | MISLEADING | FREE | FIXED |
@@ -620,17 +620,17 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 |---|---|---|---|---|---|
 | B06-001 | Currencies > Currency strength board | `One currency is doing most of the moving (45% of the board's strength)`: 45% is not "most", and the sentence does not name the currency. | WRONG | FREE | FIXED |
 | B06-002 | Currencies > Currency strength board | The board's figures were not checked against its data route by the reviewer (internal consistency only). | CHECK | - | NOT A FAULT |
-| B06-003 | Currencies > Currency strength board | There is no note that this is a holiday-thin week, when a 1H unit of 0.028% makes NZD `−4.3×` only about a 0.12% move. | MISSING | FREE | LATER |
+| B06-003 | Currencies > Currency strength board | There is no note that this is a holiday-thin week, when a 1H unit of 0.028% makes NZD `−4.3×` only about a 0.12% move. | MISSING | FREE | FIXED |
 | B06-004 | Currencies > Currency strength board | The board has no history (no intraday path since 00:00 London, no 20-session line), so a trader cannot see whether AUD's lead is building or fading. | MISSING | FREE | LATER |
 | B06-005 | Currencies > Currency strength board | A 5-line grey unit paragraph sits under the bars; fold it. | LAYOUT | FREE | FIXED |
 | B06-006 | Currencies > Currency strength board | The `UNIT CHANGED 2026-12-22` banner is now a week old and still showing. | STALE | FREE | FIXED |
 | B06-007 | Currencies > Currency strength board | The value column jitters sideways on rows whose bar track is a different width (GBP row in 1H, 4H, 1D, 1W). | LAYOUT | FREE | FIXED |
-| B06-008 | Currencies > Who has out-run whom (pair matrix) | The matrix sits below the board; at wide widths it could sit beside it (half its numbers mirror the other half). | LAYOUT | FREE | LATER |
-| B06-009 | Currencies > Who has out-run whom (pair matrix) | The hover does not show the pair's own move in pips or % or its call (long / short / flat). | MISSING | FREE | LATER |
-| B06-010 | Currencies > Who has out-run whom (pair matrix) | Cells do not mark where the site has a call on the pair. | MISSING | FREE | LATER |
+| B06-008 | Currencies > Who has out-run whom (pair matrix) | The matrix sits below the board; at wide widths it could sit beside it (half its numbers mirror the other half). | LAYOUT | FREE | FIXED |
+| B06-009 | Currencies > Who has out-run whom (pair matrix) | The hover does not show the pair's own move in pips or % or its call (long / short / flat). | MISSING | FREE | FIXED |
+| B06-010 | Currencies > Who has out-run whom (pair matrix) | Cells do not mark where the site has a call on the pair. | MISSING | FREE | FIXED |
 | B06-011 | Currencies > Desk bias record line | The most important honesty fact on the tab (desk right `121 of 208 (58%)` at 5 sessions against `133 of 208 (64%)` for always backing the dollar) is a two-line unframed grey sentence, 37 px high, easy to miss. | LAYOUT | FREE | FIXED |
 | B06-012 | Currencies > Desk bias record line | It sits between two large cards; it should be a chip row at the head of the map and cards, which it qualifies. | MOVE | FREE | FIXED |
-| B06-013 | Currencies > Desk bias record line | It is not a card in the house style with two hit-rate dials (desk vs always-dollar), per-currency rows and the count needed before it can be called. | MISSING | FREE | LATER |
+| B06-013 | Currencies > Desk bias record line | It is not a card in the house style with two hit-rate dials (desk vs always-dollar), per-currency rows and the count needed before it can be called. | MISSING | FREE | FIXED |
 | B06-014 | Currencies > G10 factor scorecard | Two reasons for one dash: the footnote says `no daily 2-year yield for GBP, NZD, CHF in the feed`; the hovers say GBP is `stale (last 2026-12-17)` and CHF `stale (last 2026-11-30)`. | CONTRADICTION | FREE | FIXED |
 | B06-015 | Currencies > G10 factor scorecard; Currency cards (AUD) | The AUD card says `factor composite +0.24`; this table says `0.0 7/7`. | CONTRADICTION | FREE | FIXED |
 | B06-016 | Currencies > G10 factor scorecard; Currency cards (USD) | The USD card says `ratesMom +0.79`; this table says `+0.9`. | CONTRADICTION | FREE | FIXED |
@@ -651,15 +651,15 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B06-031 | Currencies > What's priced vs what the desk thinks | Code names shown: `econ-trend`, `econ-surprise`, `rbnz/latest`, `cot-state`, `speech-drift`. | WORDING | FREE | FIXED |
 | B06-032 | Currencies > What's priced vs what the desk thinks (Fed) | The fold's Fed quote gives `hike probability of 95.3% for 2027-03-17` from a path `5 days old` beside the live `88%` for 27 Jan: different meetings, but nothing says so at a glance. | MISLEADING | FREE | LABELLED |
 | B06-033 | Currencies > What's priced vs what the desk thinks (BoE) | BoE pricing is `12 DAYS OLD` (flagged). | STALE | FREE | LABELLED |
-| B06-034 | Currencies > What's priced vs what the desk thinks (RBNZ) | RBNZ has no pricing; NZ bank-bill futures via IBKR (a few pounds) would give it if the account lists them, otherwise say "not available" once. | MISSING | PAID LATER | PAID LATER |
-| B06-035 | Currencies > What's priced vs what the desk thinks | Open folds are 2,120 px of prose. | LAYOUT | FREE | LATER |
-| B06-036 | Currencies > What's priced vs what the desk thinks; Macro > Rates & central banks | The market half is the same dataset as the pricing boards on Macro > Rates & central banks. | MOVE | - | LATER |
+| B06-034 | Currencies > What's priced vs what the desk thinks (RBNZ) | RBNZ has no pricing; NZ bank-bill futures via IBKR (a few pounds) would give it if the account lists them, otherwise say "not available" once. | MISSING | PAID LATER | LATER |
+| B06-035 | Currencies > What's priced vs what the desk thinks | Open folds are 2,120 px of prose. | LAYOUT | FREE | FIXED |
+| B06-036 | Currencies > What's priced vs what the desk thinks; Macro > Rates & central banks | The market half is the same dataset as the pricing boards on Macro > Rates & central banks. | MOVE | - | LABELLED |
 | B06-037 | Currencies > What's priced vs what the desk thinks | There is no 12-month path sparkline per bank. | MISSING | FREE | LATER |
 | B06-038 | Currencies > What's priced vs what the desk thinks | The footnote promises a flag when pricing moved 10bp+ with the desk unmoved; none fired today, so the reader cannot tell it exists. | MISSING | FREE | FIXED |
 | B06-039 | Currencies > The desk's currency read by country (map); cards; pop-up | Four forms of one Fed rate on one tab: map `4.00–4.25%`, USD card chip `policy 4.13%`, pop-up bar `4.13%`, pop-up chip `policy 4.00–4.25%`, desk sentence `the 4.125% policy rate`. | CONTRADICTION | FREE | FIXED |
 | B06-040 | Currencies > The desk's currency read by country (map) | Rates are undated on the map and the panel has no date. | MISSING | FREE | FIXED |
-| B06-041 | Currencies > The desk's currency read by country (map) | 631 px tall for eight labels already on the cards below; nothing is clickable. | LAYOUT | FREE | NOT FIXED |
-| B06-042 | Currencies > The desk's currency read by country (map) | It duplicates the card heads; fold by default or shrink to a strip beside the cards. | MOVE | FREE | LATER |
+| B06-041 | Currencies > The desk's currency read by country (map) | 631 px tall for eight labels already on the cards below; nothing is clickable. | LAYOUT | FREE | FIXED |
+| B06-042 | Currencies > The desk's currency read by country (map) | It duplicates the card heads; fold by default or shrink to a strip beside the cards. | MOVE | FREE | FIXED |
 | B06-043 | Currencies > The desk's currency read by country (map) | The map is not coloured by today's strength or the 12-month priced path, and labels do not open the currency pop-up. | MISSING | FREE | LATER |
 | B06-044 | Currencies > Currency cards grid | Code names in prose: `ratesMom +0.79 and priceMom +1.65`. | WORDING | FREE | FIXED |
 | B06-045 | Currencies > Currency cards grid (GBP, CHF, AUD) | Three desk sentences are bare templates, not reasons: GBP `BoE policy rate 4%; 2-year yield 32.7bp below the US on 2026-12-17; factor composite +0.19; macro scorecard +0.12`, and the same for CHF and AUD. | WORDING | FREE | LABELLED |
@@ -674,24 +674,24 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B06-054 | Currencies > Currency cards grid | There is no "price against the read" chip when strength rank and desk score disagree by 5+ places, and no single line per currency of desk lean, priced path, positioning and strength. | MISSING | FREE | FIXED |
 | B06-055 | Currencies > Currency cards grid | Cards are ordered by desk score; they should be ordered by today's strength with the desk order as a toggle. | LAYOUT | FREE | FIXED |
 | B06-056 | Currencies > Currency cards grid | There is no 20-session price sparkline against the basket. | MISSING | FREE | LATER |
-| B06-057 | Currencies > Currency cards grid; pop-ups | Every pair in all eight pop-ups is `FLAT / NO CALL`, the read is untested and its record says coin toss: the tab gives nothing to trade. | MISSING | - | LATER |
+| B06-057 | Currencies > Currency cards grid; pop-ups | Every pair in all eight pop-ups is `FLAT / NO CALL`, the read is untested and its record says coin toss: the tab gives nothing to trade. | MISSING | - | LABELLED |
 | B06-058 | Currencies > Card pop-up: USD | `10Y − CPI 1.31%` (bar) and `10y − CPI +1.24%` (chip) on the same sheet: daily against monthly, said only in the hovers. | CONTRADICTION | FREE | FIXED |
 | B06-059 | Currencies > Card pop-up: USD | CPI `3.73%` (bar) and `3.7%` (macro picture) on one sheet. | CONTRADICTION | FREE | FIXED |
 | B06-060 | Currencies > Card pop-up: USD | Drivers carry tags `[TIER1 +CB]`, `[TIER2 +CREDIT]`; `3-month mean at 463.96 bp` is machine text. | WORDING | FREE | FIXED |
 | B06-061 | Currencies > Card pop-up: USD | A driver says `20-day change in US 2y is +11 bp`; the factor hover says `2y +16 bp 1m`. | CONTRADICTION | FREE | FIXED |
 | B06-062 | Currencies > Card pop-up: USD | Wording changes include `EDT → EST`. | WORDING | FREE | FIXED |
 | B06-063 | Currencies > Card pop-ups (all): composite bar | The composite bar scales negative and positive halves separately: on USD the one negative factor (External `−0.71`) gets half the width and looks as large as the five positive factors together (`+1.39`); on CAD Labour `−0.23` fills half the bar and External `+0.47` a fifth. | WRONG | FREE | FIXED |
-| B06-064 | Currencies > Card pop-up: USD | The sheet is 2,347 px long; the tone chart uses a third of the width and leaves the rest empty. | LAYOUT | FREE | LATER |
+| B06-064 | Currencies > Card pop-up: USD | The sheet is 2,347 px long; the tone chart uses a third of the width and leaves the rest empty. | LAYOUT | FREE | LABELLED |
 | B06-065 | Currencies > Card pop-up: USD | `no release in the next 9 days` repeats eight times. | LAYOUT | FREE | FIXED |
 | B06-066 | Currencies > Card pop-ups | Sparklines have no axis or value. | MISSING | FREE | FIXED |
-| B06-067 | Currencies > Card pop-up: USD; Macro > Credit & liquidity | The credit and funding drivers duplicate Macro > Credit & liquidity. | MOVE | - | LATER |
+| B06-067 | Currencies > Card pop-up: USD; Macro > Credit & liquidity | The credit and funding drivers duplicate Macro > Credit & liquidity. | MOVE | - | LABELLED |
 | B06-068 | Currencies > Card pop-up: USD | There is no dollar index line with today's level and 20-session change (the wire says "21-month highs" and no panel in the slice shows the level). | MISSING | FREE | LATER |
 | B06-069 | Currencies > Card pop-up: JPY | The first key driver ends mid-word: `...narrowing as the BoJ hikes, which i`. | WORDING | FREE | FIXED |
 | B06-070 | Currencies > Card pop-up: JPY | Grammar: `1 days ago`. | WORDING | FREE | FIXED |
 | B06-071 | Currencies > Card pop-up: JPY | Trade `−1,216.6B` has no currency (yen). | MISSING | FREE | FIXED |
 | B06-072 | Currencies > Card pop-up: JPY | Retail `99.4% long USD/JPY` in a driver against `JPY retail 35% long` in the factor hover: opposite framings of the retail book with no bridge. | CONTRADICTION | FREE | FIXED |
 | B06-073 | Currencies > Card pop-up: JPY; Macro scorecard | Drivers quote the macro scorecard `as of 2026-12-18`; the scorecard panel carries no date. | MISSING | FREE | FIXED |
-| B06-074 | Currencies > Card pop-up: JPY | The weakest currency of the week (`−1.8×`) is `NEUTRAL 0` while the wire says `yen near 5-month low` and `nears intervention threshold`; intervention risk is in the headlines only, with no USD/JPY level against past intervention zones (public Ministry of Finance data). | MISSING | FREE | LATER |
+| B06-074 | Currencies > Card pop-up: JPY | The weakest currency of the week (`−1.8×`) is `NEUTRAL 0` while the wire says `yen near 5-month low` and `nears intervention threshold`; intervention risk is in the headlines only, with no USD/JPY level against past intervention zones (public Ministry of Finance data). | MISSING | FREE | LABELLED |
 | B06-075 | Currencies > Card pop-ups | The header changes shape per currency: JPY shows two bars where USD shows six; GBP's is a single full-width `policy 4.00%` bar, a chart of one number. | LAYOUT | FREE | FIXED |
 | B06-076 | Currencies > Card pop-up: GBP | Chip `NEUTRAL · TONE 0.35`; the driver directly under it says `(hawkish score 0.35, HAWKISH)`. | CONTRADICTION | FREE | FIXED |
 | B06-077 | Currencies > Card pop-up: GBP; Macro > Economy table | A driver gives Q3 GDP as `GBP +0.74 q/q (z +1.41, strongest score)`; the macro picture and the Economy table say `0.6%`. | CONTRADICTION | FREE | FIXED |
@@ -702,7 +702,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B06-082 | Currencies > Card pop-up: CAD | The composite bar label is clipped to `NFLATIO`. | LAYOUT | FREE | FIXED |
 | B06-083 | Currencies > Card pop-up: CAD | The confidence reading is five months old (`as of 2026-07-01`) and still counts. | STALE | FREE | LABELLED |
 | B06-084 | Currencies > Card pop-up: CAD | The wire's dated event risk (`Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1`) is not in "what would change it" or on any calendar in the slice. | MISSING | FREE | LATER |
-| B06-085 | Currencies > Card pop-up: CAD | Oil is not shown beside CAD (WTI level and 20-session change); the terms-of-trade figure (commodity index 108.7, −10.6% over 3 months) is only in a hover. | MISSING | FREE | LATER |
+| B06-085 | Currencies > Card pop-up: CAD | Oil is not shown beside CAD (WTI level and 20-session change); the terms-of-trade figure (commodity index 108.7, −10.6% over 3 months) is only in a hover. | MISSING | FREE | FIXED |
 | B06-086 | Currencies > Card pop-up: CAD | 2-year yield `3.24% (24 Dec STALE)`; only 4 of 8 meeting tones are stored. | STALE | FREE | LABELLED |
 | B06-087 | Currencies > Card pop-up: NZD | A driver gives Q3 GDP as `NZD +0.60`; the macro picture and the Economy table say `0.3%`. | CONTRADICTION | FREE | FIXED |
 | B06-088 | Currencies > Card pop-up: NZD (also CHF, AUD) | The five wire headlines are general Cuba-strike stories each tagged `NZD ▼` (and `CHF ▲` on CHF); none mentions the country. | MISLEADING | FREE | FIXED |
@@ -721,96 +721,96 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | B06-101 | Currencies > Card pop-up: CHF | The tone chart's dates read `20 Mar · 11 Dec · 10 Dec` (two years of quarterly meetings, years not shown). | WORDING | FREE | FIXED |
 | B06-102 | Currencies > Card pop-up: CHF | The composite bar label is clipped to `ROWT`. | LAYOUT | FREE | FIXED |
 | B06-103 | Currencies > Card pop-up: CHF | Only 2 of 8 meeting tones are stored. | MISSING | FREE | LATER |
-| B06-104 | Currencies > Card pop-up: CHF | There is no EUR/CHF level or SNB sight deposits (weekly, public) as the intervention read. | MISSING | FREE | LATER |
+| B06-104 | Currencies > Card pop-up: CHF | There is no EUR/CHF level or SNB sight deposits (weekly, public) as the intervention read. | MISSING | FREE | LABELLED |
 | B06-105 | Currencies > Card pop-up: AUD | Chip `HAWKISH · TONE 0.55`; the priced-vs-desk fold quotes `tone score -0.15, MIXED` for the 8 December item. | CONTRADICTION | FREE | FIXED |
 | B06-106 | Currencies > Card pop-up: AUD | Confidence `6.7%` is a monthly change where New Zealand's Westpac figure is the index level `91.4`. | MISLEADING | FREE | FIXED |
 | B06-107 | Currencies > Card pop-up: AUD | Driver text garbled: `trough scorecard business confidence -0.71`. | WORDING | FREE | FIXED |
 | B06-108 | Currencies > Card pop-up: AUD | The composite bar label is clipped to `ER`. | LAYOUT | FREE | FIXED |
-| B06-109 | Currencies > Card pop-up: AUD | The sheet is `BEARISH` with the market pricing 46bp of cuts while CPI is `4.90%`, the last statement is "hawkish" and AUD is the strongest currency today and this week; no line states the tension. | MISSING | FREE | LATER |
-| B06-110 | Currencies > Card pop-up: AUD | Iron ore and copper are not shown beside AUD (the terms-of-trade index 88.3, z +2.06, is only in a hover). | MISSING | FREE | LATER |
+| B06-109 | Currencies > Card pop-up: AUD | The sheet is `BEARISH` with the market pricing 46bp of cuts while CPI is `4.90%`, the last statement is "hawkish" and AUD is the strongest currency today and this week; no line states the tension. | MISSING | FREE | FIXED |
+| B06-110 | Currencies > Card pop-up: AUD | Iron ore and copper are not shown beside AUD (the terms-of-trade index 88.3, z +2.06, is only in a hover). | MISSING | FREE | FIXED |
 | B06-111 | Currencies > Card pop-up: AUD | 2-year yield `4.58% (23 Dec STALE)`; retail sales marked `OLDER`. | STALE | FREE | LABELLED |
 | B06-112 | Currencies > Card pop-ups | The "policy-rate hierarchy" and "trend-basket" drivers repeat word for word in five to six pop-ups. | LAYOUT | FREE | LABELLED |
 | B06-113 | Currencies (whole tab) | There is no one source per shared figure (policy rate, CPI, tone word and score, composites, GDP) read by cards, pop-ups, map and desk text alike; desk sentences cite numbers frozen at run time. | MISSING | FREE | FIXED |
-| B06-114 | Macro > Economy > "World economies" link strip | It points at a page that covers the same ground as the table directly below. | MOVE | - | LATER |
-| B06-115 | Macro > Economy > The headline word | `US growth BELOW TREND` and quadrant `Stagflation` sit with a `4.3%` final GDP quarter, OECD `EXPANSION`, scorecard growth `+0.38`, `+63bp` of Fed hikes priced and a desk sentence saying `Regime is reflation`, all unexplained. | CONTRADICTION | FREE | FIXED |
-| B06-116 | Macro > Economy > The headline word | The nowcast date (2026-12-23) is not on the strip, nor its path (what it was a week and a month ago). | MISSING | FREE | FIXED |
-| B06-117 | Macro > Economy > The headline word | Only the US gets a word though the subtitle says `one word each` and the tab covers eight economies. | MISSING | FREE | LABELLED |
-| B06-118 | Macro > Economy > The eight economies, side by side | Mixed precision in one column: `1.05%`, `0.4%`, `−0.19%`. | WORDING | FREE | FIXED |
-| B06-119 | Macro > Economy > The eight economies, side by side | Australia's and New Zealand's wages are `manufacturing · Q2 26`, two quarters old. | STALE | FREE | LABELLED |
-| B06-120 | Macro > Economy > The eight economies; grid | Canada's CPI release date reads `13 Dec` here and `15d` (14 Dec) on the grid below; Australia's PMI `released 15 Dec` here and `13d` (16 Dec) below. | CONTRADICTION | FREE | FIXED |
-| B06-121 | Macro > Economy > The eight economies, side by side | Two known splits are admitted only in hovers: euro CPI 3.7% print against the 3.63% series; UK GDP 0.6% against the engine's 0.74%. | CONTRADICTION | FREE | FIXED |
+| B06-114 | Macro > Economy > "World economies" link strip | It points at a page that covers the same ground as the table directly below. | MOVE | - | FIXED |
+| B06-115 | Macro > Economy > The headline word | `US growth BELOW TREND` and quadrant `Stagflation` sit with a `4.3%` final GDP quarter, OECD `EXPANSION`, scorecard growth `+0.38`, `+63bp` of Fed hikes priced and a desk sentence saying `Regime is reflation`, all unexplained. | CONTRADICTION | FREE | LATER |
+| B06-116 | Macro > Economy > The headline word | The nowcast date (2026-12-23) is not on the strip, nor its path (what it was a week and a month ago). | MISSING | FREE | LATER |
+| B06-117 | Macro > Economy > The headline word | Only the US gets a word though the subtitle says `one word each` and the tab covers eight economies. | MISSING | FREE | LATER |
+| B06-118 | Macro > Economy > The eight economies, side by side | Mixed precision in one column: `1.05%`, `0.4%`, `−0.19%`. | WORDING | FREE | LATER |
+| B06-119 | Macro > Economy > The eight economies, side by side | Australia's and New Zealand's wages are `manufacturing · Q2 26`, two quarters old. | STALE | FREE | LATER |
+| B06-120 | Macro > Economy > The eight economies; grid | Canada's CPI release date reads `13 Dec` here and `15d` (14 Dec) on the grid below; Australia's PMI `released 15 Dec` here and `13d` (16 Dec) below. | CONTRADICTION | FREE | LATER |
+| B06-121 | Macro > Economy > The eight economies, side by side | Two known splits are admitted only in hovers: euro CPI 3.7% print against the 3.63% series; UK GDP 0.6% against the engine's 0.74%. | CONTRADICTION | FREE | LATER |
 | B06-122 | Macro > Economy > The eight economies, side by side | No visual encoding at all: no tint against each bank's target, no direction arrows or sparklines. | MISSING | FREE | LATER |
-| B06-123 | Macro > Economy > The eight economies; grid; Insight | It shows the same prints as the grid below and the Insight "World economies" page. | MOVE | - | LATER |
+| B06-123 | Macro > Economy > The eight economies; grid; Insight | It shows the same prints as the grid below and the Insight "World economies" page. | MOVE | - | FIXED |
 | B06-124 | Macro > Economy > The eight economies, side by side | There are no policy rate and real policy rate (policy less CPI) columns. | MISSING | FREE | LATER |
-| B06-125 | Macro > Economy > Currency × indicator grid | The legend's two colour swatches do not draw, so the line reads `stronger than expectedweaker than expected▲ ▼ = beat or miss`. | BROKEN | FREE | FIXED |
-| B06-126 | Macro > Economy > Currency × indicator grid; Evidence Book row | The footer says `Surprise size widens the release session's range`; the Evidence chip on the same section says `UNDERPOWERED ... Do NOT scale the range by the SIZE of the surprise`. | CONTRADICTION | FREE | FIXED |
-| B06-127 | Macro > Economy > Currency × indicator grid | Ages are elapsed 24-hour periods (`12d` at 09:25 became `13d` at 10:10 for the same PMI), not trading days as the site's rule says elsewhere. | WRONG | FREE | FIXED |
-| B06-128 | Macro > Economy > Currency × indicator grid | The US PMI/ISM cell shows the S&P Global flash miss (`52.2 vs 54.0, z −2.4`) while the ISM beat (55.4 vs 55.0) sits in the drill's small print: the newer print, not the one the market trades. | MISLEADING | FREE | FIXED |
-| B06-129 | Macro > Economy > Currency × indicator grid | Units are missing on several cells: JPY GDP `−0.2%`, JPY retail `2.2%`, NZD PPI `0.8%`, CAD retail `−1.0%`, JPY trade `−1,216.6B`. | MISSING | FREE | FIXED |
-| B06-130 | Macro > Economy > Currency × indicator grid | Mixed measures in one column: labour is payrolls for the US and the unemployment rate for the rest; confidence is an index for most and `6.7%` for Australia. | MISLEADING | FREE | FIXED |
-| B06-131 | Macro > Economy > Currency × indicator grid | The Trade column is twice as wide as the rest and several cells wrap the age onto a third line. | LAYOUT | FREE | FIXED |
-| B06-132 | Macro > Economy > Currency × indicator grid | The grid should lead the section. | LAYOUT | FREE | FIXED |
-| B06-133 | Macro > Economy > Currency × indicator grid | There is no "next print" row or marker per cell. | MISSING | FREE | FIXED |
+| B06-125 | Macro > Economy > Currency × indicator grid | The legend's two colour swatches do not draw, so the line reads `stronger than expectedweaker than expected▲ ▼ = beat or miss`. | BROKEN | FREE | LATER |
+| B06-126 | Macro > Economy > Currency × indicator grid; Evidence Book row | The footer says `Surprise size widens the release session's range`; the Evidence chip on the same section says `UNDERPOWERED ... Do NOT scale the range by the SIZE of the surprise`. | CONTRADICTION | FREE | LATER |
+| B06-127 | Macro > Economy > Currency × indicator grid | Ages are elapsed 24-hour periods (`12d` at 09:25 became `13d` at 10:10 for the same PMI), not trading days as the site's rule says elsewhere. | WRONG | FREE | LATER |
+| B06-128 | Macro > Economy > Currency × indicator grid | The US PMI/ISM cell shows the S&P Global flash miss (`52.2 vs 54.0, z −2.4`) while the ISM beat (55.4 vs 55.0) sits in the drill's small print: the newer print, not the one the market trades. | MISLEADING | FREE | LATER |
+| B06-129 | Macro > Economy > Currency × indicator grid | Units are missing on several cells: JPY GDP `−0.2%`, JPY retail `2.2%`, NZD PPI `0.8%`, CAD retail `−1.0%`, JPY trade `−1,216.6B`. | MISSING | FREE | LATER |
+| B06-130 | Macro > Economy > Currency × indicator grid | Mixed measures in one column: labour is payrolls for the US and the unemployment rate for the rest; confidence is an index for most and `6.7%` for Australia. | MISLEADING | FREE | LATER |
+| B06-131 | Macro > Economy > Currency × indicator grid | The Trade column is twice as wide as the rest and several cells wrap the age onto a third line. | LAYOUT | FREE | LATER |
+| B06-132 | Macro > Economy > Currency × indicator grid | The grid should lead the section. | LAYOUT | FREE | LATER |
+| B06-133 | Macro > Economy > Currency × indicator grid | There is no "next print" row or marker per cell. | MISSING | FREE | LATER |
 | B06-134 | Macro > Economy > Currency × indicator grid | There is no surprise-momentum column (the 120-day index exists on the factor scorecard). | MISSING | FREE | LATER |
-| B06-135 | Macro > Economy > Grid drill drawer | A year of prints is missing with no note: USD GDP runs 23 Dec 2026, 30 Sept 2026, then 27 Mar 2025; CHF GDP runs 30 Nov 2026 then 28 Aug 2025. | BROKEN | FREE | FIXED |
-| B06-136 | Macro > Economy > Grid drill drawer (CHF GDP) | The CHF GDP 30 Nov row shows prior `1.7%` on a q/q series (the y/y figure, by the look of it). | WRONG | FREE | FIXED |
-| B06-137 | Macro > Economy > Grid drill drawer | z is blank where a surprise exists: all six EUR CPI rows (`3.2% vs 3.3%`), GBP unemployment 17 Nov and 20 Oct, AUD CPI 28 Oct. | BROKEN | FREE | LABELLED |
-| B06-138 | Macro > Economy > Grid drill drawer | Stale family items shown as current: GBP `Average Earnings Index 3m/y 5.3% vs 5.5% (10 Jun)` against wages 3.3% (15 Dec) in the table above; USD `Philly Fed 37.8 (17 Sept)`. | STALE | FREE | FIXED |
-| B06-139 | Macro > Economy > Grid drill drawer (CAD retail) | CAD retail lists two different figures on the same date twice (20 Nov: `−1.5%` and `0.8%`; 23 Oct: `0.7%` and `1.2%`). | WRONG | FREE | FIXED |
-| B06-140 | Macro > Economy > Grid drill drawer | CAD PPI and CHF confidence print `last 0 prints, oldest to newest (left to right)` over an empty space. | BROKEN | FREE | FIXED |
-| B06-141 | Macro > Economy > Grid drill drawer; Macro scorecard | Engine readings are old and feed the Macro scorecard: growth `as of 2026-07-01 · 181d old` (USD, JPY, CHF), PMI `89d old`, NZ labour `181d old`. | STALE | FREE | LABELLED |
-| B06-142 | Macro > Economy > Grid drill drawer | The EUR confidence engine `reads Germany, not the euro area`. | WRONG | FREE | FIXED |
-| B06-143 | Macro > Economy > Grid drill drawer | JPY GDP mixes preliminary and final prints (7 Dec `−0.2%` prior `0.0%`; 8 Sept `0.4%`). | WRONG | FREE | LABELLED |
-| B06-144 | Macro > Economy > Grid drill drawer | The right half is mostly empty under a small sparkline with no axis; plot actual against expected as paired dots over 12 prints there. | LAYOUT | FREE | FIXED |
-| B06-145 | Macro > Economy > Grid drill drawer | Filling the missing z-scores and year-long history gaps properly needs a paid calendar feed with consensus history (which the owner has ruled out); the free fix is to mark the gaps. | MISSING | PAID LATER | PAID LATER |
+| B06-135 | Macro > Economy > Grid drill drawer | A year of prints is missing with no note: USD GDP runs 23 Dec 2026, 30 Sept 2026, then 27 Mar 2025; CHF GDP runs 30 Nov 2026 then 28 Aug 2025. | BROKEN | FREE | LATER |
+| B06-136 | Macro > Economy > Grid drill drawer (CHF GDP) | The CHF GDP 30 Nov row shows prior `1.7%` on a q/q series (the y/y figure, by the look of it). | WRONG | FREE | LATER |
+| B06-137 | Macro > Economy > Grid drill drawer | z is blank where a surprise exists: all six EUR CPI rows (`3.2% vs 3.3%`), GBP unemployment 17 Nov and 20 Oct, AUD CPI 28 Oct. | BROKEN | FREE | LATER |
+| B06-138 | Macro > Economy > Grid drill drawer | Stale family items shown as current: GBP `Average Earnings Index 3m/y 5.3% vs 5.5% (10 Jun)` against wages 3.3% (15 Dec) in the table above; USD `Philly Fed 37.8 (17 Sept)`. | STALE | FREE | LATER |
+| B06-139 | Macro > Economy > Grid drill drawer (CAD retail) | CAD retail lists two different figures on the same date twice (20 Nov: `−1.5%` and `0.8%`; 23 Oct: `0.7%` and `1.2%`). | WRONG | FREE | LATER |
+| B06-140 | Macro > Economy > Grid drill drawer | CAD PPI and CHF confidence print `last 0 prints, oldest to newest (left to right)` over an empty space. | BROKEN | FREE | LATER |
+| B06-141 | Macro > Economy > Grid drill drawer; Macro scorecard | Engine readings are old and feed the Macro scorecard: growth `as of 2026-07-01 · 181d old` (USD, JPY, CHF), PMI `89d old`, NZ labour `181d old`. | STALE | FREE | LATER |
+| B06-142 | Macro > Economy > Grid drill drawer | The EUR confidence engine `reads Germany, not the euro area`. | WRONG | FREE | LATER |
+| B06-143 | Macro > Economy > Grid drill drawer | JPY GDP mixes preliminary and final prints (7 Dec `−0.2%` prior `0.0%`; 8 Sept `0.4%`). | WRONG | FREE | LATER |
+| B06-144 | Macro > Economy > Grid drill drawer | The right half is mostly empty under a small sparkline with no axis; plot actual against expected as paired dots over 12 prints there. | LAYOUT | FREE | LATER |
+| B06-145 | Macro > Economy > Grid drill drawer | Filling the missing z-scores and year-long history gaps properly needs a paid calendar feed with consensus history (which the owner has ruled out); the free fix is to mark the gaps. | MISSING | PAID LATER | LATER |
 | B06-146 | Macro > Economy > Grid drill drawer | Only 17 of 64 cells were opened by the reviewer. | CHECK | - | NOT FIXED |
-| B06-147 | Macro > Economy > Macro scorecard | No date anywhere on the panel, while the desk text calls it `as of 2026-12-18` and its inputs are up to 181 days old. | STALE | FREE | FIXED |
-| B06-148 | Macro > Economy > Macro scorecard | No unit or range is stated on the panel (the drill says −1 to +1). | MISSING | FREE | FIXED |
-| B06-149 | Macro > Economy > Macro scorecard | JPY ranks first on growth `+0.33` while Japan's latest GDP is −0.2% and its growth engine reads −0.34 (averaged with a PMI engine at +1.00): the factor name hides that. | MISLEADING | FREE | FIXED |
-| B06-150 | Macro > Economy > Macro scorecard | Its own status (tested or not) is not on the panel, while the desk text calls its pair `long JPY / short AUD with a 0.56 gap`, which reads like a trade idea with no evidence label. | MISSING | FREE | FIXED |
-| B06-151 | Macro > Economy > Macro scorecard | A plain numeric table inside a card, the least "terminal-like" panel; draw each row as the pop-up's factor bar. | LAYOUT | FREE | FIXED |
-| B06-152 | Macro > Economy > Macro scorecard | It duplicates the grid's composite column and each pop-up's composite; merge it into the grid as an expandable block. | MOVE | FREE | LATER |
-| B06-153 | Macro > Economy > Leading indicators · OECD | `Germany EUR` stands in for the euro area without saying so. | MISLEADING | FREE | FIXED |
-| B06-154 | Macro > Economy > Leading indicators · OECD | New Zealand and Switzerland are absent with no note. | MISSING | FREE | FIXED |
-| B06-155 | Macro > Economy > Leading indicators · OECD | The panel is not marked tested or untested. | MISSING | FREE | FIXED |
-| B06-156 | Macro > Economy > Leading indicators · OECD | China's contraction (`96.49 −1.22`) is not read across to AUD and NZD, their largest buyer. | MISSING | FREE | FIXED |
-| B06-157 | Macro > Economy > Nowcasts | The previous month's nowcast and the tested note (`N1 null, N2 insufficient: context, not a lean`) are held in the data and not shown. | MISSING | FREE | FIXED |
-| B06-158 | Macro > Economy > Nowcasts | Four figures, then about 480 px of empty card. | LAYOUT | FREE | LATER |
+| B06-147 | Macro > Economy > Macro scorecard | No date anywhere on the panel, while the desk text calls it `as of 2026-12-18` and its inputs are up to 181 days old. | STALE | FREE | LATER |
+| B06-148 | Macro > Economy > Macro scorecard | No unit or range is stated on the panel (the drill says −1 to +1). | MISSING | FREE | LATER |
+| B06-149 | Macro > Economy > Macro scorecard | JPY ranks first on growth `+0.33` while Japan's latest GDP is −0.2% and its growth engine reads −0.34 (averaged with a PMI engine at +1.00): the factor name hides that. | MISLEADING | FREE | LATER |
+| B06-150 | Macro > Economy > Macro scorecard | Its own status (tested or not) is not on the panel, while the desk text calls its pair `long JPY / short AUD with a 0.56 gap`, which reads like a trade idea with no evidence label. | MISSING | FREE | LATER |
+| B06-151 | Macro > Economy > Macro scorecard | A plain numeric table inside a card, the least "terminal-like" panel; draw each row as the pop-up's factor bar. | LAYOUT | FREE | LATER |
+| B06-152 | Macro > Economy > Macro scorecard | It duplicates the grid's composite column and each pop-up's composite; merge it into the grid as an expandable block. | MOVE | FREE | FIXED |
+| B06-153 | Macro > Economy > Leading indicators · OECD | `Germany EUR` stands in for the euro area without saying so. | MISLEADING | FREE | LATER |
+| B06-154 | Macro > Economy > Leading indicators · OECD | New Zealand and Switzerland are absent with no note. | MISSING | FREE | LATER |
+| B06-155 | Macro > Economy > Leading indicators · OECD | The panel is not marked tested or untested. | MISSING | FREE | LATER |
+| B06-156 | Macro > Economy > Leading indicators · OECD | China's contraction (`96.49 −1.22`) is not read across to AUD and NZD, their largest buyer. | MISSING | FREE | LATER |
+| B06-157 | Macro > Economy > Nowcasts | The previous month's nowcast and the tested note (`N1 null, N2 insufficient: context, not a lean`) are held in the data and not shown. | MISSING | FREE | LATER |
+| B06-158 | Macro > Economy > Nowcasts | Four figures, then about 480 px of empty card. | LAYOUT | FREE | FIXED |
 | B06-159 | Macro > Economy > Nowcasts | Missing: the nowcast path through the month, last month's nowcast against the print, consensus for the next CPI, and the y/y the m/m implies. | MISSING | FREE | LATER |
-| B06-160 | Macro > Economy > Nowcasts | US only: no nowcast for any other economy (none is free at this quality), and the panel does not say so. | MISSING | PAID LATER | PAID LATER |
-| B06-161 | Macro > Economy > Releases and who is positioned: summary line | Punctuation fault: `...short GBP (3rd percentile); and leaning short CHF`. | WORDING | FREE | FIXED |
+| B06-160 | Macro > Economy > Nowcasts | US only: no nowcast for any other economy (none is free at this quality), and the panel does not say so. | MISSING | PAID LATER | LATER |
+| B06-161 | Macro > Economy > Releases and who is positioned: summary line | Punctuation fault: `...short GBP (3rd percentile); and leaning short CHF`. | WORDING | FREE | LATER |
 | B06-162 | Macro > Economy > Releases and who is positioned: summary line | The first prints of January fall just outside the seven-day window and are not mentioned ("next after that"). | MISSING | FREE | LATER |
-| B06-163 | Macro > Economy > Releases and who is positioned: summary line | This sentence deserves to be near the top of the tab. | MOVE | FREE | LATER |
-| B06-164 | Macro > Economy > Who is positioned · leveraged funds | Three words for one book: the data marks CHF crowded with state "mid-range"; the panel shows `leaning short`. | CONTRADICTION | FREE | FIXED |
-| B06-165 | Macro > Economy > Who is positioned · leveraged funds | There is no USD row (the factor table derives one: 63rd). | MISSING | FREE | LABELLED |
-| B06-166 | Macro > Economy > Who is positioned · leveraged funds | The COT is dated 2026-12-21 (eight days old) and the next report date is not on the panel. | MISSING | FREE | FIXED |
+| B06-163 | Macro > Economy > Releases and who is positioned: summary line | This sentence deserves to be near the top of the tab. | MOVE | FREE | FIXED |
+| B06-164 | Macro > Economy > Who is positioned · leveraged funds | Three words for one book: the data marks CHF crowded with state "mid-range"; the panel shows `leaning short`. | CONTRADICTION | FREE | LATER |
+| B06-165 | Macro > Economy > Who is positioned · leveraged funds | There is no USD row (the factor table derives one: 63rd). | MISSING | FREE | LATER |
+| B06-166 | Macro > Economy > Who is positioned · leveraged funds | The COT is dated 2026-12-21 (eight days old) and the next report date is not on the panel. | MISSING | FREE | LATER |
 | B06-167 | Macro > Economy > Who is positioned; Positioning tab | It duplicates the Positioning tab by design, and warns that percentiles can differ. | MOVE | - | LATER |
 | B06-168 | Macro > Economy > Who is positioned · leveraged funds | Missing: last week's marker as a ghost (is the crowd adding?) and the net position in contracts in the hover. | MISSING | FREE | LATER |
-| B06-169 | Macro > Economy > High-impact releases this week | The one row reads `FOMC Meeting Minutes · no position feed · no book line`: no position figure for the dollar although the factor scorecard derives one, and no usual-size line although minutes are a regular release. | MISSING | FREE | LABELLED |
+| B06-169 | Macro > Economy > High-impact releases this week | The one row reads `FOMC Meeting Minutes · no position feed · no book line`: no position figure for the dollar although the factor scorecard derives one, and no usual-size line although minutes are a regular release. | MISSING | FREE | LATER |
 | B06-170 | Macro > Economy > High-impact releases this week | One row and about 270 px of empty card; in a quiet week add the medium-impact rows and the first rows of next week. | LAYOUT | FREE | LATER |
 | B06-171 | Macro > Economy > High-impact releases this week | There is no countdown to the event. | MISSING | FREE | LATER |
 | B06-172 | Macro > Economy > High-impact releases this week; Calendar & News | It duplicates Calendar & News. | MOVE | - | LATER |
-| B06-173 | Macro > Economy > What the last releases did | Each country's own pair is missing: Canada's GDP is judged on gold and the S&P 500, Australia's jobs on gold, the S&P and USD/JPY, the UK's CPI on gold alone, New Zealand's GDP on nothing. | MISSING | FREE | LABELLED |
-| B06-174 | Macro > Economy > What the last releases did | Canada's row reports the US data's move: same 13:30 timestamp, same `gold −0.69%`. | WRONG | FREE | LABELLED |
-| B06-175 | Macro > Economy > What the last releases did | `gold −0.69%` in 30 minutes on an in-line print is labelled `IN LINE`; the chip means "in line with history for that surprise size", which a reader will not take from it. | MISLEADING | FREE | FIXED |
-| B06-176 | Macro > Economy > What the last releases did | The 4-hour figures and labels (several "overreaction" / "opposite") are in hovers only. | MISSING | FREE | FIXED |
-| B06-177 | Macro > Economy > What the last releases did | Chips wrap (`IN / LINE`). | LAYOUT | FREE | FIXED |
-| B06-178 | Macro > Economy > What the last releases did; Release Reaction page | It overlaps the Release Reaction page. | MOVE | - | LATER |
-| B06-179 | Macro > Economy > How releases ran, by volatility regime | The header says `276 study releases` while the rows are 81 + 187 + 35 = 303. | CONTRADICTION | FREE | FIXED |
-| B06-180 | Macro > Economy > How releases ran, by volatility regime | The right-hand numbers (`52 / 143 / 27`) are unlabelled. | MISSING | FREE | FIXED |
-| B06-181 | Macro > Economy > How releases ran, by volatility regime | The finding (the "as expected" share is the same in all three regimes: 0.82 / 0.81 / 0.83) is not said, and today's regime is not shown. | MISSING | FREE | FIXED |
-| B06-182 | Macro > Economy > How releases ran, by volatility regime | It is study background; fold it. | MOVE | FREE | LATER |
-| B06-183 | Macro > Economy > Front-end rate legs | Units are mixed in one column: rate futures in bp, bond futures in % of price (US 10y `−0.4%` is about 5bp higher in yield, which the reader must work out). | MISLEADING | FREE | FIXED |
-| B06-184 | Macro > Economy > Front-end rate legs | Whether `+0.5bp` on SOFR is the implied rate or the price is not stated. | MISSING | FREE | FIXED |
-| B06-185 | Macro > Economy > Front-end rate legs | The stamp `2026-12-29 08:55` has no time zone (it is UTC; neighbours are London time). | WORDING | FREE | FIXED |
+| B06-173 | Macro > Economy > What the last releases did | Each country's own pair is missing: Canada's GDP is judged on gold and the S&P 500, Australia's jobs on gold, the S&P and USD/JPY, the UK's CPI on gold alone, New Zealand's GDP on nothing. | MISSING | FREE | LATER |
+| B06-174 | Macro > Economy > What the last releases did | Canada's row reports the US data's move: same 13:30 timestamp, same `gold −0.69%`. | WRONG | FREE | LATER |
+| B06-175 | Macro > Economy > What the last releases did | `gold −0.69%` in 30 minutes on an in-line print is labelled `IN LINE`; the chip means "in line with history for that surprise size", which a reader will not take from it. | MISLEADING | FREE | LATER |
+| B06-176 | Macro > Economy > What the last releases did | The 4-hour figures and labels (several "overreaction" / "opposite") are in hovers only. | MISSING | FREE | LATER |
+| B06-177 | Macro > Economy > What the last releases did | Chips wrap (`IN / LINE`). | LAYOUT | FREE | LATER |
+| B06-178 | Macro > Economy > What the last releases did; Release Reaction page | It overlaps the Release Reaction page. | MOVE | - | FIXED |
+| B06-179 | Macro > Economy > How releases ran, by volatility regime | The header says `276 study releases` while the rows are 81 + 187 + 35 = 303. | CONTRADICTION | FREE | LATER |
+| B06-180 | Macro > Economy > How releases ran, by volatility regime | The right-hand numbers (`52 / 143 / 27`) are unlabelled. | MISSING | FREE | LATER |
+| B06-181 | Macro > Economy > How releases ran, by volatility regime | The finding (the "as expected" share is the same in all three regimes: 0.82 / 0.81 / 0.83) is not said, and today's regime is not shown. | MISSING | FREE | LATER |
+| B06-182 | Macro > Economy > How releases ran, by volatility regime | It is study background; fold it. | MOVE | FREE | FIXED |
+| B06-183 | Macro > Economy > Front-end rate legs | Units are mixed in one column: rate futures in bp, bond futures in % of price (US 10y `−0.4%` is about 5bp higher in yield, which the reader must work out). | MISLEADING | FREE | LATER |
+| B06-184 | Macro > Economy > Front-end rate legs | Whether `+0.5bp` on SOFR is the implied rate or the price is not stated. | MISSING | FREE | LATER |
+| B06-185 | Macro > Economy > Front-end rate legs | The stamp `2026-12-29 08:55` has no time zone (it is UTC; neighbours are London time). | WORDING | FREE | LATER |
 | B06-186 | Macro > Economy > Front-end rate legs | There is no UK, Japan, Canada or Australia leg, though the priced-vs-desk panel holds futures for all of them. | MISSING | FREE | LATER |
 | B06-187 | Macro > Economy > Front-end rate legs | Bund `−1.1%` and BTP `−1.3%` over five days is a real move with no comment. | MISSING | FREE | LATER |
 | B06-188 | Macro > Economy > Front-end rate legs | It is an orphan at the bottom of Economy; move it to Rates (or merge with priced-vs-desk) and leave a link. | MOVE | FREE | LATER |
-| B06-189 | Macro > Economy > Evidence Book row and page links | Chip titles are cut off with `…` (`Price drifted slightly against a…`) and the full text lives only in the hover. | WORDING | FREE | FIXED |
-| B06-190 | Macro > Economy > Evidence Book row and page links | The hover text is internal register: `survives registry FDR 10%`, `re-banked underpowered`, `not deflatable`. | WORDING | FREE | FIXED |
-| B06-191 | Macro > Economy > Evidence Book row and page links | `VALIDATED · unconfirmed` is two words pulling opposite ways; use one status word per chip. | WORDING | FREE | FIXED |
-| B06-192 | Macro > Economy > Evidence Book row and page links | The chips sit at the very bottom of a 5,000 px page; they should head the releases block. | LAYOUT | FREE | FIXED |
-| B06-193 | Macro > Economy (whole tab) | Order: morning line with Evidence chips, grid (scorecard merged in), eight-economies table, positioning + releases + reactions as one block, Nowcasts and OECD, then the regime fold. | LAYOUT | FREE | FIXED |
+| B06-189 | Macro > Economy > Evidence Book row and page links | Chip titles are cut off with `…` (`Price drifted slightly against a…`) and the full text lives only in the hover. | WORDING | FREE | LATER |
+| B06-190 | Macro > Economy > Evidence Book row and page links | The hover text is internal register: `survives registry FDR 10%`, `re-banked underpowered`, `not deflatable`. | WORDING | FREE | LATER |
+| B06-191 | Macro > Economy > Evidence Book row and page links | `VALIDATED · unconfirmed` is two words pulling opposite ways; use one status word per chip. | WORDING | FREE | LATER |
+| B06-192 | Macro > Economy > Evidence Book row and page links | The chips sit at the very bottom of a 5,000 px page; they should head the releases block. | LAYOUT | FREE | LATER |
+| B06-193 | Macro > Economy (whole tab) | Order: morning line with Evidence chips, grid (scorecard merged in), eight-economies table, positioning + releases + reactions as one block, Nowcasts and OECD, then the regime fold. | LAYOUT | FREE | LATER |
 | B06-194 | Currencies; Macro > Economy | Not reached by the reviewer: matrix cell clicks, the engine and page links, the "World economies" link, CSV / PNG exports, hover on the map. | CHECK | - | NOT FIXED |
 
 ## Cross-tab contradictions touching these slices
@@ -897,38 +897,38 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 |---|---|---|---|---|---|
 | C07-001 | Macro > Credit & liquidity > Jump to row | The chip reads "Dollar basis plus expected rate move" while the card it opens is titled "...rate moves". | WORDING | FREE | FIXED |
 | C07-002 | Macro > Credit & liquidity > Jump to row | "Credit & liquidity" is the name of the page and also of one chip (which lands on the summary sentence plus four cards); reviewer suggests renaming the chip "Stress index, Baa, global liquidity". | WORDING | FREE | FIXED |
-| C07-003 | Macro > Credit & liquidity > Jump to row | The "World economies ... open" promo link above the chips belongs to the Economy section, not here. | MOVE | FREE | LATER |
+| C07-003 | Macro > Credit & liquidity > Jump to row | The "World economies ... open" promo link above the chips belongs to the Economy section, not here. | MOVE | FREE | FIXED |
 | C07-004 | Macro > Credit & liquidity > The headline word | US high yield is "at the 91st percentile of its 36-month range" here and "3Y PCT 92" on the Credit spreads card of the same page. | CONTRADICTION | FREE | FIXED |
 | C07-005 | Macro > Credit & liquidity > The headline word | US credit is described four ways in one section: "EASING" (green, here), "WIDE VS 1 YEAR" (amber, Credit spreads and the World stress tile), "EASIER THAN THE PAST YEAR" (Credit Stress Index) and "credit is not simply easier" (summary sentence); reviewer suggests one phrase such as "WIDE, NARROWING" used everywhere. | CONTRADICTION | FREE | FIXED |
 | C07-006 | Macro > Credit & liquidity > The headline word | The liquidity line prints "Fed adding adding" (the word twice). | WORDING | FREE | FIXED |
 | C07-007 | Macro > Credit & liquidity > The headline word | The credit half carries no date (the high-yield print is 24 Dec) while the liquidity half is dated 24 Dec. | MISSING | FREE | FIXED |
 | C07-008 | Macro > Credit & liquidity > The headline word | "HY -24bp over 20d" is shown without the level; reviewer wants "353bp, 24 Dec" beside it. | MISSING | FREE | FIXED |
-| C07-009 | Macro > Credit & liquidity > The headline word | The card partly repeats the World stress tiles directly above the pills (credit, dollar funding and Fed liquidity tiles). | MOVE | FREE | LATER |
+| C07-009 | Macro > Credit & liquidity > The headline word | The card partly repeats the World stress tiles directly above the pills (credit, dollar funding and Fed liquidity tiles). | MOVE | FREE | NOT A FAULT |
 | C07-010 | Macro > Credit & liquidity > The plumbing read | "Largest in the last 20 sessions $22bn on 1 Dec (month-end)": 1 December is the first day of the month, not month-end (should say month-turn). | WRONG | FREE | FIXED |
 | C07-011 | Macro > Credit & liquidity > The plumbing read | The card says "data to 2026-12-28" but its lead number (SOFR less IORB +7bp) is from 24 Dec, and the "8 of the last 10 sessions" window is not dated across Christmas. | MISLEADING | FREE | FIXED |
 | C07-012 | Macro > Credit & liquidity > The plumbing read | "The reverse repo pot holds $0.85bn, used up since Jan 2026" reads oddly (holds, yet used up). | WORDING | FREE | FIXED |
-| C07-013 | Macro > Credit & liquidity > The plumbing read | The panel repeats the Dollar plumbing table at the bottom of the page (same figures, different layout) and the headline word's liquidity half. | MOVE | FREE | LATER |
+| C07-013 | Macro > Credit & liquidity > The plumbing read | The panel repeats the Dollar plumbing table at the bottom of the page (same figures, different layout) and the headline word's liquidity half. | MOVE | FREE | FIXED |
 | C07-014 | Macro > Credit & liquidity > The plumbing read | No "year-end watch" line: SOFR less IORB and the emergency repo tap on the last three year-ends against now (data is held). | MISSING | FREE | LATER |
 | C07-015 | Macro > Credit & liquidity > The plumbing read | No 60-session SOFR less IORB bar strip with month-end days marked, so "calendar or not" is only read, not seen. | MISSING | FREE | LATER |
 | C07-016 | Macro > Credit & liquidity > Summary sentence ("The credit measures disagree...") | The sentence is undated, while the cards it quotes are dated 23 to 25 Dec. | MISSING | FREE | FIXED |
-| C07-017 | Macro > Credit & liquidity > Summary sentence | It is one 90-word paragraph with no emphasis. | LAYOUT | FREE | NOT FIXED |
-| C07-018 | Macro > Credit & liquidity > Summary sentence | It is the caveat to the headline word but sits under the plumbing read; it should sit directly under the headline word. | MOVE | FREE | LATER |
+| C07-017 | Macro > Credit & liquidity > Summary sentence | It is one 90-word paragraph with no emphasis. | LAYOUT | FREE | FIXED |
+| C07-018 | Macro > Credit & liquidity > Summary sentence | It is the caveat to the headline word but sits under the plumbing read; it should sit directly under the headline word. | MOVE | FREE | FIXED |
 | C07-019 | Macro > Credit & liquidity > Summary sentence | It does not say why the two credit families disagree (Moody's Baa against ICE spreads) or which family the desk treats as the credit read. | MISSING | FREE | FIXED |
 | C07-020 | Macro > Credit & liquidity > Credit Stress Index | The dial says "as of 2026-12-25", Christmas Day, when neither Moody's yields nor the VIX printed; it will be read as a data fault. | MISLEADING | FREE | FIXED |
 | C07-021 | Macro > Credit & liquidity > Credit Stress Index | The VIX leg reads -1.00 (against one year) here and -0.53 (against three years) on the Financial conditions card: two standardised VIX readings on one page. | MISLEADING | FREE | LABELLED |
 | C07-022 | Macro > Credit & liquidity > Credit Stress Index | The card does not say the index is untested as a signal. | MISSING | FREE | FIXED |
 | C07-023 | Macro > Credit & liquidity > Credit Stress Index | The name promises "credit stress" but a third of the index is the VIX. | MISLEADING | FREE | LABELLED |
 | C07-024 | Macro > Credit & liquidity > Credit Stress Index | The three-year chart labels only its max and min: no dates on the x axis, no zero label, no "1 = stretched" threshold line. | LAYOUT | FREE | FIXED |
-| C07-025 | Macro > Credit & liquidity > Credit Stress Index | The right column is two paragraphs of small text. | LAYOUT | FREE | NOT FIXED |
+| C07-025 | Macro > Credit & liquidity > Credit Stress Index | The right column is two paragraphs of small text. | LAYOUT | FREE | FIXED |
 | C07-026 | Macro > Credit & liquidity > Credit Stress Index | One index date is shown, not the date of each leg (Moody's lags 2 days, the VIX 1 day). | MISSING | FREE | LABELLED |
-| C07-027 | Macro > Credit & liquidity > Credit Stress Index | The ICE spreads card (the stronger credit family on the desk's own account) should come before this card. | MOVE | FREE | LATER |
+| C07-027 | Macro > Credit & liquidity > Credit Stress Index | The ICE spreads card (the stronger credit family on the desk's own account) should come before this card. | MOVE | FREE | FIXED |
 | C07-028 | Macro > Credit & liquidity > Credit Stress Index | No ICE-based stress index (HY, IG, CCC z-scores, already held) beside it so both families show on one scale. | MISSING | FREE | LATER |
 | C07-029 | Macro > Credit & liquidity > Baa over the 10-year Treasury | The card reads tight ("20 years 7th" percentile) while the ICE card reads wide (94th percentile of one year) and this card does not say so. | MISLEADING | FREE | LABELLED |
 | C07-030 | Macro > Credit & liquidity > Baa over the 10-year Treasury | The "Quality slope, 5 years" label is clipped by its slider (the dot covers the "s"). | LAYOUT | FREE | FIXED |
 | C07-031 | Macro > Credit & liquidity > Baa over the 10-year Treasury | The card is not marked tested or untested. | MISSING | FREE | FIXED |
 | C07-032 | Macro > Credit & liquidity > Baa over the 10-year Treasury | About 170 px of empty card under the note (stretched to its neighbour's height); reviewer suggests the 20-year line there. | LAYOUT | FREE | FIXED |
 | C07-033 | Macro > Credit & liquidity > Baa over the 10-year Treasury | The one-year line has no dates on its x axis. | LAYOUT | FREE | FIXED |
-| C07-034 | Macro > Credit & liquidity > Baa over the 10-year Treasury | Could merge with the Stress index card (it is two of that index's three legs in raw units). | MOVE | FREE | LATER |
+| C07-034 | Macro > Credit & liquidity > Baa over the 10-year Treasury | Could merge with the Stress index card (it is two of that index's three legs in raw units). | MOVE | FREE | FIXED |
 | C07-035 | Macro > Credit & liquidity > Baa over the 10-year Treasury | No chart of Baa less 10-year against the ICE BBB spread over three years, which would show the disagreement. | MISSING | FREE | LATER |
 | C07-036 | Macro > Credit & liquidity > Global liquidity | "NET LIQUIDITY PCT 67th" here; the Fed liquidity data gives the same series (5,856.3, 23 Dec) a percentile of 24 over five years, and the card states no window for its 67. | CONTRADICTION | FREE | FIXED |
 | C07-037 | Macro > Credit & liquidity > Global liquidity | Three liquidity words within one screen: "FALLING" here, "STEADY" on Fed liquidity, "Fed adding" in the plumbing read, and this card's own footnote says "Net liquidity +86bn in 13 weeks"; the card does not say why global falls while the Fed adds (EUR -1.45 and the dollar effect). | CONTRADICTION | FREE | FIXED |
@@ -939,7 +939,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-042 | Macro > Credit & liquidity > Liquidity conditions and the settlement pulse | "Curve (10Y-2Y) -1.75" is a z-score with no level beside it (the 2s10s is about 19bp). | MISSING | FREE | FIXED |
 | C07-043 | Macro > Credit & liquidity > Liquidity conditions and the settlement pulse | High-yield spread reads +1.72 here (one-year z) and +1.32 in the Financial conditions hover (HY+IG mean, three years): two standardised credit readings on one page. | MISLEADING | FREE | LABELLED |
 | C07-044 | Macro > Credit & liquidity > Liquidity conditions and the settlement pulse | The card shows three inputs to a filter and then says "the gate's own long / short / blocked verdicts ... are not displayed"; a reader cannot act on it. Show the verdict with its test record or fold the card. | MISSING | FREE | LABELLED |
-| C07-045 | Macro > Credit & liquidity > Liquidity conditions and the settlement pulse | The settlement pulse is a banked "no effect" result (correlation -0.02, next-day up 50%) and belongs in the Evidence Book view with one line here. | MOVE | FREE | LATER |
+| C07-045 | Macro > Credit & liquidity > Liquidity conditions and the settlement pulse | The settlement pulse is a banked "no effect" result (correlation -0.02, next-day up 50%) and belongs in the Evidence Book view with one line here. | MOVE | FREE | FIXED |
 | C07-046 | Macro > Credit & liquidity > Liquidity conditions and the settlement pulse | Three bars and four numbers, then about 280 px of empty card. | LAYOUT | FREE | FIXED |
 | C07-047 | Macro > Credit & liquidity > Financial conditions by region | The UK "2Y" column is the 5-year gilt standing in for the 2-year. | WRONG | FREE | LABELLED |
 | C07-048 | Macro > Credit & liquidity > Financial conditions by region | Both UK gilt inputs are dated 17 Dec (twelve days old) while the row is dated 24 Dec and is not flagged, against the card's own rule that a part more than a week stale drops out. | STALE | FREE | FIXED |
@@ -949,34 +949,34 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-052 | Macro > Credit & liquidity > Financial conditions by region | Source note prints machine text: "the BIS API was down (stats.bis.org HTTP 503); read from the BIS bulk file instead." | WORDING | FREE | FIXED |
 | C07-053 | Macro > Credit & liquidity > Financial conditions by region | The 150-word "How it is built" is a text wall in small grey type. | LAYOUT | FREE | FIXED |
 | C07-054 | Macro > Credit & liquidity > Financial conditions by region | "no series" appears six times; free daily V2X, VFTSE and Nikkei VI and a real UK 2-year gilt would fill the cells. | MISSING | FREE | LATER |
-| C07-055 | Macro > Credit & liquidity > Financial conditions by region | The best summary on the page sits ninth; it should sit second, under the headline word. | MOVE | FREE | LATER |
+| C07-055 | Macro > Credit & liquidity > Financial conditions by region | The best summary on the page sits ninth; it should sit second, under the headline word. | MOVE | FREE | FIXED |
 | C07-056 | Macro > Credit & liquidity > Financial conditions by region | The six contributions per region are six numbers, not a bar chart. | MISSING | FREE | LATER |
 | C07-057 | Macro > Credit & liquidity > Financial conditions by region | No Chicago Fed NFCI as a second US line, though the note cites it as able to say the opposite. | MISSING | FREE | LATER |
 | C07-058 | Macro > Credit & liquidity > Credit spreads | The card shows no date (all rows are the 24 Dec close). | MISSING | FREE | FIXED |
 | C07-059 | Macro > Credit & liquidity > Credit spreads | Every 20D cell is green (narrowing) under an amber "WIDE VS 1 YEAR" chip, with no word joining the two. | MISLEADING | FREE | FIXED |
 | C07-060 | Macro > Credit & liquidity > Credit spreads | "US CCC 1336bp" (96th percentile of three years) beside "US HY 353bp" is unremarked; no CCC-less-HY or HY-less-IG dispersion rows. | MISSING | FREE | LATER |
 | C07-061 | Macro > Credit & liquidity > Credit spreads | Sparklines have no scale and the table fills only two thirds of the card width. | LAYOUT | FREE | FIXED |
-| C07-062 | Macro > Credit & liquidity > Credit spreads | The card should lead the credit cards, above the Stress index and Baa. | MOVE | FREE | LATER |
+| C07-062 | Macro > Credit & liquidity > Credit spreads | The card should lead the credit cards, above the Stress index and Baa. | MOVE | FREE | FIXED |
 | C07-063 | Macro > Credit & liquidity > Credit spreads | No US high yield against Euro high yield relative row for EUR/USD context. | MISSING | FREE | LATER |
 | C07-064 | Macro > Credit & liquidity > Credit spreads | No intraday credit read: spreads are one day late; free HYG/LQD/JNK prices would give one (real-time CDX/iTraxx index levels would need a paid feed). | MISSING | FREE | LATER |
 | C07-065 | Macro > Credit & liquidity > Credit cycle | Units ("points") are in the note, not in the column header. | LAYOUT | FREE | FIXED |
 | C07-066 | Macro > Credit & liquidity > Credit cycle | Japan's gap of +5.0 is above the card's own "above +2 is raised" rule but no row is coloured or tagged raised. | MISSING | FREE | FIXED |
 | C07-067 | Macro > Credit & liquidity > Credit cycle | Plain number table with the right third empty, no bars or colour: the least terminal-like card on the page. | LAYOUT | FREE | FIXED |
-| C07-068 | Macro > Credit & liquidity > Credit cycle | Not a morning read: fold by default with a one-line preview ("Japan the only economy above trend") or move to the Economy country table. | MOVE | FREE | LATER |
+| C07-068 | Macro > Credit & liquidity > Credit cycle | Not a morning read: fold by default with a one-line preview ("Japan the only economy above trend") or move to the Economy country table. | MOVE | FREE | FIXED |
 | C07-069 | Macro > Credit & liquidity > Fed liquidity | The card face has no date; dates are only in hovers (23 Dec; reverse repo 28 Dec). | MISSING | FREE | FIXED |
 | C07-070 | Macro > Credit & liquidity > Fed liquidity | Treasury cash (TGA) is 900 here (week average) while another feed and the Markets & FX state card carry $877.3bn (daily close); reverse repo 0.85 against 0.9. | CONTRADICTION | FREE | FIXED |
 | C07-071 | Macro > Credit & liquidity > Fed liquidity | Reverse repo 4-week change is +0.5 here and +0.6 on Dollar plumbing below. | CONTRADICTION | FREE | FIXED |
 | C07-072 | Macro > Credit & liquidity > Fed liquidity | Reverse repo percentile is 10 in this card's data and "14th" on Dollar plumbing; neither window is stated. | CONTRADICTION | FREE | FIXED |
 | C07-073 | Macro > Credit & liquidity > Fed liquidity | Chip "STEADY" with net liquidity +27bn in 4 weeks, while the plumbing read says "Fed adding" and the World stress tile says "FED LIQUIDITY NET +26.6BN IN 4W". | CONTRADICTION | FREE | FIXED |
 | C07-074 | Macro > Credit & liquidity > Fed liquidity | Sparklines have no scale. | LAYOUT | FREE | FIXED |
-| C07-075 | Macro > Credit & liquidity > Fed liquidity | It is the numbers behind steps 1 and 2 of the plumbing read and could be that panel's detail fold. | MOVE | FREE | LATER |
+| C07-075 | Macro > Credit & liquidity > Fed liquidity | It is the numbers behind steps 1 and 2 of the plumbing read and could be that panel's detail fold. | MOVE | FREE | FIXED |
 | C07-076 | Macro > Credit & liquidity > Fed liquidity | The TGA shown is a week average a week late; the free daily Treasury statement is not used. | MISSING | FREE | FIXED |
 | C07-077 | Macro > Credit & liquidity > Fed liquidity | No reserves as a share of GDP or bank assets with the "ample" threshold line, which is how desks judge "LOW". | MISSING | FREE | LATER |
 | C07-078 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | The CHF row (-37.2bp) is the only one built on a policy-rate proxy, yet it sets the amber "BEYOND -30BP" state and the "Offshore $ dear" headline word. | MISLEADING | FREE | FIXED |
-| C07-079 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | EUR/USD basis moved -24.4bp in five days to -2.3bp; a move that size is more likely a rate-expectation or data step than funding, and the card does not say which. | CHECK | FREE | NOT FIXED |
+| C07-079 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | EUR/USD basis moved -24.4bp in five days to -2.3bp; a move that size is more likely a rate-expectation or data step than funding, and the card does not say which. | CHECK | FREE | LATER |
 | C07-080 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | The card has no date, only "BASIS PULLED 2H AGO". | MISSING | FREE | FIXED |
 | C07-081 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | Sparklines have no scale. | LAYOUT | FREE | FIXED |
-| C07-082 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | Its content repeats in step 5 of the plumbing read. | MOVE | FREE | LATER |
+| C07-082 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | Its content repeats in step 5 of the plumbing read. | MOVE | FREE | FIXED |
 | C07-083 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | The basis is not cleaned of the priced rate path the Rates tab already holds. | MISSING | FREE | LATER |
 | C07-084 | Macro > Credit & liquidity > Dollar basis plus expected rate moves | There is no true 3-month basis; that needs 3-month FX swap points (paid, small, IBKR). | MISSING | PAID LATER | PAID LATER |
 | C07-085 | Macro > Credit & liquidity > Dollar plumbing | The table has no column headers. | LAYOUT | FREE | FIXED |
@@ -986,15 +986,15 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-089 | Macro > Credit & liquidity > Dollar plumbing | Bank reserves and leveraged funds both show a change of -13.3 (both real, a coincidence), which looks like a copy error. | MISLEADING | FREE | NOT A FAULT |
 | C07-090 | Macro > Credit & liquidity > Dollar plumbing | Row dates run from 16 Dec to 28 Dec and are shown only in hovers. | STALE | FREE | FIXED |
 | C07-091 | Macro > Credit & liquidity > Dollar plumbing | The first-line summary is a dense run-on sentence. | WORDING | FREE | FIXED |
-| C07-092 | Macro > Credit & liquidity > Dollar plumbing | Duplicates the plumbing read (same numbers); make this table the plumbing read's detail fold. | MOVE | FREE | LATER |
+| C07-092 | Macro > Credit & liquidity > Dollar plumbing | Duplicates the plumbing read (same numbers); make this table the plumbing read's detail fold. | MOVE | FREE | FIXED |
 | C07-093 | Macro > Credit & liquidity > Dollar plumbing | No general-collateral / tri-party repo rate or SOFR 99th percentile (NY Fed, free, daily), the standard year-end stress pair. | MISSING | FREE | LATER |
 | C07-094 | Macro > Credit & liquidity > Global bank credit · BIS | "Dollar borrowers by country" lists the United States first at $8,806bn under a "cross-border" heading, with no explanation. | MISLEADING | FREE | FIXED |
 | C07-095 | Macro > Credit & liquidity > Global bank credit · BIS | The chip "FAST" is not defined. | WORDING | FREE | FIXED |
 | C07-096 | Macro > Credit & liquidity > Global bank credit · BIS | No test status is given on the card. | MISSING | FREE | FIXED |
 | C07-097 | Macro > Credit & liquidity > Global bank credit · BIS | The right half and the bottom 190 px are empty; a ten-year growth line for the dollar and yen series would fill it. | LAYOUT | FREE | FIXED |
-| C07-098 | Macro > Credit & liquidity > Global bank credit · BIS | Duplicates the Money globe's "Bank credit" layer and the linked Bank credit page; fold with a one-line preview. | MOVE | FREE | LATER |
-| C07-099 | Macro > Markets & FX > section (page level) | The World stress strip and the 736 px Money globe sit above every Macro section, so the first Markets & FX card starts 1,180 px down and the landing view at 1500 x 1000 shows no Markets & FX content. | LAYOUT | FREE | LATER |
-| C07-100 | Macro > Markets & FX > section (page level) | The page is 18,900 px tall with every fold open and about 14,000 px as it loads. | LAYOUT | FREE | LATER |
+| C07-098 | Macro > Credit & liquidity > Global bank credit · BIS | Duplicates the Money globe's "Bank credit" layer and the linked Bank credit page; fold with a one-line preview. | MOVE | FREE | FIXED |
+| C07-099 | Macro > Markets & FX > section (page level) | The World stress strip and the 736 px Money globe sit above every Macro section, so the first Markets & FX card starts 1,180 px down and the landing view at 1500 x 1000 shows no Markets & FX content. | LAYOUT | FREE | FIXED |
+| C07-100 | Macro > Markets & FX > section (page level) | The page is 18,900 px tall with every fold open and about 14,000 px as it loads. | LAYOUT | FREE | FIXED |
 | C07-101 | Macro > Markets & FX > section (page level) | The live layer's 90-second re-draw closes the "Research" folds and the state rows the reader had opened. | BROKEN | FREE | FIXED |
 | C07-102 | Macro > Markets & FX > section (page level) | VIX is 14.82 (close 24 Dec) on the fear complex and 15.4 / 15.43 (close 28 Dec) on the state rows, the Risk state and the Seven lenses of the same page. | CONTRADICTION | FREE | FIXED |
 | C07-103 | Macro > Markets & FX > Jump to row | Three chips are all labelled just "Research" (the range-lines audit, the SKEW break and the trend basket). | WORDING | FREE | FIXED |
@@ -1002,7 +1002,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-105 | Macro > Markets & FX > Jump to row | "Live layer price-based, live" runs the tag into the chip name. | WORDING | FREE | FIXED |
 | C07-106 | Macro > Markets & FX > Jump to row | The row is one line 2,902 px wide in a 1,346 px box; at 1500 px it stops at "Commodi" with no arrow or fade to show eleven more chips. Wrap to two rows or pin it with a fade. | LAYOUT | FREE | FIXED |
 | C07-107 | Macro > Markets & FX > Jump to row | On a page this long the row is not pinned to the top of the viewport. | LAYOUT | FREE | NOT A FAULT |
-| C07-108 | Macro > Markets & FX > Jump to row | Chips are not grouped (State, Regime, Vol, Live, Value, Commodities, Options, Research). | MISSING | FREE | LATER |
+| C07-108 | Macro > Markets & FX > Jump to row | Chips are not grouped (State, Regime, Vol, Live, Value, Commodities, Options, Research). | MISSING | FREE | FIXED |
 | C07-109 | Macro > Markets & FX > The state of the market (card) | The dates in the right column run from "to 23 Dec" to "to 29 Dec" across the eight rows. | STALE | FREE | FIXED |
 | C07-110 | Macro > Markets & FX > The state of the market (card) | The opened parts of the rows use only the left 70% of the card. | LAYOUT | FREE | FIXED |
 | C07-111 | Macro > Markets & FX > The state of the market (card) | There is no "The dollar" row (broad dollar 20-session move and what is driving it), though half the rows quote the dollar. | MISSING | FREE | LATER |
@@ -1012,7 +1012,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-115 | Macro > Markets & FX > The state of the market > Shares against bonds, 20 days | One row of data sits under a 110-word note. | LAYOUT | FREE | FIXED |
 | C07-116 | Macro > Markets & FX > The state of the market > Shares against bonds, 20 days | No one-year line of the 20-day stock-bond correlation with the plus or minus 0.3 bands. | MISSING | FREE | LATER |
 | C07-117 | Macro > Markets & FX > The state of the market > Central banks | The BoE pricing ("54% of a 25bp hike") is from 17 Dec, twelve days old (flagged in amber). | STALE | FREE | LABELLED |
-| C07-118 | Macro > Markets & FX > The state of the market > Central banks | RBNZ shows "not held: no priced next meeting"; no pricing and no reason given. | MISSING | FREE | NOT FIXED |
+| C07-118 | Macro > Markets & FX > The state of the market > Central banks | RBNZ shows "not held: no priced next meeting"; no pricing and no reason given. | MISSING | FREE | LATER |
 | C07-119 | Macro > Markets & FX > The state of the market > Central banks | The row's probabilities were not compared with the Rates tab by the reviewer. | CHECK | FREE | NOT A FAULT |
 | C07-120 | Macro > Markets & FX > The state of the market > Central banks | No 5-session change in each bank's probability (which bank is being repriced). | MISSING | FREE | LATER |
 | C07-121 | Macro > Markets & FX > The state of the market > Cash and funding | The state reads "Tight, since 24 Dec" beside "to 23 Dec": the state changed after the date the row says its data runs to. | CONTRADICTION | FREE | FIXED |
@@ -1023,7 +1023,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-126 | Macro > Markets & FX > The state of the market > Scheduled events | The row does not name the event it counts or its time (the ticker shows "FOMC Meeting Minutes · Wed 19:00"). | MISSING | FREE | FIXED |
 | C07-127 | Macro > Markets & FX > The state of the market > Scheduled events | "1 high-impact events" (grammar). | WORDING | FREE | FIXED |
 | C07-128 | Macro > Markets & FX > The state of the market > Volatility | SPX500 is at the 84th percentile of its year for expected move while the VIX is at the 15th percentile of its year, on the same card, unexplained. | CONTRADICTION | FREE | LABELLED |
-| C07-129 | Macro > Markets & FX > The state of the market > Volatility | The row is identical to "The forecaster's volatility" card in the fear complex (same names, same numbers); keep one. | MOVE | FREE | LATER |
+| C07-129 | Macro > Markets & FX > The state of the market > Volatility | The row is identical to "The forecaster's volatility" card in the fear complex (same names, same numbers); keep one. | MOVE | FREE | FIXED |
 | C07-130 | Macro > Markets & FX > The state of the market > Volatility | 16 identical rows "NN out of 100" with no bars. | LAYOUT | FREE | FIXED |
 | C07-131 | Macro > Markets & FX > The state of the market > Volatility | The expected move itself (pips or %) is not shown beside the percentile. | MISSING | FREE | FIXED |
 | C07-132 | Macro > Markets & FX > The state of the market > The chain of usual links | "20 too quiet to judge" includes three rows the table itself labels "Not measured" (term premium to 10Y, 18 Dec; gilt gap to pound, 17 Dec; bund gap to euro). | WRONG | FREE | FIXED |
@@ -1032,9 +1032,9 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-135 | Macro > Markets & FX > The state of the market > The chain of usual links | "dollar +1.0%" (24 Dec) looks small against euro -2.4%, pound -2.7%, AUD -1.7% and USD/JPY +1.8%; flagged for a check, not verified. | CHECK | FREE | NOT A FAULT |
 | C07-136 | Macro > Markets & FX > The state of the market > The chain of usual links | "bund gap to euro: Not measured: — and -2.4%" on a day when the Bund 10-year prints elsewhere on the page (3.33, 28 Dec). | BROKEN | FREE | NOT A FAULT |
 | C07-137 | Macro > Markets & FX > The state of the market > The chain of usual links | 35 text rows; the one broken link is not coloured and the 20 quiet rows are not folded or greyed. | LAYOUT | FREE | FIXED |
-| C07-138 | Macro > Markets & FX > The state of the market > The chain of usual links | The detail repeats the Chain tab. | MOVE | FREE | LATER |
+| C07-138 | Macro > Markets & FX > The state of the market > The chain of usual links | The detail repeats the Chain tab. | MOVE | FREE | NOT A FAULT |
 | C07-139 | Macro > Markets & FX > The state of the market > Signal or noise | The row is headed "to 28 Dec" but its "Clearest" market, GBP/USD, is dated 17 Dec (twelve days old) and USD/CHF 30 Nov. | STALE | FREE | FIXED |
-| C07-140 | Macro > Markets & FX > The state of the market > Signal or noise | The 14-row list exactly duplicates the first columns of the card directly below; keep the sentence, drop the list. | MOVE | FREE | LATER |
+| C07-140 | Macro > Markets & FX > The state of the market > Signal or noise | The 14-row list exactly duplicates the first columns of the card directly below; keep the sentence, drop the list. | MOVE | FREE | NOT A FAULT |
 | C07-141 | Macro > Markets & FX > Signal or noise (card) | Rows end on five different dates (30 Nov; 17, 23, 24, 28 Dec); only USD/CHF is marked "old", GBP/USD and FTSE (17 Dec) are not. | STALE | FREE | FIXED |
 | C07-142 | Macro > Markets & FX > Signal or noise (card) | The row "US 10-year note (price)" gives its move as "-14.0 bp" of yield under a price label. | WRONG | FREE | FIXED |
 | C07-143 | Macro > Markets & FX > Signal or noise (card) | The same row's "led by" says "Falls on days the S&P 500 rises" without saying whether that is the price or the yield. | MISLEADING | FREE | FIXED |
@@ -1045,7 +1045,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-148 | Macro > Markets & FX > Has this happened before? (analogue days) | No date for "today" (the match is undated). | MISSING | FREE | FIXED |
 | C07-149 | Macro > Markets & FX > Has this happened before? (analogue days) | The only outcome shown is the S&P 500, on an FX desk; no outcomes for the dollar, EUR/USD, gold or the 10-year. | MISSING | FREE | LATER |
 | C07-150 | Macro > Markets & FX > Has this happened before? (analogue days) | Two paragraphs and a chip row with no chart; no strip plot of the eight outcomes against the all-days distribution. | MISSING | FREE | LATER |
-| C07-151 | Macro > Markets & FX > Has this happened before? (analogue days) | It says itself it "has told you nothing extra" yet sits third on the page above the regime and vol blocks; fold by default. | MOVE | FREE | LATER |
+| C07-151 | Macro > Markets & FX > Has this happened before? (analogue days) | It says itself it "has told you nothing extra" yet sits third on the page above the regime and vol blocks; fold by default. | MOVE | FREE | FIXED |
 | C07-152 | Macro > Markets & FX > Has this happened before? > lenses "Equities and fear" and "Credit" | The two lenses return nearly the same eight dates (they share three of four inputs): one lens shown twice; merge. | MOVE | FREE | LATER |
 | C07-153 | Macro > Markets & FX > Has this happened before? > lenses "Equities and fear" and "Credit" | "higher 8 times and lower 0" and eight green chips are in bold before the grey caveat "Read that as ONE observation, not 8." | MISLEADING | FREE | FIXED |
 | C07-154 | Macro > Markets & FX > Where the market is: summary sentence | "0 of 5 flags on" while the Risk state card draws six flag chips (one is not wired). | CONTRADICTION | FREE | FIXED |
@@ -1054,7 +1054,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-157 | Macro > Markets & FX > Where the market is: summary sentence | One 60-word sentence. | LAYOUT | FREE | FIXED |
 | C07-158 | Macro > Markets & FX > US growth × inflation: levels now | Neither input (GDPNow 0.8%, core CPI nowcast 2.9%) is dated. | MISSING | FREE | FIXED |
 | C07-159 | Macro > Markets & FX > US growth × inflation: levels now | The liquidity data carries a regime "GOLDILOCKS_LATE" for the same day this card says "STAGFLATION" (not shown in this slice). | CONTRADICTION | FREE | NOT A FAULT |
-| C07-160 | Macro > Markets & FX > US growth × inflation: levels now | Axis labels are tiny. | LAYOUT | FREE | NOT FIXED |
+| C07-160 | Macro > Markets & FX > US growth × inflation: levels now | Axis labels are tiny. | LAYOUT | FREE | FIXED |
 | C07-161 | Macro > Markets & FX > US growth × inflation: levels now | No 12-month trail of dots on the quadrant (direction of travel). | MISSING | FREE | LATER |
 | C07-162 | Macro > Markets & FX > US growth × inflation: levels now | No quadrant for the euro area, UK and Japan, on an FX desk. | MISSING | FREE | LATER |
 | C07-163 | Macro > Markets & FX > Correlation regime | Togetherness reads three ways: "NORMAL" (mean abs correlation 0.29) here, "HIGH" (0.63, 82nd percentile) on Correlation of the majors, and 62.7 at the "86th percentile" on the connectedness dial; merge into one block saying which to size with. | CONTRADICTION | FREE | LABELLED |
@@ -1072,7 +1072,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-175 | Macro > Markets & FX > Seven lenses on where the market is | The footnote is broken text that starts mid-sentence: "real yields rising (the discount rate going up), credit spreads tightening ... and a normally-sloped curve "Textbook met" counts how many ...". | BROKEN | FREE | FIXED |
 | C07-176 | Macro > Markets & FX > Seven lenses on where the market is | Credit lens says "91st percentile of its 36-month range" against 92 on the Credit spreads card. | CONTRADICTION | FREE | FIXED |
 | C07-177 | Macro > Markets & FX > Seven lenses on where the market is | Stretched to 1,229 px to match its neighbour with the lower 460 px empty; the WHY column is narrow. | LAYOUT | FREE | FIXED |
-| C07-178 | Macro > Markets & FX > Seven lenses on where the market is | Five of the seven readings are already in the summary sentence above; fold or mark as reference. | MOVE | FREE | LATER |
+| C07-178 | Macro > Markets & FX > Seven lenses on where the market is | Five of the seven readings are already in the summary sentence above; fold or mark as reference. | MOVE | FREE | FIXED |
 | C07-179 | Macro > Markets & FX > Quiet or active · the last 30 days | The history holds one day of thirty (17 Dec): every strip has one filled cell and recording stopped twelve days ago; repair the nightly recording and backfill from stored daily bars. | BROKEN | FREE | FIXED |
 | C07-180 | Macro > Markets & FX > Quiet or active · the last 30 days | Chips say "2 ACTIVE" today while the one recorded day shows 15 active; the strips do not show today. | CONTRADICTION | FREE | FIXED |
 | C07-181 | Macro > Markets & FX > Quiet or active · the last 30 days | Nothing names the two markets that are active now. | MISSING | FREE | FIXED |
@@ -1081,7 +1081,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-184 | Macro > Markets & FX > Registered range edges | "1 of 5 stress conditions on" does not say which one. | MISSING | FREE | FIXED |
 | C07-185 | Macro > Markets & FX > Registered range edges | "1 of 5 stress conditions on" sits under "0 of 5 flags on" in the Risk state: a different set of five with the same wording. | MISLEADING | FREE | LABELLED |
 | C07-186 | Macro > Markets & FX > Registered range edges | No "next session" view: the month-end row is off today but will be on within two sessions. | MISSING | FREE | FIXED |
-| C07-187 | Macro > Markets & FX > Registered range edges | The tested core of the page sits 7,300 px down; it should be directly under the state card. | MOVE | FREE | LATER |
+| C07-187 | Macro > Markets & FX > Registered range edges | The tested core of the page sits 7,300 px down; it should be directly under the state card. | MOVE | FREE | FIXED |
 | C07-188 | Macro > Markets & FX > Registered range edges | The measured size of each effect is not in the row ("FX ranges about x% wider"). | MISSING | FREE | FIXED |
 | C07-189 | Macro > Markets & FX > Where the market is: Evidence Book strip | Hovers carry the full register entries (60 to 120 words, with ids such as "gr-hmm-trend-direction" and "forecast-miss-shock-fx") with no plain one-line version first. | WORDING | FREE | FIXED |
 | C07-190 | Macro > Markets & FX > The fear complex: summary sentence | "VIX 14.82" is the 24 Dec close while the rest of the page uses the 28 Dec close (15.4); the sentence gives no date, and its own 0.85 curve ratio is from 28 Dec. | STALE | FREE | FIXED |
@@ -1096,11 +1096,11 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-199 | Macro > Markets & FX > The VIX curve | No full VIX term structure (VIX9D, VIX, VIX3M, VIX6M) today against a week ago; the validated VIX9D/VIX front ratio is drawn nowhere in the block. | MISSING | FREE | LATER |
 | C07-200 | Macro > Markets & FX > The year in each reading | Eight small charts with no date axis. | LAYOUT | FREE | FIXED |
 | C07-201 | Macro > Markets & FX > The year in each reading | Two empty slots in the second row (reviewer: use them for EUR/USD and USD/JPY one-month implied vol). | LAYOUT | FREE | LATER |
-| C07-202 | Macro > Markets & FX > The year in each reading | Readings are one session behind, as the radar; could fold under the radar. | MOVE | FREE | LATER |
+| C07-202 | Macro > Markets & FX > The year in each reading | Readings are one session behind, as the radar; could fold under the radar. | MOVE | FREE | FIXED |
 | C07-203 | Macro > Markets & FX > The forecaster's volatility, 51 markets | The forecaster has SPX500 at 20.15% a year (84th percentile) while the VIX prices about 15: the desk's estimate is a third above the market's and the card does not remark on it. | CONTRADICTION | FREE | FIXED |
 | C07-204 | Macro > Markets & FX > The forecaster's volatility, 51 markets | Today's expected range per market is only in hovers. | MISSING | FREE | FIXED |
 | C07-205 | Macro > Markets & FX > The forecaster's volatility, 51 markets | A thin strip then 200 px of empty card; put the seven core markets by name with percentile and expected day in pips/points there. | LAYOUT | FREE | FIXED |
-| C07-206 | Macro > Markets & FX > The forecaster's volatility, 51 markets | Duplicate of the state row "Volatility"; merge. | MOVE | FREE | LATER |
+| C07-206 | Macro > Markets & FX > The forecaster's volatility, 51 markets | Duplicate of the state row "Volatility"; merge. | MOVE | FREE | FIXED |
 | C07-207 | Macro > Markets & FX > The forecaster's volatility, 51 markets | No forecaster vol against implied vol where both exist. | MISSING | FREE | LATER |
 | C07-208 | Macro > Markets & FX > Options skew · 25-delta risk reversal, 1 month | No unit on the card (the bars are vol points). | MISSING | FREE | FIXED |
 | C07-209 | Macro > Markets & FX > Options skew · 25-delta risk reversal, 1 month | The plain reading of each bar ("paying for JPY strength", "balanced") exists only in hovers. | MISSING | FREE | FIXED |
@@ -1109,35 +1109,35 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-212 | Macro > Markets & FX > The fear complex: Evidence Book strip | Two chip labels are cut with "…" ("The front of the S&P…", "Fear that has run ahead…"). | WORDING | FREE | FIXED |
 | C07-213 | Macro > Markets & FX > The fear complex: Evidence Book strip | No card for the validated VIX9D/VIX front ratio with its two cut-offs (calm below 0.8858, dear at or above 0.9669; only in a hover). | MISSING | FREE | LATER |
 | C07-214 | Macro > Markets & FX > Live layer: heading strip and quotes line | A whole card is used for one line of small text ("quotes as of Tue 09:44 London"); put the quote time in the heading strip. | LAYOUT | FREE | FIXED |
-| C07-215 | Macro > Markets & FX > Live layer: heading strip and quotes line | The live layer starts 10,400 px down the page; move it up to second place. | MOVE | FREE | LATER |
+| C07-215 | Macro > Markets & FX > Live layer: heading strip and quotes line | The live layer starts 10,400 px down the page; move it up to second place. | MOVE | FREE | FIXED |
 | C07-216 | Macro > Markets & FX > Yields, live (implied) | The two footnotes contradict each other on the source: "moved by the price change of the exchange bond futures (OANDA stopped pricing its bond CFDs on 4 Dec)" and then, with every row hover, "implied from the bond CFDs through a duration". | CONTRADICTION | FREE | FIXED |
 | C07-217 | Macro > Markets & FX > Yields, live (implied) | "Bear steepener" since the close here sits under "BEAR FLATTENER" over 20 days in the Seven lenses (different windows, both labelled). | MISLEADING | FREE | LABELLED |
 | C07-218 | Macro > Markets & FX > Yields, live (implied) | The curve chart has no y axis, and two paragraphs of method follow. | LAYOUT | FREE | FIXED |
-| C07-219 | Macro > Markets & FX > Yields, live (implied) | Belongs near the top of the page (and equally on the Rates tab). | MOVE | FREE | LATER |
+| C07-219 | Macro > Markets & FX > Yields, live (implied) | Belongs near the top of the page (and equally on the Rates tab). | MOVE | FREE | FIXED |
 | C07-220 | Macro > Markets & FX > Yields, live (implied) | No live 2-year gaps against the US for EUR, GBP and JPY (the FX drivers). | MISSING | FREE | LATER |
 | C07-221 | Macro > Markets & FX > Equity indices, since 00:00 London | Four big tiles then 500 px of empty card (stretched to its neighbour). | LAYOUT | FREE | FIXED |
 | C07-222 | Macro > Markets & FX > Equity indices, since 00:00 London | At London 09:45 the open indices (DAX, FTSE, Euro Stoxx) and the just-closed Nikkei are missing, though the same feed prices them. | MISSING | FREE | LATER |
 | C07-223 | Macro > Markets & FX > Equity indices, since 00:00 London | No small intraday line per index. | MISSING | FREE | LATER |
-| C07-224 | Macro > Markets & FX > Equity indices, since 00:00 London | Should sit with the yields card near the top. | MOVE | FREE | LATER |
+| C07-224 | Macro > Markets & FX > Equity indices, since 00:00 London | Should sit with the yields card near the top. | MOVE | FREE | FIXED |
 | C07-225 | Macro > Markets & FX > Range used so far | The order is by pace, so "Corn 74%" sits above "NZD/CAD 77%"; explained only in the hover. | MISLEADING | FREE | LABELLED |
 | C07-226 | Macro > Markets & FX > Range used so far | Only the twelve most-used are listed: EUR/USD, GBP/USD, USD/JPY, gold and NQ do not appear unless they rank; pin the seven core markets above the list. | MISSING | FREE | FIXED |
 | C07-227 | Macro > Markets & FX > Range used so far | The nine quiet markets are counted but not named. | MISSING | FREE | FIXED |
 | C07-228 | Macro > Markets & FX > Range used so far | The range in pips/points is only in the hover. | MISSING | FREE | FIXED |
-| C07-229 | Macro > Markets & FX > Range used so far | Should sit near the top of the page. | MOVE | FREE | LATER |
+| C07-229 | Macro > Markets & FX > Range used so far | Should sit near the top of the page. | MOVE | FREE | FIXED |
 | C07-230 | Macro > Markets & FX > Correlation of the majors, last five days | "(median 0.56)" does not say what it is the median of. | WORDING | FREE | FIXED |
 | C07-231 | Macro > Markets & FX > Correlation of the majors, last five days | One bar and two sentences, then 500 px of empty card; a 7 x 7 heat map of the 21 pair correlations would fill it. | LAYOUT | FREE | FIXED |
 | C07-232 | Macro > Markets & FX > Correlation of the majors, last five days | The factor is not named ("the first factor explains x% and is the dollar"). | MISSING | FREE | LATER |
-| C07-233 | Macro > Markets & FX > Correlation of the majors, last five days | Merge with the Correlation regime and connectedness cards. | MOVE | FREE | LATER |
+| C07-233 | Macro > Markets & FX > Correlation of the majors, last five days | Merge with the Correlation regime and connectedness cards. | MOVE | FREE | FIXED |
 | C07-234 | Macro > Markets & FX > Fair value (BIS real effective exchange rate) | The chips follow the % gap, not the z, and the rule is not stated: NOK -7.3% (z -0.7) is CHEAP while CHF at z +0.5 is NEAR FAIR; BRL (z -1.1) is VERY CHEAP while NZD (z -1.3) is only CHEAP. | MISLEADING | FREE | LABELLED |
 | C07-235 | Macro > Markets & FX > Fair value (BIS real effective exchange rate) | There is no TRY row, though MXN, ZAR, CNY, INR, KRW and BRL are covered. | MISSING | FREE | LATER |
 | C07-236 | Macro > Markets & FX > Fair value (BIS real effective exchange rate) | The table uses the left 58% of the card and the right 42% is empty (reviewer: a scatter of the gap against the 2-year real yield gap). | LAYOUT | FREE | FIXED |
 | C07-237 | Macro > Markets & FX > Fair value (BIS real effective exchange rate) | The card has no title of its own. | LAYOUT | FREE | FIXED |
-| C07-238 | Macro > Markets & FX > Fair value (BIS real effective exchange rate) | It changes monthly; fold by default ("mark as reference"). | MOVE | FREE | LATER |
+| C07-238 | Macro > Markets & FX > Fair value (BIS real effective exchange rate) | It changes monthly; fold by default ("mark as reference"). | MOVE | FREE | FIXED |
 | C07-239 | Macro > Markets & FX > Short-term fair value | Three rows (GBPUSD, GBPJPY, EURGBP) are the 22 Dec close, a week old, marked only by the small date (the gilt input stopped on 17 Dec). | STALE | FREE | FIXED |
 | C07-240 | Macro > Markets & FX > Short-term fair value | Gaps of -3.9 and -4.0 z on models labelled "drifting" mean the model, not the price, is off; a "fair" EURUSD of 1.11420 against 1.06689 will be read as "the site says buy euros". Grey out rows with an "unstable" model or R² under 0.3. | MISLEADING | FREE | FIXED |
 | C07-241 | Macro > Markets & FX > Short-term fair value | Half-life intervals "∞", "1661" and "1158.9" days are printed raw. | WORDING | FREE | FIXED |
 | C07-242 | Macro > Markets & FX > Short-term fair value | A ten-column number table with no chart and no card title; no chart per pair of price against fair over 250 days. | LAYOUT | FREE | FIXED |
-| C07-243 | Macro > Markets & FX > Short-term fair value | Fold by default with the caveat on the fold bar. | MOVE | FREE | LATER |
+| C07-243 | Macro > Markets & FX > Short-term fair value | Fold by default with the caveat on the fold bar. | MOVE | FREE | FIXED |
 | C07-244 | Macro > Markets & FX > Carry against volatility | The vol column is 20-day realised and reads well below the desk's forecaster (GBPCHF 4.0% here, 6.17% a year in the forecaster hover), so the top ratio (1.00) is flattered by a quiet 20 days. | MISLEADING | FREE | FIXED |
 | C07-245 | Macro > Markets & FX > Carry against volatility | A column of green "long" is the nearest thing to a trade list in the section, under a "Description only" note. | MISLEADING | FREE | FIXED |
 | C07-246 | Macro > Markets & FX > Carry against volatility | The card is undated; the table is 60% of the card width. | MISSING | FREE | FIXED |
@@ -1147,10 +1147,10 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-250 | Macro > Markets & FX > Commodity currencies against their exports | "Does AUD track its commodities?" reads no (+0.07 here), yes (+0.50 / +0.59 on Terms of trade) and yes (+0.55 with copper on the coupling dial) on one page. | CONTRADICTION | FREE | FIXED |
 | C07-251 | Macro > Markets & FX > Commodity currencies against their exports | The gap is a green "+7.4pp" here and a purple "-2.60" on Terms of trade. | CONTRADICTION | FREE | FIXED |
 | C07-252 | Macro > Markets & FX > Commodity currencies against their exports | "AUD and its commodity basket are within 7.4pp over a year" is an odd sentence. | WORDING | FREE | FIXED |
-| C07-253 | Macro > Markets & FX > Commodity currencies against their exports | NZD is absent ("no free dairy price series"). | MISSING | FREE | NOT FIXED |
+| C07-253 | Macro > Markets & FX > Commodity currencies against their exports | NZD is absent ("no free dairy price series"). | MISSING | FREE | LATER |
 | C07-254 | Macro > Markets & FX > Commodity currencies against their exports | Every row ends "so the gap is not read as cheap or rich": nothing a reader can use. | MISLEADING | FREE | LABELLED |
 | C07-255 | Macro > Markets & FX > Commodity currencies against their exports | Three small two-line charts without axes. | LAYOUT | FREE | LATER |
-| C07-256 | Macro > Markets & FX > Commodity currencies against their exports | Merge into the Terms of trade card: one basket per currency, both shown on one row with the reason they differ. | MOVE | FREE | LATER |
+| C07-256 | Macro > Markets & FX > Commodity currencies against their exports | Merge into the Terms of trade card: one basket per currency, both shown on one row with the reason they differ. | MOVE | FREE | FIXED |
 | C07-257 | Macro > Markets & FX > Growth against fear (copper/gold, Brent less WTI) | "Copper / gold 1.500 ×10⁻³" is copper in $/lb over gold in $/oz, a unit nobody quotes; use a plain index. | WORDING | FREE | FIXED |
 | C07-258 | Macro > Markets & FX > Growth against fear (copper/gold, Brent less WTI) | No date on the card. | MISSING | FREE | FIXED |
 | C07-259 | Macro > Markets & FX > Growth against fear (copper/gold, Brent less WTI) | No state word or chip, alone among the cards. | MISSING | FREE | FIXED |
@@ -1162,8 +1162,8 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-265 | Macro > Markets & FX > Terms of trade | AUD's daily correlation reads only gold, copper and wheat (20% of the basket); daily iron ore (paid, small, or delayed-free) would lift it. | MISSING | PAID LATER | PAID LATER |
 | C07-266 | Macro > Markets & FX > Geopolitical risk index | "128.7, z -0.7, FLAT" while the news ticker the same minute carries "US strike on Cuba" and "Hormuz tanker attacks"; no line says the index is a newspaper count that lags headlines. | MISLEADING | FREE | FIXED |
 | C07-267 | Macro > Markets & FX > Geopolitical risk index | No source, no window for the z, no line saying what the index is. | MISSING | FREE | FIXED |
-| C07-268 | Macro > Markets & FX > Geopolitical risk index | A full-width card holding one number with no chart (reviewer: a one-year line with dated spikes, and the threats / acts split). | LAYOUT | FREE | LATER |
-| C07-269 | Macro > Markets & FX > Geopolitical risk index | Merge with Policy uncertainty (same family of news-count indices). | MOVE | FREE | LATER |
+| C07-268 | Macro > Markets & FX > Geopolitical risk index | A full-width card holding one number with no chart (reviewer: a one-year line with dated spikes, and the threats / acts split). | LAYOUT | FREE | FIXED |
+| C07-269 | Macro > Markets & FX > Geopolitical risk index | Merge with Policy uncertainty (same family of news-count indices). | MOVE | FREE | FIXED |
 | C07-270 | Macro > Markets & FX > Research: did the range lines hold? | The legend says "after a stress day (8+ days)" while each market has 41 stress days. | WRONG | FREE | FIXED |
 | C07-271 | Macro > Markets & FX > Research: did the range lines hold? | The evidence chip "UNTESTED" sits beside a measured shortfall of four standard errors ("promised 75% and kept 67.33%"). | CONTRADICTION | FREE | FIXED |
 | C07-272 | Macro > Markets & FX > Research: did the range lines hold? | Not linked to the Registered range edges card, which is the same finding from the other side. | MISSING | FREE | FIXED |
@@ -1172,42 +1172,42 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C07-275 | Macro > Markets & FX > Research: did the range lines hold? | No audit for the 90th line, no split by session (Asia, London, New York) and no rolling 60-session coverage line per market. | MISSING | FREE | LATER |
 | C07-276 | Macro > Markets & FX > Who is moving whom (network) | The lines have no arrowheads at this size, so the direction the caption describes cannot be read. | LAYOUT | FREE | FIXED |
 | C07-277 | Macro > Markets & FX > Who is moving whom (network) | Dated 24 Dec, two sessions old; no labels on the top edges and no top-five edges as text. | STALE | FREE | FIXED |
-| C07-278 | Macro > Markets & FX > Who is moving whom (network) | Fold as reference, with the dial card. | MOVE | FREE | LATER |
+| C07-278 | Macro > Markets & FX > Who is moving whom (network) | Fold as reference, with the dial card. | MOVE | FREE | FIXED |
 | C07-279 | Macro > Markets & FX > The dial and its history (connectedness) | The dial ticks "53" and "64" are unlabelled. | MISSING | FREE | FIXED |
 | C07-280 | Macro > Markets & FX > The dial and its history (connectedness) | "+62.7" has no unit (percent of variance). | MISSING | FREE | FIXED |
 | C07-281 | Macro > Markets & FX > The dial and its history (connectedness) | AUDUSD as the largest net sender of shocks (+34) is the kind of output the card's own note warns about ("the window is short"). | CHECK | FREE | LABELLED |
 | C07-282 | Macro > Markets & FX > Commodity currencies and their commodity: three dials | The three dial cards have no titles of their own and are undated. | LAYOUT | FREE | FIXED |
 | C07-283 | Macro > Markets & FX > Commodity currencies and their commodity: three dials | The line "world stress: watch · geopolitical risk 128.7 (-0.7 z, flat)" under the dials has nothing to do with them and repeats the strip at the top of the tab. | LAYOUT | FREE | LABELLED |
 | C07-284 | Macro > Markets & FX > Commodity currencies and their commodity: three dials | NZD "uses copper as a stand-in" for its commodity. | MISLEADING | FREE | FIXED |
-| C07-285 | Macro > Markets & FX > Commodity currencies and their commodity: three dials | The third block on one question; merge with Terms of trade (which already has 60- and 250-day correlations). | MOVE | FREE | LATER |
+| C07-285 | Macro > Markets & FX > Commodity currencies and their commodity: three dials | The third block on one question; merge with Terms of trade (which already has 60- and 250-day correlations). | MOVE | FREE | FIXED |
 | C07-286 | Macro > Markets & FX > Commodity currencies and their commodity: three dials | No NOK with Brent dial. | MISSING | FREE | LATER |
 | C07-287 | Macro > Markets & FX > Policy uncertainty: sliders | Three row labels are overdrawn by their slider tracks: the dates in "US daily · 2026-12-27", "US monthly · 2026-11" and "Trade policy · 2026-10 (old)" are cut through. | LAYOUT | FREE | FIXED |
 | C07-288 | Macro > Markets & FX > Policy uncertainty: sliders | The US daily index at the 93rd percentile (558.5) is the one stretched reading and gets no chip. | MISSING | FREE | FIXED |
-| C07-289 | Macro > Markets & FX > Policy uncertainty: sliders | Merge with Geopolitical risk and fold as reference. | MOVE | FREE | LATER |
+| C07-289 | Macro > Markets & FX > Policy uncertainty: sliders | Merge with Geopolitical risk and fold as reference. | MOVE | FREE | FIXED |
 | C07-290 | Macro > Markets & FX > US economic policy uncertainty (daily line) | No dates on the x axis and no window stated. | LAYOUT | FREE | FIXED |
 | C07-291 | Macro > Markets & FX > US economic policy uncertainty (daily line) | A noisy daily line with no smoothed (20-day) average over it. | LAYOUT | FREE | FIXED |
 | C07-292 | Macro > Markets & FX > Research: the SKEW index and the 2022 break | SKEW is "153.7 (2026-12-28), 87th percentile of the post-break period" here against "152.37 (12-24), 85th percentile of five years" on the vol radar; feed this card's 28 Dec close to the radar. | CONTRADICTION | FREE | FIXED |
 | C07-293 | Macro > Markets & FX > Research: the SKEW index and the 2022 break | The card argues before and after the break are "not like for like" while its two averages differ by only 2.3 points (143 against 140.7). | MISLEADING | FREE | FIXED |
-| C07-294 | Macro > Markets & FX > Research: the SKEW index and the 2022 break | Could be a hover note on the SKEW row of the radar. | MOVE | FREE | LATER |
-| C07-295 | Macro > Markets & FX > Research: the trend basket and its record | Seven "FALLING" chips (the dollar up against every G10 currency over a year) are the most useful dollar sentence on the page, hidden in a closed research fold, and they contradict the "DOLLAR SOFT" lens chip; they belong in a dollar row on the state card. | MOVE | FREE | LATER |
+| C07-294 | Macro > Markets & FX > Research: the SKEW index and the 2022 break | Could be a hover note on the SKEW row of the radar. | MOVE | FREE | FIXED |
+| C07-295 | Macro > Markets & FX > Research: the trend basket and its record | Seven "FALLING" chips (the dollar up against every G10 currency over a year) are the most useful dollar sentence on the page, hidden in a closed research fold, and they contradict the "DOLLAR SOFT" lens chip; they belong in a dollar row on the state card. | MOVE | FREE | FIXED |
 | C07-296 | Macro > Markets & FX > Research: the trend basket and its record | The record (Sharpe 0.15 out of sample) is shown without saying whether it is after costs. | MISSING | FREE | FIXED |
 | C07-297 | Macro > Markets & FX > Research: the trend basket and its record | The chips are red, which reads as a sell signal beside a null verdict. | MISLEADING | FREE | FIXED |
 | C07-298 | Macro > Markets & FX > Research: the trend basket and its record | No date axis on the equity curve. | LAYOUT | FREE | FIXED |
 | C07-299 | Macro > Markets & FX > Option walls in expected moves | Off-scale walls are drawn as dim markers pinned at the chart edge with no label: S&P put wall at -21.8 daily moves, AUD/USD call +8.1, USD/CAD +6.7, USD/CHF -6.6. | LAYOUT | FREE | FIXED |
 | C07-300 | Macro > Markets & FX > Option walls in expected moves | Registered range edges says "the S&P 500: dealers estimated long gamma" while here the S&P gamma flip is at 0.0 (price on the flip). | CONTRADICTION | FREE | LABELLED |
 | C07-301 | Macro > Markets & FX > Option walls in expected moves | Hover names mix house names and feed codes: "XAU/USD put wall" beside "Gold call wall"; "NAS100_USD put wall"; "US30_USD gamma flip"; "SPX500_USD put wall". | WORDING | FREE | FIXED |
-| C07-302 | Macro > Markets & FX > Option walls in expected moves | USD/JPY is not drawn ("no one-day expected move stored"). | MISSING | FREE | NOT FIXED |
+| C07-302 | Macro > Markets & FX > Option walls in expected moves | USD/JPY is not drawn ("no one-day expected move stored"). | MISSING | FREE | LATER |
 | C07-303 | Macro > Markets & FX > Option walls in expected moves | No strike prices on the card; wall values exist only in hovers. | MISSING | FREE | FIXED |
 | C07-304 | Macro > Markets & FX > Option walls in expected moves | The book the walls come from (whole book or one expiry) is not stated. | MISSING | FREE | FIXED |
-| C07-305 | Macro > Markets & FX > Option walls in expected moves | Last card on an 18,900 px page and repeats the Options tab; keep a compact version and link. | MOVE | FREE | LATER |
+| C07-305 | Macro > Markets & FX > Option walls in expected moves | Last card on an 18,900 px page and repeats the Options tab; keep a compact version and link. | MOVE | FREE | FIXED |
 | C07-306 | fr07 summary > trader's path | No dollar panel: the dollar appears as a chain leg, as "led by the dollar", as seven "FALLING" chips in a closed fold and as "DOLLAR SOFT"; add a panel with level, 1/5/20-session moves, driver and trend signs. | MISSING | FREE | LATER |
 | C07-307 | fr07 summary > trader's path | A reader finishes 18,900 px with no short "what matters this morning" list (what changed since yesterday, tested conditions on today or next session, three markets nearest their expected range, next event with its time); the tested items are not gathered in one place. | MISSING | FREE | LATER |
 | C07-308 | fr07 summary > faults | Charts across both sections have no date axis (the SKEW fold is the only exception). | LAYOUT | FREE | OPEN |
 | C07-309 | fr07 summary > faults | Empty card space from equal-height rows across the slice (Equity indices and Correlation of the majors about 500 px each, Seven lenses 460 px, Liquidity conditions 280 px, forecaster's vol 200 px, Global bank credit, Baa). | LAYOUT | FREE | OPEN |
 | C07-310 | fr07 summary > faults | No single source per shared number (VIX, SKEW, HY percentile, S&P 20-day change, TGA, RRP percentile) and no single end date per multi-row table or "old" tag on rows behind. | MISSING | FREE | OPEN |
-| C07-311 | fr07 summary > reorganisation | Markets & FX order: state card, live layer, tested conditions, Signal or noise, fear complex, one togetherness block, carry, one commodity block; fold the reference blocks (analogues, Seven lenses, quadrant, Quiet or active, fair values, year-in-each-reading, who-is-moving-whom, policy uncertainty with geopolitical risk, SKEW break, trend basket, walls). | MOVE | FREE | LATER |
-| C07-312 | fr07 summary > reorganisation | Credit & liquidity order: headline word with the "measures disagree" sentence, financial conditions, plumbing read with Dollar plumbing and Fed liquidity as detail folds, credit spreads then Stress index and Baa merged, dollar basis; fold the four reference cards. | MOVE | FREE | LATER |
-| C07-313 | fr07 summary > reorganisation | The World stress strip repeats the risk flags, credit, funding and Fed liquidity tiles; the central-bank row repeats the Rates tab. | MOVE | FREE | LATER |
+| C07-311 | fr07 summary > reorganisation | Markets & FX order: state card, live layer, tested conditions, Signal or noise, fear complex, one togetherness block, carry, one commodity block; fold the reference blocks (analogues, Seven lenses, quadrant, Quiet or active, fair values, year-in-each-reading, who-is-moving-whom, policy uncertainty with geopolitical risk, SKEW break, trend basket, walls). | MOVE | FREE | FIXED |
+| C07-312 | fr07 summary > reorganisation | Credit & liquidity order: headline word with the "measures disagree" sentence, financial conditions, plumbing read with Dollar plumbing and Fed liquidity as detail folds, credit spreads then Stress index and Baa merged, dollar basis; fold the four reference cards. | MOVE | FREE | FIXED |
+| C07-313 | fr07 summary > reorganisation | The World stress strip repeats the risk flags, credit, funding and Fed liquidity tiles; the central-bank row repeats the Rates tab. | MOVE | FREE | NOT A FAULT |
 | C07-314 | fr07 summary > coverage | Not done by the reviewer: sparkline points unchecked; several data feeds (financial conditions, live layer, fair value, carry, commodity FX, copper/gold, terms of trade) not compared line by line; phone layout not viewed. | CHECK | - | OPEN |
 
 
@@ -1220,16 +1220,16 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-003 | Macro > Rates & central banks > One row per bank | The BoE row comes from a curve dated 17 Dec, 12 days older than the others, with nothing on the row to say so; mark any row older than two business days. | STALE | FREE | FIXED |
 | C08-004 | Macro > Rates & central banks > One row per bank | No "changed since yesterday / since the last meeting" column (the 1-day change in the 12-month path: "what moved overnight"). | MISSING | FREE | LATER |
 | C08-005 | Macro > Rates & central banks > One row per bank | The desk's own call is not shown beside each bank, though the fold below has it. | MISSING | FREE | LATER |
-| C08-006 | Macro > Rates & central banks > One row per bank | Five other boards repeat its figures; it should stay the lead and the others point back to it. | MOVE | FREE | LATER |
+| C08-006 | Macro > Rates & central banks > One row per bank | Five other boards repeat its figures; it should stay the lead and the others point back to it. | MOVE | FREE | FIXED |
 | C08-007 | Macro > Rates & central banks > Meeting by meeting, all eight banks | The Fed rate is written five ways across the group: "4.00–4.25%" (summary, cards, futures table), "4.125%" (meeting board, statements board, Taylor, Rates overnight), "4.13%" (Fed path chart), "4-4.25%" (statement text) and "400bps - 425bps" (Atlanta card). | CONTRADICTION | FREE | FIXED |
 | C08-008 | Macro > Rates & central banks > Meeting by meeting, all eight banks | The age of the BoE curve reads three ways: chip "OFFICIAL · 12 DAYS OLD" here, "6 trading days old" on the BoE fold bar and "CURVE DATED 11 DAYS AGO · VERY STALE" inside that fold. | CONTRADICTION | FREE | FIXED |
 | C08-009 | Macro > Rates & central banks > Meeting by meeting, all eight banks | The BoE "1W CHG" column is a week change on a curve that stopped on 17 Dec, so it is not this week's change, and the column does not say so. | MISLEADING | FREE | FIXED |
 | C08-010 | Macro > Rates & central banks > Meeting by meeting, all eight banks | Mixed precision in one column ("+22bp", "+9.1bp", "+0.9bp"). | WORDING | FREE | FIXED |
 | C08-011 | Macro > Rates & central banks > Meeting by meeting, all eight banks | RBNZ shows "no pricing" ("no New Zealand rate futures and no free OIS feed is held"); closing it needs ASX 90-day bank bill futures (paid, small, IBKR). | MISSING | PAID LATER | PAID LATER |
-| C08-012 | Macro > Rates & central banks > Meeting by meeting, all eight banks | 3,081 px tall when open: seven near-identical tables in one column; needs a bank picker or two-column layout. | LAYOUT | FREE | LATER |
+| C08-012 | Macro > Rates & central banks > Meeting by meeting, all eight banks | 3,081 px tall when open: seven near-identical tables in one column; needs a bank picker or two-column layout. | LAYOUT | FREE | FIXED |
 | C08-013 | Macro > Rates & central banks > Meeting by meeting, all eight banks | No chart of the paths: one small chart with all eight implied paths on a common "bp from today" axis at the top. | MISSING | FREE | LATER |
 | C08-014 | Macro > Rates & central banks > Meeting by meeting, all eight banks | No "surprise" history: the last decision against what was priced the day before it. | MISSING | FREE | LATER |
-| C08-015 | Macro > Rates & central banks > Meeting by meeting, all eight banks | The same rows are repeated in "What the futures price", the ECB/BoE/BoJ mini boards, the rates board's Fed rows, the Fed path chart and the BoE fold; merge into this board. | MOVE | FREE | LATER |
+| C08-015 | Macro > Rates & central banks > Meeting by meeting, all eight banks | The same rows are repeated in "What the futures price", the ECB/BoE/BoJ mini boards, the rates board's Fed rows, the Fed path chart and the BoE fold; merge into this board. | MOVE | FREE | FIXED |
 | C08-016 | Macro > Rates & central banks > Taylor rule | The ECB row uses euro-area unemployment (6.6%) against a natural rate of 3.5 defined for Germany; the -3.10 output-gap term it creates is the only reason the fold bar says "BELOW: ECB" (with a euro-area natural rate near 6.5 the row would read about +2 points above policy). | WRONG | FREE | NOT A FAULT |
 | C08-017 | Macro > Rates & central banks > Taylor rule | The footnote says "Japan core" and the row note "core CPI ex fresh food", but the hover on the BoJ figure says "CPI all items, Japan". | CONTRADICTION | FREE | FIXED |
 | C08-018 | Macro > Rates & central banks > Taylor rule | RBNZ inputs are dated July and its market column reads "pending". | STALE | FREE | LABELLED |
@@ -1240,7 +1240,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-023 | Macro > Rates & central banks > Central banks: the eight cards | "real yield: no series for this currency" on five cards (BoE, BoJ, RBA, RBNZ, BoC), although the 10-year and CPI for the UK, Japan, Canada and Australia are held on other boards. | MISSING | FREE | LATER |
 | C08-024 | Macro > Rates & central banks > Central banks: the eight cards | "short leg" is a code name and means different things on different cards (a 2-year yield for USD, Bank Rate for GBP). | WORDING | FREE | FIXED |
 | C08-025 | Macro > Rates & central banks > Central banks: the eight cards | Three cards leave half their height empty and the RBNZ card is nearly blank. | LAYOUT | FREE | LATER |
-| C08-026 | Macro > Rates & central banks > Central banks: the eight cards | Everything on the cards is also in the summary row and the statements board; merge into the statements board or mark as reference. | MOVE | FREE | LATER |
+| C08-026 | Macro > Rates & central banks > Central banks: the eight cards | Everything on the cards is also in the summary row and the statements board; merge into the statements board or mark as reference. | MOVE | FREE | FIXED |
 | C08-027 | Macro > Rates & central banks > Central banks: the eight cards | No balance-sheet direction (QT pace) per bank on any board in the group. | MISSING | FREE | LATER |
 | C08-028 | Macro > Rates & central banks > Statements board: the nine cards | Machine-written "wording change" chips carry noise: Fed "EDT → EST" (a clock change); BoC "subject → expects growth", "end → time", "revised → picked"; BoE "raised → reducing", "conflict, the degree → still restrictive stance". Filter to policy sentences. | WORDING | FREE | FIXED |
 | C08-029 | Macro > Rates & central banks > Statements board: the nine cards | The ECB wording change shows "tightened → eased slightly" while the ECB summary above it says financing conditions "are now tightening". | CONTRADICTION | FREE | LABELLED |
@@ -1257,12 +1257,12 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-040 | Macro > Rates & central banks > Statements board: hawkish to dovish table | Buried at the bottom of a 3,000 px fold; move up beside the summary row or make it a sort option there. | MOVE | FREE | LATER |
 | C08-041 | Macro > Rates & central banks > Statements board: hawkish to dovish table | No scatter of tone against 6-month priced bp to show the outliers (RBA hawkish with cuts priced; BoE least hawkish with +45bp priced). | MISSING | FREE | LATER |
 | C08-042 | Macro > Rates & central banks > What the futures price (3, 6 and 12 months) | The BoE row sits under a "FUTURES PULLED 2H AGO" chip although its source is the 17 Dec curve; not marked stale on this board. | STALE | FREE | FIXED |
-| C08-043 | Macro > Rates & central banks > What the futures price (3, 6 and 12 months) | Adds nothing the summary row and meeting board do not show; keep its bars as the top strip of the meeting board and retire the separate fold (owner's yes needed). | MOVE | FREE | LATER |
+| C08-043 | Macro > Rates & central banks > What the futures price (3, 6 and 12 months) | Adds nothing the summary row and meeting board do not show; keep its bars as the top strip of the meeting board and retire the separate fold (owner's yes needed). | MOVE | FREE | FIXED |
 | C08-044 | Macro > Rates & central banks > What the futures price (3, 6 and 12 months) | Only a 1-week change column; no 1-day or since-last-meeting column. | MISSING | FREE | LATER |
 | C08-045 | Macro > Rates & central banks > What the futures price: ECB, BoE and BoJ mini boards | The ECB December row shows "12%" with no sign where the meeting board shows "-12%" (a cut chance). | CONTRADICTION | FREE | FIXED |
 | C08-046 | Macro > Rates & central banks > What the futures price: ECB, BoE and BoJ mini boards | The BoE contract chips say "0 1W" while their hovers say 4 weeks -19bp to -30bp. | MISLEADING | FREE | LABELLED |
 | C08-047 | Macro > Rates & central banks > What the futures price: ECB, BoE and BoJ mini boards | A footnote calls this "A proxy for an OIS curve" while the BoE block says its rows are the BoE's own OIS curve. | CONTRADICTION | FREE | FIXED |
-| C08-048 | Macro > Rates & central banks > What the futures price: ECB, BoE and BoJ mini boards | A third copy of the same rows; mark as reference and move the contract-average chips into the meeting board's per-bank table. | MOVE | FREE | LATER |
+| C08-048 | Macro > Rates & central banks > What the futures price: ECB, BoE and BoJ mini boards | A third copy of the same rows; mark as reference and move the contract-average chips into the meeting board's per-bank table. | MOVE | FREE | FIXED |
 | C08-049 | Macro > Rates & central banks > Policy-rate differential (every pair) | No date on the panel and no hover text at all. | MISSING | FREE | FIXED |
 | C08-050 | Macro > Rates & central banks > Policy-rate differential (every pair) | The matrix mirrors itself (the lower triangle is the upper one with the sign flipped). | LAYOUT | FREE | LATER |
 | C08-051 | Macro > Rates & central banks > Policy-rate differential (every pair) | No toggle to "12 months ahead as priced" (forward carry) and no link to the carry board. | MISSING | FREE | LATER |
@@ -1271,26 +1271,26 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-054 | Macro > Rates & central banks > The priced policy path, pair by pair | EUR/JPY 3 months is shown as "-0bp". | WORDING | FREE | FIXED |
 | C08-055 | Macro > Rates & central banks > The priced policy path, pair by pair | The GBP legs use the 17 Dec curve and are not marked. | STALE | FREE | FIXED |
 | C08-056 | Macro > Rates & central banks > The priced policy path, pair by pair | The chart uses the left 60% of the card and leaves the right third empty; no bp axis; chips are cut ("SHORT-RATE FUTURES AS A LEAD…"). | LAYOUT | FREE | FIXED |
-| C08-057 | Macro > Rates & central banks > The priced policy path, pair by pair | The pair-level view deserves to sit higher, right after the meeting board. | MOVE | FREE | LATER |
+| C08-057 | Macro > Rates & central banks > The priced policy path, pair by pair | The pair-level view deserves to sit higher, right after the meeting board. | MOVE | FREE | FIXED |
 | C08-058 | Macro > Rates & central banks > The priced policy path, pair by pair | No 20-day price change of the pair beside each bar ("path moved for the base, price went the other way"). | MISSING | FREE | LATER |
 | C08-059 | Macro > Rates & central banks > The priced policy path, pair by pair | No 1-week change in each gap; no NZD or AUD crosses. | MISSING | FREE | LATER |
-| C08-060 | Macro > Rates & central banks > Rates and policy board: US Treasury curve | A Curve & yields panel sitting in the central-bank section, while the Curve section has no plain "US curve today" card; move or mirror it. | MOVE | FREE | LATER |
+| C08-060 | Macro > Rates & central banks > Rates and policy board: US Treasury curve | A Curve & yields panel sitting in the central-bank section, while the Curve section has no plain "US curve today" card; move or mirror it. | MOVE | FREE | FIXED |
 | C08-061 | Macro > Rates & central banks > Rates and policy board: US Treasury curve | No live tile for today's move (the leg chart shows an intraday 2-year of 4.88 and 10-year of 5.10 against these closes). | MISSING | FREE | LATER |
 | C08-062 | Macro > Rates & central banks > Rates and policy board: slopes | The 2s10s percentile reads 6 (1 year) and 53 (5 years) here and "the 34th percentile of three years" on the Curve section's card: three answers for "the percentile". | CONTRADICTION | FREE | LABELLED |
-| C08-063 | Macro > Rates & central banks > Rates and policy board: slopes | The card is two-thirds empty below the table. | LAYOUT | FREE | LATER |
-| C08-064 | Macro > Rates & central banks > Rates and policy board: slopes | Duplicate of "Where each slope sits in its own history" in Curve & yields (which has six slopes); merge into that one. | MOVE | FREE | LATER |
+| C08-063 | Macro > Rates & central banks > Rates and policy board: slopes | The card is two-thirds empty below the table. | LAYOUT | FREE | FIXED |
+| C08-064 | Macro > Rates & central banks > Rates and policy board: slopes | Duplicate of "Where each slope sits in its own history" in Curve & yields (which has six slopes); merge into that one. | MOVE | FREE | FIXED |
 | C08-065 | Macro > Rates & central banks > Rates and policy board: policy path beside the curve | Fed meeting odds are "79.6%" and "36.4%" here and "80%" and "36%" on the other boards. | CONTRADICTION | FREE | FIXED |
 | C08-066 | Macro > Rates & central banks > Rates and policy board: policy path beside the curve | The legend sentence "Odds above 100% mean more than one step is priced" applies to nothing shown. | WORDING | FREE | FIXED |
 | C08-067 | Macro > Rates & central banks > Rates and policy board: policy path beside the curve | Chips are truncated. | WORDING | FREE | FIXED |
-| C08-068 | Macro > Rates & central banks > Rates and policy board: policy path beside the curve | A fourth copy of the Fed rows; merge into the Fed path fold directly below. | MOVE | FREE | LATER |
-| C08-069 | Macro > Rates & central banks > Rates and policy board: two measures of "policy priced in" | Half the card is empty, and the same pair is repeated in a sentence on the Fed path fold; merge there. | MOVE | FREE | LATER |
+| C08-068 | Macro > Rates & central banks > Rates and policy board: policy path beside the curve | A fourth copy of the Fed rows; merge into the Fed path fold directly below. | MOVE | FREE | FIXED |
+| C08-069 | Macro > Rates & central banks > Rates and policy board: two measures of "policy priced in" | Half the card is empty, and the same pair is repeated in a sentence on the Fed path fold; merge there. | MOVE | FREE | FIXED |
 | C08-070 | Macro > Rates & central banks > Rates and policy board: two measures of "policy priced in" | No short history of the difference to show whether "+0.4 steps" is unusual. | MISSING | FREE | LATER |
 | C08-071 | Macro > Rates & central banks > Rates and policy board: 10-year gap to Treasuries | UK reads "+5bp" while Global yields shows UK 10Y 5.04% and US 10Y 5.04%: the gap is measured on 17 Dec against that day's US yield, which looks wrong beside two equal levels. | MISLEADING | FREE | FIXED |
 | C08-072 | Macro > Rates & central banks > Rates and policy board: 10-year gap to Treasuries | The subtitle says "from the global yields board above"; that board is in the other section, not above. | WRONG | FREE | FIXED |
 | C08-073 | Macro > Rates & central banks > Rates and policy board: 10-year gap to Treasuries | Germany is dated 2026-12-28 here and 2026-12-24 on the Global yields row. | CONTRADICTION | FREE | FIXED |
 | C08-074 | Macro > Rates & central banks > Rates and policy board: 10-year gap to Treasuries | The hovers describe the 2-year source ("the 2y is the core 2y store's…") on a 10-year table. | WRONG | FREE | FIXED |
 | C08-075 | Macro > Rates & central banks > Rates and policy board: 10-year gap to Treasuries | The UK row is stale (17 Dec); the others are 1 to 4 days old. | STALE | FREE | FIXED |
-| C08-076 | Macro > Rates & central banks > Rates and policy board: 10-year gap to Treasuries | Belongs in Curve & yields as a fifth column view of Global yields (which has only the 2-year gap); move and drop this copy. | MOVE | FREE | LATER |
+| C08-076 | Macro > Rates & central banks > Rates and policy board: 10-year gap to Treasuries | Belongs in Curve & yields as a fifth column view of Global yields (which has only the 2-year gap); move and drop this copy. | MOVE | FREE | FIXED |
 | C08-077 | Macro > Rates & central banks > The Fed path against the yields: priced path chart | This is the chart the meeting board lacks; it should sit at the top of that board. | MOVE | FREE | LATER |
 | C08-078 | Macro > Rates & central banks > The Fed path against the yields: priced path chart | No same chart for the other seven banks from the same store. | MISSING | FREE | LATER |
 | C08-079 | Macro > Rates & central banks > The Fed path against the yields: curve with 1D / 5D / 20D pills | One fold shows 2Y "5D" = +4bp and "20D" = +16bp on the pills (sessions) and 2Y "5D" = -1bp and "20D" = +11bp on the ribbon and table directly below (7 and 28 calendar days), under the same labels; rename the calendar windows "1 week" and "4 weeks". | CONTRADICTION | FREE | FIXED |
@@ -1309,21 +1309,21 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-092 | Macro > Rates & central banks > The Bank of England priced path: chart and "in words" | The BoE curve stopped on 17 Dec; the Bank publishes the next business day, so eleven days without a file suggests the capture stopped. Sterling pricing went dark for 12 days; use SONIA futures from the laptop pull as a same-day fallback. | BROKEN | FREE | LABELLED |
 | C08-093 | Macro > Rates & central banks > The Bank of England priced path: chart and "in words" | "Twelve months out the curve is at 4.61%" in words against 4.62% after the 16 Dec meeting in the table beside it. | CONTRADICTION | FREE | FIXED |
 | C08-094 | Macro > Rates & central banks > The Bank of England priced path: chart and "in words" | "now" in the chart legend is 17 Dec. | MISLEADING | FREE | FIXED |
-| C08-095 | Macro > Rates & central banks > The Bank of England priced path: chart and "in words" | Third copy of the BoE rows; keep the chart and merge into the meeting board's BoE block. | MOVE | FREE | LATER |
+| C08-095 | Macro > Rates & central banks > The Bank of England priced path: chart and "in words" | Third copy of the BoE rows; keep the chart and merge into the meeting board's BoE block. | MOVE | FREE | FIXED |
 | C08-096 | Macro > Rates & central banks > The Bank of England priced path: meeting by meeting | The "1 day" column (+4 to +24bp) is the move on the MPC day itself (16 to 17 Dec), which the reader is not told. | MISLEADING | FREE | FIXED |
-| C08-097 | Macro > Rates & central banks > The Bank of England priced path: meeting by meeting | Duplicate of the meeting board's BoE block; merge. | MOVE | FREE | LATER |
-| C08-098 | Macro > Rates & central banks > The world's rate cycle | A fold that opens to one sentence and a button, all already on the fold bar; fold it into the summary row's caption as one line. | MOVE | FREE | LATER |
+| C08-097 | Macro > Rates & central banks > The Bank of England priced path: meeting by meeting | Duplicate of the meeting board's BoE block; merge. | MOVE | FREE | FIXED |
+| C08-098 | Macro > Rates & central banks > The world's rate cycle | A fold that opens to one sentence and a button, all already on the fold bar; fold it into the summary row's caption as one line. | MOVE | FREE | FIXED |
 | C08-099 | Macro > Rates & central banks > The world's rate cycle | No 24-month strip of the hiking / cutting / on-hold counts. | MISSING | FREE | LATER |
 | C08-100 | Macro > Rates & central banks > FOMC day, the two windows | "times shown in London; the strip is ET": the labels above the strip are London and the axis below is ET, two time zones on one small strip. | MISLEADING | FREE | FIXED |
 | C08-101 | Macro > Rates & central banks > FOMC day, the two windows | "Wed, 16 Sept 2026 SEP" puts the month and the projections tag side by side. | WORDING | FREE | FIXED |
 | C08-102 | Macro > Rates & central banks > FOMC day, the two windows | The intended analysis (range share per window) is not there: "no number is shown until the result is banked". | MISSING | FREE | LATER |
-| C08-103 | Macro > Rates & central banks > FOMC day, the two windows | The left card is half empty. | LAYOUT | FREE | LATER |
-| C08-104 | Macro > Rates & central banks > FOMC day, the two windows | Belongs with the Calendar (fine here folded as reference). | MOVE | FREE | LATER |
+| C08-103 | Macro > Rates & central banks > FOMC day, the two windows | The left card is half empty. | LAYOUT | FREE | LABELLED |
+| C08-104 | Macro > Rates & central banks > FOMC day, the two windows | Belongs with the Calendar (fine here folded as reference). | MOVE | FREE | LABELLED |
 | C08-105 | Macro > Rates & central banks > FOMC day, the two windows | No same two-window strip for ECB days (13:15 and 13:45 London) and BoE days. | MISSING | FREE | LATER |
 | C08-106 | Macro > Rates & central banks > Central-bank speakers this week | The fold bar says "none scheduled in the next 7 days"; inside there is a row dated Monday (yesterday). | CONTRADICTION | FREE | FIXED |
 | C08-107 | Macro > Rates & central banks > Central-bank speakers this week | The one row is not a central banker: "Mon 14:30 · US government · President Trump Speaks · MEDIUM". | WRONG | FREE | FIXED |
 | C08-108 | Macro > Rates & central banks > Central-bank speakers this week | Past rows are not marked done, the card does not say "holiday week, no speakers", and the next scheduled central-bank speech beyond 7 days is not shown. | MISSING | FREE | FIXED |
-| C08-109 | Macro > Rates & central banks > Central-bank speakers this week | Merge with Speech drift into one "speakers" fold (scheduled above, delivered below). | MOVE | FREE | LATER |
+| C08-109 | Macro > Rates & central banks > Central-bank speakers this week | Merge with Speech drift into one "speakers" fold (scheduled above, delivered below). | MOVE | FREE | FIXED |
 | C08-110 | Macro > Rates & central banks > Speech drift | The fold bar says "more hawkish than the last statement: BoE · more dovish: Fed, ECB, BoJ" without the "ONE SPEECH ONLY" caveat the body carries. | MISLEADING | FREE | FIXED |
 | C08-111 | Macro > Rates & central banks > Speech drift | "7 speeches read in 14 days" against 4 in the table (the other 3 not explained). | CONTRADICTION | FREE | FIXED |
 | C08-112 | Macro > Rates & central banks > Speech drift | The latest-speech text is cut mid-word ("le", "hawkis", "produc"). | WORDING | FREE | FIXED |
@@ -1349,15 +1349,15 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-132 | Macro > Curve & yields > Rates vs price: build your own line | Code names throughout ("I2!", "SR32!", "ER32", "= what I2! showed in the video week"). | WORDING | FREE | FIXED |
 | C08-133 | Macro > Curve & yields > Rates vs price: build your own line | Many series start 2026-11, so most lines have six weeks of history. | MISSING | FREE | LABELLED |
 | C08-134 | Macro > Curve & yields > Rates vs price: build your own line | Native white select boxes break the dark style; the list of about 118 options has no grouping and no plain-word presets ("ECB path minus Fed path"). | LAYOUT | FREE | FIXED |
-| C08-135 | Macro > Curve & yields > Rates vs price: build your own line | Not marked as a research tool. | MOVE | FREE | LATER |
+| C08-135 | Macro > Curve & yields > Rates vs price: build your own line | Not marked as a research tool. | MOVE | FREE | FIXED |
 | C08-136 | Macro > Curve & yields > The curve through time: headline and ridge chart | The Replay hover says "over the last 90 days"; the window has "61 frames" (trading days). | CONTRADICTION | FREE | FIXED |
 | C08-137 | Macro > Curve & yields > The curve through time: headline and ridge chart | The replay opens on day 1, not the latest day, and its "3.88" point label overlaps the "4.0" axis tick. | LAYOUT | FREE | FIXED |
 | C08-138 | Macro > Curve & yields > The curve through time: headline and ridge chart | The ridge chart's left axis (3.20 / 4.51 / 5.82) cannot be read against the lifted ridges, and about 200 px of card is empty beneath it. | LAYOUT | FREE | LABELLED |
-| C08-139 | Macro > Curve & yields > The curve through time: headline and ridge chart | The headline sentence ("bear flattener...") should be the first line of the section, above Rates overnight. | MOVE | FREE | LATER |
+| C08-139 | Macro > Curve & yields > The curve through time: headline and ridge chart | The headline sentence ("bear flattener...") should be the first line of the section, above Rates overnight. | MOVE | FREE | FIXED |
 | C08-140 | Macro > Curve & yields > The curve through time: headline and ridge chart | No plain "curve today against 1 week, 1 month, 1 year ago" chart in this section. | MISSING | FREE | LATER |
 | C08-141 | Macro > Curve & yields > The curve through time: where each slope sits in its own history | Fed funds–2y "20D -2" sits beside a 2-year 20D of +16bp and a 25bp hike on 9 Dec (which would make about -9); the card does not say which fed funds date it used. | CHECK | FREE | NOT A FAULT |
 | C08-142 | Macro > Curve & yields > The curve through time: where each slope sits in its own history | No same six-slope strip for Germany, the UK and Japan. | MISSING | FREE | LATER |
-| C08-143 | Macro > Curve & yields > The curve through time: the curve's memory | Half the card below the colour strip is empty. | LAYOUT | FREE | LATER |
+| C08-143 | Macro > Curve & yields > The curve through time: the curve's memory | Half the card below the colour strip is empty. | LAYOUT | FREE | FIXED |
 | C08-144 | Macro > Curve & yields > The curve through time: the curve's memory | No dates under the strip (first and last week). | MISSING | FREE | FIXED |
 | C08-145 | Macro > Curve & yields > The curve through time: do yields and prices move together right now? | The note says the 60-bar window "is a description of the last hour"; 60 five-minute bars are five hours. | WRONG | FREE | FIXED |
 | C08-146 | Macro > Curve & yields > The curve through time: do yields and prices move together right now? | A 5-day correlation of -0.51 sits under the word "DECOUPLED" with no rule stated (the state reads off the 60-bar figure). | MISLEADING | FREE | FIXED |
@@ -1365,7 +1365,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-148 | Macro > Curve & yields > The curve through time: SOFR − Euribor spread turn log | "reverted / followed 8 / 7" accounts for 15 of 35 turns; the other 20 are not explained. | MISSING | FREE | FIXED |
 | C08-149 | Macro > Curve & yields > The curve through time: SOFR − Euribor spread turn log | The 143.5bp level includes the 15 Dec roll step. | WRONG | FREE | LABELLED |
 | C08-150 | Macro > Curve & yields > The curve through time: SOFR − Euribor spread turn log | Tile labels wrap awkwardly ("4H LATER: REVERTED / FOLLOWED") and two evidence chips are cut off. | LAYOUT | FREE | FIXED |
-| C08-151 | Macro > Curve & yields > The curve through time: SOFR − Euribor spread turn log | The owner's own study, not a market read; mark as reference / research. | MOVE | FREE | LATER |
+| C08-151 | Macro > Curve & yields > The curve through time: SOFR − Euribor spread turn log | The owner's own study, not a market read; mark as reference / research. | MOVE | FREE | FIXED |
 | C08-152 | Macro > Curve & yields > Global yields | The UK gap reads -33bp while the two levels shown give 4.48 - 4.85 = -37 (the gap is date-matched to 17 Dec, with nothing showing the US yield it was compared with). | MISLEADING | FREE | FIXED |
 | C08-153 | Macro > Curve & yields > Global yields | A rising yield is tinted red and a falling one green here, while a priced hike is green on the central-bank boards: two colour rules for "rates up". | CONTRADICTION | FREE | FIXED |
 | C08-154 | Macro > Curve & yields > Global yields | No Switzerland, New Zealand, France or Italy rows. | MISSING | FREE | LATER |
@@ -1378,23 +1378,23 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-161 | Macro > Curve & yields > Real-yield layer | UK index-linked real yields are "not captured", though the BoE yield-curve files the site already downloads hold them. | MISSING | FREE | LATER |
 | C08-162 | Macro > Curve & yields > Real-yield layer | No real-yield gap to the US for Australia (and the UK). | MISSING | FREE | LATER |
 | C08-163 | Macro > Curve & yields > Real-yield layer | The fold bar title is 130 characters and chips are cut off. | LAYOUT | FREE | FIXED |
-| C08-164 | Macro > Curve & yields > Real-yield layer | One of the few panels with a clear regime read; open by default would be justified. | MOVE | FREE | LATER |
+| C08-164 | Macro > Curve & yields > Real-yield layer | One of the few panels with a clear regime read; open by default would be justified. | MOVE | FREE | FIXED |
 | C08-165 | Macro > Curve & yields > US 10-year term premium | Dated 2026-12-18, 11 days old, with no stale chip. | STALE | FREE | FIXED |
 | C08-166 | Macro > Curve & yields > US 10-year term premium | One small unlabelled sparkline with no dated axis; the rest of the card is empty. | LAYOUT | FREE | FIXED |
-| C08-167 | Macro > Curve & yields > US 10-year term premium | Could be a row in the Real-yield layer. | MOVE | FREE | LATER |
+| C08-167 | Macro > Curve & yields > US 10-year term premium | Could be a row in the Real-yield layer. | MOVE | FREE | FIXED |
 | C08-168 | Macro > Curve & yields > US 10-year term premium | No ACM (New York Fed) term premium beside Kim-Wright. | MISSING | FREE | LATER |
 | C08-169 | Macro > Curve & yields > Japan: the JGB shock card | The chart lacks dates on its x axis. | LAYOUT | FREE | FIXED |
 | C08-170 | Macro > Curve & yields > Japan: the JGB shock card | No same three lights for gilts and Bunds, and no USDJPY 5-session move beside the lights. | MISSING | FREE | LATER |
 | C08-171 | Macro > Curve & yields > 5y5y forward breakeven | No dates on the x axis. | LAYOUT | FREE | FIXED |
-| C08-172 | Macro > Curve & yields > 5y5y forward breakeven | Belongs inside the Real-yield layer (it is a breakeven); merge. | MOVE | FREE | LATER |
+| C08-172 | Macro > Curve & yields > 5y5y forward breakeven | Belongs inside the Real-yield layer (it is a breakeven); merge. | MOVE | FREE | FIXED |
 | C08-173 | Macro > Curve & yields > Core PCE inflation | "as of 2026-11-01" is the reference month, not the release date; a reader may take it for a two-month-old print. | MISLEADING | FREE | FIXED |
 | C08-174 | Macro > Curve & yields > Core PCE inflation | No x-axis dates. | LAYOUT | FREE | FIXED |
-| C08-175 | Macro > Curve & yields > Core PCE inflation | An Economy panel sitting here as a stray; move it, or keep one line linking to it. | MOVE | FREE | LATER |
+| C08-175 | Macro > Curve & yields > Core PCE inflation | An Economy panel sitting here as a stray; move it, or keep one line linking to it. | MOVE | FREE | LABELLED |
 | C08-176 | Macro > Curve & yields > Fiscal events: budgets and refundings | Three of five summaries are cut mid-word ("against a still", "long-end Treasurie", "more supp"). | WORDING | FREE | FIXED |
 | C08-177 | Macro > Curve & yields > Fiscal events: budgets and refundings | Nothing forward-dated: the next refunding (early February) and the next UK fiscal event are not shown. | MISSING | FREE | LATER |
 | C08-178 | Macro > Curve & yields > Fiscal events: budgets and refundings | The summaries were not checked against the source documents. | CHECK | FREE | NOT FIXED |
 | C08-179 | Macro > Curve & yields > Next Treasury auctions | "2026-12-29, 7-Year Note, $44bn" gives no time of day and no flag that it is today. | MISSING | FREE | FIXED |
-| C08-180 | Macro > Curve & yields > Next Treasury auctions | A card the height of the budgets table holding one line. | LAYOUT | FREE | LATER |
+| C08-180 | Macro > Curve & yields > Next Treasury auctions | A card the height of the budgets table holding one line. | LAYOUT | FREE | FIXED |
 | C08-181 | Macro > Curve & yields > Next Treasury auctions | The row belongs on the Calendar and in the Rates overnight header ("today: $44bn 7-year" with its London time). | MOVE | FREE | LATER |
 | C08-182 | Macro > Curve & yields > Next Treasury auctions | No following two weeks of announced auctions and no gilt, Bund or JGB auctions. | MISSING | FREE | LATER |
 | C08-183 | Macro > Curve & yields > How recent auctions went | No tail, the number a desk asks for first (an estimate from the note future one minute before the deadline is possible with IBKR data already paid for). | MISSING | FREE | LATER |
@@ -1403,8 +1403,8 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C08-186 | fr08 summary > faults | Evidence Book chips are cut with "…" throughout the group. | WORDING | FREE | FIXED |
 | C08-187 | fr08 summary > trader's path | New Zealand is dark across the group: no pricing, no 2-year, no statement tone since July, Taylor inputs from July. | MISSING | FREE | LATER |
 | C08-188 | fr08 summary > trader's path | No panel turns the rates picture into a statement about a pair that the bias pages could cite. | MISSING | FREE | LATER |
-| C08-189 | fr08 summary > reorganisation | Rates & central banks (15 folds, about 17,000 px open) carries the same Fed meeting rows in six places and the BoE rows in three; proposed order: one row per bank, one pricing board with merges, pairs, tone, reference folded, curve cards moved to Curve & yields (nothing removed without the owner's yes). | MOVE | FREE | LATER |
-| C08-190 | fr08 summary > reorganisation | Curve & yields order: curve sentence and a plain US curve card, Rates overnight, Global yields, real yields (with 5y5y and term premium as rows), slopes, leg chart with a per-pair coupling table, JGB, auctions. | MOVE | FREE | LATER |
+| C08-189 | fr08 summary > reorganisation | Rates & central banks (15 folds, about 17,000 px open) carries the same Fed meeting rows in six places and the BoE rows in three; proposed order: one row per bank, one pricing board with merges, pairs, tone, reference folded, curve cards moved to Curve & yields (nothing removed without the owner's yes). | MOVE | FREE | FIXED |
+| C08-190 | fr08 summary > reorganisation | Curve & yields order: curve sentence and a plain US curve card, Rates overnight, Global yields, real yields (with 5y5y and term premium as rows), slopes, leg chart with a per-pair coupling table, JGB, auctions. | MOVE | FREE | FIXED |
 | C08-191 | fr08 summary > missing pieces | No Fed dots against the market path at projection (SEP) meetings. | MISSING | FREE | LATER |
 | C08-192 | fr08 summary > missing pieces | No rate-vol gauge on this page (MOVE is held elsewhere on the site). | MISSING | FREE | LATER |
 | C08-193 | fr08 summary > missing pieces | No swaption vol; that needs a paid feed. | MISSING | PAID LATER | PAID LATER |
@@ -1613,21 +1613,21 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-011 | Calendar > Economic calendar grid | Still "Loading the calendar grid…" 9 seconds after opening the tab (filled by 15 s). | LAYOUT | FREE | FIXED |
 | C10-012 | Calendar > Economic calendar grid | The default view is 4,645 px tall (to April), six of eleven columns are blank on upcoming rows and the implied-move column is filled on one row; fold everything after the next 10 trading days. | LAYOUT | FREE | FIXED |
 | C10-013 | Calendar > Economic calendar grid | "Description, not a forecast" is stated in the footnote only. | MISSING | FREE | FIXED |
-| C10-014 | Calendar > Economic calendar grid | Central-bank rows do not show what is priced (held already). | MISSING | FREE | LATER |
+| C10-014 | Calendar > Economic calendar grid | Central-bank rows do not show what is priced (held already). | MISSING | FREE | FIXED |
 | C10-015 | Calendar > Grid > Release drill (row click) | US Final GDP history has a hole: "30 Sept 26" sits directly above "27 Mar 25", about 5 prints (18 months) missing ("the store has a hole"); fill from ALFRED/FRED. | BROKEN | FREE | NOT FIXED |
 | C10-016 | Calendar > Grid > Release drill (row click) | The mini bar strip above the table has no axis or labels. | LAYOUT | FREE | FIXED |
-| C10-017 | Calendar > Grid > Release drill (row click) | Two drills for one release with different content (grid row click, and the day-by-day list's "▸" with an extra 30-minute move table); merge into one. | MOVE | FREE | LATER |
+| C10-017 | Calendar > Grid > Release drill (row click) | Two drills for one release with different content (grid row click, and the day-by-day list's "▸" with an extra 30-minute move table); merge into one. | MOVE | FREE | FIXED |
 | C10-018 | Calendar > Event implied moves · the next 7 days | The ratio is "0.8×" for EUR/USD and "0.81×" for USD/JPY: two precisions in one column (the grid rounds both to 0.8×). | WORDING | FREE | FIXED |
 | C10-019 | Calendar > Event implied moves · the next 7 days | Nasdaq says "no release history held" in the session column while the next column shows its past-hour history. | CONTRADICTION | FREE | FIXED |
 | C10-020 | Calendar > Event implied moves · the next 7 days | "0.8×" reads as cheaper than usual only after a five-line footnote, which then says "a ratio a little above 1 is what a fairly priced day looks like"; no one-line reading per event and no tested/untested mark. | MISLEADING | FREE | FIXED |
-| C10-021 | Calendar > Event implied moves · the next 7 days | Sits after a 4,600 px grid; should be directly under today's and tomorrow's rows. | MOVE | FREE | LATER |
+| C10-021 | Calendar > Event implied moves · the next 7 days | Sits after a 4,600 px grid; should be directly under today's and tomorrow's rows. | MOVE | FREE | FIXED |
 | C10-022 | Calendar > Event implied moves · the next 7 days | No gold or S&P rows (options already pulled) and no break-even straddle in pips/points beside the %. | MISSING | FREE | LATER |
 | C10-023 | Calendar > Drills: Earnings ahead | "No big-company earnings on the schedule this week (or the schedule is not available)": cannot tell an empty week from a failed feed, and shows no next reporting date. | BROKEN | FREE | FIXED |
 | C10-024 | Calendar > Drills: Earnings ahead | A whole card for one line; when empty it should collapse into the grid header. | LAYOUT | FREE | FIXED |
 | C10-025 | Calendar > Drills: Recent releases | Four of six cards say "no market reaction measured" for the 23 Dec prints while the After-the-print table below has measured moves for them (EUR/USD -0.08%, USD/CAD +0.06% at +30 min). | CONTRADICTION | FREE | FIXED |
 | C10-026 | Calendar > Drills: Recent releases | No dates or times on any card. | MISSING | FREE | FIXED |
-| C10-027 | Calendar > Drills: Recent releases | Duplicates "After the print > Expectations vs reality" (same releases, a second scoring); merge into one reaction table with date, pips and multiples of normal. | MOVE | FREE | LATER |
-| C10-028 | Calendar > Event replay bar | A thin bar far down the tab, easy to miss; belongs as a button on each central-bank row of the grid. | MOVE | FREE | LATER |
+| C10-027 | Calendar > Drills: Recent releases | Duplicates "After the print > Expectations vs reality" (same releases, a second scoring); merge into one reaction table with date, pips and multiples of normal. | MOVE | FREE | FIXED |
+| C10-028 | Calendar > Event replay bar | A thin bar far down the tab, easy to miss; belongs as a button on each central-bank row of the grid. | MOVE | FREE | FIXED |
 | C10-029 | Calendar > Live surprises | "GB Official Bank Rate actual 4.00%, cons 4.25%, surprise -0.25pp" says the BoE delivered a surprise cut, while "Expectations vs reality" below labels the same decision "IN LINE"; the "consensus" looks like the previous rate. Take central-bank consensus from the priced path. | CONTRADICTION | FREE | FIXED |
 | C10-030 | Calendar > Live surprises | The BoJ row still reads "no actual on the feeds within 30 minutes" eleven days later, with consensus shown as "<1.50%". | BROKEN | FREE | FIXED |
 | C10-031 | Calendar > Live surprises | Playbook markets look arbitrary: US Core PCE → "Nikkei", US Retail Sales → "Gold", BoE → "FTSE 100", AU jobs → "Nikkei"; an FX trader expects the home pair first. | MISLEADING | FREE | FIXED |
@@ -1635,10 +1635,10 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-033 | Calendar > Live surprises | "read +58m" and "+95m": the "live" read arrived an hour or more after the print. | STALE | FREE | LABELLED |
 | C10-034 | Calendar > Live surprises | "· telegram muted" in the subtitle is an operations note (also on the Expectations table). | WORDING | FREE | FIXED |
 | C10-035 | Calendar > Live surprises | The newest row is six days old under the title "Live surprises". | MISLEADING | FREE | FIXED |
-| C10-036 | Calendar > Live surprises | Three tables on one tab for "what printed" (the grid's Released filter, this, Expectations vs reality); merge into one with reaction and the home-pair playbook. | MOVE | FREE | LATER |
+| C10-036 | Calendar > Live surprises | Three tables on one tab for "what printed" (the grid's Released filter, this, Expectations vs reality); merge into one with reaction and the home-pair playbook. | MOVE | FREE | FIXED |
 | C10-037 | Calendar > After the print: Earnings reported | "No big company has reported ... or the source has no result for it yet": cannot tell empty from failed; show the last five results when the window is empty. | BROKEN | FREE | FIXED |
 | C10-038 | Calendar > After the print: Jobs reports | GB average earnings "3.4%" here against the grid's previous "Average Earnings Index 3m/y 3.3%" for the same series' last print. | CONTRADICTION | FREE | FIXED |
-| C10-039 | Calendar > After the print: Jobs reports | One of the most useful reads on the tab is hidden in a closed fold at the bottom; it belongs beside the labour data in Macro as well. | MOVE | FREE | LATER |
+| C10-039 | Calendar > After the print: Jobs reports | One of the most useful reads on the tab is hidden in a closed fold at the bottom; it belongs beside the labour data in Macro as well. | MOVE | FREE | FIXED |
 | C10-040 | Calendar > After the print: Jobs reports | No same one-score read for CPI and PMI families, and no euro-area or Japan rows. | MISSING | FREE | LATER |
 | C10-041 | Calendar > After the print: Expectations vs reality | Same timestamp, two regime words: "17 Dec, 00:30 LIVE AU Unemployment Rate … stressed · watch" and "17 Dec, 00:30 STUDY AU Australia jobs report … normal". | CONTRADICTION | FREE | FIXED |
 | C10-042 | Calendar > After the print: Expectations vs reality | "normal · calm" on the 23 Dec rows, though the footnote defines calm < 16 <= normal < 24, so a row cannot be both. | CONTRADICTION | FREE | FIXED |
@@ -1647,7 +1647,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-045 | Calendar > After the print: by release family | FOMC, BOE and ECB families show "– of 0" in four columns: the three decision families that matter most have no rates. | MISSING | FREE | LABELLED |
 | C10-046 | Calendar > After the print: by release family | Denominators ("81% of 97", "10% of 67") are never explained against n 303. | MISLEADING | FREE | FIXED |
 | C10-047 | Calendar > After the print: by release family | Family codes shown raw: CAJOBS, GBJOBS, AUJOBS. | WORDING | FREE | FIXED |
-| C10-048 | Calendar > After the print: by release family | The fold title does not hint that a base-rate table is inside; move the family table next to Event implied moves; the cells are long strings of three markets each. | MOVE | FREE | LATER |
+| C10-048 | Calendar > After the print: by release family | The fold title does not hint that a base-rate table is inside; move the family table next to Event implied moves; the cells are long strings of three markets each. | MOVE | FREE | FIXED |
 | C10-049 | Calendar > Day-by-day list | The surprise is printed in raw units ("▼ −98000", "+100000") beside figures in K. | WORDING | FREE | FIXED |
 | C10-050 | Calendar > Day-by-day list | "the largest 117.08σ" (the April 2020 payrolls print) makes the scale look broken; needs a cap or a note. | MISLEADING | FREE | FIXED |
 | C10-051 | Calendar > Day-by-day list | "Monday 4 Jan" is its own fold and "Week of 4 Jan" follows with Wed to Fri: Monday is outside its own week. | LAYOUT | FREE | FIXED |
@@ -1660,18 +1660,18 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-058 | News > The wire | "Only headlines on today's book" returns "0 headlines" although the book is short Silver and the wire holds 51 gold and metals headlines; no line explains the empty result (match by asset class). | BROKEN | FREE | FIXED |
 | C10-059 | News > The wire | A machine-sounding chip: "USD READ DROPPED: NOT IN THE HEADLINE". | WORDING | FREE | FIXED |
 | C10-060 | News > The wire | "Saved searches: sign in first" is shown to the signed-in owner (may be an artefact of the review harness; not judged). | CHECK | FREE | LABELLED |
-| C10-061 | News > The wire | Each headline carries up to nine chips and the default list is 5,000 px; lead with one card per story group and fold single headlines. | LAYOUT | FREE | LATER |
-| C10-062 | News > The wire | The top-stories box duplicates the header ticker. | MOVE | FREE | LATER |
-| C10-063 | News > The wire | No central-bank speaker filter. | MISSING | FREE | LATER |
-| C10-064 | News > Saved searches | Empty ("None saved yet"); no default searches shipped (central banks, the book's markets, geopolitics). | MISSING | FREE | LATER |
+| C10-061 | News > The wire | Each headline carries up to nine chips and the default list is 5,000 px; lead with one card per story group and fold single headlines. | LAYOUT | FREE | FIXED |
+| C10-062 | News > The wire | The top-stories box duplicates the header ticker. | MOVE | FREE | FIXED |
+| C10-063 | News > The wire | No central-bank speaker filter. | MISSING | FREE | FIXED |
+| C10-064 | News > Saved searches | Empty ("None saved yet"); no default searches shipped (central banks, the book's markets, geopolitics). | MISSING | FREE | FIXED |
 | C10-065 | News > Track record (modal) | Its one-line verdict (arrows matched the move 35% of the time, the same as chance) is behind a button; it belongs on the News tab beside the arrows. | MOVE | FREE | FIXED |
-| C10-066 | News > Telegram feeds (modal) | A settings control ("18 of 33 feeds on") on a news page, next to "Share channel"; move both to the menu. | MOVE | FREE | LATER |
+| C10-066 | News > Telegram feeds (modal) | A settings control ("18 of 33 feeds on") on a news page, next to "Share channel"; move both to the menu. | MOVE | FREE | LABELLED |
 | C10-067 | Helix Live (off air) | One level named two ways two minutes apart: "09:54 Dollar / Loonie moves above support at 1.43556" after "09:52 ... closing in on resistance at 1.43556"; likewise Kiwi / Dollar at 0.53810. After the cross the old name is kept, so the sentence reads as nonsense. | WRONG | FREE | FIXED |
 | C10-068 | Helix Live (off air) | Off air the stage is a 650 px empty box and the event list, the only content, is folded at the bottom. | LAYOUT | FREE | FIXED |
 | C10-069 | Helix Live (off air) | The alert column is dimmed to near-unreadable. | LAYOUT | FREE | FIXED |
 | C10-070 | Helix Live (off air) | Timeline bubbles for the current hours overlap so "29", "17", "9", "9" cannot be read. | LAYOUT | FREE | FIXED |
 | C10-071 | Helix Live (off air) | "Everything today (82)" shows about 20 lines in a fixed box. | LAYOUT | FREE | FIXED |
-| C10-072 | Record > Calls > Today's book | "1 of 51 markets carry a call" does not say why 50 carry none (below the 0.35 score, or blocked by a rule) or list the three nearest to a call. | MISSING | FREE | LATER |
+| C10-072 | Record > Calls > Today's book | "1 of 51 markets carry a call" does not say why 50 carry none (below the 0.35 score, or blocked by a rule) or list the three nearest to a call. | MISSING | FREE | FIXED |
 | C10-073 | Record > Calls > The strongest calls: Silver card | Commentary written 06:52 says "today's session range is well below normal" while the next card shows "RANGE USED 80%" at 10:17; the sentence is still on screen and now wrong. | CONTRADICTION | FREE | FIXED |
 | C10-074 | Record > Calls > The strongest calls: Silver card | The section title says "the bias system's six strongest calls"; one is shown. | WORDING | FREE | FIXED |
 | C10-075 | Record > Calls > The strongest calls: Silver card | The third layer is printed to three decimals ("−0.012"), the others to two. | WORDING | FREE | FIXED |
@@ -1681,24 +1681,24 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-079 | Record > Calls > Bigger-day signals | Does not show what "on" has meant in numbers (how much wider). | MISSING | FREE | LATER |
 | C10-080 | Record > Calls > Bigger-day signals | About size, so it also belongs beside the range forecast on Today. | MOVE | FREE | LATER |
 | C10-081 | Record > Calls > The desk's world bar and experimental note | "USD strongest; EUR, CHF and AUD tie as weakest" does not agree with the "desk rank" on Book & history, which puts EUR second. | CONTRADICTION | FREE | FIXED |
-| C10-082 | Record > Calls > The desk's world bar and experimental note | The "EXPERIMENTAL, UNPROVEN" note appears above the data strip, away from the calls it qualifies. | LAYOUT | FREE | NOT FIXED |
+| C10-082 | Record > Calls > The desk's world bar and experimental note | The "EXPERIMENTAL, UNPROVEN" note appears above the data strip, away from the calls it qualifies. | LAYOUT | FREE | FIXED |
 | C10-083 | Record > Calls > The calls against the tape | "NEXT HIGH-IMPACT RELEASE: none in 48h" at 10:17 Tuesday while the FOMC Minutes (HIGH) are at Wed 19:00, 33 hours away (Helix Live and the Calendar both show it). | WRONG | FREE | FIXED |
 | C10-084 | Record > Calls > The calls against the tape | "median exceeded on 52% of 1,959 market-days (target 50%)" here, against Analytics > Vol forecast where all ten markets sit below 50% (USDJPY 21%, SPX500 22%): "calibrated" on one tab, "runs wide" on the next; say which forecast line each figure uses, with one name per line. | CONTRADICTION | FREE | LABELLED |
-| C10-085 | Record > Calls > Day against the call | A whole card for one chip that repeats the tape card; merge as a warning mark on the row. | MOVE | FREE | LATER |
+| C10-085 | Record > Calls > Day against the call | A whole card for one chip that repeats the tape card; merge as a warning mark on the row. | MOVE | FREE | FIXED |
 | C10-086 | Record > Calls > Book intelligence | "LARGEST NET CURRENCY long USD 1" beside "none of the calls is on a currency" reads as a contradiction (explained only in small print). | MISLEADING | FREE | FIXED |
 | C10-087 | Record > Calls > Book intelligence | "1 units across 1 call" (grammar slip from the template). | WORDING | FREE | FIXED |
-| C10-088 | Record > Calls > Book intelligence | Five tiles then three bullets saying the same thing; duplicates Analytics > Factor risk and scenarios and "What the calls add up to"; collapse the book-risk cards to one line under three calls. | MOVE | FREE | LATER |
-| C10-089 | Record > Calls > What the calls add up to | Duplicate of Book intelligence and of Book & history > "The site's calls by currency > Net"; merge. | MOVE | FREE | LATER |
+| C10-088 | Record > Calls > Book intelligence | Five tiles then three bullets saying the same thing; duplicates Analytics > Factor risk and scenarios and "What the calls add up to"; collapse the book-risk cards to one line under three calls. | MOVE | FREE | FIXED |
+| C10-089 | Record > Calls > What the calls add up to | Duplicate of Book intelligence and of Book & history > "The site's calls by currency > Net"; merge. | MOVE | FREE | FIXED |
 | C10-090 | Record > Calls > The desk's record | The record shown is for the desk run's own paper book, which is no longer displayed; the calls that are displayed (the bias system) have no record under a tab named "Record". | MISLEADING | FREE | FIXED |
 | C10-091 | Record > Calls > The desk's record | No forward record for the bias system's published calls (each call from the day it appeared to its exit, in u, against a placebo): the single most valuable addition in the slice. | MISSING | FREE | LATER |
-| C10-092 | Record > Calls > The desk's record | Duplicates Analytics > The desk's record (same title, same book); keep the Analytics chart and link from Calls. | MOVE | FREE | LATER |
+| C10-092 | Record > Calls > The desk's record | Duplicates Analytics > The desk's record (same title, same book); keep the Analytics chart and link from Calls. | MOVE | FREE | FIXED |
 | C10-093 | Record > Calls > This week (the weekly strategist) | "No week view for this week (2026-W53), and no earlier one is stored": the Sunday write failed; keep the last good view and show it dated. | BROKEN | FREE | NOT FIXED |
 | C10-094 | Record > Calls > This week (the weekly strategist) | Operator language on screen: "The reason is not on the page: the server keeps a failed write's reason only until its next restart."; log the reason to storage. | WORDING | FREE | FIXED |
 | C10-095 | Record > Calls > This week (the weekly strategist) | Data status did not list the failure at 09:20 and did at 13:58, so the fault was two days old before the status page showed it. | BROKEN | FREE | FIXED |
-| C10-096 | Record > Calls > What could go wrong with the calls | Sits at the bottom; should be directly under the Silver card. | MOVE | FREE | LATER |
-| C10-097 | Record > Calls > What could go wrong with the calls | Does not list the event risk (FOMC minutes in 33 h) or the tape state (+0.91u against). | MISSING | FREE | LATER |
+| C10-096 | Record > Calls > What could go wrong with the calls | Sits at the bottom; should be directly under the Silver card. | MOVE | FREE | FIXED |
+| C10-097 | Record > Calls > What could go wrong with the calls | Does not list the event risk (FOMC minutes in 33 h) or the tape state (+0.91u against). | MISSING | FREE | FIXED |
 | C10-098 | Record > Book & history > The site's calls by currency | A 550 px solid green rectangle joining two labels to say "short Silver counts as +1 dollar"; the picture scales to fill the card whatever the book size. Cap by number of calls. | LAYOUT | FREE | FIXED |
-| C10-099 | Record > Book & history > The site's calls by currency | Third panel saying "short Silver = +1 dollar"; merge with "What the calls add up to". | MOVE | FREE | LATER |
+| C10-099 | Record > Book & history > The site's calls by currency | Third panel saying "short Silver = +1 dollar"; merge with "What the calls add up to". | MOVE | FREE | FIXED |
 | C10-100 | Record > Book & history > Ranking vs realised | EUR has bias −1 and "desk rank 2", above four currencies with bias 0, while Calls says "EUR, CHF and AUD tie as weakest"; a bearish currency is ranked second strongest and the Spearman (-0.33) is computed on that order. Rank ties as ties. | WRONG | FREE | FIXED |
 | C10-101 | Record > Book & history > Ranking vs realised | Eight rows in a card 1,177 px tall: 840 px of empty space (stretched to match its neighbour). | LAYOUT | FREE | FIXED |
 | C10-102 | Record > Book & history > History (ranking) | The "58%" top/bottom hit-rate tile ("35 of 60") sits beside "no skill shown" with no interval or "within chance" note. | MISLEADING | FREE | FIXED |
@@ -1713,29 +1713,29 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-111 | Record > Book & history > Data surprises | 270 px of empty card below it; dots overlap; no y scale. | LAYOUT | FREE | FIXED |
 | C10-112 | Record > Book & history > Data surprises | Wrong tab (macro) and duplicates the Calendar's surprise information; move beside the Calendar's "what printed" table or to Macro. | MOVE | FREE | LATER |
 | C10-113 | Record > Book & history > Seasonality | On the 29th the December column is outlined as "this month" with two sessions left; January is what matters now (outline next month in the last week). | MISLEADING | FREE | FIXED |
-| C10-114 | Record > Book & history > Seasonality | Market behaviour, not the desk's record; move to Analytics > Market behaviour. | MOVE | FREE | LATER |
+| C10-114 | Record > Book & history > Seasonality | Market behaviour, not the desk's record; move to Analytics > Market behaviour. | MOVE | FREE | FIXED |
 | C10-115 | Record > Book & history > Seasonality | No turn-of-year or month-end windows. | MISSING | FREE | LATER |
-| C10-116 | Record > Analytics > Section pills | "Market behaviour" holds the bias history and the book's factor risk, which are about the desk, not the market. | MOVE | FREE | LATER |
+| C10-116 | Record > Analytics > Section pills | "Market behaviour" holds the bias history and the book's factor risk, which are about the desk, not the market. | MOVE | FREE | FIXED |
 | C10-117 | Record > Analytics > The desk's bias over time | No numbers and no scale for "by strength"; today's column is not obviously present. | MISSING | FREE | FIXED |
-| C10-118 | Record > Analytics > The desk's bias over time | Belongs under "The desk's record" pill beside the ranking history. | MOVE | FREE | LATER |
+| C10-118 | Record > Analytics > The desk's bias over time | Belongs under "The desk's record" pill beside the ranking history. | MOVE | FREE | FIXED |
 | C10-119 | Record > Analytics > The desk's bias over time | No overlay of each currency's realised move to judge persistence against outcome. | MISSING | FREE | LATER |
 | C10-120 | Record > Analytics > Correlation web | "not enough history (1 live cards with data, 68 common days)": the reason is wrong (68 days is enough; one call has nothing to correlate with) and "1 live cards" is a grammar slip. | WRONG | FREE | FIXED |
 | C10-121 | Record > Analytics > Correlation web | An empty 288 px card; fold when the book has fewer than two calls. | LAYOUT | FREE | FIXED |
 | C10-122 | Record > Analytics > Vol forecast against what happened | Every one of the ten markets is below the 50% target for days above the p50 line (EURUSD 43%, GBPUSD 49%, USDJPY 21%, AUDUSD 40%, USDCAD 38%, GOLD 41%, NQ 37%, SPX500 22%, WTI 37%, BTCUSD 46%; 63 days): the forecast lines have run too wide, against "52% (target 50%)" on Calls. | CONTRADICTION | FREE | LABELLED |
 | C10-123 | Record > Analytics > Vol forecast against what happened | "0.9×" (NQ) against "0.96×" elsewhere: one decimal dropped. | WORDING | FREE | FIXED |
 | C10-124 | Record > Analytics > Vol forecast against what happened | Not marked tested/untested, and "a few weeks of days is not enough to call it either way" understates 63 days at 21%. | MISLEADING | FREE | FIXED |
-| C10-125 | Record > Analytics > Vol forecast against what happened | A calibration record of a tool: belongs under "The desk's record" and beside the forecast lines on the market page. | MOVE | FREE | LATER |
+| C10-125 | Record > Analytics > Vol forecast against what happened | A calibration record of a tool: belongs under "The desk's record" and beside the forecast lines on the market page. | MOVE | FREE | FIXED |
 | C10-126 | Record > Analytics > Vol forecast against what happened | No ten-market summary table above the chart, and no same check for p90. | MISSING | FREE | LATER |
 | C10-127 | Record > Analytics > Release reactions | "No high-impact release with a history in the next 36 hours" while the FOMC Minutes (HIGH, with history on the Calendar) are 33 hours away: the window is computed at the morning write, not at view time. | WRONG | FREE | FIXED |
-| C10-128 | Record > Analytics > Release reactions | Duplicate of the Calendar's event implied moves and reaction tables; merge there. | MOVE | FREE | LATER |
+| C10-128 | Record > Analytics > Release reactions | Duplicate of the Calendar's event implied moves and reaction tables; merge there. | MOVE | FREE | FIXED |
 | C10-129 | Record > Analytics > Factor exposure | The shares sum to 26%; the other 74% (Silver's own risk) is not shown or named. | MISSING | FREE | FIXED |
 | C10-130 | Record > Analytics > Factor exposure | Units ("card-σ for a one-σ factor move") are the site's own and defined only in the section header. | WORDING | FREE | FIXED |
-| C10-131 | Record > Analytics > Factor exposure | About the desk's book: belongs with the record, or on Calls beside Book intelligence. | MOVE | FREE | LATER |
+| C10-131 | Record > Analytics > Factor exposure | About the desk's book: belongs with the record, or on Calls beside Book intelligence. | MOVE | FREE | FIXED |
 | C10-132 | Record > Analytics > Who carries the risk | A 313 px card for one bar ("SILVER 100%"); fold under three calls. | LAYOUT | FREE | FIXED |
 | C10-133 | Record > Analytics > Standard scenarios | "Hurts most" is blank on every gaining row, so the column is mostly empty. | LAYOUT | FREE | FIXED |
 | C10-134 | Record > Analytics > Standard scenarios | "Hypothetical" is said on the map, not on this card. | MISSING | FREE | FIXED |
 | C10-135 | Record > Analytics > Standard scenarios | First paint came out blank after a redraw (retaken). | BROKEN | FREE | NOT A FAULT |
-| C10-136 | Record > Analytics > Standard scenarios | The Scenario map below repeats all 13 rows with the same numbers; merge (keep the map). | MOVE | FREE | LATER |
+| C10-136 | Record > Analytics > Standard scenarios | The Scenario map below repeats all 13 rows with the same numbers; merge (keep the map). | MOVE | FREE | FIXED |
 | C10-137 | Record > Analytics > Build a scenario | No slider shows its range; 340 px of empty card below the controls. | LAYOUT | FREE | FIXED |
 | C10-138 | Record > Analytics > Build a scenario | No silver or metals slider though the whole book is Silver. | MISSING | FREE | LATER |
 | C10-139 | Record > Analytics > Scenario map | Same numbers as Standard scenarios to three decimals here and two there ("+0.848%" against "+0.85%"); COVID "+11" here and "+11.01" there. | CONTRADICTION | FREE | FIXED |
@@ -1743,7 +1743,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-141 | Record > Analytics > The desk's record (track) | The Days card's hover lists "2026-11-03: -0.54 u (not counted)", which would make 35 scored and 34 counted, against "34 scored days (34 counted)" here. | CONTRADICTION | FREE | FIXED |
 | C10-142 | Record > Analytics > The desk's record (track) | No x-axis dates; the end values of the three lines are not printed. | LAYOUT | FREE | FIXED |
 | C10-143 | Record > Analytics > Which layer earned it | Labels are levels while bars draw changes: "Currency +0.09" sits on a tall red bar and "Head −0.01" on a tall green bar. | MISLEADING | FREE | FIXED |
-| C10-144 | Record > Analytics > Which layer earned it | One day (28 Dec) only; the 34-day average per stage, the useful figure, is absent. | MISSING | FREE | LATER |
+| C10-144 | Record > Analytics > Which layer earned it | One day (28 Dec) only; the 34-day average per stage, the useful figure, is absent. | MISSING | FREE | FIXED |
 | C10-145 | Record > Analytics > The desk's days | Dates and scores are hover-only; no week dates on the grid; it uses 180 px of a 1,348 px-wide card. | LAYOUT | FREE | FIXED |
 | C10-146 | Record > Analytics > Analyst scorecard | Code names printed beside each analyst: options_oi, credit_funding, levels_structure, global_market, macro_economy, evidence_memory, rates_cb, yields_curve, events_news, vol_iv, cot_positioning. | WORDING | FREE | FIXED |
 | C10-147 | Record > Analytics > Analyst scorecard | "−0.00" for CB. | WORDING | FREE | FIXED |
@@ -1768,7 +1768,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-166 | More > Media | Behind the owner login; not reviewable and not opened. | CHECK | - | LATER |
 | C10-167 | More > Workspace > Bar, layouts and the frame | "has not been drawn yet. LOAD IT · visits macro tab once and comes back" on 3 of 5 panels in Rates and 3 of 5 in Event day: a built-in screen opens more than half empty; draw every panel on open. | BROKEN | FREE | FIXED |
 | C10-168 | More > Workspace > Bar, layouts and the frame | Panels are cut off at the frame with no scroll cue: the Fed path ends at "WHERE THE 2Y'S MOVE CAME FROM", FOMC at "SCHEDULE", the central-bank table through the SNB row, Market regime mid-sentence, the vol clock through its first row of dials, Risk warnings shows one of two bullets. | LAYOUT | FREE | FIXED |
-| C10-169 | More > Workspace > Bar, layouts and the frame | Every panel carries two titles that differ ("TODAY'S HEADLINE" over "TODAY'S BOOK"; "RISK STATE" over "DAILY STRESS FLAGS …"). | WORDING | FREE | LATER |
+| C10-169 | More > Workspace > Bar, layouts and the frame | Every panel carries two titles that differ ("TODAY'S HEADLINE" over "TODAY'S BOOK"; "RISK STATE" over "DAILY STRESS FLAGS …"). | WORDING | FREE | FIXED |
 | C10-170 | More > Workspace > Bar, layouts and the frame | Morning leaves a 230 px hole under the headline card and 300 px under the strength card. | LAYOUT | FREE | FIXED |
 | C10-171 | More > Workspace > Bar, layouts and the frame | The "Add a panel" list has a duplicate ("Rates overnight" twice) and a code-like entry ("Carry board "side" column"). | WORDING | FREE | FIXED |
 | C10-172 | More > Workspace > Bar, layouts and the frame | "Saved layouts need a signed-in session (this one has none)": saving not available in the review session (harness login stub; not judged). | CHECK | FREE | LATER |
@@ -1779,7 +1779,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-177 | More > Workspace > Morning: Risk state (Daily stress flags) | "Closes as of 2026-12-24 to 2026-12-28": flags are read from different days (the credit light is 3 sessions behind per Data status) and the card does not say which flag is on which day. | STALE | FREE | FIXED |
 | C10-178 | More > Workspace > Morning: Risk state (Daily stress flags) | Three risk words in the slice: "CALM" here, "risk-on" on Book intelligence and the header chip, "RISK-ON … the desk's own word (commentary), not the site's risk word" on Market regime. | CONTRADICTION | FREE | LABELLED |
 | C10-179 | More > Workspace > Morning: Risk state (Daily stress flags) | "retired: source ended 11 Mar 2025 (EVZ, the euro vol light)": one of six lights cannot be read ("0/5 flags on (1 of 6 could not be read)"). | BROKEN | FREE | LABELLED |
-| C10-180 | More > Workspace > Morning: Risk state (Daily stress flags) | A paragraph where five small lights would do. | LAYOUT | FREE | LATER |
+| C10-180 | More > Workspace > Morning: Risk state (Daily stress flags) | A paragraph where five small lights would do. | LAYOUT | FREE | FIXED |
 | C10-181 | More > Workspace > Morning: Currency strength line | Three "strongest" answers at the same hour: "strongest GBP +1.6× · no clear laggard" here (price, today); "USD strongest; EUR, CHF and AUD tie as weakest" on the Calls bar (desk bias, not labelled); EUR +2.8 and NZD −2.8 over 4H in the panel beside it. Name the window in the line and label the Calls bar "desk bias". | CONTRADICTION | FREE | FIXED |
 | C10-182 | More > Workspace > Morning: Analyst read vs price read | "No currency where the price read disagrees with the dawn read" while EUR (bias −1) has 4H strength +2.8, the strongest on the board. | MISLEADING | FREE | LABELLED |
 | C10-183 | More > Workspace > Morning: Releases ahead | The subtitle promises "size from the release study" and no size is shown (show the Calendar's implied move on the row). | MISSING | FREE | LABELLED |
@@ -1796,23 +1796,23 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-194 | More > Workspace > Morning walk: What moved and why | Leads with EUR/NOK and GBP/CAD; majors should lead when their z is close to the leaders. | LAYOUT | FREE | LATER |
 | C10-195 | More > Workspace > Morning walk: Rates and central banks, one row per bank | BoE: rate 4% after a cut on 17 Dec, yet "54% chance of a 25bp hike" and +62bp over 12 months from a pricing source that "has published nothing since 2026-12-17"; the row shows no age. | STALE | FREE | FIXED |
 | C10-196 | More > Workspace > Morning walk: Rates and central banks, one row per bank | RBA: last statement "HAWKISH" with cuts priced (−46bp); the two columns disagree and nothing remarks on it. | MISLEADING | FREE | FIXED |
-| C10-197 | More > Workspace > Morning walk: The day's shape | "no day forecast for 2026-12-29. None has been written on any day so far.": a panel that has never worked sits on the guided Morning walk; take it out until it writes once (owner's yes needed) and list it on Data status. | BROKEN | FREE | NOT FIXED |
+| C10-197 | More > Workspace > Morning walk: The day's shape | "no day forecast for 2026-12-29. None has been written on any day so far.": a panel that has never worked sits on the guided Morning walk; take it out until it writes once (owner's yes needed) and list it on Data status. | BROKEN | FREE | LATER |
 | C10-198 | More > Workspace > Morning walk: The day's shape | Operator language: "The reason is not on the page: the server keeps the last attempt's outcome only until its next restart." | WORDING | FREE | FIXED |
 | C10-199 | More > Workspace > Morning walk: Market regime | The card tells the reader there are two risk words on the site, and refers to "the Regime tile above" which does not exist in a workspace frame; the card is clipped. | WORDING | FREE | FIXED |
 | C10-200 | More > Info map > Head, counts and "Stale, blocked or doubtful" | Chips "RETIRED · Risk state" and "RETIRED · Vol forecast family" retire a whole live family when one input ended (EVZ; the CVOL export); rename "one input retired". | MISLEADING | FREE | FIXED |
 | C10-201 | More > Info map > Head, counts and "Stale, blocked or doubtful" | "reviewed 2026-11-17": six weeks ago, while 22 families were added since 13 Nov. | STALE | FREE | LABELLED |
 | C10-202 | More > Info map > Head, counts and "Stale, blocked or doubtful" | Internal text shown: "scripts/rates_line/run_cb_expectations.bat, to be scheduled at 07:30 and 17:30, see plans/LAPTOP_TASKS.md", "/api/cvol", "refresh_options_skew.py". | WORDING | FREE | FIXED |
-| C10-203 | More > Info map > Head, counts and "Stale, blocked or doubtful" | Five of the ten flagged families are "laptop-dependent" (central-bank pricing, Fed path, basis, OI, options skew) and the page gives no live answer to "is the laptop up now" (show the last successful run). | MISSING | FREE | LATER |
+| C10-203 | More > Info map > Head, counts and "Stale, blocked or doubtful" | Five of the ten flagged families are "laptop-dependent" (central-bank pricing, Fed path, basis, OI, options skew) and the page gives no live answer to "is the laptop up now" (show the last successful run). | MISSING | FREE | FIXED |
 | C10-204 | More > Info map > Head, counts and "Stale, blocked or doubtful" | The ten-row list overlaps Data status; link each flagged row to its Data status row. | MOVE | FREE | LABELLED |
 | C10-205 | More > Info map > Family list | VIX complex row: chips read "VIX-BETA-CHANGE: UNDERPOWERED" and "VVIX-RATIO-RANGE: UNDERPOWERED" and the sentence beside them reads "vix-beta-change, vvix-ratio-range VALIDATED". | CONTRADICTION | FREE | FIXED |
 | C10-206 | More > Info map > Family list | Economic calendar row: "EVENT-IMPACT-MAP: VALIDATED" chip beside "(unverified by code audit)", while the Calendar's own drill says the same book "should read CONTEXT". | CONTRADICTION | FREE | FIXED |
 | C10-207 | More > Info map > Family list | Commit ids and file paths in the text ("(30d88142)", "js/terminal/ecoGridCore.js", "KV event_windows_v1"). | WORDING | FREE | FIXED |
 | C10-208 | More > Info map > Family list | "Range-line coverage by state" (Macro, 60 sessions) is a third place that scores the range lines, beside Calls (39 days, pooled) and Analytics (63 days, per market). | CONTRADICTION | FREE | LABELLED |
-| C10-209 | More > Info map > Family list | The valuable "Tested" line is the last line of a closed fold; no trader's view (family, verdict chips, "use for size / context / do not use", link to the panel). | MISSING | FREE | LATER |
+| C10-209 | More > Info map > Family list | The valuable "Tested" line is the last line of a closed fold; no trader's view (family, verdict chips, "use for size / context / do not use", link to the panel). | MISSING | FREE | FIXED |
 | C10-210 | More > Info map > Preview switches, build version and CI | The CI line is empty (the block has height 0) under a title that promises "build version and CI". | BROKEN | FREE | FIXED |
 | C10-211 | More > Info map > Preview switches, build version and CI | File names and route names in descriptions ("plans/MULTIVERSE_ENGINE.md", "/api/oi-replay"). | WORDING | FREE | FIXED |
 | C10-212 | More > Info map > Preview switches, build version and CI | A 4,500 px list of long paragraphs; group by tab and show name, one line and switch. | LAYOUT | FREE | FIXED |
-| C10-213 | More > Info map > Preview switches, build version and CI | A settings list inside the Info map; move to the Access page or the menu. | MOVE | FREE | LATER |
+| C10-213 | More > Info map > Preview switches, build version and CI | A settings list inside the Info map; move to the Access page or the menu. | MOVE | FREE | NOT FIXED |
 | C10-214 | More > Data status > Head | The head count does not reconcile: 245 timed feeds less 131 on time leaves 114, the four tiles show 38, and with the folded buckets the page lists 86; 28 feeds are neither on time nor listed, or the counts use different bases. | WRONG | FREE | FIXED |
 | C10-215 | More > Data status > Head | No tile or row says which trading panels are affected ("what this touches"). | MISSING | FREE | FIXED |
 | C10-216 | More > Data status > Head | No one-line version on Today. | MISSING | FREE | LATER |
@@ -1826,7 +1826,7 @@ Kinds: WRONG, CONTRADICTION, STALE, MISLEADING, BROKEN, WORDING, LAYOUT, MISSING
 | C10-224 | More > Data status > Ours to fix | Laptop jobs failing: Helix Podcast Diary (exit 1, 23 Dec), Helix Podcast How It Works (exit 1, 22 Dec), MacroFX futures bars (28 Dec). | BROKEN | FREE | NOT FIXED |
 | C10-225 | More > Data status > Ours to fix | "exit 267014 (0x41306)" is a raw Windows scheduler code; no plain words or "what to do" line per row; code name "laptop-jobs". | WORDING | FREE | FIXED |
 | C10-226 | More > Data status > Waiting on the publisher | Each row gives two ages for one print ("19 trading days old" and "21 against a limit of 2"). | WORDING | FREE | FIXED |
-| C10-227 | More > Data status > Waiting on the publisher | The Swiss 2-year is a month old (30 Nov) and the UK 2-year is from 17 Dec, so every CHF and GBP 2-year gap shown elsewhere is 19 and 6 trading days stale; a market-based 2-year fallback is needed (free if an end-of-day source is found; otherwise a few pounds a month of IBKR bond or futures data). | STALE | FREE | PAID LATER |
+| C10-227 | More > Data status > Waiting on the publisher | The Swiss 2-year is a month old (30 Nov) and the UK 2-year is from 17 Dec, so every CHF and GBP 2-year gap shown elsewhere is 19 and 6 trading days stale; a market-based 2-year fallback is needed (free if an end-of-day source is found; otherwise a few pounds a month of IBKR bond or futures data). | STALE | FREE | LATER |
 | C10-228 | More > Data status > Waiting on the publisher | Publisher codes shown: "rendoeid", "F2 FCMYGBAG2D", "BD.CDN.2YR.DQ.YLD", "YC SR_2Y". | WORDING | FREE | FIXED |
 | C10-229 | More > Data status > Late, usually a holiday | Rows 61, 58 and 46 days old (JPY Household Confidence, AUD Retail Sales, EUR Flash GDP) and two "3.0 months behind" sit under "Late, usually a holiday … It normally catches up on its own"; split "over 20 sessions late" into its own bucket. | MISLEADING | FREE | FIXED |
 | C10-230 | More > Data status > Late, usually a holiday | "econ-levels: GBP.unemployment 3.0 months behind" while the Calendar holds the UK unemployment print of 15 Dec (4.7%): two stores for one series, one three months stale. | STALE | FREE | NOT A FAULT |
