@@ -10,6 +10,8 @@ const sg = (v, u = '%') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toF
 const list = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 export const ENGINES = ['state-risk', 'state-policy', 'state-liquidity', 'state-catalyst', 'state-vol', 'state-horizon', 'chain'];
 /** The chain is not a state engine yet (state-flow-chain is planned): the State page's own verdicts, the same rules and links as the Chain tab. */
+// read beside the engines, never a row of its own: the 20-session S&P figure printed under the risk score's equity input
+const BESIDE = ['range-pressure'];
 const urlOf = id => (id === 'chain' ? '/api/state?part=chain' : `/api/core/${id}`);
 
 const partsOf = comps => (comps ?? []).map(c => ({ name: c.name, val: c.held === false ? `not held: ${c.why}` : c.reading ?? c.line ?? c.read ?? (fin(c.value) ? (c.unit === '$bn' ? `$${c.value}bn` : `${c.value}${c.unit ? ` ${c.unit}` : ''}`) : ''), state: c.state, asOf: iso(c.asOf), window: c.window }));
@@ -33,11 +35,22 @@ export function stockBondRow(sb) {
     note: `Counted as together at +${sb.flag} or more and opposite at −${sb.flag} or less; anything between is too weak to call. A move under ${sb.move}% is too small to name a fear. It is the usual reading of the pattern, not proof of the cause.${L ? ` Since ${L.since}, spells of the two moving the same way (any such reading, not only strong ones) usually lasted about ${L.medianSessions} sessions, and one in four lasted ${L.p75Sessions} or more. What comes after them is not known: too few cases to say.` : ''}` };
 }
 
-const riskRow = e => { const d = e.data, C = Object.fromEntries((d.components ?? []).map(c => [c.id, c]));
+// ONE S&P 20-DAY FIGURE (2026-12-29). The risk score's equity input is the bias engine's own: 20 OANDA daily bars, and OANDA prints a short bar for each
+// Sunday evening, so its 20 bars reach back about 17 trading days ("+0.7%"). The site's 20-session figure is the one on Bigger-day signals and the Wider
+// market board ("+1.7%"). The score is frozen (js/biasEngine.test.mjs pins it), so the row names its input as the score's own and prints the site's figure under it.
+export function spxParts(parts, rp) {
+  const row = (rp?.data?.rows ?? []).find(r => r.key === 'spxFall'), i = (parts ?? []).findIndex(p => /^Equities \(S&P 500\)/.test(p.name ?? ''));
+  if (i < 0) return parts;
+  const out = parts.slice(); out[i] = { ...out[i], name: 'Equities (S&P 500): the risk score\'s own input' };
+  if (row?.value) out.splice(i + 1, 0, { name: 'S&P 500 over 20 trading sessions: the site\'s figure', val: String(row.value).replace(/^S&P 500 /, ''), asOf: row.asOfTo ?? row.asOf ?? '',
+    window: 'the figure on Bigger-day signals and the Wider market board. The score\'s input above differs because its 20 bars include Sunday evenings' });
+  return out;
+}
+const riskRow = (e, now, envs) => { const d = e.data, C = Object.fromEntries((d.components ?? []).map(c => [c.id, c]));
   const by = w => (d.components ?? []).filter(c => c.held && c.state === w).map(c => ({ vixLevel: 'the VIX', vixTerm: 'the VIX curve', credit: 'credit', spxTrend: 'shares' }[c.id] ?? c.name));
   const bits = ['calm', 'neutral', 'worried'].map((t, i) => [by(d.words?.[i]), t])   // the engine's own word list, in its order
     .filter(([a]) => a.length).map(([a, t]) => `${list(a)} ${t}`);
-  return { word: d.state ? cap(d.state) : 'Withheld', say: `${cap(bits.join('; '))}.${C.vixLevel?.held ? ` ${C.vixLevel.reading}.` : ''}`, changed: since(d.changed), parts: partsOf(d.components) }; };
+  return { word: d.state ? cap(d.state) : 'Withheld', say: `${cap(bits.join('; '))}.${C.vixLevel?.held ? ` ${C.vixLevel.reading}.` : ''}`, changed: since(d.changed), parts: spxParts(partsOf(d.components), envs?.['range-pressure']) }; };
 const policyRow = e => { const its = e.data.items ?? [], G = [['priced-to-hike', 'Hike priced'], ['live-hike', 'Hike possible'], ['priced-to-hold', 'Hold priced'], ['live-cut', 'Cut possible'], ['priced-to-cut', 'Cut priced']];
   const old = its.map(i => ({ n: i.name, d: iso(i.components?.[0]?.asOf) })).filter(x => x.d).sort((a, b) => (a.d < b.d ? -1 : 1));
   return { word: 'Bank by bank', say: `Next meeting. ${G.map(([w, t]) => [its.filter(i => i.state === w).map(i => i.name), t]).filter(([a]) => a.length).map(([a, t]) => `${t}: ${a.join(', ')}`).join('. ')}.`,
@@ -77,7 +90,7 @@ export function rowsOf(envs, now = Date.now()) {
     if (id === 'stock-bond') return stockBondRow(envs['state-risk']?.data?.stockBond);
     const e = envs[id]; if (!e) return { id, q, off: 'loading' };
     if (!e.data) return { id, q, off: e.error ?? 'did not answer' };
-    try { const r = f(e, now); return { id, q, asOf: iso(e.asOf), ...r, warn: r.warn || (e.stale && id !== 'state-policy' ? 'some inputs are old' : '') }; } catch { return { id, q, off: 'could not be read' }; }
+    try { const r = f(e, now, envs); return { id, q, asOf: iso(e.asOf), ...r, warn: r.warn || (e.stale && id !== 'state-policy' ? 'some inputs are old' : '') }; } catch { return { id, q, off: 'could not be read' }; }
   });
 }
 function rowHtml(r, open) {
@@ -99,7 +112,7 @@ const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.de
 async function getJson(url) { try { const r = await fetch(url, { credentials: 'same-origin' }); return r.ok ? await r.json() : { ok: false, error: `the server answered ${r.status}` }; } catch { return { ok: false, error: 'the server did not answer' }; } }
 export function get() {
   if (state.at && Date.now() - state.at < REFRESH_MS - 5_000) return Promise.resolve(state.envs);
-  state.p ??= Promise.all(ENGINES.map(async id => { const e = await (id === 'state-horizon' ? getHorizon() : getJson(urlOf(id))); state.envs = { ...state.envs, [id]: e?.data || !state.envs[id]?.data ? e : state.envs[id] }; fill(); }))
+  state.p ??= Promise.all([...ENGINES, ...BESIDE].map(async id => { const e = await (id === 'state-horizon' ? getHorizon() : getJson(urlOf(id))); state.envs = { ...state.envs, [id]: e?.data || !state.envs[id]?.data ? e : state.envs[id] }; fill(); }))
     .then(() => { state = { at: ENGINES.every(id => state.envs[id]?.data) ? Date.now() : 0, envs: state.envs, p: null }; return state.envs; });
   return state.p;
 }
