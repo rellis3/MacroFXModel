@@ -110,6 +110,8 @@ function harness(b = bundle()) {
 const tick = () => new Promise(r => setTimeout(r, 5));
 test('mount: reads the bundle, draws the ladder, opens a row, switches views, and remembers the choice', async () => {
   const h = harness(), m = mountSpreads(h.host, h.ctx); await tick();
+  // 2026-12-29: the wall is the first view now, so the test asks for the ladder
+  assert.match(h.host.innerHTML, /class="sp-wall"/); h.fire('click', h.btn({ view: 'ladder' }));
   assert.match(h.host.innerHTML, /class="in-row sp-row"/); assert.match(h.host.innerHTML, /These describe state, not direction/); assert.match(h.host.innerHTML, /mv-extreme|rare move/i);
   h.fire('click', h.btn({ id: 'rsp-spy' })); assert.match(h.host.innerHTML, /class="sp-hero"/);
   h.fire('click', h.btn({ id: 'rsp-spy' })); assert.ok(!/class="sp-hero"/.test(h.host.innerHTML), 'a second click closes it');

@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { PAIRS } from './spreadsLibrary.js';
 import { TEMPLATES, KINDS, kindOf, refLines, meaningOf, legsOf, trendState, zoneFor } from './spreadsTemplates.js';
 import { gradeChips, gradeLabel, GRADE_HELP, winShort, periodChange, sma, componentSeries, decompose, episodes, compareSeries, laneOf, soWhat } from './spreadsExplain.js';
-import { rankPairs } from './spreadsCore.js';
+import { rankPairs, caption } from './spreadsCore.js';
 import { augmentBundle } from './spreadsDerived.js';
 import { ladderHtml, heroHtml, heroSvg, compareHtml, gradeChipsHtml, trackHtml, wallHtml, mountSpreads } from './spreadsView.js';
 import { slice } from './spreadsCore.js';
@@ -58,10 +58,12 @@ test('all 55 pairs rank on a full bundle, and each has a meaning sentence, a win
 
 test('the sentence reads the live state by kind: zones for spreads, the 1.0 line for vol ratios, trend for relative strength, sigma for divergences', () => {
   const by = Object.fromEntries(RANK.rows.map(r => [r.id, r]));
-  assert.match(meaningOf(by['curve-2s10s']), /^At [+−]?\d+bp it is (inverted|flat|steep): /);
+  // 2026-12-29: one table of curve words for every yield gap (under 50 flat, 50 to 150 upward-sloping, over 150 steep)
+  assert.match(meaningOf(by['curve-2s10s']), /^At [+−]?\d+bp it is (inverted|flat|upward-sloping|steep): /);
   assert.match(meaningOf(by['vix-vix3m']), /^At [\d.]+, (above|below) 1: /);
   assert.match(meaningOf(by['rsp-spy']), /^(Above its 50-day and 200-day average|Below its 50-day and 200-day average|Between its 50-day and 200-day average)/);
-  assert.match(meaningOf(by['audjpy']), /Today [+−]\d/);
+  // 2026-12-29: the trend and the last close are said apart, so a trend word never stands beside a move the other way
+  assert.match(meaningOf(by['audjpy']), /That is its trend\. On the last close it moved [+−]\d/); assert.doesNotMatch(meaningOf(by['audjpy']), /investors are running/);
   assert.match(meaningOf(by['dx-dxy-tips']), /σ (higher|lower) than US real yields would suggest: (in line|stretched|far out of line)/i);
   assert.match(meaningOf(by['real-bei']), /inflation-led|real-yield-led/);
   assert.match(meaningOf(by['hy-ig']), /own range|usual range/);
@@ -70,7 +72,7 @@ test('the sentence reads the live state by kind: zones for spreads, the 1.0 line
 
 test('the zone finder and the trend state', () => {
   const z = TEMPLATES['curve-2s10s'].zones;
-  assert.equal(zoneFor(z, -20).label, 'inverted'); assert.equal(zoneFor(z, 20).label, 'flat'); assert.equal(zoneFor(z, 80).label, 'steep'); assert.equal(zoneFor(z, 50).label, 'steep', 'a zone is "below" its limit');
+  assert.equal(zoneFor(z, -20).label, 'inverted'); assert.equal(zoneFor(z, 20).label, 'flat'); assert.equal(zoneFor(z, 80).label, 'upward-sloping'); assert.equal(zoneFor(z, 160).label, 'steep'); assert.equal(zoneFor(z, 50).label, 'upward-sloping', 'a zone is "below" its limit');
   const up = Array.from({ length: 260 }, (_, i) => 100 + i), dn = up.slice().reverse(), mix = [...Array.from({ length: 230 }, (_, i) => 100 + i), ...Array.from({ length: 30 }, (_, i) => 330 - i)];
   assert.equal(trendState(up).state, 'above'); assert.equal(trendState(dn).state, 'below'); assert.equal(trendState(mix).state, 'mixed'); assert.equal(trendState([1, 2, 3]).state, 'none');
   assert.deepEqual(sma([1, 2, 3, 4], 2), [null, 1.5, 2.5, 3.5]);
@@ -134,7 +136,7 @@ test('compare: ratios rebase to 100 at the window start; anything else is shown 
   const ab = compareSeries(a, b, 252); assert.equal(ab.mode, 'rebased'); assert.equal(Math.round(ab.a[0]), 100); assert.equal(Math.round(ab.b[0]), 100); assert.equal(ab.a.length, ab.dates.length);
   const ac = compareSeries(a, c, 252); assert.equal(ac.mode, 'zscore'); const mean = v => v.reduce((s, x) => s + x, 0) / v.length; assert.ok(Math.abs(mean(ac.a)) < 1e-9 && Math.abs(mean(ac.b)) < 1e-9);
   assert.equal(compareSeries({ ...a, series: { dates: ['2026-01-01'], vals: [1] } }, b), null);
-  assert.equal(compareHtml(RANK, { cmp: [] }), ''); assert.match(compareHtml(RANK, { cmp: ['rsp-spy'] }), /Press the .* button on a second row/);
+  assert.equal(compareHtml(RANK, { cmp: [] }), ''); assert.match(compareHtml(RANK, { cmp: ['rsp-spy'] }), /Press .* compare on a second row/);
   const two = compareHtml(RANK, { cmp: ['rsp-spy', 'smh-spy'], cw: '1y' }); assert.match(two, /<svg class="sp-chart sp-two"/); assert.match(two, /start at 100/); assert.match(two, /data-cmp-clear="1"/);
   assert.match(compareHtml(RANK, { cmp: ['rsp-spy', 'curve-2s10s'] }), /standard score/);
 });
@@ -154,7 +156,7 @@ test('the ladder: the legend and kinds, one sentence under each title, window an
 test('the hero chart draws the pair\'s natural level: named zones and a zero line for a curve, 1.0 for a vol ratio, trend averages for relative strength, sigma lines for a divergence', () => {
   const nn = 700, d = days(nn), us10y = Array.from({ length: nn }, (_, i) => 3 + (2 * i) / nn), us2y = Array.from({ length: nn }, () => 4);
   const r = rankPairs({ ok: true, dates: d, series: { us10y, us2y } }, PAIRS.filter(p => p.id === 'curve-2s10s')).rows[0];
-  const svg = heroSvg(r, slice(r.series, 0)); for (const w of ['inverted', 'flat', 'steep']) assert.match(svg, new RegExp(`>${w}<`)); assert.match(svg, /class="sp-zero"/);
+  const svg = heroSvg(r, slice(r.series, 0)); for (const w of ['inverted', 'flat']) assert.match(svg, new RegExp(`>${w}<`)); assert.match(svg, /class="sp-zero"/);
   const vix = Array.from({ length: nn }, (_, i) => 20 + 6 * Math.sin(i / 30)), vix3m = Array.from({ length: nn }, () => 20);
   const v = rankPairs({ ok: true, dates: d, series: { vix, vix3m } }, PAIRS.filter(p => p.id === 'vix-vix3m')).rows[0]; const vs = heroSvg(v, slice(v.series, 0)); assert.match(vs, /1\.0: the two are priced alike/); assert.match(trackHtml(v), /<em>1\.0<\/em>/);
   const rsp = Array.from({ length: nn }, (_, i) => 100 + i * 0.1 + 5 * Math.sin(i / 25)), spy = Array.from({ length: nn }, () => 100);
@@ -179,7 +181,8 @@ test('mount: the onboarding line shows once and stays dismissed; two compare pre
   const fire = ds => (host.l.click ?? []).forEach(f => f({ target: { closest: () => ({ dataset: ds }) } }));
   assert.match(host._h, /class="sp-onboard"/); assert.match(host._h, /describe state, not direction/);
   fire({ dismiss: 'onboard' }); assert.ok(!/class="sp-onboard"/.test(host._h)); assert.match(win.localStorage.getItem('deskSpreads:v1'), /"seen":true/);
-  fire({ cmp: 'rsp-spy' }); assert.match(host._h, /Press the .* button on a second row/); fire({ cmp: 'smh-spy' }); assert.match(host._h, /class="sp-chart sp-two"/);
+  // 2026-12-29: the wall is the first view now, so the test asks for the ladder
+  fire({ view: 'ladder' }); fire({ cmp: 'rsp-spy' }); assert.match(host._h, /Press .* compare on a second row/); fire({ cmp: 'smh-spy' }); assert.match(host._h, /class="sp-chart sp-two"/);
   fire({ cmp: 'nq-spx' }); assert.match(host._h, /class="sp-chart sp-two"/, 'a third pick replaces the first'); assert.ok(/aria-pressed="true"/.test(host._h));
   fire({ cmpClear: '1' }); assert.ok(!/class="sp-compare"/.test(host._h));
 });
@@ -188,4 +191,14 @@ test('the stylesheet carries the new pieces on tokens only, and nothing nowrap',
   const css = fs.readFileSync(new URL('./spreads.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const c of ['.sp-mean', '.sp-ext', '.sp-medtick', '.sp-ref', '.sp-kind', '.sp-how', '.sp-help', '.sp-onboard', '.sp-eplist', '.sp-compare', '.sp-zone', '.sp-ma50', '.sp-cmp']) assert.ok(css.includes(c), c);
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(css)); assert.ok(!/white-space:\s*nowrap/.test(css)); assert.match(css, /grid-template-areas: "nm nm nm" "tr tr tr" "pc va ch" "cp cp cp"/);
+});
+
+// site review 2026-12-29
+test('one threshold table: the same gap gets the same curve word on every yield row, and the replay of the curve agrees on "flat"', () => {
+  for (const v of [-10, 20, 57, 90, 160]) assert.equal(new Set(['curve-2s10s', 'curve-5s30s', 'curve-10s5s', 'curve-30s10s', 'y3m10y', 'y10-dff'].map(id => zoneFor(TEMPLATES[id].zones, v).label)).size, 1, `${v}bp`);
+});
+test('no file path, internal status word or bundle count reaches the reader, and "a month" names its dates', () => {
+  const h = ladderHtml(RANK, { view: 'ladder', group: 'all', story: 'all', sort: 'stretch', open: null, hw: '3y', cmp: [] }) + RANK.rows.map(r => heroHtml(r, '3y')).join('');
+  assert.doesNotMatch(h.replace(/<[^>]+>/g, ' '), /\.md\b|plans\/|forge\/|UNVERIFIED|laptop-fed|75-series|of 1 sessions/);
+  const r = RANK.rows.find(x => x.id === 'curve-2s10s'); assert.match(caption(r), /Over the last month \(21 sessions, \d+ \w+ to \d+ \w+\)/);
 });

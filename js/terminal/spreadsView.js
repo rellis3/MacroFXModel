@@ -59,20 +59,22 @@ export function heroSvg(row, s) {
   const ma = arr => { const q = pts.filter(i => Number.isFinite(arr[i])); return q.length > 1 ? q.map((i, k) => `${k ? 'L' : 'M'}${f1(X(i))},${f1(Y(arr[i]))}`).join('') : ''; };
   const yt = Array.from({ length: 5 }, (_, k) => lo + ((hi - lo) * k) / 4);
   const xt = []; let yr = ''; s.dates.forEach((dt, i) => { const y = dt.slice(0, 4); if (y !== yr) { yr = y; if (i > 0 && i < n - 8) xt.push([i, y]); } });
+  const lab = [];   // the words go on after the line, with a halo, so the line never runs over them
   const last = v[n - 1], ex = X(n - 1), ey = Y(last), anchor = ex > W - 96 ? 'end' : 'start';
   // natural level: named zones (spreads), the 1.0 line (vol ratios), the zero line, one and two sigma (divergences)
   const ref = [];
-  if (R.zones && pair.op !== 'zgap') { let prev = -Infinity; R.zones.forEach((z, i) => { const a = Math.max(lo, prev), b = Math.min(hi, z.below); if (a < b) ref.push(`<rect class="sp-zone sp-zone-${i % 3}" x="${M.l}" y="${f1(Y(b))}" width="${W - M.l - M.r}" height="${f1(Y(a) - Y(b))}"/><text class="sp-zl" x="${M.l + 6}" y="${f1(Y((a + b) / 2) + 3)}">${esc(z.label)}</text>`); prev = z.below; }); }
+  if (R.zones && pair.op !== 'zgap') { let prev = -Infinity; R.zones.forEach((z, i) => { const a = Math.max(lo, prev), b = Math.min(hi, z.below); if (a < b) { ref.push(`<rect class="sp-zone sp-zone-${i % 3}" x="${M.l}" y="${f1(Y(b))}" width="${W - M.l - M.r}" height="${f1(Y(a) - Y(b))}"/>`); if (Y(a) - Y(b) >= 12) lab.push(`<text class="sp-zl" x="${M.l + 6}" y="${f1(Y((a + b) / 2) + 3)}">${esc(z.label)}</text>`); } prev = z.below; }); }
   if (R.sigma) for (const [k, lab] of [[1, 'stretched'], [2, 'far out']]) for (const sgnv of [1, -1]) { const a = sgnv * k; if (a > lo && a < hi) ref.push(`<line class="sp-sig" x1="${M.l}" x2="${W - M.r}" y1="${f1(Y(a))}" y2="${f1(Y(a))}"/>${sgnv > 0 ? `<text class="sp-zl" x="${W - M.r - 4}" y="${f1(Y(a) - 3)}" text-anchor="end">${a}σ ${lab}</text>` : ''}`); }
   if (R.one && lo < 1 && hi > 1) ref.push(`<line class="sp-zero" x1="${M.l}" x2="${W - M.r}" y1="${f1(Y(1))}" y2="${f1(Y(1))}"/><text class="sp-zl" x="${M.l + 4}" y="${f1(Y(1) - 4)}">1.0: the two are priced alike</text>`);
   if (R.zero && !R.one && lo < 0 && hi > 0) ref.push(`<line class="sp-zero" x1="${M.l}" x2="${W - M.r}" y1="${f1(Y(0))}" y2="${f1(Y(0))}"/>${R.zones && pair.op !== 'zgap' ? '' : `<text class="sp-zl" x="${M.l + 4}" y="${f1(Y(0) - 4)}">${pair.op === 'zgap' ? 'zero: in line' : 'zero'}</text>`}`);
   return `<svg class="sp-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${pair.short} over ${n} sessions, now ${fmtValue(pair, last)}, ${nth(row.pct)} percentile of its history`)}">
 ${ref.join('')}${band(p.p10, p.p90, 'sp-b1')}${band(p.p25, p.p75, 'sp-b2')}
 ${yt.map(a => `<line class="sp-grid" x1="${M.l}" x2="${W - M.r}" y1="${f1(Y(a))}" y2="${f1(Y(a))}"/><text class="sp-ax" x="${M.l - 8}" y="${f1(Y(a) + 3)}" text-anchor="end">${esc(fmtValue(pair, a))}</text>`).join('')}
-${p.p50 >= lo && p.p50 <= hi ? `<line class="sp-med" x1="${M.l}" x2="${W - M.r}" y1="${f1(Y(p.p50))}" y2="${f1(Y(p.p50))}"/><text class="sp-ax" x="${W - M.r}" y="${f1(Y(p.p50) - 4)}" text-anchor="end">median of the whole record</text>` : ''}
+${p.p50 >= lo && p.p50 <= hi ? `<line class="sp-med" x1="${M.l}" x2="${W - M.r}" y1="${f1(Y(p.p50))}" y2="${f1(Y(p.p50))}"/>` : ''}
 ${xt.map(([i, y]) => `<text class="sp-ax" x="${f1(X(i))}" y="${H - 8}" text-anchor="middle">${y}</text>`).join('')}
 ${a200 && ma(a200) ? `<path class="sp-ma sp-ma200" d="${ma(a200)}"/>` : ''}${a50 && ma(a50) ? `<path class="sp-ma sp-ma50" d="${ma(a50)}"/>` : ''}
 <path class="sp-line sp-glow bv-sweep" pathLength="1" d="${d}"/>
+${lab.join('')}${p.p50 >= lo && p.p50 <= hi ? `<text class="sp-ax sp-halo" x="${f1(M.l + (W - M.l - M.r) * 0.4)}" y="${f1(Y(p.p50) - 4)}" text-anchor="middle">median of the whole record</text>` : ''}
 <circle class="sp-end sp-glow" cx="${f1(ex)}" cy="${f1(ey)}" r="4.5"/><text class="sp-endv" x="${f1(ex + (anchor === 'end' ? -9 : 9))}" y="${f1(ey - 9)}" text-anchor="${anchor}">${esc(fmtValue(pair, last))}</text>
 </svg>`;
 }
@@ -93,12 +95,12 @@ ${lo < base && hi > base ? `<line class="sp-med" x1="${M.l}" x2="${W - M.r}" y1=
 ${xt.map(([i, y]) => `<text class="sp-ax" x="${f1(X(i))}" y="${H - 8}" text-anchor="middle">${y}</text>`).join('')}
 <path class="sp-line sp-glow bv-sweep" pathLength="1" d="${line(a)}"/><path class="sp-line2" d="${line(b)}"/>
 <circle class="sp-end sp-glow" cx="${f1(ex)}" cy="${f1(ea)}" r="4.2"/><circle class="sp-end2" cx="${f1(ex)}" cy="${f1(eb)}" r="3.8"/>
-<text class="sp-endv" x="${f1(ex + (left ? -9 : 9))}" y="${f1(ea - 8)}" text-anchor="${left ? 'end' : 'start'}">${esc(la)}</text><text class="sp-endv sp-endv2" x="${f1(ex + (left ? -9 : 9))}" y="${f1(eb + 15)}" text-anchor="${left ? 'end' : 'start'}">${esc(lb)}</text></svg>`;
+<text class="sp-endv" x="${f1(ex + (left ? -9 : 9))}" y="${f1(ea <= eb ? ea - 8 : ea + 15)}" text-anchor="${left ? 'end' : 'start'}">${esc(la)}</text><text class="sp-endv sp-endv2" x="${f1(ex + (left ? -9 : 9))}" y="${f1(ea <= eb ? eb + 15 : eb - 8)}" text-anchor="${left ? 'end' : 'start'}">${esc(lb)}</text></svg>`;
 }
 
 /** The last month against the month before and a quarter ago, each rebased to its own start so the shapes lie on top of each other. */
 export function ghostSvg(g) {
-  const w = 360, h = 190, m = { l: 44, r: 12, t: 12, b: 26 };
+  const w = 720, h = 230, m = { l: 56, r: 12, t: 12, b: 26 };
   const all = g.paths.flatMap(p => p.pts); if (g.paths.length < 1 || all.length < 3) return '<div class="in-empty">Too little history for the ghosts.</div>';
   let lo = Math.min(0, ...all), hi = Math.max(0, ...all); const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad;
   const len = Math.max(...g.paths.map(p => p.pts.length)), X = i => m.l + (i / (len - 1)) * (w - m.l - m.r), Y = a => m.t + (1 - (a - lo) / (hi - lo)) * (h - m.t - m.b);
@@ -109,7 +111,7 @@ export function ghostSvg(g) {
   const end = g.paths[0].pts.at(-1);
   return `<svg class="sp-chart sp-ghosts" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(`The last month ${tick(end)} from its start, against the month before and a quarter ago`)}">
 <line class="sp-grid" x1="${m.l}" x2="${w - m.r}" y1="${f1(Y(0))}" y2="${f1(Y(0))}"/><text class="sp-ax" x="${m.l - 6}" y="${f1(Y(0) + 3)}" text-anchor="end">0</text>
-<text class="sp-ax" x="${m.l - 6}" y="${f1(Y(hi - pad) + 3)}" text-anchor="end">${esc(tick(hi - pad))}</text><text class="sp-ax" x="${m.l - 6}" y="${f1(Y(lo + pad) + 3)}" text-anchor="end">${esc(tick(lo + pad))}</text>
+<text class="sp-ax" x="${m.l - 6}" y="${f1(Y(hi - pad) + 3)}" text-anchor="end">${Math.abs(Y(hi - pad) - Y(0)) > 12 ? esc(tick(hi - pad)) : ''}</text>${Math.abs(Y(lo + pad) - Y(0)) > 12 ? `<text class="sp-ax" x="${m.l - 6}" y="${f1(Y(lo + pad) + 3)}" text-anchor="end">${esc(tick(lo + pad))}</text>` : ''}
 ${order.map(p => `<path class="sp-gh sp-gh-${p.tone}${p.tone === 'now' ? ' sp-glow bv-sweep' : ''}" pathLength="1" d="${path(p)}"/>`).join('')}
 <circle class="sp-end sp-glow" cx="${f1(X(g.paths[0].pts.length - 1))}" cy="${f1(Y(end))}" r="3.8"/>
 <text class="sp-ax" x="${m.l}" y="${h - 8}">start of each window</text><text class="sp-ax" x="${w - m.r}" y="${h - 8}" text-anchor="end">21 sessions</text></svg>
@@ -148,13 +150,15 @@ const flags = r => `${r.short ? ' · short record' : ''}${r.stale ? ` · stale (
 const mentionsText = p => (p.mentions.n === 0 ? 'Added from general market knowledge: no line about it in the stored educator notes' : `${p.mentions.n} line${p.mentions.n === 1 ? '' : 's'} in the stored notes${p.mentions.shared ? ` (shared with the ${p.mentions.shared} pairs)` : ''}`);
 const kindTag = r => (r.kind ? `<span class="sp-kind sp-kind-${esc(r.kind)}" title="${esc(`${KINDS[r.kind].label}: ${KINDS[r.kind].blurb}. Reference: ${KINDS[r.kind].ref}.`)}">${esc(KINDS[r.kind].label)}</span>` : '');
 
+/** A source as the reader sees it: a note file is "the desk's notes", never its path. */
+const srcText = s => String(s ?? '').replace(/\(?(?:MD files|plans|forge|education)\/[^\s)]*\)?/g, m => (m[0] === '(' ? "(the desk's notes)" : "the desk's notes"));
 function quotesHtml(p) {
   if (!p.say.length) return `<p class="muted sp-none">${p.mentions.n === 0 ? 'No educator quote: this pair comes from general market knowledge, not the stored notes.' : `No quote from the stored notes for this one. ${esc(mentionsText(p))}; the raw transcripts were not mined.`}</p>`;
-  return p.say.map(s => `<blockquote class="sp-q"><p>${esc(s.text)}</p><footer><b>${esc(s.who)}</b> <span class="sp-lane">${esc(laneOf(s.who))}</span> &middot; ${esc(s.src)}${s.verbatim ? '' : ' <i>(the desk\'s note on the clip, not his exact words)</i>'}</footer></blockquote>`).join('');
+  return p.say.map(s => `<blockquote class="sp-q"><p>${esc(s.text)}</p><footer><b>${esc(s.who)}</b> <span class="sp-lane">${esc(laneOf(s.who))}</span> &middot; ${esc(srcText(s.src))}${s.verbatim ? '' : ' <i>(the desk\'s note on the clip, not his exact words)</i>'}</footer></blockquote>`).join('');
 }
 function foundHtml(row) {
-  if (!row.ev.length) return '<p class="muted sp-none">Not tested here yet. The general tests of a rare move or two markets coming apart found nothing that follows (above). A preregistration stub is proposed in plans/SPREADS_AND_RATIOS.md.</p>';
-  return `<ul class="sp-found">${row.ev.map(e => `<li>${chipHtml(e)}<p class="muted">${esc(e.say)}. <span>${esc(e.doc ?? '')}</span></p></li>`).join('')}</ul>`;
+  if (!row.ev.length) return '<p class="muted sp-none">Not tested here yet. The general tests of a rare move or two markets coming apart found nothing that follows (above). </p>';
+  return `<ul class="sp-found">${row.ev.map(e => `<li>${chipHtml(e)}<p class="muted">${esc(e.say)}. <span>Tested ${esc(niceDate(e.date))}.</span></p></li>`).join('')}</ul>`;
 }
 
 /** The "Stories now" strip: the most stretched readings across the seven stories, in plain English, each with its Evidence Book chip or "not tested here". */
@@ -182,7 +186,7 @@ ${lo < 0 && hi > 0 ? `<line class="sp-med" x1="${M.l}" x2="${W - M.r}" y1="${f1(
 ${xt.map(([i, y]) => `<text class="sp-ax" x="${f1(X(i))}" y="${H - 8}" text-anchor="middle">${y}</text>`).join('')}
 <path class="sp-gap" d="${area}"/><path class="sp-line sp-glow bv-sweep" pathLength="1" d="${line(xs)}"/><path class="sp-line2" d="${line(ys)}"/>
 <circle class="sp-end sp-glow" cx="${f1(ex)}" cy="${f1(ey)}" r="4.5"/><circle class="sp-end2" cx="${f1(ex)}" cy="${f1(ey2)}" r="4"/>
-<text class="sp-endv" x="${f1(ex + (left ? -9 : 9))}" y="${f1(ey - 8)}" text-anchor="${left ? 'end' : 'start'}">${esc(p.xname)}</text><text class="sp-endv sp-endv2" x="${f1(ex + (left ? -9 : 9))}" y="${f1(ey2 + 15)}" text-anchor="${left ? 'end' : 'start'}">${esc(p.yname)}${sign < 0 ? ' (flipped)' : ''}</text></svg>`;
+<text class="sp-endv" x="${f1(ex + (left ? -9 : 9))}" y="${f1(ey <= ey2 ? ey - 8 : ey + 15)}" text-anchor="${left ? 'end' : 'start'}">${esc(p.xname)}</text><text class="sp-endv sp-endv2" x="${f1(ex + (left ? -9 : 9))}" y="${f1(ey <= ey2 ? ey2 + 15 : ey2 - 8)}" text-anchor="${left ? 'end' : 'start'}">${esc(p.yname)}${sign < 0 ? ' (flipped)' : ''}</text></svg>`;
 }
 
 /** WHY it moved: the two legs on one chart (each starting level), and a sentence on which one did the work. Divergences already draw their two legs; single series say so. */
@@ -202,7 +206,7 @@ export function episodesHtml(row) {
   const lo = fmtValue(row.pair, e.band[0]), hi = fmtValue(row.pair, e.band[1]);
   const now = e.current ? `It has been in this zone for ${e.current.len} session${e.current.len === 1 ? '' : 's'} since ${niceDate(e.current.from)}.` : 'It has just entered this zone.';
   if (!e.n) return `<div class="sp-eps"><h4>Where it has been before</h4><p class="muted">The zone around today's reading (${esc(lo)} to ${esc(hi)}, the same part of its own history) has no earlier stretch in the ${row.n.toLocaleString('en-GB')} closes we hold. ${esc(now)}</p></div>`;
-  return `<div class="sp-eps"><h4>Where it has been before</h4><p class="muted">The zone around today's reading is ${esc(lo)} to ${esc(hi)} (the same part of its own history). It has sat there ${e.n} time${e.n === 1 ? '' : 's'} before, with a median stay of ${e.median} sessions. ${esc(now)}</p>
+  return `<div class="sp-eps"><h4>Where it has been before</h4><p class="muted">The zone around today's reading is ${esc(lo)} to ${esc(hi)} (the same part of its own history). It has sat there ${e.n} time${e.n === 1 ? '' : 's'} before, with a median stay of ${e.median} session${e.median === 1 ? '' : 's'}. ${esc(now)}</p>
 <ul class="sp-eplist">${e.past.map(p => `<li><span>${esc(niceDate(p.from))} to ${esc(niceDate(p.to))}</span><b>${p.len} session${p.len === 1 ? '' : 's'}</b></li>`).join('')}</ul>
 <p class="sp-key muted">A description of where the line has been, not a forecast of where it goes.</p></div>`;
 }
@@ -221,8 +225,7 @@ ${K ? `<p class="sp-kindline"><span class="sp-kind sp-kind-${esc(row.kind)}">${e
 <p class="sp-key muted">Each line is measured as a z-score against its own last two years${(row.series.sign ?? 1) < 0 ? ' (the second is flipped because they usually move opposite ways)' : ''}. The shaded gap between them is the line below. A wide gap says they are out of line with each other, not which one gives way.</p>${componentsHtml(row, win)}</div>` : ''}<div class="card sp-card"><div class="ch"><span class="lbl">${esc(p.short)} over time</span>${p.op === 'zgap' ? '' : `<span class="r in-pills" role="group" aria-label="Window">${pills}</span>`}</div>${heroSvg(row, s)}
 <p class="sp-key muted">Shaded: the middle 80% and middle 50% of the whole record. ${esc(refKey)}A line at the edge says it is stretched, not that it turns.</p></div>
 ${p.op === 'zgap' ? '' : componentsHtml(row, win)}
-<div class="card sp-card"><div class="ch"><span class="lbl">The last month against the months before</span></div>${ghostSvg(g)}</div></div>
-${episodesHtml(row)}
+<div class="card sp-card"><div class="ch"><span class="lbl">The last month against the months before</span></div>${ghostSvg(g)}</div>${episodesHtml(row)}</div>
 <div class="sp-two"><div class="sp-said"><h4>What they said</h4>${quotesHtml(p)}</div><div class="sp-foundbox"><h4>What we found</h4>${foundHtml(row)}</div></div>
 <p class="sp-sowhat">${esc(soWhat(row))}</p>
 <p class="sp-trust muted">${esc(trustNote(row))} ${esc(mentionsText(p))}.${canPick ? ` <button type="button" class="btn in-go" data-pick-pair="${esc(row.id)}">Open in the picker</button>` : ''}</p></div>`;
@@ -234,7 +237,7 @@ function rowHtml(r, open, win, st) {
 <span class="in-nm"><b>${esc(r.pair.label)}</b><span class="sp-mean">${esc(meaningOf(r))}</span><i class="in-gr">${kindTag(r)} ${esc(r.group)}${st.sort === 'mentioned' ? ` · mentions: ${r.pair.mentions.n}` : ''}${esc(flags(r))}</i></span>
 ${trackHtml(r)}<span class="sp-pc" title="where it sits in its own history over the window shown"><b>${nth(r.pct)}</b><i>of ${esc(winShort(r.n))}</i></span>
 <span class="in-val">${esc(r.lastFmt)}</span><span class="sp-ch muted" title="change over the last 21 sessions">${r.c21 ? `<i>1m</i> ${esc(r.c21.text)}` : ''}</span>
-<span class="sp-chips">${gradeChipsHtml(r)}</span></button><button type="button" class="sp-cmp" data-cmp="${esc(r.id)}" aria-pressed="${cmpOn}" aria-label="${esc(`Compare ${r.pair.short} with another pair`)}" title="Compare with another pair">&#8644;</button></div>${open ? heroHtml(r, win) : ''}</li>`;
+<span class="sp-chips">${gradeChipsHtml(r)}</span></button><button type="button" class="sp-cmp" data-cmp="${esc(r.id)}" aria-pressed="${cmpOn}" aria-label="${esc(`Compare ${r.pair.short} with another pair`)}" title="Compare with another pair">&#8644;<em>compare</em></button></div>${open ? heroHtml(r, win) : ''}</li>`;
 }
 
 const GROUP_ORDER = ['Breadth and style', 'Rates', 'Credit', 'Volatility', 'Commodities', 'Currencies', 'Cross-asset', 'Funding and liquidity', 'Divergences'];
@@ -245,16 +248,16 @@ export function compareHtml(rank, st) {
   if (!ids.length) return '';
   const win = st.cw ?? '3y', pills = Object.keys(WINDOWS).map(k => `<button type="button" class="in-pill" data-cwin="${k}" aria-pressed="${win === k}">${esc(WIN_LABEL[k])}</button>`).join('');
   const head = `<div class="ch"><span class="lbl">Compare</span><span class="r in-pills" role="group" aria-label="Compare window">${pills}<button type="button" class="btn" data-cmp-clear="1">Clear</button></span></div>`;
-  if (ids.length < 2) return `<section class="card sp-card sp-compare" aria-label="Compare two pairs">${head}<p class="muted sp-none">${esc(by[ids[0]].pair.short)} is picked. Press the &#8644; button on a second row to put the two on one chart.</p></section>`;
+  if (ids.length < 2) return `<section class="card sp-card sp-compare" aria-label="Compare two pairs">${head}<p class="muted sp-none">${esc(by[ids[0]].pair.short)} is picked. Press &#8644; compare on a second row to put the two on one chart.</p></section>`;
   const a = by[ids[0]], b = by[ids[1]], c = compareSeries(a, b, WINDOWS[win] ?? 0);
   if (!c) return `<section class="card sp-card sp-compare" aria-label="Compare two pairs">${head}<p class="muted sp-none">These two have too few common closes in this window to compare.</p></section>`;
   const note = c.mode === 'rebased' ? 'Both ratios start at 100 at the start of the window: the line that ends higher has out-run the other over it.' : 'These are not both ratios, so each line is shown as a standard score of the window (standard deviations from its own average): the shapes can be compared, not the levels.';
   return `<section class="card sp-card sp-compare" aria-label="Compare two pairs">${head}${twoLineSvg({ dates: c.dates, a: c.a, b: c.b, la: a.pair.short, lb: b.pair.short, mode: c.mode, unit: c.unit })}<p class="sp-key muted">${esc(note)} ${c.dates.length.toLocaleString('en-GB')} common closes, ${esc(niceDate(c.dates[0]))} to ${esc(niceDate(c.dates.at(-1)))}.</p></section>`;
 }
 
-const HOW = `<div class="sp-how"><p><b>How to read a row.</b> The marker shows where the pair stands inside <i>its own</i> history. Left is the lowest it has been, right is the highest; the shaded ends are the extreme tenths and the tick in the middle is its median. Under each title is one plain sentence of what the number means right now. A labelled tick (0 or 1.0) marks its natural level where it has one.</p>
+const HOW = `<details class="sp-how"><summary>How to read a row, and what the kinds and chips mean</summary><p>The marker shows where the pair stands inside <i>its own</i> history. Left is the lowest it has been, right is the highest; the shaded ends are the extreme tenths and the tick in the middle is its median. Under each title is one plain sentence of what the number means right now. A labelled tick (0 or 1.0) marks its natural level where it has one.</p>
 <ul class="sp-kinds" aria-label="Kinds of pair">${Object.entries(KINDS).map(([k, v]) => `<li><span class="sp-kind sp-kind-${k}">${esc(v.label)}</span> <span class="muted">${esc(v.ref)}</span></li>`).join('')}</ul>
-<details class="sp-help"><summary>What do the evidence chips mean?</summary><ul>${GRADE_HELP.map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join('')}</ul></details></div>`;
+<details class="sp-help"><summary>What do the evidence chips mean?</summary><ul>${GRADE_HELP.map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join('')}</ul></details></details>`;
 
 /** The ladder view as HTML for a ranking (rankPairs) and view state. Pure. */
 export function ladderHtml(rank, st) {
@@ -277,7 +280,7 @@ ${rank.missing.length ? `<p class="in-foot muted">Not drawn (a leg is missing or
 ${notHeldHtml()}`;
 }
 function notHeldHtml() {
-  return `<details class="sp-nh"><summary>Pairs the educators use that we cannot draw from the daily bundle (${NOT_HELD.length})</summary><ul>${NOT_HELD.map(h => `<li><b>${esc(h.label)}</b> <span class="muted">${esc(h.said)}</span><br><span>${esc(h.why)}</span></li>`).join('')}</ul></details>`;
+  return `<details class="sp-nh"><summary>Reference: pairs the educators use that we cannot draw from the daily bundle (${NOT_HELD.length})</summary><ul>${NOT_HELD.map(h => `<li><b>${esc(h.label)}</b> <span class="muted">${esc(h.said)}</span><br><span>${esc(h.why)}</span></li>`).join('')}</ul></details>`;
 }
 
 /** The wall: the twelve most-mentioned pairs as small multiples. */
@@ -346,17 +349,20 @@ export function mountSpreads(host, ctx) {
   const win = ctx.win ?? window, doc = ctx.doc ?? document;
   ensureSpCss(doc);
   const store = () => { try { return win.localStorage ?? null; } catch { return null; } };
-  const st = { view: 'ladder', group: 'all', story: 'all', sort: 'stretch', open: null, hw: '3y', px: 'rsp', py: 'spy', pop: 'ratio', pw: '3y', cmp: [], cw: '3y', seen: false };
+  // the wall opens first (the twelve pairs at a glance); a view this browser has chosen before still wins
+  const st = { view: 'wall', group: 'all', story: 'all', sort: 'stretch', open: null, hw: '3y', px: 'rsp', py: 'spy', pop: 'ratio', pw: '6y', cmp: [], cw: '3y', seen: false };
   try { Object.assign(st, JSON.parse(store()?.getItem(LS) ?? '{}')); } catch { /* private window */ }
   st.cmp = [];
-  if (!['ladder', 'wall', 'pick'].includes(st.view)) st.view = 'ladder';
+  // the picker opens on the whole record, the ladder's own window: RSP / SPY read 44th here (3 years) and 22nd there (6). A window saved before that change was the old default, not a choice
+  if (!st.pwSet) st.pw = '6y';
+  if (!['ladder', 'wall', 'pick'].includes(st.view)) st.view = 'wall';
   if (!WINDOWS[st.hw] && st.hw !== '6y') st.hw = '3y';
-  const save = () => { try { store()?.setItem(LS, JSON.stringify({ view: st.view, group: st.group, story: st.story, sort: st.sort, hw: st.hw, px: st.px, py: st.py, pop: st.pop, pw: st.pw, cw: st.cw, seen: st.seen })); } catch { /* private window */ } };
+  const save = () => { try { store()?.setItem(LS, JSON.stringify({ view: st.view, group: st.group, story: st.story, sort: st.sort, hw: st.hw, px: st.px, py: st.py, pop: st.pop, pw: st.pw, pwSet: !!st.pwSet, cw: st.cw, seen: st.seen })); } catch { /* private window */ } };
   let bundle = null, rank = null, custom = null, alive = true;
   const gen = generalEvidence(DESK_EVIDENCE).map(e => chipHtml(e)).join('');
   const frame = body => `${st.seen ? '' : ONBOARD}<div class="sp-head"><p class="in-asof">${rank ? `Where each educator pair sits against its own history, as at the close of <b>${esc(niceDate(rank.refDate))}</b>. ${rank.rows.length} pairs from the daily market bundle (about six years; shorter for credit and single names). ` : ''}Each shows what the educators said and what our own tests found. <b>These describe state, not direction.</b></p>
-<div class="sp-gen"><span class="muted">In general:</span> ${gen}</div></div>${rank && st.view === 'ladder' ? storiesStripHtml(rank, rank.now) : ''}
-<div class="in-pills sp-views" role="tablist" aria-label="Spreads and ratios views">${[['ladder', 'Ladder'], ['wall', 'The wall'], ['pick', 'Pick your own']].map(([k, t]) => `<button type="button" role="tab" class="in-tab" data-view="${k}" aria-selected="${st.view === k}">${t}</button>`).join('')}</div>${body}`;
+<div class="sp-gen"><span class="muted">In general:</span> ${gen}</div></div>${rank && st.view !== 'pick' ? storiesStripHtml(rank, rank.now) : ''}
+<div class="in-pills sp-views" role="tablist" aria-label="Spreads and ratios views">${[['wall', 'The wall'], ['ladder', 'Ladder'], ['pick', 'Pick your own']].map(([k, t]) => `<button type="button" role="tab" class="in-tab" data-view="${k}" aria-selected="${st.view === k}">${t}</button>`).join('')}</div>${body}`;
   const draw = () => {
     if (!bundle) return;
     let body;
@@ -393,7 +399,7 @@ export function mountSpreads(host, ctx) {
   const onChange = e => {
     const t = e.target; if (!t?.id) return;
     const map = { 'sp-x': 'px', 'sp-y': 'py', 'sp-op': 'pop', 'sp-pw': 'pw' }; if (!map[t.id]) return;
-    st[map[t.id]] = t.value; if (t.id === 'sp-op' && !opAllowed(t.value, st.px, st.py).ok && t.value === 'minus') { /* the view explains why */ }
+    st[map[t.id]] = t.value; if (t.id === 'sp-pw') st.pwSet = true; if (t.id === 'sp-op' && !opAllowed(t.value, st.px, st.py).ok && t.value === 'minus') { /* the view explains why */ }
     save(); draw(); host.querySelector(`#${t.id}`)?.focus?.();
   };
   host.addEventListener('click', onClick); host.addEventListener('change', onChange);

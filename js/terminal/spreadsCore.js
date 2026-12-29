@@ -10,6 +10,7 @@ import { seriesMeta, zgapSeries } from './spreadsDerived.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { PAIRS, GENERAL_EV } from './spreadsLibrary.js';
 import { TEMPLATES, legsOf } from './spreadsTemplates.js';
+import { monthSpan } from './spreadsExplain.js';
 import { spreadsPast, standing, groupMoves } from './boardHistory.js';
 
 export const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -149,8 +150,8 @@ export function caption(row) {
   let move = '';
   if (row.c21) {
     const up = row.c21.v > 0;
-    move = gapish(p) ? ` Over the last month the gap has ${up ? 'widened' : 'narrowed'} by ${row.c21.text.replace(/^[+−]/, '')}: ${up ? p.up : p.down}.`
-      : ` Over the last month it has ${up ? 'risen' : 'fallen'} ${row.c21.text.replace(/^[+−]/, '')}: ${up ? p.up : p.down}.`;
+    move = gapish(p) ? ` Over the last month${monthSpan(row.series)} the gap has ${up ? 'widened' : 'narrowed'} by ${row.c21.text.replace(/^[+−]/, '')}: ${up ? p.up : p.down}.`
+      : ` Over the last month${monthSpan(row.series)} it has ${up ? 'risen' : 'fallen'} ${row.c21.text.replace(/^[+−]/, '')}: ${up ? p.up : p.down}.`;
   }
   let ev;
   if (!row.ev.length) ev = ' No test of this relationship is on file here yet.';
@@ -215,7 +216,7 @@ export function customRow(c) {
 }
 /** Caption for a custom pair: where it sits, how the two legs have moved together, and what we have (or have not) tested. */
 export function customCaption(info, xKey, yKey, all, recent, ev) {
-  const row = info.row, p = info.pair, c = all ? `Their daily moves have a correlation of ${all.r.toFixed(2)} over ${all.n.toLocaleString('en-GB')} sessions${recent ? ` and ${recent.r.toFixed(2)} over the last ${recent.n}` : ''}` : 'Too few common days to measure how they move together';
+  const row = info.row, p = info.pair, c = all ? `Their daily moves have a correlation of ${all.r.toFixed(2)} over ${all.n.toLocaleString('en-GB')} daily moves${recent ? ` and ${recent.r.toFixed(2)} over the last ${recent.n}` : ''}` : 'Too few common days to measure how they move together';
   const first = `${p.short} is at the ${nth(row.pct)} percentile of its ${years(row.n)} (since ${niceDate(row.from)}), ${mark(row.side)}${row.short ? ' (a short record)' : ''}.`;
   const tail = ev?.length ? ` ${ev.map(e => `Our test of ${e.about}: ${e.word}.`).join(' ')}` : ' This pair is not one we have tested: the general tests of two markets coming apart, or one making a rare move, found nothing that follows (see the chips).';
   return `${first} ${c}. A correlation describes how they have moved together, not which leads.${tail}`;

@@ -40,7 +40,7 @@ export const GRADE_HELP = [
   ['Tested: no forward edge found', 'We tested it and what followed looked like chance. That is a real answer for the sizes the test could see, not a claim that nothing could ever be there.'],
   ['Tested: underpowered', 'We tested it, but with too little data to rule out a small effect. It rules a large one out and says nothing about a small one.'],
   ['Described only', 'Shown for context. Nothing is claimed about what follows.'],
-  ['Not tested here', 'No test of this relationship is on file yet. A test plan is drafted in plans/SPREADS_AND_RATIOS.md.'],
+  ['Not tested here', 'No test of this relationship is on file yet.'],
 ];
 
 // ── the trend lines ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -71,6 +71,8 @@ export function componentSeries(row, sessions = 0) {
   return { kind: isSub ? 'change' : 'rebased', unit: isSub ? su : '', dates: idx.map(i => dates[i]), x: mk(X, x0), y: mk(Y, y0), names: legNames(row.pair, lg), op: lg.op };
 }
 
+/** The span a "last month" change runs over, by date: another board counts 20 sessions, and the same real yield read +14bp here and +8bp there (review 2026-12-29). */
+export const monthSpan = (series, k = 21) => { const d = series?.dates, n = d?.length ?? 0; if (n < 2) return ''; const f = x => new Date(`${x}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }), j = Math.min(k, n - 1); return ` (${j} sessions, ${f(d[n - 1 - j])} to ${f(d[n - 1])})`; };
 /** What the change in the last `sessions` closes was made of, in words: which leg moved and which did the work. Returns { text, parts }. null when the legs are not available. */
 export function decompose(row, sessions = 21) {
   const p = row.pair, nm = legNames(p, row.legs);
@@ -78,7 +80,7 @@ export function decompose(row, sessions = 21) {
     const n = row.series.xz.length, k = Math.min(sessions, n - 1), dx = row.series.xz[n - 1] - row.series.xz[n - 1 - k], dy = (row.series.sign ?? 1) * (row.series.yz[n - 1] - row.series.yz[n - 1 - k]);
     const f = v => `${sgn(v)}${Math.abs(v).toFixed(1)}σ`, gap = dx - dy;
     const who = Math.abs(dx) >= Math.abs(dy) ? p.xname : p.yname;
-    return { parts: { x: dx, y: dy }, text: `Over the last month ${p.xname} moved ${f(dx)} against its own last two years and ${p.yname} ${f(dy)}: the gap ${gap >= 0 ? 'widened' : 'narrowed'} mostly because of ${who}.` };
+    return { parts: { x: dx, y: dy }, text: `Over the last month${monthSpan(row.series, sessions)} ${p.xname} moved ${f(dx)} against its own last two years and ${p.yname} ${f(dy)}: the gap ${gap >= 0 ? 'widened' : 'narrowed'} mostly because of ${who}.` };
   }
   const lg = row.legs; if (!lg?.x || !lg?.y) return null;
   const n = lg.x.length, a = n - 1 - sessions; if (a < 0 || ![lg.x[n - 1], lg.x[a], lg.y[n - 1], lg.y[a]].every(fin)) return null;
@@ -86,7 +88,7 @@ export function decompose(row, sessions = 21) {
   if (lg.op === 'sub') {
     const u = subUnit(p), k = u === 'bp' ? 100 : 1, f = v => `${sgn(v)}${u === '$' ? '$' : ''}${Math.abs(v).toFixed(u === 'bp' ? 0 : 2)}${u === 'bp' ? 'bp' : u === 'pts' ? ' pts' : ''}`;
     const dx = (x1 - x0) * k, dy = (y1 - y0) * k, gap = dx - dy, noun = u === 'bp' ? 'gap' : 'spread';
-    return { parts: { x: dx, y: dy, gap }, text: `Over the last month ${nm.x} moved ${f(dx)} and ${nm.y} ${f(dy)}: the ${noun} ${gap >= 0 ? 'widened' : 'narrowed'} by ${f(Math.abs(gap)).replace(/^\+/, '')}${because(Math.abs(dx) >= Math.abs(dy) ? nm.x : nm.y, dx, dy, nm)}.` };
+    return { parts: { x: dx, y: dy, gap }, text: `Over the last month${monthSpan(row.series, sessions)} ${nm.x} moved ${f(dx)} and ${nm.y} ${f(dy)}: the ${noun} ${gap >= 0 ? 'widened' : 'narrowed'} by ${f(Math.abs(gap)).replace(/^\+/, '')}${because(Math.abs(dx) >= Math.abs(dy) ? nm.x : nm.y, dx, dy, nm)}.` };
   }
   if (!(x0 > 0 && y0 > 0 && x1 > 0 && y1 > 0)) return null;
   const px = (x1 / x0 - 1) * 100, py = (y1 / y0 - 1) * 100, f = v => `${sgn(v)}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0)}%`;
@@ -94,7 +96,7 @@ export function decompose(row, sessions = 21) {
   const noun = row.pair.op === 'level' || mul ? 'cross' : 'ratio';
   const dom = Math.abs(lx) >= Math.abs(ly) ? nm.x : nm.y;
   const verb = eff >= 0 ? 'rose' : 'fell';
-  return { parts: { x: px, y: py, eff }, text: `Over the last month ${nm.x} moved ${f(px)} and ${nm.y} ${f(py)}: the ${noun} ${verb}${mul ? (lx >= 0 === ly >= 0 ? ' because both legs moved the same way' : ` mostly because ${dom} moved more`) : because(dom, lx, ly, nm, eff)}.` };
+  return { parts: { x: px, y: py, eff }, text: `Over the last month${monthSpan(row.series, sessions)} ${nm.x} moved ${f(px)} and ${nm.y} ${f(py)}: the ${noun} ${verb}${mul ? (lx >= 0 === ly >= 0 ? ' because both legs moved the same way' : ` mostly because ${dom} moved more`) : because(dom, lx, ly, nm, eff)}.` };
 }
 function because(dom, dx, dy, nm) {
   const verbOf = v => (v >= 0 ? 'rose' : 'fell');
