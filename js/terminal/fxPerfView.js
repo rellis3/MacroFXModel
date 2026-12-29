@@ -54,7 +54,7 @@ export function matrixHtml(data, win = '1d') {
   const cell = v => { if (!fin(v)) return '<td class="fxm-d" aria-label="same currency"></td>'; const a = Math.min(1, Math.abs(v) / mx); return `<td class="n fxm-c ${cls(v)}" style="--a:${(0.08 + a * 0.34).toFixed(2)}">${pct(v)}</td>`; };
   return `<div class="scroll fxp-box"><table class="fxm-t"><thead><tr><th class="fxm-corner" title="row against column">vs</th>${m.ccys.map(c => `<th class="n">${esc(c)}</th>`).join('')}<th class="n" title="the row's average against the other seven">avg</th></tr></thead>
 <tbody>${m.ccys.map((c, i) => `<tr><th scope="row" class="mono">${esc(c)}</th>${m.cells[i].map(cell).join('')}<td class="n ${cls(m.avg[i])}"><b>${pct(m.avg[i])}</b></td></tr>`).join('')}</tbody></table></div>
-<p class="muted fxp-foot">Each cell is the row currency against the column currency (the price of one row unit in the column currency), ${esc(dayLabel(m.from))} close to ${esc(dayLabel(m.to))} close. Positive: the row currency rose against the column.</p>`;
+<p class="muted fxp-foot">Each cell is the row currency against the column currency (the price of one row unit in the column currency), ${esc(dayLabel(m.from))} close to ${esc(dayLabel(m.to))} close. Positive: the row currency rose against the column. Closes only, so it can name a different leader from the strength line on Assets and the Currencies tab, which read today live from 00:00 London.</p>`;
 }
 
 export function cardHtml(data, state = {}) {
@@ -64,7 +64,7 @@ export function cardHtml(data, state = {}) {
 <div class="filters" role="group" aria-label="Which markets">${GROUPS.map(([k, l]) => `<button type="button" data-grp="${k}" aria-pressed="${group === k}">${l}</button>`).join('')}</div>
 ${tableHtml(data, { sort, group })}
 <p class="muted fxp-foot">${esc(data?.note ?? '')}</p></div>
-<div class="card fxp-card" data-surface="panel.world.fxmatrix"><div class="ch"><span class="lbl">Currency against currency</span><span class="r muted">% change, row against column</span></div>
+<div class="card fxp-card" data-surface="panel.world.fxmatrix"><div class="ch"><span class="lbl">Currency against currency · finished daily closes, not today</span><span class="r muted">% change, row against column</span></div>
 <div class="filters" role="group" aria-label="Window">${MATRIX_WINDOWS.map(w => `<button type="button" data-win="${w}" aria-pressed="${win === w}">${WIN_LABEL[w]}</button>`).join('')}</div>
 ${matrixHtml(data, win)}</div>`;
 }

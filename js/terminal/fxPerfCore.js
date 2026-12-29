@@ -113,8 +113,12 @@ export function usdValues(barsByName) {
  * The currency-vs-currency matrix for one window. Dates are the ones on which EVERY leg has a close (so a row and a column are measured over the
  * same two days). cells[i][j] = % change of MATRIX_CCYS[i] against MATRIX_CCYS[j]; the diagonal is null. Also the row average (how a currency did
  * against the other seven), which is what a strength ranking reads.
+ *
+ * ONE CALCULATION WITH THE TABLE (2026-12-29): a cell whose pair is quoted (closes = { NAME: Map(date -> close) }) is that pair's own two closes, the same
+ * figure as its table row; only a pair with no closes on both dates is worked out from its two dollar pairs. Built from the dollar pairs alone, 38 of the
+ * cells differed from the table beside them by 0.01 or 0.02 (EUR/GBP -0.18 against -0.20), because a quoted cross is not exactly the ratio of its legs.
  */
-export function crossMatrix(vals, win, ccys = MATRIX_CCYS) {
+export function crossMatrix(vals, win, ccys = MATRIX_CCYS, closes = null) {
   const maps = ccys.map(c => vals?.[c]);
   if (maps.some(m => !m || !m.size)) return { ok: false, win, why: `no daily closes for ${ccys.filter((c, i) => !maps[i]?.size).join(', ')}` };
   const common = [...maps[0].keys()].filter(d => maps.every(m => m.has(d))).sort().map(date => ({ date, close: 1 }));
@@ -123,7 +127,9 @@ export function crossMatrix(vals, win, ccys = MATRIX_CCYS) {
   if (i0 < 0) return { ok: false, win, why: `the history does not reach back ${win}` };
   const d1 = common[at].date, d0 = common[i0].date;
   const chg = maps.map(m => m.get(d1) / m.get(d0));   // each ccy's USD value now / then
-  const cells = ccys.map((_, i) => ccys.map((__, j) => (i === j ? null : round((chg[i] / chg[j] - 1) * 100, 2))));
+  const own = (a, b) => { const m = closes?.[`${a}${b}`], x = m?.get(d1), y = m?.get(d0); return x > 0 && y > 0 ? x / y : null; };
+  const ratio = (i, j) => { const a = own(ccys[i], ccys[j]); if (a) return a; const b = own(ccys[j], ccys[i]); return b ? 1 / b : chg[i] / chg[j]; };
+  const cells = ccys.map((_, i) => ccys.map((__, j) => (i === j ? null : round((ratio(i, j) - 1) * 100, 2))));
   const avg = cells.map(row => { const xs = row.filter(fin); return xs.length ? round(xs.reduce((s, x) => s + x, 0) / xs.length, 2) : null; });
   return { ok: true, win, from: d0, to: d1, ccys: [...ccys], cells, avg };
 }
@@ -132,8 +138,8 @@ export function crossMatrix(vals, win, ccys = MATRIX_CCYS) {
 export function buildFxPerformance(barsByName, { now = null, errors = {} } = {}) {
   const rows = FX_PERF_ROWS.map(n => (barsByName?.[n] ? perfRow(n, barsByName[n]) : { name: n, group: groupOfRow(n), ok: false, why: errors[n] ? `not loaded: ${errors[n]}` : 'not loaded' }));
   const dates = rows.filter(r => r.ok).map(r => r.lastDate).sort();
-  const vals = usdValues(barsByName);
-  const matrix = Object.fromEntries(MATRIX_WINDOWS.map(w => [w, crossMatrix(vals, w)]));
+  const vals = usdValues(barsByName), closes = Object.fromEntries([...FX_MAJORS, ...FX_CROSSES].filter(n => barsByName?.[n]).map(n => [n, new Map(cleanBars(barsByName[n]).map(b => [b.date, b.close]))]));
+  const matrix = Object.fromEntries(MATRIX_WINDOWS.map(w => [w, crossMatrix(vals, w, MATRIX_CCYS, closes)]));
   return {
     ok: rows.some(r => r.ok), at: now != null ? new Date(now).toISOString() : null,
     lastClose: dates.at(-1) ?? null, oldestClose: dates[0] ?? null,

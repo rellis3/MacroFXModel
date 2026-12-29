@@ -42637,6 +42637,12 @@ async function _pcRun() {
   // OI Replay's newest day: the same capture, so the main expiry's re-priced flip is the core's (both in spot terms; the gap to the future is re-read through the day, hence 0.1%)
   for (const key of ['XAU/USD', 'EUR/USD']) { const m = coi?.data?.markets?.[key], j = m ? await soft(`oi-replay?pair=${encodeURIComponent(key)}&from=${day}&to=${day}`) : null, d = j?.days?.[day];
     if (d && d.savedAtMs === Date.parse(m.savedAt)) same.push({ key: `lv:${key}:replay`, label: `${key} main-expiry flip, re-priced`, pctTol: 0.001, items: [{ route: '/api/core/oi', value: m.gexFlip }, { route: '/api/oi-replay', value: d.flips?.main?.gexFlip }] }); }
+  // site review 2026-12-29 (Assets, Monitor, World): the FX table, the currency matrix beside it and the World monitor print one close-to-close change per pair,
+  // and the recap's "since 00:00 London" figure is the live layer's own
+  const fxp = await soft('fx-performance'), fxBad = [], wmFx = (wmo?.sections ?? []).find(s => s.id === 'fx')?.rows ?? [];
+  for (const r of fxp?.rows ?? []) for (const w of ['1d', '1w', '1m', 'ytd']) { const m = fxp.matrix?.[w], i = m?.ccys?.indexOf(r.name.slice(0, 3)) ?? -1, j = m?.ccys?.indexOf(r.name.slice(3)) ?? -1;
+    if (i >= 0 && j >= 0 && m.to === r.lastDate && Number.isFinite(r[w]) && Math.abs(m.cells[i][j] - r[w]) > 0.0051) fxBad.push(`${r.name} ${w} ${r[w]} in the table, ${m.cells[i][j]} in the matrix`); }
+  for (const r of wmFx) { const t = (fxp?.rows ?? []).find(x => x.name === r.id); if (t?.ok && t.lastDate === r.asOf) for (const w of ['d1', 'ytd']) same.push({ key: `fx:${r.id}:${w}`, label: `${r.label} ${w === 'd1' ? '1D close to close' : 'year to date'} (%)`, tol: 0.011, items: [{ route: '/api/world-monitor', value: r[w], date: r.asOf }, { route: '/api/fx-performance', value: t[w === 'd1' ? '1d' : w], date: t.lastDate }] }); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // the calendar, the surprise log and the reactions table hold the same releases (2026-12-29)
   const [calS, wkE, rsS, rrS] = await Promise.all(['core/event-calendar', 'events', 'release-surprises?n=30', 'release-reactions'].map(soft));
@@ -42646,6 +42652,7 @@ async function _pcRun() {
     ...calC.rules,
     { id: 'rr-sign', ok: skb?.rows && coi?.data?.markets ? rrBad.length === 0 : null, text: `The risk reversal points opposite ways on two panels: ${rrBad.join('; ')}` },
     { id: 'level-orders-record', ok: hpl?.ok && hpl.record && !hpl.record.unread && wdL >= 1 && wdL <= 5 && ldnH >= 9 ? !!hpl.record.snapshotAt : null, text: 'Level orders has no stored plan for today, so the card can only show the redrawn one and the record will have a missing day' },
+    { id: 'fx-matrix', ok: fxp?.rows ? fxBad.length === 0 : null, text: `The FX table and the currency matrix differ on the same closes: ${fxBad.slice(0, 4).join('; ')}` },
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },
     { id: 'flags-count', ok: rfl?.flags ? rfl.available === readable && (rfl.total ?? rfl.flags.length) === rfl.flags.length : null, text: `/api/risk-flags counts ${rfl?.available} readable of ${rfl?.total} flags; its own list has ${readable} readable of ${rfl?.flags?.length}` },
     { id: 'drift-alerts', ok: dal?.alerting && sdr?.banks ? driftOn.length === 0 : null, text: `Desk alerts hold a speech-drift alert the statements board does not show: ${driftOn.join(', ')}` },

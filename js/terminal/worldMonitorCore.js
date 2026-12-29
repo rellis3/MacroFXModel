@@ -41,8 +41,10 @@ const round = (v, dp) => (fin(v) ? +(+v).toFixed(dp) : null);
 
 /** Whose holidays a row keeps, as js/marketCalendars.js names them. The US index CFDs trade part of the day on US holidays, and Asia's holidays are not held, so neither is listed. */
 const HOME = { DE30: ['Euro area', 'German stock market'], EU50: ['Euro area', 'German stock market'], UK100: ['UK'], USD2y: ['US stock market'], USD10y: ['US stock market'], EUR2y: ['Euro area'], EUR10y: ['Euro area'], GBP2y: ['UK'], GBP10y: ['UK'] };
+/** Sydney shuts on these five with the UK, weekend substitutes included (2026-12-29: the ASX row was amber on Tuesday for a Monday it was shut, Boxing Day kept on the 28th). */
+const AU_WITH_UK = new Set(["New Year's Day", 'Good Friday', 'Easter Monday', 'Christmas Day', 'Boxing Day']);
 /** No close to expect from this row on this date: 25 December, 1 January, or its home market's full holiday. */
-export const noClose = (id, date) => !!boardClosed(date) || (HOME[id] ? closuresBetween(date, date).some(c => HOME[id].includes(c.market) && !/^early/.test(c.kind)) : false);
+export const noClose = (id, date) => !!boardClosed(date) || (/^AU(200|D2y|D10y)$/.test(id) && closuresBetween(date, date).some(c => c.market === 'UK' && AU_WITH_UK.has(c.name))) || (HOME[id] ? closuresBetween(date, date).some(c => HOME[id].includes(c.market) && !/^early/.test(c.kind)) : false);
 /** Weekdays strictly after `asOf` and strictly before `today` (both YYYY-MM-DD) that should have had a close: the closes a source has missed. shut(date) = no session that day. */
 export function weekdaysBehind(asOf, today, shut = d => !!boardClosed(d)) {
   if (!asOf || !today || asOf >= today) return 0;
@@ -108,7 +110,7 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
   const dollar = [];
   const dx = dxySeries(bars);
   if (dx.length) dollar.push(seriesRow('DXY', 'Dollar index (DXY, ICE formula)', dx, { ...o, source: 'dxy', dp: 2, extra: { note: 'rebuilt from its six OANDA legs (EUR, JPY, GBP, CAD, SEK, CHF) with the ICE weights; the futures-exchange print can differ by a few hundredths' } }));
-  if (broad?.length) dollar.push(seriesRow('BROAD', 'Broad dollar index (Fed, nominal)', broad, { source: 'broad', today, staleAfter: STALE_AFTER.broad, dp: 2, extra: { note: 'FRED DTWEXBGS: the Fed\'s trade-weighted dollar against 26 currencies, Jan 2006 = 100, published weekly' } }));
+  if (broad?.length) dollar.push(seriesRow('BROAD', 'Broad dollar index (Fed, 26 currencies, weekly)', broad, { source: 'broad', today, staleAfter: STALE_AFTER.broad, dp: 2, extra: { note: 'FRED DTWEXBGS: the Fed\'s trade-weighted dollar against 26 currencies, Jan 2006 = 100, published weekly' } }));
   const rates = [];
   for (const [ccy, country, bond, t2, t10, name2 = country] of YIELDS) {
     const y = yields?.[ccy]; if (!y) continue;
@@ -116,8 +118,8 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
   }
   const sections = [
     { id: 'equity', label: 'Equity indices, CFD prices', note: 'OANDA CFD prices at 17:00 New York, not the cash close; in Asia the day\'s change can differ from the local index, even in sign', unit: 'pct', rows: equity },
-    { id: 'rates', label: 'Government yields', unit: 'bp', rows: rates },
-    { id: 'dollar', label: 'Dollar', unit: 'pct', rows: dollar },
+    { id: 'rates', label: 'Government yields', note: 'Each country publishes on its own lag. The US prints to two decimals, so it moves in whole basis points', unit: 'bp', rows: rates },
+    { id: 'dollar', label: 'Dollar: two different indices', note: 'DXY is six currencies at last night\'s close; the Fed\'s covers 26 and comes out weekly, so it can be days older and point the other way', unit: 'pct', rows: dollar },
     { id: 'commodities', label: 'Commodities', unit: 'pct', rows: commodities },
     { id: 'fx', label: 'FX majors', unit: 'pct', rows: fx },
   ];
@@ -134,7 +136,7 @@ export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors
     src('broad', 'Fed broad dollar (FRED, weekly)', all.filter(r => r.source === 'broad'), fetchedAt.broad),
   ].filter(s => s.n);
   return {
-    ok: all.length > 0, at: now != null ? new Date(now).toISOString() : null, today, sections, sources,
+    ok: all.length > 0, at: now != null ? new Date(now).toISOString() : null, today, big: all.filter(r => fin(r.z) && Math.abs(r.z) >= 2).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).map(r => ({ id: r.id, label: r.label, unit: r.unit, d1: r.d1, z: r.z })), sections, sources,
     missing: Object.entries(errors ?? {}).map(([k, why]) => ({ key: k, why: String(why).slice(0, 160) })),
     note: 'Levels are the last published close; 1d, 1w and YTD are measured from closes (yields in basis points, the rest in %). z = the 1d move over the spread of the past year\'s 1d moves for that market. Market data, not a call.',
   };
