@@ -85,7 +85,8 @@ export function profileLineName(type, { rank = null, group = null, hidden = fals
     long_gamma_node: ['Long-gamma strike', gw], short_gamma_node: ['Short-gamma strike', gw],
     zero_gamma: ['Flip, re-priced', bookWords('near3')], gex_flip: hidden ? ['Flip, strike by strike', gw] : ['Flip, re-priced', mw], max_pain: ['Max pain', hidden ? gw : mw],
     vanna_flip: ['Vanna flip', mw], charm_flip: ['Charm flip', mw], oi_volume: ['Busiest strike', bookWords('all')],
-    exp_hi: ['One day\'s size, up', ''], exp_lo: ['One day\'s size, down', ''],
+    // the Profile draws the forecast's one-day size, except when the main expiry has two days or fewer left: then it is the options' own price for that expiry
+    exp_hi: main && main.dte <= 2 ? ['Implied move, up', mw] : ['One day\'s size, up', 'forecast'], exp_lo: main && main.dte <= 2 ? ['Implied move, down', mw] : ['One day\'s size, down', 'forecast'],
   };
   const [short, book] = T[type] ?? [String(type ?? 'level').replace(/_/g, ' '), gw];
   return { short, book, name: [short, book].filter(Boolean).join(' · ') };

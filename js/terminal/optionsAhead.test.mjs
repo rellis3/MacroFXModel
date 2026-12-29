@@ -37,10 +37,11 @@ test('the price window contains the cone and is centred on the anchor', () => {
   assert.equal(priceWindow(100, []), null, 'no cone, no window');
 });
 
-test('levels far outside the window and very weak ones are not drawn', () => {
+// 2026-12-29: a level inside the drawn range is drawn whatever its reach (the review found levels two pips from the price missing), with its number beside it
+test('levels far outside the window are not drawn; every one inside it is', () => {
   const h = dayAheadHtml(R, { ref: 27852.3 });
   assert.doesNotMatch(h, /99999/, 'a level far outside the cone was drawn');
-  assert.doesNotMatch(h, />27900\.0 /, 'a 1.5% reach level should be below the 3% floor');
+  assert.match(h, />27900\.0 <tspan[^>]*>2% gamma peak/);
   assert.match(h, /28225\.4/);
   assert.match(h, /27725\.3/);
 });
@@ -90,4 +91,12 @@ test('html is escaped', () => {
   const h = dayAheadHtml({ ...R, walls: [{ price: 27900, type: '<script>x</script>', calibrated: 0.5, medBarsToTouch: 3 }] }, { ref: 27852.3 });
   assert.doesNotMatch(h, /<script>/);
   assert.match(dayAheadHtml({ ok: false, error: '<b>bad</b>' }), /&lt;b&gt;/);
+});
+
+test('the band starts at the price and widens, and currency levels are not folded into one (2026-12-29)', () => {
+  const h = dayAheadHtml(R, { ref: 27852.3 }), d = /<path d="([^"]+)" fill="var\(--blue\)" opacity="\.14"/.exec(h)[1], xs = [...d.matchAll(/[ML]([\d.]+),([\d.]+)/g)].map(m => [+m[1], +m[2]]), n = R.cone.steps.length;
+  assert.equal(xs.length, 1 + 2 * n); assert.equal((d.match(/M/g) ?? []).length, 1, 'one outline');
+  for (let i = 1; i <= n; i++) assert.equal(xs[i][0], xs[2 * n + 1 - i][0], 'each top point has its bottom point at the same time');
+  const gap = i => xs[2 * n + 1 - i][1] - xs[i][1]; assert.ok(gap(1) > 0 && gap(n) > gap(1), 'widest at the far end');
+  assert.deepEqual(mergeWalls([{ price: 1.0715, type: 'a' }, { price: 1.0665, type: 'b' }, { price: 1.0715, type: 'c' }]).map(w => [w.price, w.types.length]), [[1.0715, 2], [1.0665, 1]]);
 });

@@ -77,7 +77,7 @@ test('priceBuckets splits the span, and near is exactly the near-expiry series',
 test('gamma by price: one row per bucket, spot/flip/max-pain tagged, no NaN', () => {
   const h = gammaPriceHtml(book(), { width: 760 });
   assert.match(h, /<svg/);
-  assert.match(h, /spot<\/text>/);
+  assert.match(h, /spot 27852\.3<\/tspan>/);
   assert.doesNotMatch(h, /NaN|undefined|Infinity/);
   assert.match(h, /long gamma/);
   assert.match(h, /short gamma/);
@@ -152,4 +152,11 @@ test('a book with nothing inside three days says so and never calls a later expi
   const D0 = { ...book(), nearUse: [], nearNone: true, nearShare: 0 }; D0.ser = D0.ser.map((s, i) => (i < 2 ? { ...s, dte: 6 + i * 8 } : s));
   assert.match(expiryHtml(D0), /Nothing in this book expires within three days \(the nearest has 6 days\)/); assert.doesNotMatch(expiryHtml(D0), /ob-seg on/);
   assert.match(gammaPriceHtml(D0), /No bright bars: nothing in this book expires within three days/);
+});
+
+test('one listed strike shifted by each expiry is one row of the strike map (2026-12-29)', async () => {
+  const { groupStrikes } = await import('./optionsBook.js');
+  const strikes = [3607.0, 3607.2, 3607.7, 3612.0, 3612.2, 3612.7, 3617.0], mk = on => ({ dte: 1, rest: false, net: strikes.map((_, i) => (on.includes(i) ? 10 + i : 0)) });
+  const D = { spot: 3610, L: { strikes }, ser: [mk([0, 3, 6]), mk([1, 4]), mk([2, 5])] };
+  assert.deepEqual(groupStrikes(D).map(g => g.ids), [[0, 1, 2], [3, 4, 5], [6]]);
 });

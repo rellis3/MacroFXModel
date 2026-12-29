@@ -10,6 +10,7 @@
 import { OANDA, LINE_STYLE, MINOR_LINES, CHART_LOOK, deriveBook, gexCurve, parseProfileText, profileBars, gammaField, paintBands, paintCurve, paintStrengthBars, candleRows } from '../gammaLiveChart.js';
 import { gammaLine, gammaPx, londonTime } from '../gammaWords.js';
 import { levelsFromDay, dayFromBars, mergeNearLines } from './kchartCore.js';
+import { levelsOf, namedAt, profileLineName, bookWords } from '../optionLevels.js';
 
 const TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h']];
 const SWITCHES = [['bands', 'Gamma bands', 'Estimated dealer gamma by price: green long, red short'], ['lines', 'Option lines', 'Call and put walls, the flips, max pain and the expected move, as OI Lab and the TradingView indicator draw them'],
@@ -26,11 +27,22 @@ export function readPrefs(raw) {
   return { tf: TFS.some(([k]) => k === j?.tf) ? j.tf : 'M15', ...Object.fromEntries(SWITCHES.map(([k]) => [k, typeof j?.[k] === 'boolean' ? j[k] : true])) };
 }
 /** The option lines to draw: the Profile's (its minor ones left to OI Lab), or the stored entry's four when the Profile has not loaded. */
-export function optionLines(profile, D) {
-  if (profile?.lines?.length) return profile.lines.filter(l => !MINOR_LINES.has(l.type)).map(l => ({ price: l.price, title: profile.meta?.book ? `${l.label} · ${profile.meta.book}` : l.label, color: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[0], lineStyle: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[1], lineWidth: l.strength >= 0.7 ? 2 : 1 }));
-  if (!D) return [];
-  return [['gex_flip', D.flip, 'GEX FLIP'], ['max_pain', D.mp, 'MAX PAIN'], ['call_wall', D.cw, 'CALL WALL'], ['put_wall', D.pw, 'PUT WALL']].filter(([, p]) => fin(p) && Math.abs(p - D.spot) < 3 * D.rm)
-    .map(([k, price, title]) => ({ price, title, color: LINE_STYLE[k][0], lineStyle: LINE_STYLE[k][1], lineWidth: 1 }));
+const cut = s => String(s ?? '').replace(' expiries', '').replace('expiries within', 'within').replace(/^main expiry (\S+), /, 'main ');
+/** The site's headline levels for this market (js/core/oiLevels.js), drawn on the chart too: the whole-book sign change the headline state turns at, the main expiry's walls and max pain. */
+export function headlineLines(core) {
+  const spot = core?.gamma?.price ?? core?.spot;
+  return levelsOf(core).filter(l => l.headline).map(l => { const n = namedAt(l, spot), k = l.kind === 'gamma_switch' ? 'zero_gamma' : l.kind;
+    return { kind: l.kind, price: l.price, title: `★ ${n.short} · ${cut(bookWords(l.book, l))}`, color: (LINE_STYLE[k] ?? LINE_STYLE.oi_volume)[0], lineStyle: 0, lineWidth: 2 }; });
+}
+const onePrice = (a, b) => Math.abs(a / b - 1) < 1e-4;
+export function optionLines(profile, D, core = null) {
+  const head = headlineLines(core), main = core?.expiry ? { code: core.expiry, dte: core.dte } : null;
+  // a Profile line at a headline price joins its label, and the main expiry's max pain is not listed twice
+  const join = own => { const H = head.map(h => ({ ...h })), rest = []; for (const l of own) { const h = H.find(x => onePrice(x.price, l.price)); if (!h) rest.push(l); else if (l.type !== h.kind || l.type !== 'max_pain') h.title += ` · ${l.title}`; } return [...H, ...rest]; };
+  if (profile?.lines?.length) return join(profile.lines.filter(l => !MINOR_LINES.has(l.type)).map(l => ({ price: l.price, type: l.type, title: (() => { const n = profileLineName(l.type, { rank: +(/(\d)$/.exec(l.label ?? '')?.[1] ?? 0) || null, group: profile.meta?.book, main }); return [n.short, cut(n.book)].filter(Boolean).join(' · ') || l.label; })(), color: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[0], lineStyle: (LINE_STYLE[l.type] ?? LINE_STYLE.oi_volume)[1], lineWidth: l.strength >= 0.7 ? 2 : 1 })));
+  if (!D) return head;
+  return join([['gex_flip', D.flip, 'Flip, re-priced · main expiry'], ['max_pain', D.mp, 'Max pain · main expiry'], ['call_wall', D.cw, 'Call wall · main expiry'], ['put_wall', D.pw, 'Put wall · main expiry']].filter(([, p]) => fin(p) && Math.abs(p - D.spot) < 3 * D.rm)
+    .map(([k, price, title]) => ({ price, type: k, title, color: LINE_STYLE[k][0], lineStyle: LINE_STYLE[k][1], lineWidth: 1 })));
 }
 /** Today's best-per-line forecast lines for the chart, near ones sharing a label. */
 export function volLines(inst, bars, qb, now) {
@@ -56,21 +68,21 @@ export function statLine(close, dp, g, live = true) {
 export function gammaLiveHtml() {
   return `<div class="card" id="gl-card" style="padding:14px 14px 10px">
 <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px">
-<b id="gl-name" style="font-size:13px"></b><span id="gl-stat" class="mono" style="font-size:12.5px" role="status"></span>
+<b id="gl-name" style="font-size:13px"></b><span class="chip dn" style="font-size:9px" title="In our tests price held at these option lines no more often than at made-up lines beside them (wall-placebo): a map of positioning, not a signal.">LINES TESTED: NULL</span><span id="gl-stat" class="mono" style="font-size:12.5px" role="status"></span>
 <span id="gl-tf" class="tt-pills" role="group" aria-label="Bar size" style="margin-left:auto">${TFS.map(([k, t]) => `<button type="button" data-tf="${k}" aria-pressed="false">${t}</button>`).join('')}</span>
 <span id="gl-sw" class="tt-pills" role="group" aria-label="What the chart shows">${SWITCHES.map(([k, t, n]) => `<button type="button" data-sw="${k}" aria-pressed="false" title="${esc(n)}">${t}</button>`).join('')}</span></div>
-<div class="muted" style="font-size:12.5px;margin-bottom:8px"><b style="color:var(--up)">Green</b>: prices where the open positions are modelled as long gamma for dealers. <b style="color:var(--dn)">Red</b>: short gamma. Brighter means more. The curve on the right is the gamma if price were at each level. The note under the chart says which expiries each part is read from. A map by price; the market's one state, from the whole book, is written above the chart.</div>
+<div class="muted" style="font-size:12.5px;margin-bottom:8px"><b style="color:var(--up)">Green</b>: prices where the open positions are modelled as long gamma for dealers. <b style="color:var(--dn)">Red</b>: short gamma. Brighter means more. The curve on the right is the gamma if price were at each level. The note under the chart says which expiries each part is read from. The colours come from one group of expiries, so the price can stand in a green band while the whole book is short gamma, or the other way round: the market's one state is the whole book's, written above the chart, and it turns at the line marked ★ Gamma sign change. A star marks the site's four headline levels.</div>
 <div style="display:flex;gap:10px;align-items:stretch;height:clamp(400px,60vh,600px)">
 <div id="gl-host" style="position:relative;flex:1;min-width:0;background:${CHART_LOOK.bg};border-radius:10px;overflow:hidden"><canvas id="gl-bg" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas><div id="gl-lw" style="position:absolute;inset:0;z-index:1"></div><canvas id="gl-bars" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none"></canvas><div id="gl-msg" role="status" style="position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none;color:${CHART_LOOK.options.layout.textColor}"></div></div>
 <canvas id="gl-curve" role="img" aria-label="Dealer gamma if price were at each level" style="width:clamp(64px,15%,210px);height:100%;border-radius:10px;background:${CHART_LOOK.bg}"></canvas></div>
-<div id="gl-note" class="muted" style="font-size:12px;margin-top:8px"></div></div>`;
+<details style="margin-top:8px;font-size:12px"><summary class="muted">Which expiries each line is read from, and how old the book is</summary><div id="gl-note" class="muted" style="margin-top:6px"></div></details></div>`;
 }
 
 /**
  * Fill the panel for the tab's market. S = the session object the caller keeps (one chart, reused on every market change and tab refresh);
  * store = the /api/oi-store entries; idOf maps a stored key to the terminal's market id.
  */
-export async function mountGammaLive(root, S, { id, store, gamma = null, idOf = k => k, nameOf = x => x, win = globalThis.window, now = () => Date.now() } = {}) {
+export async function mountGammaLive(root, S, { id, store, gamma = null, core = null, idOf = k => k, nameOf = x => x, win = globalThis.window, now = () => Date.now() } = {}) {
   const $ = q => root.querySelector(q), host = $('#gl-host'); if (!host) return;
   const doc = root.ownerDocument;
   const shown = () => host.isConnected && host.offsetParent !== null && !doc.hidden;
@@ -78,7 +90,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, idOf = 
   const msg = t => { const m = $('#gl-msg'); if (m) { m.style.display = t ? 'flex' : 'none'; m.textContent = t || ''; } };
   $('#gl-name').textContent = nameOf(id);
   S.prefs ??= readPrefs((() => { try { return win.localStorage.getItem(LS); } catch { return null; } })());
-  S.gamma = gamma;
+  S.gamma = gamma; S.core = core;
   const P = S.prefs, save = () => { try { win.localStorage.setItem(LS, JSON.stringify(P)); } catch { /* private window */ } };
   if (!win.LightweightCharts) { msg('The chart library did not load.'); return; }
 
@@ -103,13 +115,13 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, idOf = 
   }
   const drawLines = () => {
     for (const l of S.lines) S.series.removePriceLine(l);
-    S.lines = [...(P.vol ? S.vol?.lines ?? [] : []), ...(P.lines ? optionLines(S.profile, S.D) : [])].map(l => S.series.createPriceLine({ ...l, axisLabelVisible: true }));
+    S.lines = [...(P.vol ? S.vol?.lines ?? [] : []), ...(P.lines ? optionLines(S.profile, S.D, S.core) : [])].map(({ price, title, color, lineStyle, lineWidth }) => S.series.createPriceLine({ price, title, color, lineStyle, lineWidth, axisLabelVisible: true }));
   };
   const rebuild = () => { const f = gammaField(S.D, S.bars); S.field = f.field; S.peaks = f.peaks; S.rev = (S.rev ?? 0) + 1; };
   const stat = () => {
     const c = S.rows?.at(-1)?.close, M = S.profile?.meta ?? {};
     $('#gl-stat').textContent = statLine(c, S.dp, S.gamma, /is live/.test(priceWord(S.rows, now())));
-    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; lines and bands from the ${M.book} expiries only, so its zero gamma and walls are not the whole-book sign change or the main-expiry walls in the tiles below (each is named for its book). Wall 1 is the strike with the most call gamma above the price, or the most put gamma below it, in those expiries, and wall 2 the next, so a wall can change number as the price crosses a strike` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
+    $('#gl-note').textContent = [S.D?.L ? `Open interest saved ${M.saved ?? S.D.e.savedAt ?? 'at an unknown time'}${M.book ? `; the bands, the gamma walls and the gamma strikes are from the ${M.book} expiries only (the group with the most gamma near the price; it can change from one day to the next, and the lines move with it). Gamma wall 1 is the strike with the most call gamma above the price, or the most put gamma below it, in those expiries, and wall 2 the next, so a wall can change number as the price crosses a strike` : ''}. ${priceWord(S.rows, now())}${S.curve?.length ? S.curve[0].near != null ? ' The curve uses the expiries within 3 days.' : ' The curve uses the whole book: nothing in it expires within 3 days.' : ''}` : '',
       S.profileErr ? 'The full set of option lines did not load, so only the stored ones are shown.' : '', P.vol && S.vol?.note ? S.vol.note : P.vol && S.vol?.lines?.length ? 'Blue dotted lines are today\'s best-per-line forecast (the Chart tab\'s lines; the Pair page and the S/R zones draw other ladders, so a rung can sit a little apart).' : '',
       'In our tests price held at these option lines no more often than at made-up lines beside them: a map of positioning, not a signal.'].filter(Boolean).join(' ');
   };
@@ -157,7 +169,7 @@ export async function mountGammaLive(root, S, { id, store, gamma = null, idOf = 
     drawLines(); S.series.setData([]); for (const q of ['#gl-bg', '#gl-bars', '#gl-curve']) { const c = $(q); c.width = c.clientWidth || 1; }
     msg(`No option book with strikes for ${nameOf(id)} today.`); stat(); return;
   }
-  if (S.stamp === stamp) return;          // the tab redrew itself with the same market and the same book: keep the reader's zoom
+  if (S.stamp === stamp) { drawLines(); stat(); return; }          // the tab redrew itself with the same market and the same book: keep the reader's zoom
   const same = S.sym === sym;
   Object.assign(S, { id, sym, D, stamp, curve: gexCurve(sym, D.e, D.spot - 3 * D.rm, D.spot + 3 * D.rm, 180) });
   if (!same) Object.assign(S, { profile: null, profileErr: null, bars: null, vol: null });

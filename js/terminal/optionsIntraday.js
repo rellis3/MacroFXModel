@@ -17,6 +17,8 @@
  * Pure: no DOM, no fetch, no storage. Tested in js/terminal/optionsIntraday.test.mjs.
  */
 import { bsGamma, bsCharm } from '../gammaGreeks.js';
+import { gammaShort, gammaEvidenceOf } from '../gammaWords.js';
+import { bookStamp } from './optionsBook.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,7 +68,7 @@ export function atPrice(surface, arr, k) {
 }
 
 /** ── OI Lab 05g. */
-export function surfaceDayHtml(contracts, D, { width = 900, isIndex = false } = {}) {
+export function surfaceDayHtml(contracts, D, { width = 900, isIndex = false, market = null, gamma = null, now = Date.now() } = {}) {
   if (!Array.isArray(contracts) || !contracts.length) return empty('No CME option book stored for this market, so the day cannot be stepped forward.');
   const S = buildSurface(contracts, { spot: D?.spot, refMove: D?.rm });
   if (!S) return empty('No contracts near price in this book.');
@@ -80,6 +82,7 @@ export function surfaceDayHtml(contracts, D, { width = 900, isIndex = false } = 
     const t = Math.sign(v) * Math.min(1, Math.abs(v) / m) ** 0.55;
     return t >= 0 ? `rgba(var(--uprgb),${t.toFixed(3)})` : `rgba(var(--dnrgb),${(-t).toFixed(3)})`;
   };
+  const clockAt = k => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).format(now + k * 15 * 60_000);
   const ys = B0 - (S.spot - S.grid[0]) / (S.grid[NP - 1] - S.grid[0]) * (B0 - T0);
   const panel = (data, x0, m, title) => {
     let h = `<text x="${(x0 + pw / 2).toFixed(0)}" y="14" text-anchor="middle" fill="var(--tx2)" font-size="11">${esc(title)}</text>`
@@ -91,7 +94,7 @@ export function surfaceDayHtml(contracts, D, { width = 900, isIndex = false } = 
         h += `<rect x="${(x0 + k * cw).toFixed(1)}" y="${(B0 - (i + 1) * rh).toFixed(1)}" width="${(cw + 0.6).toFixed(1)}" height="${(rh + 0.6).toFixed(1)}" fill="${col(v, m)}"/>`;
       }
     }
-    for (let k = 0; k <= NT - 1; k += 8) h += `<text x="${(x0 + k * cw).toFixed(1)}" y="${B0 + 15}" text-anchor="middle" fill="var(--tx3)" font-size="10">+${(k * 0.25).toFixed(0)}h</text>`;
+    for (let k = 0; k <= NT - 1; k += 8) h += `<text x="${(x0 + k * cw).toFixed(1)}" y="${B0 + 15}" text-anchor="middle" fill="var(--tx3)" font-size="10">${clockAt(k)}</text>`;
     h += `<line x1="${x0.toFixed(1)}" x2="${(x0 + pw).toFixed(1)}" y1="${ys.toFixed(1)}" y2="${ys.toFixed(1)}" stroke="var(--gold)" stroke-dasharray="4 4" opacity=".8"/>`;
     return h;
   };
@@ -108,18 +111,19 @@ export function surfaceDayHtml(contracts, D, { width = 900, isIndex = false } = 
   const c0 = atPrice(S, S.charm, 0), c3 = atPrice(S, S.charm, k3);
   const tile = (s, v, n) => `<div class="od-tile"><div class="s">${esc(s)}</div><div class="v">${esc(v)}</div><div class="s" style="letter-spacing:0;text-transform:none">${esc(n)}</div></div>`;
   const tiles = '<div class="od-tiles">'
-    + tile('GAMMA AT PRICE, NOW', g0 > 0 ? 'long' : 'short', isIndex ? (g0 > 0 ? 'the quieter state in the tests' : 'close to ordinary movement') : 'not carried on this market')
-    + tile('GAMMA AT PRICE, +3H', g3 > 0 ? 'long' : 'short', Math.abs(g3) > Math.abs(g0) ? 'bigger as expiry nears' : 'smaller as contracts expire')
-    + tile('CLOCK HEDGE, NOW', c0 > 0 ? 'dealers buy' : 'dealers sell', 'per 15 min, time only')
-    + tile('CLOCK HEDGE, +3H', c3 > 0 ? 'dealers buy' : 'dealers sell', Math.sign(c0) === Math.sign(c3) ? 'same side' : 'flips side')
+    + tile('STRIKES WITHIN 0.4% OF THE PRICE', g0 > 0 ? 'long gamma' : 'short gamma', gamma?.state ? `those strikes only; the whole book is ${gammaShort(gamma)}` : 'those strikes only, not the whole book')
+    + tile(`THE SAME STRIKES AT ${clockAt(k3)}`, g3 > 0 ? 'long gamma' : 'short gamma', Math.abs(g3) > Math.abs(g0) ? 'bigger as expiry nears' : 'smaller as contracts expire')
+    + tile('HEDGE FORCED BY TIME, NOW', c0 > 0 ? 'dealers buy' : 'dealers sell', 'per 15 minutes, with price and vol held still')
+    + tile(`HEDGE FORCED BY TIME, ${clockAt(k3)}`, c3 > 0 ? 'dealers buy' : 'dealers sell', Math.sign(c0) === Math.sign(c3) ? 'same side' : 'flips side')
     + '</div>';
 
   const gammaLine = isIndex
     ? 'Gamma is the only layer here with a tested link, and it is a RANGE statement on the equity indices that carries no direction.'
-    : 'Nothing is claimed from the gamma sign on this market: the range effect was tested on FX and did not carry.';
+    : market ? `Nothing is claimed from the gamma sign on this market. ${gammaEvidenceOf(market).line}` : 'Nothing is claimed from the gamma sign on this market: the range effect was tested on FX and did not carry.';
   return tiles
     + `<svg class="ob-svg" viewBox="0 0 ${W} ${H + 24}" width="100%" role="img" aria-label="Dealer gamma and the decay-forced hedge at each strike through the day">${h}</svg>`
     + '<p class="ob-note muted"><b>Price and implied vol are held fixed across the columns</b>: only the clock moves, so the right-hand side is what this book '
-    + 'becomes if nothing else changes, not a forecast of the day. Green is positive, red negative. The right-hand map is charm, the hedge time alone forces, '
+    + 'becomes if nothing else changes, not a forecast of the day. Times are London, starting at the left edge now. Green is positive, red negative; the brightest colour is the largest value on that map. '
+    + `${bookStamp(D)} ` + ' The right-hand map is charm, the hedge time alone forces, '
     + `which is <b>untested as a signal</b>. ${esc(gammaLine)}</p>`;
 }

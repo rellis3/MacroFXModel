@@ -24,6 +24,7 @@ import { dailyChip } from './timeframePills.js';
 import { gammaLine, gammaShort, gammaSwitch, gammaTimes, gammaMoved, gammaEvidenceOf, DEALER_ASSUMPTION, GAMMA_DEFINITION } from '../gammaWords.js';
 
 import { tileChip, ageChip } from './dataAge.js';
+import { KIND, FLIP_RANK, levelsOf, levelName, namedAt, bookWords } from '../optionLevels.js';
 import { bookExpiry, isExpired, dteOf, londonDate, productOf, usMarketHoliday, cmeCodeExpiry } from '../optionExpiry.js';
 export { zoneWalk };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -70,9 +71,10 @@ export function coverageLine(id, cov) {
 // ── what the Evidence Book says about each kind of reading (js/deskEvidence.js ids in brackets) ──
 export const EVIDENCE = {
   pc: { word: 'UNTESTED', line: 'The put/call ratio has not been tested here: positioning, not a forecast.' },
-  max_pain: { word: 'NOT SHOWN', line: 'Max pain is not shown to pin price (swing-walk-max-pain; oi-max-pain was banked null, reopened by a code audit, not settled).' },
+  max_pain: { word: 'NO PIN FOUND', line: 'Max pain is not shown to pin price (swing-walk-max-pain; oi-max-pain was banked null, reopened by a code audit, not settled).' },
   call_wall: { word: 'NULL', line: 'Walls behaved like ordinary levels in a placebo test (wall-placebo).' },
   put_wall: { word: 'NULL', line: 'Walls behaved like ordinary levels in a placebo test (wall-placebo).' },
+  gamma_switch: { word: 'STATE LINE', line: 'Where the site\'s gamma state turns. A tested link to the size of the day exists on the S&P 500 only (gex-range); trading the flip lost money.' },
   gamma_flip: { word: 'NULL', line: 'Trading the flip lost money in FX and indices (gamma-regime-trades, gamma-regime-trades-fx).' },
   gex_flip: { word: 'NULL', line: 'Trading the flip lost money in FX and indices (gamma-regime-trades, gamma-regime-trades-fx).' },
   hvl: { word: 'NULL', line: 'A gamma line: trading it lost money (gamma-regime-trades).' },
@@ -84,15 +86,11 @@ const EVC = { NULL: 'dn', UNTESTED: '', UNDERPOWERED: 'gold' };
 /** The evidence chip of the gamma state on one market (js/gammaWords.js): only the S&P's is a tested effect. */
 export const gammaChip = id => { const e = gammaEvidenceOf(id); return `<span class="chip ${e.verdict === 'validated' ? 'up' : e.verdict === 'underpowered' ? 'gold' : ''}" title="${esc(e.line)}${e.id ? ` Evidence Book: ${esc(e.id)}.` : ''}" style="font-size:9px">${esc(e.word)}</span>`; };
 export const evChip = k => { const e = EVIDENCE[k] ?? EVIDENCE.oi_cluster; return `<span class="chip ${EVC[e.word] ?? ''}" title="${esc(e.line)}" style="font-size:9px">${esc(e.word)}</span>`; };
-const LTYPE = { max_pain: 'Max pain', call_wall: 'Call wall', put_wall: 'Put wall', gamma_flip: 'Gamma flip', gex_flip: 'GEX flip', hvl: 'High-vol line', oi_volume: 'Heavy strike', oi_cluster: 'OI cluster' };
+const LTYPE = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [k, v.name]));   // the site's names (js/optionLevels.js)
 // Two flips are listed for one expiry, and they are two sums (js/gammaFlow.js gammaFlip, js/gammaGreeks.js gexFlipPrice / js/oi.js gexFlipCrossings). Each is named by what it is
 // worked out from (site review 2026-12-28: "GEX flip 29d 3647.6" and "Gamma flip 29d 3607.8" stood in one table with nothing to tell them apart).
-export const FLIP_HOW = { gamma_flip: 'strike by strike', gex_flip: 'expiry re-priced' };
-export const FLIP_NOTE = 'Two flips can be listed for one expiry because they are two sums. Gamma flip (strike by strike): each strike\'s net gamma is worked out once, at today\'s price, '
-  + 'and the line is where that changes sign between two neighbouring strikes, the crossing nearest the price. GEX flip (expiry re-priced): the expiry\'s whole net gamma is added up again '
-  + 'as if the price stood at each level, and the line is where that total changes sign, the crossing nearest the price. The second is the fuller sum, because gamma itself changes as the price moves. '
-  + 'Neither is the gamma state\'s sign change, which is worked out over every expiry together.';
-const LCOL = { call_wall: 'var(--up)', put_wall: 'var(--dn)', max_pain: 'var(--gold)', gamma_flip: 'var(--pur3)', gex_flip: 'var(--pur3)', hvl: 'var(--pur3)', oi_volume: 'var(--blue)', oi_cluster: 'var(--blue)' };
+export const FLIP_NOTE = FLIP_RANK;
+const LCOL = { gamma_switch: 'var(--pur2)', call_wall: 'var(--up)', put_wall: 'var(--dn)', max_pain: 'var(--gold)', gamma_flip: 'var(--pur3)', gex_flip: 'var(--pur3)', hvl: 'var(--pur3)', oi_volume: 'var(--blue)', oi_cluster: 'var(--blue)' };
 
 /** Put/call ratio history → { last, pct (0-100, where today sits in its own history), chg5, n, spark } */
 //   A day whose calls and puts equal the session before is a repeat, not a reading: no new CME settlement (Thanksgiving,
@@ -211,6 +209,17 @@ export const captureDateOf = row => { const ms = row?.savedAtMs ?? ukStampMs(row
 export const distUnit = pair => { const k = productOf(pair); return k === 'fx' ? 'pips' : k === 'metal' ? '$' : 'pts'; };
 const SWITCH = new Set(['gamma_flip', 'gex_flip']);
 /**
+ * The lines of a market from the core's one level list (js/core/oiLevels.js), in the shape of the /api/oi-today rows, whose 4-hour touch odds they borrow by kind, days and price.
+ * Without a core market the reply's own levels are used, as before the list existed.
+ */
+export function coreLineRow(row, m) {
+  const L = levelsOf(m); if (!row || !L.length) return row ?? null;
+  const spot = fin(m.gamma?.price) ? +m.gamma.price : fin(m.spot) ? +m.spot : +row.spot, pip = Math.abs(spot) >= 20 ? 0.01 : 0.0001, own = row.levels ?? [];
+  const levels = L.map(l => { const t = own.find(o => o.type === l.kind && (o.dte ?? null) === (l.dte ?? null) && Math.abs(o.price / l.price - 1) < 5e-4) ?? own.find(o => o.type === l.kind && Math.abs(o.price / l.price - 1) < 2e-4);
+    return { ...l, type: l.kind, tier: l.kind === 'gamma_switch' || !/_wall$/.test(l.kind) ? null : l.tier, distPips: (l.price - spot) / pip, touchPct: t?.touchPct ?? null }; });
+  return { ...row, spot, gamma: m.gamma ?? row.gamma, levels, savedAtMs: Date.parse(m.savedAt ?? '') || row.savedAtMs, core: true };
+}
+/**
  * The option lines a desk can still use, merged by price.
  *  - each line's expiry date: from the stored book's contract code for that DTE where it decodes, else capture date + DTE;
  *    a line whose expiry has stopped trading is dropped (the 06:45 capture lists today's expiries all day, with touch odds)
@@ -236,8 +245,9 @@ export function lineRows(row, { now = Date.now(), legs = [] } = {}) {
     if (l.type === 'put_wall' && above) { label = 'Put OI above price'; note = 'puts in the money: not support'; }
     const dist = unit === 'pips' ? +l.distPips : fin(spot) ? l.price - spot : null;
     const key = (+l.price).toPrecision(7);
-    const g = rows.get(key) ?? { price: +l.price, dist, above, items: [], touch: null };
-    g.items.push({ type: l.type, label, tier: l.tier ?? null, note, exp, dte: exp ? dteOf(today, exp) : fin(l.dte) ? l.dte : null, code });
+    const g = rows.get(key) ?? { price: +l.price, dist, above, items: [], touch: null, headline: false }, days = exp ? dteOf(today, exp) : fin(l.dte) ? l.dte : null;
+    if (l.headline) g.headline = true; if (fin(l.strike)) g.strike = l.strike;
+    g.items.push({ type: l.type, label, tier: l.tier ?? null, note, exp, dte: days, code: l.code ?? code, book: l.book ? bookWords(l.book, { code: l.code, dte: days }) : null, headline: !!l.headline });
     if (fin(l.touchPct)) g.touch = Math.max(g.touch ?? 0, l.touchPct);
     rows.set(key, g);
   }
@@ -245,27 +255,32 @@ export function lineRows(row, { now = Date.now(), legs = [] } = {}) {
   const switches = all.flatMap(g => g.items.filter(i => SWITCH.has(i.type)).map(i => ({ ...i, price: g.price, dist: g.dist })));
   return { rows: all, gone: goneExp.size, goneDates: [...goneExp].sort(), unit, switches };
 }
+/** What the touch odds are, in the one sentence both panels that print them use (Option lines and The day ahead). */
+export const TOUCH_NOTE = 'The share of simulated price paths that trade at the level within the window, corrected on past data for this instrument or its class (fitted on one stretch of history and checked on a later one). It is a chance of being reached, not of holding. The live figures on this page have not been scored afterwards.';
 const dteTxt = d => (d === 0 ? 'today' : `${d}d`);
 /** The levels ladder for one market: lines above and below the price, nearest first. opts: { now, legs }. The gamma state is the
  *  row's own `gamma` (the core's one state). */
-export function ladderHtml(row, { now = Date.now(), legs = [] } = {}) {
-  if (!row) return '';
-  const id = idOf(row.pair), R = lineRows(row, { now, legs });
-  const above = R.rows.filter(g => g.above).sort((a, b) => a.price - b.price).slice(0, 5).reverse(), below = R.rows.filter(g => !g.above).sort((a, b) => b.price - a.price).slice(0, 5);
+export function ladderHtml(row0, { now = Date.now(), legs = [], core = null, sigma = null } = {}) {
+  if (!row0) return '';
+  const row = core ? coreLineRow(row0, core) : row0, id = idOf(row.pair), R = lineRows(row, { now, legs });
+  // the five nearest each side, and always the headline levels, however far (gold's main-expiry max pain sits 7% above the price and was never on this table while the Pair card printed it)
+  const pick = l => l.filter((g, i) => i < 5 || g.headline);
+  const above = pick(R.rows.filter(g => g.above).sort((a, b) => a.price - b.price)).reverse(), below = pick(R.rows.filter(g => !g.above).sort((a, b) => b.price - a.price));
   // 2 decimals between 100 and 1000 (USD/JPY 159.56, not 159.6, so the pips column agrees with the prices beside it)
   const px = v => (Math.abs(v) >= 1000 ? (+v).toFixed(1) : Math.abs(v) >= 100 ? (+v).toFixed(2) : (+v).toFixed(4));
   const dist = v => (!fin(v) ? '–' : R.unit === '$' ? `${v > 0 ? '+' : v < 0 ? '−' : ''}$${Math.abs(v).toFixed(2)}` : R.unit === 'pts' ? sg(v, Math.abs(v) >= 100 ? 0 : 1) : sg(v, 0));
-  const lab = i => `<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${LCOL[i.type] ?? 'var(--flat)'};margin-right:5px"></i>${esc(i.label)}${FLIP_HOW[i.type] ? ` <span class="muted" style="font-size:10px" title="${esc(FLIP_NOTE)}">${esc(FLIP_HOW[i.type])}</span>` : ''}${i.tier ? ` <span class="muted" style="font-size:10px">${esc(i.tier)}</span>` : ''}${i.note ? ` <span class="muted" style="font-size:10px" title="${esc(i.note)}">(ITM)</span>` : ''}`;
+  const sg1 = fin(sigma) && sigma > 0;   // the day's size from the S/R zones reply, so one level is one number of day-sizes away on both panels
+  const lab = i => `<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${LCOL[i.type] ?? 'var(--flat)'};margin-right:5px"></i><span${KIND[i.type]?.how ? ` title="${esc(KIND[i.type].how)}"` : ''}>${i.headline ? '<b>' : ''}${esc(i.label)}${i.headline ? '</b>' : ''}</span>${i.book ? ` <span class="muted" style="font-size:10.5px">${esc(i.book)}</span>` : ''}${i.headline ? ' <span class="chip" style="font-size:9px" title="One of the site\'s four headline levels: the figures the Pair page and the read tiles print.">HEADLINE</span>' : ''}${i.tier ? ` <span class="muted" style="font-size:10px">${esc(i.tier)}</span>` : ''}${i.note ? ` <span class="muted" style="font-size:10px" title="${esc(i.note)}">(ITM)</span>` : ''}`;
   const tr = g => { const dtes = [...new Set(g.items.map(i => i.dte).filter(fin))].sort((a, b) => a - b), types = [...new Set(g.items.map(i => i.type))];
     const expTitle = [...new Set(g.items.map(i => (i.exp ? `${dm(i.exp)}${i.code ? ` (${i.code})` : ''}` : null)).filter(Boolean))].join(', ');
     const chips = [...new Map(types.map(t => [(EVIDENCE[t] ?? EVIDENCE.oi_cluster).word, t])).values()];   // one chip per verdict word
-    return `<tr><td>${g.items.map(lab).join('<br>')}</td><td class="n mono muted"${expTitle ? ` title="expires ${esc(expTitle)}"` : ''}>${dtes.length ? dtes.map(dteTxt).join(', ') : '–'}</td><td class="n mono">${px(g.price)}</td><td class="n mono ${g.above ? 'up' : 'dn'}">${dist(g.dist)}</td><td class="n mono">${fin(g.touch) ? `${g.touch}%` : '–'}</td><td>${chips.map(evChip).join(' ')}</td></tr>`; };
+    return `<tr><td>${g.items.map(lab).join('<br>')}</td><td class="n mono muted"${expTitle ? ` title="expires ${esc(expTitle)}"` : ''}>${dtes.length ? dtes.map(dteTxt).join(', ') : '–'}</td><td class="n mono">${px(g.price)}</td><td class="n mono ${g.above ? 'up' : 'dn'}">${dist(g.dist)}</td>${sg1 ? `<td class="n mono">${fin(row.spot) ? `${((g.price - row.spot) / sigma) > 0 ? '+' : ''}${((g.price - row.spot) / sigma).toFixed(2)}σ` : '–'}</td>` : ''}<td class="n mono">${fin(g.touch) ? `${g.touch}%` : '–'}</td><td>${chips.map(evChip).join(' ')}</td></tr>`; };
   // the gamma lines in the table are single-expiry or summed-profile lines; the one state changes sign at one price, said once
-  const swTxt = row.gamma?.state ? `<b>Gamma state:</b> ${esc(gammaLine(row.gamma))}${gammaSwitch(row.gamma) ? `; ${esc(gammaSwitch(row.gamma))}` : ''}. ${esc(gammaMoved(row.gamma))} ${esc(gammaTimes(row.gamma))}.${R.switches.length ? ` The gamma lines in the table come from single expiries: they are lines on the map, not a second state. ${esc(FLIP_NOTE)}` : ''}` : row.gamma?.why ? `<b>Gamma state:</b> ${esc(gammaLine(row.gamma))}.` : '';
+  const swTxt = row.gamma?.state ? `<b>Gamma state:</b> ${esc(gammaLine(row.gamma))}${gammaSwitch(row.gamma) ? `; ${esc(gammaSwitch(row.gamma))}` : ''}. ${esc(gammaMoved(row.gamma))} ${esc(gammaTimes(row.gamma))}.${R.switches.length ? ` ${esc(FLIP_NOTE)}` : ''}` : row.gamma?.why ? `<b>Gamma state:</b> ${esc(gammaLine(row.gamma))}.` : '';
   const gone = R.gone ? ` ${R.gone === 1 ? 'One expiry' : `${R.gone} expiries`} (${R.goneDates.map(dm).join(', ')}) stopped trading today, so ${R.gone === 1 ? 'its lines are' : 'their lines are'} left out.` : '';
-  return `<div class="card"><div class="ch"><span class="lbl">${esc(NAME[id] ?? row.pair)} · option lines</span><span class="r muted">${row.savedAt ? `book ${esc(row.savedAt)} ${tileChip('oi-store', { asOf: row.savedAtMs ?? ukStampMs(row.savedAt) })}` : ''}</span></div><div class="scroll"><table><thead><tr><th>Line</th><th class="n" title="days to the expiry the line comes from, counted from today's date (hover for the date): two lines of one kind are two expiries">Expiry</th><th class="n">Price</th><th class="n">${R.unit === '$' ? '$ away' : R.unit === 'pts' ? 'Points' : 'Pips'}</th><th class="n" title="chance of a touch within 4 hours (calibrated Monte Carlo)">Touch 4h</th><th>Evidence</th></tr></thead><tbody>${above.map(tr).join('')}<tr style="background:var(--bg3)"><td><b>Price now</b></td><td></td><td class="n mono"><b>${fin(row.spot) ? px(row.spot) : '–'}</b></td><td colspan="3" class="muted" style="font-size:11px">${row.gamma?.state ? `dealers estimated ${gammaShort(row.gamma)}` : ''}</td></tr>${below.map(tr).join('')}</tbody></table></div>
-${swTxt ? `<p class="tt-note" style="margin-bottom:0">${swTxt}</p>` : ''}
-<p class="tt-note">The five nearest prices each side; lines at one price share a row. Every kind carries the Evidence Book's word: walls and max pain tested NULL (they behave like ordinary levels), so read them as where open interest sits, not where price must go. A call wall below the price (or a put wall above it) is open interest already in the money, marked ITM: not resistance or support.${gone}${row.basisStale ? ' The futures-to-spot basis is over 4 hours old, so lines can be a few pips off.' : ''}</p></div>`;
+  return `<div class="card"><div class="ch"><span class="lbl">${esc(NAME[id] ?? row.pair)} · option lines</span><span class="r muted">${row.savedAt ? `book ${esc(row.savedAt)} ${tileChip('oi-store', { asOf: row.savedAtMs ?? ukStampMs(row.savedAt) })}` : ''}</span></div><div class="scroll"><table><thead><tr><th>Line</th><th class="n" title="days to the expiry the line comes from, counted from today's date (hover for the date): two lines of one kind are two expiries">Expiry</th><th class="n">Price</th><th class="n">${R.unit === '$' ? '$ away' : R.unit === 'pts' ? 'Points' : 'Pips'}</th>${sg1 ? `<th class="n" title="Distance in one-day sizes: the vol forecast's one-day σ after its event adjustment, the same one the S/R zones use.">Day σ</th>` : ''}<th class="n" title="${esc(TOUCH_NOTE)}">Touch 4h</th><th>Evidence</th></tr></thead><tbody>${above.map(tr).join('')}<tr style="background:var(--bg3)"><td><b>Price now</b></td><td></td><td class="n mono"><b>${fin(row.spot) ? px(row.spot) : '–'}</b></td><td colspan="${sg1 ? 4 : 3}" class="muted" style="font-size:11px">${row.gamma?.state ? `dealers estimated ${gammaShort(row.gamma)}` : ''}</td></tr>${below.map(tr).join('')}</tbody></table></div>
+<details class="tt-note"><summary>What the names mean, and which flip is the headline</summary>${swTxt ? `<p style="margin:6px 0">${swTxt}</p>` : ''}
+<p style="margin:6px 0 0">The five nearest prices each side, plus the four headline levels however far; lines at one price share a row. Every kind carries the Evidence Book's word: walls tested NULL and no pin at max pain was found (they behave like ordinary levels), so read them as where open interest sits, not where price must go. A call wall below the price (or a put wall above it) is open interest already in the money, marked ITM: not resistance or support.${gone}${row.basisStale ? ' The futures-to-spot basis is over 4 hours old, so lines can be a few pips off.' : ''}</p></details></div>`;
 }
 
 /** The IV smile's source chip (js/smileChart.js mountSmile `sourceHtml`): the delayed Cboe chain, or the laptop's IBKR pull with its age

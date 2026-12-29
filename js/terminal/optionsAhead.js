@@ -19,6 +19,8 @@
  * Pure: no DOM, no fetch, no storage. Tested in js/terminal/optionsAhead.test.mjs.
  */
 
+import { levelsOf, namedAt, bookWords } from '../optionLevels.js';
+
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const px = (p, ref = p) => (!fin(p) ? '–' : (+p).toFixed(!fin(ref) ? 2 : Math.abs(ref) >= 1000 ? 1 : Math.abs(ref) >= 100 ? 2 : Math.abs(ref) < 10 ? 4 : 2));
@@ -35,7 +37,7 @@ export function horizonPillsHtml(active = DEFAULT_H) {
 
 export const AHEAD_NOTE = 'The band is where the simulated paths put price, from this market\'s own volatility. '
   + 'A level\'s number is how often those paths REACH it, which is a statement about distance and volatility, not about the level: '
-  + 'the option levels were null against placebo levels beside them, and whether these reach numbers are well calibrated has never been scored. '
+  + 'the option levels were null against placebo levels beside them. The number is corrected on this market\'s (or its class\'s) past, fitted on one stretch and checked on a later one; the live figures printed here have never been scored afterwards. '
   + 'Nothing here says price will stop, turn or hold anywhere.';
 
 /** Levels at the same price are one level with both names (a strike that is call wall and put wall). */
@@ -43,7 +45,8 @@ export function mergeWalls(walls = []) {
   const by = new Map();
   for (const w of walls) {
     if (!fin(w?.price)) continue;
-    const k = Math.round(w.price * 2) / 2, g = by.get(k);
+    // one level is one price to a part in ten thousand (2026-12-29: rounding to the half point folded every currency level into one, so EUR/USD drew none of them)
+    const k = [...by.keys()].find(x => Math.abs(x / w.price - 1) < 2e-5) ?? w.price, g = by.get(k);
     if (!g) { by.set(k, { ...w, types: [w.type].filter(Boolean) }); continue; }
     if (w.type && !g.types.includes(w.type)) g.types.push(w.type);
     if ((w.calibrated ?? 0) > (g.calibrated ?? 0)) { g.calibrated = w.calibrated; g.medBarsToTouch = w.medBarsToTouch; }
@@ -51,6 +54,8 @@ export function mergeWalls(walls = []) {
   return [...by.values()].sort((a, b) => b.price - a.price);
 }
 
+/** The level's names, short enough for the edge of the drawing: the simulation's own type words where the list gave none. */
+const shortType = types => { const t = [...new Set((types ?? []).map(x => ({ call_wall: 'call wall', put_wall: 'put wall', max_pain: 'max pain' }[x] ?? x)))].map(x => x.replace(/, main expiry \S+, /, ', main ').replace(", today's expiry", ', today').replace(', whole book', '')); return t.slice(0, 2).join(' + ') + (t.length > 2 ? ' +' : ''); };
 /** The vertical window: the wide band, with breathing room, centred on the anchor. */
 export function priceWindow(anchor, steps = []) {
   if (!fin(anchor)) return null;
@@ -68,23 +73,24 @@ export function priceWindow(anchor, steps = []) {
 }
 
 /** ── OI Lab 02. R is /api/oi-reachability; ref is a price for the decimals (spot). */
-export function dayAheadHtml(R, { ref = null, width = 860, horizon = DEFAULT_H } = {}) {
+export function dayAheadHtml(R, { ref = null, width = 860, horizon = DEFAULT_H, core = null } = {}) {
   if (!R?.ok) return `<p class="muted" style="margin:0">The day-ahead map is unavailable${R?.error ? `: ${esc(R.error)}` : ''}.</p>`;
   const steps = R.cone?.steps ?? [], anchor = R.anchor;
   const win = priceWindow(anchor, steps);
   if (!win || !steps.length) return '<p class="muted" style="margin:0">The path simulation returned no cone for this market.</p>';
 
-  const W = Math.max(560, width), H = 380, L = 68, T = 20, B = 34, Rr = 150;
+  const W = Math.max(560, width), H = 380, L = 68, T = 20, B = 34, Rr = 250;
   const x1 = W - Rr, hm = R.horizonMin || 60;
   const X = m => L + Math.min(m, hm) / hm * (x1 - L);
   const Y = p => T + (win.hi - p) / (win.hi - win.lo) * (H - T - B);
   const tAt = i => (i + 1) * (hm / Math.max(steps.length, 1));
   const dp = ref ?? anchor;
 
-  // the two bands, drawn widest first
+  // the two bands, drawn widest first. Each starts at the price now and widens: along the top, then back along the bottom
+  // (2026-12-29: the bottom edge was reversed twice and drawn left to right, which crossed the band over itself like a bow-tie, widest at "now")
   const band = (up, dn, fill, op) => {
-    const top = steps.map((s, i) => `${i ? 'L' : 'M'}${X(tAt(i)).toFixed(1)},${Y(s[up]).toFixed(1)}`).join('');
-    const bot = steps.map((s, i) => `${X(tAt(steps.length - 1 - i)).toFixed(1)},${Y(s[dn]).toFixed(1)}`).reverse().join('L');
+    const top = steps.map((s, i) => `L${X(tAt(i)).toFixed(1)},${Y(s[up]).toFixed(1)}`).join('');
+    const bot = steps.map((_, i) => `${X(tAt(steps.length - 1 - i)).toFixed(1)},${Y(steps[steps.length - 1 - i][dn]).toFixed(1)}`).join('L');
     return `<path d="${`M${X(0).toFixed(1)},${Y(anchor).toFixed(1)}`}${top}L${bot}Z" fill="${fill}" opacity="${op}"/>`;
   };
   let h = '';
@@ -103,22 +109,30 @@ export function dayAheadHtml(R, { ref = null, width = 860, horizon = DEFAULT_H }
     + `<text x="${x1 + 6}" y="${(Y(anchor) + 4).toFixed(1)}" fill="var(--gold)" font-size="10.5">now ${px(anchor, dp)}</text>`;
 
   // the levels: a line to the typical time it is first reached, then a dot sized by reachability
-  const walls = mergeWalls(R.walls).filter(w => (w.calibrated ?? 0) >= 0.03 && w.price >= win.lo && w.price <= win.hi).slice(0, 10);
+  // every option level inside the drawn range, from the core's one list where it is given: the simulation prices only the main expiry's walls and max pain, so a level it did not
+  // price is drawn faint with no number, and one no path reached says 0%
+  const priced = mergeWalls(R.walls).filter(w => w.price >= win.lo && w.price <= win.hi);
+  const extra = mergeWalls(levelsOf(core).filter(l => !/oi_volume|oi_cluster|hvl/.test(l.kind)).map(l => ({ price: l.price, type: `${namedAt(l, anchor).short}, ${bookWords(l.book, l)}` }))).filter(w => w.price >= win.lo && w.price <= win.hi);
+  for (const e of extra) { const p = priced.find(w => Math.abs(w.price / e.price - 1) < 2e-4); if (p) p.types = e.types; else priced.push({ ...e, unpriced: true }); }
+  const walls = priced.sort((a, b) => Math.abs(a.price - anchor) - Math.abs(b.price - anchor)).slice(0, 12).sort((a, b) => b.price - a.price);
+  let lastY = -99; const nowY = Y(anchor);
   for (const w of walls) {
     const y = Y(w.price), c = Math.max(0, Math.min(1, w.calibrated ?? 0));
     const bars = fin(w.medBarsToTouch) ? w.medBarsToTouch : null;
     const xEnd = bars == null ? x1 : X(bars * (hm / Math.max(steps.length, 1)));
-    const r = 3 + c * 5;
+    const r = 3 + c * 5, clash = Math.abs(y - nowY) < 11 ? (y <= nowY ? nowY - 11 : nowY + 11) : y, ty = Math.max(clash, lastY + 11); lastY = ty;
     h += `<line x1="${L}" x2="${xEnd.toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--pur)" stroke-width="1" opacity="${(0.25 + c * 0.5).toFixed(2)}"/>`
       + `<circle cx="${xEnd.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--pur2)" opacity="${(0.4 + c * 0.5).toFixed(2)}">`
-      + `<title>${esc(`${px(w.price, dp)} · ${(w.types ?? []).join(' / ') || 'level'} · ${Math.round(c * 100)}% of simulated paths reach it${bars != null ? ` · typically after ${Math.round(bars * (hm / Math.max(steps.length, 1)))} min` : ''}`)}</title></circle>`
-      + `<text x="${x1 + 6}" y="${(y + 4).toFixed(1)}" fill="var(--tx2)" font-size="10.5">${px(w.price, dp)} <tspan fill="var(--tx3)">${Math.round(c * 100)}%</tspan></text>`;
+      + `<title>${esc(`${px(w.price, dp)} · ${(w.types ?? []).join(' / ') || 'level'} · ${w.unpriced ? 'not priced by the simulation' : `${Math.round(c * 100)}% of simulated paths reach it`}${bars != null ? ` · typically after ${Math.round(bars * (hm / Math.max(steps.length, 1)))} min` : ''}`)}</title></circle>`
+      + `<text x="${x1 + 6}" y="${(ty + 4).toFixed(1)}" fill="var(--tx2)" font-size="10.5">${px(w.price, dp)} <tspan fill="var(--tx3)">${w.unpriced ? '' : `${Math.round(c * 100)}% `}${esc(shortType(w.types))}</tspan></text>`;
   }
   // time axis
   for (const m of [0, hm / 2, hm]) h += `<text x="${X(m).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--tx3)" font-size="10">${m === 0 ? 'now' : `+${Math.round(m)}m`}</text>`;
 
-  const lab = HORIZONS.find(x => x.h === pickHorizon(horizon))?.label ?? '';
-  return `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Where the simulated paths put price over the ${esc(lab)}">${h}</svg>`
+  const lab = HORIZONS.find(x => x.h === pickHorizon(horizon))?.label ?? '', end = steps.at(-1), at = fin(R.asOf) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).format(R.asOf) : null;
+  const half = (u, d) => (fin(end?.[u]) && fin(end?.[d]) ? `${px(end[d], dp)} to ${px(end[u], dp)}` : null), h50 = half('p50Up', 'p50Dn'), h75 = half('p75Up', 'p75Dn');
+  const nums = h50 || h75 ? `<p class="mono" style="margin:4px 0;font-size:12.5px">${at ? `From ${px(anchor, dp)} at ${at} London, ` : ''}${esc(lab)}: ${[h50 ? `half the paths end between ${h50}` : null, h75 ? `three quarters between ${h75}` : null].filter(Boolean).join('; ')}.</p>` : '';
+  return `${nums}<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Where the simulated paths put price over the ${esc(lab)}">${h}</svg>`
     + `<div class="ob-key"><span><i style="background:var(--blue);opacity:.22"></i>half the simulated paths</span><span><i style="background:var(--blue);opacity:.14"></i>three quarters</span><span><i style="background:var(--pur2)"></i>an option level, sized by how often paths reach it</span></div>`
     + `<p class="ob-note muted">${esc(AHEAD_NOTE)}</p>`;
 }
