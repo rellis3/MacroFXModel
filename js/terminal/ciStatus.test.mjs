@@ -16,4 +16,6 @@ assert.equal(await mountCiStatus(host, { fetchJson: async () => ({ ok: false }) 
 assert.equal(await mountCiStatus(host, { fetchJson: async () => { throw new Error('offline'); } }), false);
 assert.equal(await mountCiStatus(host, { fetchJson: async () => red }), true); assert.match(host.innerHTML, /main CI: red/);
 assert.equal(await mountCiStatus(null), false);
+// 2026-12-29: the owner is told when there is no answer; an empty line read as a broken page
+assert.equal(await mountCiStatus(host, { silent: false, fetchJson: async () => ({ ok: false }) }), false); assert.match(host.innerHTML, /no answer just now/);
 console.log('OK');

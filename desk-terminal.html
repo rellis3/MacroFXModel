@@ -83,6 +83,8 @@ button{font:inherit}
 .ws-acc[open]>summary::after{content:'hide'}
 .ws-acc .ws-body{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
 body[data-calview="grid"] #cal .cal-list{display:none}
+/* an opened release makes its row tall: the time, chip and name stay together at the top (2026-12-29) */
+#cal .cal-list td{vertical-align:top}
 body[data-calview="list"] #cal-eco{display:none!important}
 /* 2026-12-29: off the Today page the two always-present strips (world stress, the money globe) pushed every tab down about 110 px. Folded, they now share one thin
    line there; a click opens either to its full card, as before. On Today they are unchanged. */

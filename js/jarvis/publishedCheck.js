@@ -130,3 +130,26 @@ export function toTell({ page = [], readers = [], missing = null, day, scope = '
   for (const x of due) told[x.id] = day;
   return { due, next: { since, told } };
 }
+
+// THE CALENDAR AGAINST ITSELF (site review 2026-12-29): Japan's retail sales read "released 2.2%" and "awaiting" in one grid, and one print's miss read differently on
+// two tables. Three things are held together: a release is one row, the next high-impact time is one time, and a print's number is one number on every route.
+const cNum = x => { const m = String(x ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; };
+const cWords = x => String(x ?? '').toLowerCase().replace(/\b[mqy]\/[mqy]\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+export function calendarChecks({ cal, week, surprises, reactions, now }) {
+  const rows = cal?.rows ?? [], groups = {}, same = [];
+  for (const r of rows) if (r.kind === 'release') (groups[`${r.country}|${cWords(r.event)}|${Math.round(r.ms / 6e4)}`] ??= []).push(r);
+  // "CPI m/m" out and "CPI y/y" awaited are two releases: the same name, or one bare name whose forecast or previous agrees, is one
+  const per = r => /\b[mqy]\/[mqy]\b/i.exec(r.event)?.[0].toLowerCase() ?? null, eq = (x, y) => cNum(x) != null && cNum(x) === cNum(y);
+  const one = (a, b) => per(a) === per(b) || ((!per(a) || !per(b)) && (eq(a.estimate, b.estimate) || eq(a.prev, b.prev)));
+  const twice = Object.values(groups).filter(g => g.some(r => r.status === 'released' && g.some(x => x.status === 'awaiting' && one(r, x)))).map(g => `${g[0].country} ${g[0].event}`);
+  const highs = (week ?? []).filter(e => e.impact === 'high' && e.ms > now).map(e => e.ms), coreHigh = rows.filter(r => r.impact === 'high' && r.ms > now).map(r => r.ms);
+  if (highs.length && coreHigh.length) same.push({ key: 'cal:next-high', label: 'The time of the next high-impact release (minutes since 1970)', tol: 1, items: [{ route: '/api/events', value: Math.min(...highs) / 6e4 }, { route: '/api/core/event-calendar', value: Math.min(...coreHigh) / 6e4 }] });
+  const byKey = l => Object.fromEntries((l ?? []).filter(x => x.key && !x.rejected).map(x => [x.key, x])), S = byKey(surprises), R = byKey(reactions), C = byKey(rows);
+  for (const k of Object.keys(S)) {
+    const items = [{ route: '/api/release-surprises', value: cNum(S[k].actual) }, { route: '/api/release-reactions', value: cNum(R[k]?.surprise?.actual) }, { route: '/api/core/event-calendar', value: cNum(C[k]?.actual) }].filter(x => x.value != null);
+    if (items.length > 1) same.push({ key: `cal:${k}:actual`, label: `${S[k].country} ${S[k].event}: the printed number`, tol: 1e-6, items });
+    const d = [{ route: '/api/release-surprises', value: S[k].surprise?.diff }, { route: '/api/release-reactions', value: R[k]?.surprise?.diff }].filter(x => Number.isFinite(x.value));
+    if (d.length > 1) same.push({ key: `cal:${k}:miss`, label: `${S[k].country} ${S[k].event}: the miss against consensus`, tol: 0.0051, items: d });
+  }
+  return { same, rules: [{ id: 'calendar-once', ok: rows.length ? twice.length === 0 : null, text: `The calendar shows a release both released and awaited: ${twice.join(', ')}` }] };
+}

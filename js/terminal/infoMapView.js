@@ -59,11 +59,21 @@ export function ownerText(t, owner = isOwner()) {
   if (owner) return s;
   return s.replace(/\s*\((?:[^()]*\b[\w./-]+\.(?:bat|md|py|mjs|js|ps1|sh)\b[^()]*)\)/g, '').replace(new RegExp(PATH_RX.source, 'g'), 'a desk script');
 }
+/**
+ * The page's words for a trader: no script paths, commit ids, routes or store keys in a sentence (site review 2026-12-29). The full text stays on hover for the owner.
+ * Routes and pages keep their own line under each family.
+ */
+export function plainText(t) {
+  return ownerText(t, false).replace(/\s*\((?:[0-9a-f]{7,10}|[^()]*\b\d[0-9a-f]{6,9}\b[^()]*)\)/g, '').replace(/\s+in [0-9a-f]{8}\b/g, '').replace(/;\s*\/api\/[\w/-]+/g, ';').replace(/\/api\/[\w/-]+/g, 'the feed').replace(/\bKV \*_v1 engine snapshot/g, 'the server\'s engine snapshot').replace(/\s*\(exact key UNVERIFIED\)/g, '').replace(/\bKV \*?[a-z_]*_[\w*]+/g, 'the stored copy').replace(/\b[a-z][a-z0-9_]*_v\d+\b/g, 'its history').replace(/\b(?:Cloudflare )?KV\b/g, 'the server\'s store').replace(/\s{2,}/g, ' ').trim();
+}
+const ownTitle = (t, owner = isOwner()) => (owner && plainText(t) !== String(t ?? '') ? ` title="${esc(t)}"` : '');
+/** A flag's chip word. A family the terminal still draws has lost one input, not itself (2026-12-29: "RETIRED" stood on Risk state and the Vol forecast family, both live). */
+export const flagWord = f => (f.flag.kind === 'retired' && f.status === 'DRAWN' ? 'One input retired' : FLAG_KINDS[f.flag.kind] ?? f.flag.kind);
 /** the gold box: what not to trust yet */
 export function staleHtml(fams = FAMILIES, owner = isOwner()) {
   const fl = fams.filter(f => f.flag);
   if (!fl.length) return '';
-  return `<div class="nt-top" id="im-stale"><div class="lbl">Stale, blocked or doubtful: check before building on these</div>${fl.map(f => `<div class="nt-topi"><span class="chip gold">${esc(FLAG_KINDS[f.flag.kind] ?? f.flag.kind)}</span> <b>${esc(f.name)}</b> <span class="muted">${esc(ownerText(f.flag.text, owner))}</span></div>`).join('')}</div>`;
+  return `<div class="nt-top" id="im-stale"><div class="lbl">Stale, blocked or doubtful: check before building on these</div>${fl.map(f => `<div class="nt-topi"><span class="chip gold">${esc(flagWord(f))}</span> <b>${esc(f.name)}</b> <span class="muted"${ownTitle(f.flag.text, owner)}>${esc(plainText(f.flag.text))}</span></div>`).join('')}<p class="muted" style="margin:8px 0 0;font-size:12px">What is late or failing right now, the laptop's own jobs included, is on <a href="#" data-im-tab="datastatus">Data status</a>.</p></div>`;
 }
 
 const link = (href, text) => ownerLink(href, esc(text), { target: '_blank' });
@@ -78,16 +88,16 @@ export function rowHtml(f, d = DERIVED.families?.[f.id]) {
   const seen = ['terminal', 'today', 'atlas', 'newsletter'].map(k => `${k} ${(m[k] ?? []).length ? 'yes' : 'no'}`).join(' · ');
   const drift = d?.drift?.length ? `<div class="im-drift">${d.drift.map(esc).join(' ')}</div>` : '';
   return `<details class="im-row" id="im-${esc(f.id)}">
-<summary><span class="im-n">${esc(f.name)}</span><span class="vchip ${STATUS_CLS[f.status] ?? ''}" title="${esc(STATUSES[f.status]?.blurb)}">${esc(STATUSES[f.status]?.label ?? f.status)}</span>${f.flag ? `<span class="chip gold" title="${esc(ownerText(f.flag.text))}">${esc(FLAG_KINDS[f.flag.kind] ?? f.flag.kind)}</span>` : ''}<span class="im-u muted">${esc(USES[f.use] ?? f.use)}</span></summary>
+<summary><span class="im-n">${esc(f.name)}</span><span class="vchip ${STATUS_CLS[f.status] ?? ''}" title="${esc(STATUSES[f.status]?.blurb)}">${esc(STATUSES[f.status]?.label ?? f.status)}</span>${f.flag ? `<span class="chip gold" title="${esc(plainText(f.flag.text))}">${esc(flagWord(f))}</span>` : ''}<span class="im-u muted">${esc(USES[f.use] ?? f.use)}</span></summary>
 <div class="im-b">
 <div class="im-line">${[tabLink, pages].filter(Boolean).join(' · ') || '<span class="muted">No page of its own</span>'}</div>
-<div class="muted im-line">${esc(ownerText(f.family))}</div>
+<div class="muted im-line">${esc(plainText(f.family))}</div>
 ${f.visual ? `<div class="im-vis"><span class="lbl">Terminal visual idea</span> ${esc(f.visual)}</div>` : ''}
-<div class="tt-kv im-kv"><span class="lbl">Source</span><span>${esc(ownerText(f.store) || 'not recorded')}${f.cadence ? ` · ${esc(f.cadence)}` : ''}</span>
+<div class="tt-kv im-kv"><span class="lbl">Source</span><span${ownTitle(f.store)}>${esc(plainText(f.store) || 'not recorded')}${f.cadence ? ` · ${esc(f.cadence)}` : ''}</span>
 <span class="lbl">Routes</span><span class="mono">${(d?.routes ?? f.routes.map(route => ({ route, exists: true }))).map(r => `${esc(r.route)}${r.exists ? '' : ' (not found)'}`).join(' ') || 'none'}${(d?.modules ?? []).map(x => ` ${esc(x.file)}`).join('')}</span>
 <span class="lbl">Seen in</span><span>${esc(pack)} · name match, not a trace: ${esc(seen)}</span>
-<span class="lbl">Traced</span><span>${esc(ownerText(f.traced))}</span>
-${f.pageNote ? `<span class="lbl">Page shows</span><span>${esc(ownerText(f.pageNote))}</span>` : ''}
+<span class="lbl">Traced</span><span${ownTitle(f.traced)}>${esc(plainText(f.traced))}</span>
+${f.pageNote ? `<span class="lbl">Page shows</span><span${ownTitle(f.pageNote)}>${esc(plainText(f.pageNote))}</span>` : ''}
 <span class="lbl">Tested</span><span>${ev || '<span class="muted">no Evidence Book entry</span>'} ${f.evidenceNote ? `<span class="muted">${esc(f.evidenceNote)}</span>` : ''}</span></div>
 ${drift}
 </div></details>`;
@@ -106,7 +116,7 @@ export function listHtml(fams, state = {}) {
 
 export function headerHtml(fams = FAMILIES, derived = DERIVED) {
   const c = counts(fams);
-  return `<div class="tt-head"><span class="lbl">Info map</span><h2 style="flex-basis:100%">What the repo holds, and what the terminal draws</h2><span class="r"><span class="chip">${c.total} families</span><span class="chip" title="Derived from the repo by scripts/build_info_map.mjs">derived ${esc(derived?.generatedAt ?? 'never')}</span><span class="chip" title="Last time every family was re-traced against the code (js/infoMap.js INFO_MAP_REVIEWED)">reviewed ${esc(INFO_MAP_REVIEWED)}</span></span></div>
+  return `<div class="tt-head"><span class="lbl">Info map</span><h2 style="flex-basis:100%">What the repo holds, and what the terminal draws</h2><span class="r"><span class="chip">${c.total} families</span><span class="chip" title="Derived from the repo by scripts/build_info_map.mjs">derived ${esc(derived?.generatedAt ?? 'never')}</span><span class="chip" title="Last time every family was re-traced against the code (js/infoMap.js INFO_MAP_REVIEWED)">last full re-check ${esc(INFO_MAP_REVIEWED)}${fams.filter(f => f.added > INFO_MAP_REVIEWED).length ? `, ${fams.filter(f => f.added > INFO_MAP_REVIEWED).length} families added since` : ''}</span></span></div>
 <div class="tt-counts">${STATUS_ORDER.map(k => `<span class="vchip ${STATUS_CLS[k]}" title="${esc(STATUSES[k].blurb)}">${esc(STATUSES[k].label)} ${c.status[k] ?? 0}</span>`).join('')}${c.flagged ? `<span class="chip gold">${c.flagged} stale or doubtful</span>` : ''}</div>`;
 }
 
@@ -121,7 +131,7 @@ export function mount(root, { openTab = id => document.querySelector(`#tabs [dat
 <details class="card" style="margin-top:14px"><summary class="lbl" style="cursor:pointer">Preview switches, build version and CI</summary><div id="im-ver" class="muted" style="font-size:12px;margin:8px 2px"></div><div id="im-ci" class="muted" style="font-size:12px;margin:2px 2px 8px"></div><div id="im-sw"></div></details>`;
   import('./previewSwitches.js').then(m => m.mountSwitches(root.querySelector('#im-sw'))).catch(() => { /* a convenience: the Info map works without it */ });
   import('./buildVersion.js').then(m => m.mountVersion(root.querySelector('#im-ver'))).catch(() => { /* a convenience */ });
-  import('./ciStatus.js').then(m => m.mountCiStatus(root.querySelector('#im-ci'))).catch(() => { /* owner-only convenience: a desk login gets a 403 and sees nothing */ });
+  import('./ciStatus.js').then(m => m.mountCiStatus(root.querySelector('#im-ci'), { silent: !isOwner() })).catch(() => { /* owner-only convenience: a desk login gets a 403 and sees nothing */ });
   const f = root.querySelector('#im-f'), list = root.querySelector('#im-list'), n = root.querySelector('#im-n');
   const draw = (filters = false) => {
     if (filters) f.innerHTML = filtersHtml(st);
@@ -138,6 +148,7 @@ export function mount(root, { openTab = id => document.querySelector(`#tabs [dat
   });
   f.addEventListener('change', e => { if (e.target.matches('[data-im-flag]')) { st.flag = e.target.checked; draw(); } else if (e.target.matches('[data-im-recent]')) { st.recent = e.target.checked; draw(); } });
   f.addEventListener('input', e => { if (e.target.matches('[data-im-q]')) { st.q = e.target.value; draw(); } });
+  root.querySelector('#im-stale')?.addEventListener('click', e => { const a = e.target.closest('[data-im-tab]'); if (!a) return; e.preventDefault(); openTab(a.dataset.imTab); window.scrollTo?.({ top: 0 }); });
   list.addEventListener('click', e => { const a = e.target.closest('[data-im-tab]'); if (!a) return; e.preventDefault(); openTab(a.dataset.imTab); window.scrollTo?.({ top: 0 }); });
   draw(true);
 }

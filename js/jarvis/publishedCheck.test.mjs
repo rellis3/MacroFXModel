@@ -55,3 +55,14 @@ test('checkSame: one quantity served by several routes must agree on day and val
   assert.deepEqual(checkSame(g([{ route: '/a', value: 1 }, { route: '/b', value: null }])), [], 'a route with no value is not compared');
   assert.deepEqual(checkRules([{ id: 'x', ok: true, text: 't' }, { id: 'y', ok: null, text: 'u' }, { id: 'z', ok: false, text: 'broken' }]), [{ id: 'rule:z', text: 'broken' }]);
 });
+
+test('the calendar against itself: one row a release, one number a print', async () => {
+  const { calendarChecks, checkSame } = await import('./publishedCheck.js'), ms = Date.UTC(2026, 11, 27, 23, 50), now = ms + 864e5;
+  const row = (event, status, more = {}) => ({ key: `JP|${event.toLowerCase()}|${ms / 6e4}`, country: 'JP', event, kind: 'release', impact: 'low', ms, status, prev: '1.7%', ...more });
+  const run = rows => calendarChecks({ cal: { rows }, now }).rules[0].ok;
+  assert.equal(run([row('Retail Sales y/y', 'awaiting'), row('Retail Sales', 'released', { actual: '2.2%' })]), false, 'the 29 December fault');
+  assert.equal(run([row('CPI m/m', 'released', { actual: '0.1%' }), row('CPI y/y', 'awaiting')]), true, 'two measures of one release are two rows');
+  const k = row('Retail Sales', 'released', { actual: '2.2%' }), log = [{ ...k, surprise: { diff: 0.3 } }];
+  assert.deepEqual(checkSame(calendarChecks({ cal: { rows: [k] }, surprises: log, reactions: [{ ...k, surprise: { diff: 0.3, actual: '2.2%' } }], now }).same), []);
+  assert.equal(checkSame(calendarChecks({ cal: { rows: [k] }, surprises: log, reactions: [{ ...k, surprise: { diff: -0.3, actual: '2.2%' } }], now }).same).length, 1);
+});

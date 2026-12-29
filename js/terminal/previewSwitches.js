@@ -3,6 +3,7 @@
 // The switch is the same one desk-admin.html draws: POST /api/desk-access { [id]: true|false }, which only the main login may call.
 import { SURFACES } from './tabRegistry.js';
 import { FEATURES, KEY_OF_SURFACE, statusOf, statusLine } from './featureStatus.js';
+import { plainText } from './infoMapView.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -19,13 +20,18 @@ export function rowDetail(row, feel = globalThis.__deskFeel) {
 <details class="pv-where" style="margin-top:3px"><summary class="muted" style="font-size:12px;cursor:pointer">Where do I see it?</summary><ul style="margin:4px 0 0 18px;padding:0;font-size:12.5px">${FEATURES[key].where.map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>`;
 }
 
+/** The first sentence or clause of a note, short enough to scan; the whole note is under "More". */
+export function shortNote(t, max = 150) {
+  const s = plainText(t); const cut = s.search(/[.;:](?:\s|$)/), a = cut > 20 ? s.slice(0, cut) : s;
+  return a.length <= max ? a : `${a.slice(0, max).replace(/\s+\S*$/, '')}…`;
+}
 export function panelHtml(saved, feel = globalThis.__deskFeel) {
   const rows = previewRows();
   if (!rows.length) return '';
   return `<div class="card" id="pv-card"><div class="ch"><span class="lbl">Preview features</span><span class="r muted">new things you are trying out: you always see them, the desk login only when switched on</span></div>
 ${rows.map(r => {
     const on = deskSees(r, saved);
-    return `<div class="tt-row" style="align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0"><div style="flex:1;min-width:220px"><b>${esc(r.label)}</b><div class="muted" style="font-size:12.5px">${esc(r.note)}</div>${rowDetail(r, feel)}</div>
+    return `<div class="tt-row" style="align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0"><div style="flex:1;min-width:220px"><b>${esc(r.label)}</b><div class="muted" style="font-size:12.5px">${esc(shortNote(r.note))}</div>${shortNote(r.note) !== plainText(r.note) ? `<details class="pv-more"><summary class="muted" style="font-size:12px;cursor:pointer">More</summary><div class="muted" style="font-size:12.5px">${esc(plainText(r.note))}</div></details>` : ''}${rowDetail(r, feel)}</div>
 <span class="chip ${on ? 'up' : ''}">desk login: ${on ? 'on' : 'off'}</span><button type="button" class="btn" data-pv="${esc(r.id)}" data-to="${on ? 'off' : 'on'}">${on ? 'Hide from the desk login' : 'Show to the desk login'}</button></div>`;
   }).join('')}
 <p class="tt-note" id="pv-msg">Press <b>/</b> anywhere on the page to open the command line. The full list of switches (every tab, panel and widget) is on the Access page.</p></div>`;

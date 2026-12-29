@@ -151,7 +151,7 @@ export function coverageCard(mx) {
 <div class="card"><div class="ch"><span class="lbl">By market · the 75th line, last ${c.sessions} sessions</span></div>${coverageRails(c.per)}
 <div class="bv-legend"><span><i class="bv-dot" style="background:var(--gold)"></i>last ${c.sessions} sessions</span><span><i class="bv-dot" style="background:var(--pur2)"></i>after a stress day (8+ days)</span><span><i class="bv-dot" style="background:var(--tx3)"></i>calm days</span></div>
 <p class="muted bv-note">The grey pill is the range of results that would be ordinary noise for a true 75% line over this many sessions.</p></div></div>`,
-    `${untestedChip('This panel is a running count, not a tested claim. No Evidence Book entry covers it, and it says nothing about direction.')}<span class="muted">The lines are the production forecaster's own (the same maths the Vol Forecast page draws).</span>`);
+    `${untestedChip('This panel is a running count, not a tested claim. No Evidence Book entry covers it, and it says nothing about direction.')}<span class="muted">The lines are the production forecaster's own (the same maths the Vol Forecast page draws), worked out again for each past session. Two other checks on this site score stored forecasts instead: Record, Calls ("Forecast check") scores the fitted median line that range used divides by, and Record, Analytics scores the forecaster's older median line, one market at a time. Different lines, so three different figures.</span>`);
 }
 
 // ── Connectedness ────────────────────────────────────────────────────────────────────────────────────────────────

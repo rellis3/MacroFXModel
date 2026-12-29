@@ -42599,7 +42599,12 @@ async function _pcRun() {
   // What moved and why must rank every market the live layer shows (2026-12-29: it said "nothing unusual" while platinum and palladium, which it did not hold,
   // were up over 4% on the tile above it). The universe is a pure list, so this costs one read of the live layer.
   const mlv = await soft('market-live'), mwIds = new Set(_mwUniverse().map(m => m.id)), mwMiss = Object.keys(mlv?.markets ?? {}).filter(k => !mwIds.has(k));
+  // the calendar, the surprise log and the reactions table hold the same releases (2026-12-29)
+  const [calS, wkE, rsS, rrS] = await Promise.all(['core/event-calendar', 'events', 'release-surprises?n=30', 'release-reactions'].map(soft));
+  const calC = PC.calendarChecks({ cal: calS?.data, week: Array.isArray(wkE) ? wkE : null, surprises: rsS?.log, reactions: rrS?.live, now });
+  same.push(...calC.same);
   const rules = [
+    ...calC.rules,
     { id: 'moved-universe', ok: mlv?.markets ? mwMiss.length === 0 : null, text: `What moved and why does not rank markets the live layer shows: ${mwMiss.join(', ')}` },
     { id: 'flags-count', ok: rfl?.flags ? rfl.available === readable && (rfl.total ?? rfl.flags.length) === rfl.flags.length : null, text: `/api/risk-flags counts ${rfl?.available} readable of ${rfl?.total} flags; its own list has ${readable} readable of ${rfl?.flags?.length}` },
     { id: 'drift-alerts', ok: dal?.alerting && sdr?.banks ? driftOn.length === 0 : null, text: `Desk alerts hold a speech-drift alert the statements board does not show: ${driftOn.join(', ')}` },
