@@ -1077,7 +1077,7 @@ ${d.events?.length ? `<div class="lbl" style="margin-top:12px">Releases the econ
 // ═════════════════════════════════════════════ OPTIONS TAB ═════════════════════════════════════════════
 // Options as a lens on positioning (js/terminal/optionsView.js): gauges, lines, the path, dealers, skew, VIX.
 // a reference panel of this tab as a remembered fold: its own name, and today's figure on the closed line once the book is read (2026-12-29)
-const optFold = (k, title, sub, body) => memFold({ id: `opt.${k}`, title, preview: h(sub), body, attrs: 'style="margin-top:14px"' });
+const optFold = (k, title, sub, body) => memFold({ id: `opt.${k}`, title: `<span title="${h(sub)}">${title}</span>`, preview: h(sub), body, attrs: 'style="margin-top:14px"' });
 async function renderOptions() {
   const root = el('options'); if (!root) return;
   if (!root.dataset.built) {
@@ -1175,7 +1175,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     if (!D?.L) { for (const k of ['zones', 'ripple', 'hedgeflow', 'greeks', 'heat', 'intraday']) set(k, `no option book with strikes for ${h(nameOf(id))} today`); T.optNear = null; return; }
     const up = peaks.filter(p => p.P > D.spot).sort((x, y) => x.P - y.P)[0], dn = peaks.filter(p => p.P < D.spot).sort((x, y) => y.P - x.P)[0], j = D.share?.length ? D.share.indexOf(Math.max(...D.share)) : -1, big = j >= 0 ? D.ser[j] : null;
     set('zones', `${dn ? `nearest below ${h(px(dn.P))}` : 'none below'} · ${up ? `nearest above ${h(px(up.P))}` : 'none above'}${day}`);
-    set('ripple', `${D.nearNone ? 'nothing in this book expires' : `${D.nearShare.toFixed(1)}% of the gamma expires`} within three days${day}`);
+    set('ripple', `${D.nearNone ? 'nothing in this book expires' : `${D.nearShare.toFixed(1)}% of the gamma expires`} within three days of the capture${day}`);
     set('heat', `${D.ser.length} expiries${big ? `, the biggest ${big.rest ? 'is everything later' : `${big.dte} days out`} with ${Math.round(D.share[j])}% of the gamma` : ''}${day}`);
     set('hedgeflow', `dealers estimated ${h(C?.gamma?.state ?? 'not read')}${C?.gamma?.state ? ' gamma' : ''}: what the model has them trade on the way up and down${day}`);
     set('greeks', `${ODL.cleanLayers(T.optLayers).length} layer${ODL.cleanLayers(T.optLayers).length === 1 ? '' : 's'} on, by strike${day}`);
@@ -1187,12 +1187,12 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const box = el('opt-today'); if (!box) return;
     const C = coreOf(id), sp = C?.spot, bit = (l, v, tip = '') => `<span${tip ? ` title="${h(tip)}"` : ''}><span class="lbl" style="margin-right:6px">${l}</span>${v}</span>`;
     if (!Number.isFinite(sp)) { box.innerHTML = ''; return; }
-    const ls = levelsOf(C).filter(l => Number.isFinite(l.price)).sort((x, y) => x.price - y.price), up = ls.find(l => l.price > sp), dn = ls.filter(l => l.price < sp).at(-1);
+    const ls = levelsOf(C).filter(l => l.book !== 'day' && Number.isFinite(l.price)).sort((x, y) => x.price - y.price), up = ls.find(l => l.price > sp), dn = ls.filter(l => l.price < sp).at(-1);
     const lv = l => (l ? `<b class="mono">${h(ORD.px(l.price))}</b> ${h(namedAt(l, sp).name)} <span class="muted mono">${sg((l.price / sp - 1) * 100)}%</span>` : '<span class="muted">none held</span>');
     const v = (typeof E !== 'undefined' ? E?.['vol-clock']?.tiles : null)?.find(x => x.sym === id), near = T.optNear?.id === id ? T.optNear : null;
     box.innerHTML = [C.gamma?.state ? bit('Dealers', `<b>${h(C.gamma.state)} gamma</b> <span class="muted">(estimated)</span>`) : '', bit('Above', lv(up), 'The nearest line above the price in the Option lines table (Levels). Tested: no better than placebo lines beside them.'), bit('Below', lv(dn), 'The nearest line below the price in the Option lines table (Levels). Tested: no better than placebo lines beside them.'),
       Number.isFinite(v?.ratio) && Number.isFinite(v?.sigma) ? bit('Today', `<b class="mono">±${(v.ratio * v.sigma).toFixed(2)}%</b> priced by options, <span class="mono">±${v.sigma.toFixed(2)}%</span> forecast`, 'One standard deviation of today\'s move, from the options and from the forecast before its event adjustment: the same two figures as the market\'s dial on Assets.') : '',
-      near ? bit('Expiring', near.none ? 'nothing within three days' : `<b class="mono">${near.share.toFixed(1)}%</b> of the gamma within three days`, 'When the gamma expires (Path & time) shows every expiry.') : ''].join('');
+      near ? bit('Expiring', near.none ? 'nothing within three days of the capture' : `<b class="mono">${near.share.toFixed(1)}%</b> of the gamma within three days of the capture`, 'When the gamma expires (Path & time) shows every expiry.') : ''].join('');
   };
   const drawBookPanels = id => {
     const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && OPV.idOf(k) === id) ?? null;
