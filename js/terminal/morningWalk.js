@@ -62,6 +62,9 @@ export function mountMorningWalk({ doc = document, win = window } = {}) {
 
   let steps = gradedSteps({}), book = 'loading', i = 0, focused = null, seek = 0, miss = false;
   const N = STEPS.length + 1, today = () => londonDay(Date.now());
+  // THE ORDER (2026-12-29): "Your three lines, before you read anyone else's" came after the step that shows the desk's view. The lines now sit before the last
+  // question (the desk's view), so they are written first. Position LINES_AT is the lines; stepIx maps a position to its question.
+  const LINES_AT = STEPS.length - 1, stepIx = k => (k < LINES_AT ? k : k - 1);
   const loadBook = async () => {
     if (book === 'ok') return;
     try { const m = await import('../deskEvidence.js'); steps = gradedSteps(evidenceMap(m.DESK_EVIDENCE)); book = 'ok'; } catch (e) { book = 'failed'; }
@@ -87,8 +90,12 @@ export function mountMorningWalk({ doc = document, win = window } = {}) {
     const t0 = Date.now();
     const find = () => {
       if (my !== seek || bar.hidden) return;
-      const t = targetOf(g.surface);
-      if (t) { focused = t; t.classList.add('mw-focus'); try { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* old browser */ } return; }
+      if (g.sort && !find.sorted) { find.sorted = true; try { win.deskAssetSort?.(g.sort); } catch (e) { /* the tab opens on its own sort */ } }
+      const t = (g.el ? doc.getElementById(g.el) : null) ?? targetOf(g.surface);
+      if (t) { focused = t; t.classList.add('mw-focus');
+        // the page's own jumps (a Macro board opening, a section's saved scroll) can land after this one: the panel is brought to the top again once they settle
+        const up = () => { if (my !== seek || bar.hidden || focused !== t) return; try { const y = t.getBoundingClientRect().top + (win.scrollY ?? 0) - (doc.querySelector('header')?.offsetHeight ?? 0) - 70; win.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { /* old browser */ } };
+        up(); win.setTimeout(up, 900); win.setTimeout(up, 2200); return; }
       if (g.alt && Date.now() - t0 > 3200) { goStep(s, g.alt); return; }      // the same question from a panel that does not need the morning's desk book
       if (Date.now() - t0 > 6000) { miss = 'This panel is not on screen: there may be no desk book yet today, or it is hidden with the Panels button or switched off for this login.'; paint(); return; }
       win.setTimeout(find, 250);
@@ -97,25 +104,28 @@ export function mountMorningWalk({ doc = document, win = window } = {}) {
   }
   const linesStore = () => sanitizeLines(lsGet(LINES_KEY));
   function paint() {
-    const pips = `<div class="mw-pips">${Array.from({ length: N }, (_, k) => `<i data-mw-go="${k}" class="${k === i ? 'on' : k < i ? 'done' : ''}" title="${esc(k < STEPS.length ? STEPS[k].q : 'Your three lines')}"></i>`).join('')}</div>`;
+    const pips = `<div class="mw-pips">${Array.from({ length: N }, (_, k) => `<i data-mw-go="${k}" class="${k === i ? 'on' : k < i ? 'done' : ''}" title="${esc(k === LINES_AT ? 'Your three lines' : STEPS[stepIx(k)].q)}"></i>`).join('')}</div>`;
     const nav = `<span class="mw-nav"><button type="button" class="btn" data-mw="back"${i === 0 ? ' disabled' : ''}>Back</button><button type="button" class="btn" data-mw="next">${i >= N - 1 ? 'Done' : 'Next'}</button><button type="button" class="btn" data-mw="close" aria-label="Close the morning walk">Close</button></span>`;
-    if (i >= STEPS.length) {
+    if (i === LINES_AT) {
       const st = linesStore(), d = today(), mine = st[d] ?? ['', '', ''], last = lastBefore(st, d);
-      bar.innerHTML = `<div class="mw-top"><span class="mw-n">MORNING · AFTER THE ${N - 1} QUESTIONS</span><span class="mw-q">Your three lines, before you read anyone else's</span>${nav}</div>${pips}
+      bar.innerHTML = `<div class="mw-top"><span class="mw-n">MORNING · BEFORE THE DESK'S VIEW</span><span class="mw-q">Your three lines, before you read the desk's</span>${nav}</div>${pips}
 <div class="mw-w">Writing a view down before the day runs, then checking it, is how the reading turns into judgment. Kept in this browser only.</div>
 <div class="mw-lines">${LINE_PROMPTS.map((p, k) => `<label>${esc(p)}<input type="text" data-mw-line="${k}" maxlength="${LINE_MAX}" value="${esc(mine[k] ?? '')}" autocomplete="off"></label>`).join('')}</div>
 ${last ? `<div class="mw-last"><b>LAST TIME · ${esc(last.day)}</b>${last.lines.map((l, k) => (l ? `${esc(LINE_PROMPTS[k])}: ${esc(l)}` : '')).filter(Boolean).join('<br>')}</div>` : ''}`;
       return;
     }
-    const s = steps[i], g = s.grade, gc = GRADE_VAR[g.kind] ?? 'var(--tx2)';
-    const chip = book === 'ok' ? `<span class="mw-g${g.kind === 'reading' ? ' dim' : ''}" style="--gc:${gc}" title="${esc(g.means)}">${esc(g.word)}</span>` : `<span class="mw-g dim" style="--gc:var(--tx2)">${book === 'failed' ? 'EVIDENCE BOOK DID NOT LOAD' : 'READING THE EVIDENCE BOOK'}</span>`;
+    const s = steps[stepIx(i)], g = s.grade, gc = GRADE_VAR[g.kind] ?? 'var(--tx2)';
+    // the chip is the strongest entry behind the step; when the others did not get that verdict it says how many did (2026-12-29: "TESTED · PASSED" stood over
+    // three entries of which one had passed)
+    const same = g.entries.filter(e => e.verdict === g.kind).length, mixed = g.entries.length > 1 && same < g.entries.length;
+    const chip = book === 'ok' ? `<span class="mw-g${g.kind === 'reading' ? ' dim' : ''}" style="--gc:${gc}" title="${esc(g.means)}${mixed ? ` The chip is the strongest of the ${g.entries.length} entries behind this step; open "What stands behind it" for each one's verdict.` : ''}">${esc(g.word)}${mixed ? ` · ${same} OF ${g.entries.length} ENTRIES` : ''}</span>` : `<span class="mw-g dim" style="--gc:var(--tx2)">${book === 'failed' ? 'EVIDENCE BOOK DID NOT LOAD' : 'READING THE EVIDENCE BOOK'}</span>`;
     const ev = book === 'ok' && g.entries.length ? `<details><summary>What stands behind it (${g.entries.length})</summary>${g.entries.map(e => `<div class="mw-e" style="--gc:${GRADE_VAR[e.verdict] ?? 'var(--tx2)'}"><code>${esc(e.id)}</code><em>${esc(GRADES[e.verdict]?.word ?? e.verdict)}</em><div>${esc(e.use ?? '')}</div></div>`).join('')}</details>` : '';
     bar.innerHTML = `<div class="mw-top"><span class="mw-n">MORNING · QUESTION ${s.n} OF ${N - 1}</span><span class="mw-q">${esc(s.q)}</span>${chip}${nav}</div>${pips}
 <div class="mw-l"><b>Look for</b>${esc(s.look)}</div><div class="mw-x"><b>It cannot tell you</b>${esc(s.limit)}</div><div class="mw-w">${esc(s.why)}</div>${miss ? `<div class="mw-miss">${esc(miss)}</div>` : ''}${ev}`;
   }
   function show(k) {
     i = Math.max(0, Math.min(N - 1, k)); lsPut(LS, { day: today(), step: i });
-    if (i < STEPS.length) goStep(steps[i]); else { unfocus(); seek++; miss = false; }
+    if (i !== LINES_AT) goStep(steps[stepIx(i)]); else { unfocus(); seek++; miss = false; }
     paint();
   }
   function open(at = null) {

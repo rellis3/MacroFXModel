@@ -140,6 +140,9 @@ export async function start() {
   if (!Object.values(want).some(Boolean)) { for (const k of FEEL_KEYS) feel.features[k] = { requested: false, loaded: false, error: null }; return finish(); }
   if (want.linked || want.cmdline) addCss();
   await rec('asof', want.asof, async () => { addAsCss(); const m = await import('./asofClock.js'); return m.mountAsof(); });   // first: it may be holding the page's reads
+  // The command box comes up straight after the clock, not after the other twenty-odd features (2026-12-29: it was the last to mount and stayed hidden for the
+  // first 20 to 54 seconds of a cold load, and "/" did nothing until then). It reads its commands when it is opened, so nothing it lists has to exist yet.
+  await rec('cmdline', want.cmdline, async () => { const m = await import('./commandLine.js'); return m.mountCommandLine(); });
   await rec('chart', want.chart, async () => { addKcCss(); const m = await import('./kchartView.js'); return m.mountKChart(); });
   await rec('oiReplay', want.oiReplay, async () => { addOrCss(); const m = await import('./oiReplayView.js'); return m.mountOiReplay(); });   // the option book on past days (oi-replay.html rebuilt as a tab)
   await rec('river', want.river, async () => { const m = await import('./riverView.js'); return m.mountRiver(); });   // the Multiverse probability river (riverDraw.js, shared with multiverse.html and Helix)
@@ -163,7 +166,6 @@ export async function start() {
   await rec('flow', want.flow, async () => { addFlCss(); const m = await import('./flowView.js'); return m.mountFlow(); });   // the glance, the links, the short drivers and dense mode: each part gated by its own surface
   await rec('ovSections', want.ovSections, async () => { addOvCss(); const m = await import('./overviewSections.js'); return m.mountOverview(); });   // the Overview pill row, under the glance block
   await rec('exporter', want.exporter, async () => { addExCss(); const m = await import('./exportView.js'); return m.mountExport(); });   // after the boards it decorates are mounted
-  await rec('cmdline', want.cmdline, async () => { const m = await import('./commandLine.js'); return m.mountCommandLine(); });
   return finish();
 }
 
