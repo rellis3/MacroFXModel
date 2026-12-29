@@ -599,3 +599,18 @@ test('options: two flips in one table are named by their sum; a far max pain say
   assert.doesNotMatch(OPV.smileSourceHtml({ ok: true, source: 'cboe', asOfMs: now, ageH: 0.2 }, { now }), /data-smile-why/);
   assert.match(OPV.gammaChip('GOLD'), /title="The range test on gold was too uncertain to call: positioning only\. Evidence Book: gex-range-gold\."/);
 });
+
+// ── Deep dive wording and the 10-year gap (site review 2026-12-29) ──
+test('deep dive: the 10-year gap is the board\'s, UTC hours are put on London time, stored titles are cleaned', async () => {
+  const { gap10For, londonHours, resText } = await import('./deepWords.js');
+  const rows = [{ ccy: 'EUR', gap10ToUs: -167, gap10AsOf: '2026-12-29' }, { ccy: 'JPY', gap10ToUs: -227.5, gap10AsOf: '2026-12-25' }];
+  assert.deepEqual(gap10For(rows, 'USD', 'JPY'), { ok: true, bp: 227.5, date: '2026-12-25' });
+  assert.deepEqual(gap10For(rows, 'EUR', 'JPY'), { ok: true, bp: 60.5, date: '2026-12-25' });
+  assert.deepEqual(gap10For(rows, 'CHF', 'USD'), { ok: false, miss: ['CHF'] });
+  assert.equal(londonHours('reverts more in the 20–22 UTC hour.', Date.parse('2026-12-29T12:00:00Z')), 'reverts more in the 20:00 to 22:00 London hours.');
+  assert.equal(londonHours('the 20–22 UTC hour', Date.parse('2026-07-01T12:00:00Z')), 'the 21:00 to 23:00 London hours');
+  assert.equal(resText('The Deflated Alpha Series&nbsp;'), 'The Deflated Alpha Series'); assert.equal(resText('Refined (building on flow-fix-window-stop-pool-fade)'), 'Refined');
+});
+test('autocorrelation: a 60-day figure is set against what chance gives', () => {
+  assert.match(ACV.recentWords({ recent: { acf1: -0.39, days: 60 } }), /beyond what chance usually gives.*partly reversed/); assert.match(ACV.recentWords({ recent: { acf1: -0.11, days: 60 } }), /inside what chance gives/); assert.equal(ACV.recentWords({}), '');
+});
