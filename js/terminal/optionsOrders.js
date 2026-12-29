@@ -23,6 +23,7 @@
 
 import { gammaLine } from '../gammaWords.js';
 import { tidyText } from './cardTidy.js';
+import { profileLineName } from '../optionLevels.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,12 +41,19 @@ export const planKind = m => {
   return r === 'PIN' ? 'paper orders at the walls' : r === 'BREAKOUT' ? 'paper orders beyond the walls' : 'no paper orders';
 };
 
-/** "CALL WALL 1" -> "call wall 1": the plan's own level names, in the page's case. */
-const lvlName = s => String(s ?? 'level').toLowerCase().replace(/\bexp move\b/, 'implied move').replace(/\bgex\b/, 'GEX');
+/** "CALL WALL 1" -> "call gamma wall 1": the plan's own level names (the OI Profile's), in the words the live gamma chart uses for the same lines (js/optionLevels.js, 2026-12-29). */
+const lvlName = s => { const t = String(s ?? 'level').toLowerCase().trim(), w = /^(call|put) wall(?: (\d))?$/.exec(t);
+  if (w) return `${w[1]} gamma wall${w[2] ? ` ${w[2]}` : ''}`;
+  if (t === 'zero gamma') return 'flip, re-priced (expiries within 3 days)';
+  if (t === 'gamma peak') return profileLineName('gamma_peak').short.toLowerCase();
+  return t.replace(/\bexp move\b/, 'one-day move').replace(/\bgex\b/, 'GEX'); };
+/** Why a side has no order, in the page's names; a wall a hair past the plan's reach is said to be just past it ("1.5σ away, beyond reach (1.5σ)" read as a contradiction). */
+export const skipWords = s => { const m = /^(.*?) is ([\d.]+)σ away, beyond reach \(([\d.]+)σ\)$/.exec(String(s ?? '')); if (!m) return String(s ?? '').replace(/^no (call|put) wall/, 'no $1 gamma wall');
+  return `${lvlName(m[1])} is ${+m[2] <= +m[3] ? 'just over ' : ''}${m[2]}σ away, past the plan's ${m[3]}σ reach`; };
 /** The sentence that says which book the plan's walls come from and what the numbers 1 and 2 mean (site review 2026-12-28:
  *  "CALL WALL 1 3599.7" was the ENTRY printed beside the wall's name, and nothing said these are not the main-expiry walls). */
 export const WALLS_NOTE = 'The walls here are the plan\'s own: the strikes with the most call gamma above the price and the most put gamma below it, '
-  + 'in the expiry group named under each market, when the plan was written. Wall 1 is the larger, wall 2 the next. '
+  + 'in the expiry group named under each market, at the time shown. Wall 1 is the larger, wall 2 the next; the ranking is taken from the price at that time, so a wall the price has crossed since is renumbered on the live chart. '
   + 'They are not the main-expiry walls of the read tiles, which are the nearest large strike each side in one expiry and carry no number.';
 
 /** One pending order as a line. The entry price and the wall it is placed against are two prices, each named
@@ -64,9 +72,12 @@ export function orderHtml(o, spot) {
 }
 
 /** ── OI Lab 00b. `plan` is /api/hedging-plan-oi. `nameOf` maps a pair key to a display name. */
-export function ordersHtml(plan, { nameOf = p => p, markets = null, gammaFor = () => null, only = null, onlyName = null } = {}) {
+export function ordersHtml(plan, { nameOf = p => p, markets = null, gammaFor = () => null, withheldFor = () => null, only = null, onlyName = null } = {}) {
   if (!plan?.ok) return `<p class="muted" style="margin:0">The textbook plan is unavailable${plan?.error ? `: ${esc(plan.error)}` : ''}.</p>`;
-  const every = (markets ?? plan.markets ?? []);
+  // 2026-12-29: what is scored is ONE plan, written once between 07:00 and 08:00 London and stored. The reply's own `markets` are redrawn from the live price every five
+  // minutes, so the stored plan leads and the redrawn one stands under it, named for what it is.
+  const rec = plan.record ?? null, kept = rec?.snapshotAt && rec.markets?.length ? rec.markets : null;
+  const every = (markets ?? kept ?? plan.markets ?? []);
   // `only` (a test of one market row): the panel opens on the market the tab is showing, the others one click away
   const mine = typeof only === 'function' ? every.filter(only) : null, rows = mine ?? every;
   const scope = mine ? `<p class="oo-scope muted" style="margin:0 0 8px;font-size:12px">${mine.length ? `Showing ${esc(onlyName ?? 'this market')} only.` : `No textbook plan for ${esc(onlyName ?? 'this market')} today.`} `
@@ -75,17 +86,27 @@ export function ordersHtml(plan, { nameOf = p => p, markets = null, gammaFor = (
   if (!every.length) return '<p class="muted" style="margin:0">No market has a textbook plan today.</p>';
   if (!rows.length) return `<div class="oo-warn">${esc(SHADOW_WARNING)}</div>${scope}`;
 
-  const row = m => {
+  const row = (m, i, list, live = false) => {
+    const held = withheldFor(m.pair);
     const ords = (m.plan?.orders ?? []).map(o => orderHtml(o, m.spot)).join('');
     const skipped = (m.plan?.skipped ?? []).map(s =>
-      `<div class="muted oo-skip">no ${s.trigger === 'up' ? 'upper' : 'lower'} order: ${esc(s.reason ?? '')}</div>`).join('');
-    const book = m.book ? `<br><span class="muted" style="font-size:11px" title="The expiry group the plan read its walls from: the group holding the most gamma near the price when the plan was written.">walls from the ${esc(String(m.book).replace(/\s*DTE/i, '-day'))} expiries</span>` : '';
-    return `<tr><td class="oo-mkt"><b>${esc(nameOf(m.pair))}</b><br><span class="oo-reg oo-flat">${esc(planKind(m))}</span>${book}${gammaFor(m.pair) ? `<br><span class="muted" style="font-size:11px">${esc(gammaLine(gammaFor(m.pair)))}</span>` : ''}</td>`
-      + `<td>${ords || '<span class="muted">no order today</span>'}${skipped}</td></tr>`;
+      `<div class="muted oo-skip">no ${s.trigger === 'up' ? 'upper' : 'lower'} order: ${esc(skipWords(s.reason))}</div>`).join('');
+    const book = m.book ? `<br><span class="muted" style="font-size:11px" title="The expiry group the plan read its walls from: the group holding the most gamma near the price at the time shown.">walls from the ${esc(String(m.book).replace(/\s*DTE/i, '-day'))} expiries</span>` : '';
+    return `<tr><td class="oo-mkt"><b>${esc(nameOf(m.pair))}</b><br><span class="oo-reg oo-flat">${esc(planKind(m))}</span>${book}${held ? `<br><span class="muted" style="font-size:11px">the option book is withheld on this tab (${esc(held)}): these orders come from a book too thin to read, and are here only because the record scores them</span>` : gammaFor(m.pair) ? `<br><span class="muted" style="font-size:11px">${esc(gammaLine(gammaFor(m.pair)))}</span>` : ''}</td>`
+      + `<td>${fin(m.spot) ? `<div class="muted oo-skip">${live ? 'price when redrawn' : kept ? 'price when written' : 'price'} ${num(m.spot)}</div>` : ''}${ords || '<span class="muted">no order today</span>'}${skipped}</td></tr>`;
   };
-  return `<div class="oo-warn">${esc(SHADOW_WARNING)}</div>${scope}`
-    + `<table class="ob-t oo-t"><tbody>${rows.map(row).join('')}</tbody></table>`
+  const at = v => { const t = typeof v === 'number' ? v : Date.parse(v ?? ''); return fin(t) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).format(t) : null; };
+  const now = (plan.markets ?? []).filter(m => (typeof only === 'function' ? only(m) : true));
+  const status = kept ? `<b>The scored plan.</b> Written once at ${at(rec.snapshotAt)} London on ${esc(rec.date)}, before the 08:00 entry window, and not changed since: this is what the record scores after 22:15.${rec.scoredAt ? ` Scored at ${at(rec.scoredAt)}.` : ''}`
+    : rec?.missed ? `<b>No plan is being scored today:</b> ${esc(rec.missed)}. The orders below are redrawn from the live price${at(plan.drawnAt) ? ` (${at(plan.drawnAt)} London)` : ''} and are not in the record.`
+      : rec && !rec.unread ? `<b>Today's scored plan is not written yet.</b> It is written once between 07:00 and 08:00 London on weekdays. The orders below are redrawn from the live price${at(plan.drawnAt) ? ` (${at(plan.drawnAt)} London)` : ''} and are not in the record.`
+        : "<b>Redrawn from the live price every five minutes.</b> What the record scores is one plan, written once between 07:00 and 08:00 London; that stored plan could not be read here, and these orders can differ from it.";
+  const nOrd = rows.reduce((a, m) => a + (m.plan?.orders?.length ?? 0), 0);
+  return `<div class="oo-warn">${esc(SHADOW_WARNING)}</div>${scope}<p style="margin:0 0 8px;font-size:12.5px" data-ord-status>${status}</p>`
+    + `<details class="oo-fold"><summary>Show the shadow orders (${nOrd} on ${rows.length === 1 ? esc(nameOf(rows[0].pair)) : `${rows.length} markets`})</summary><table class="ob-t oo-t"><tbody>${rows.map((m, i) => row(m, i, rows, !kept)).join('')}</tbody></table>`
+    + (kept && now.length ? `<details style="margin-top:8px"><summary>The same rule redrawn at the live price${at(plan.drawnAt) ? `, ${at(plan.drawnAt)} London` : ''} (not scored)</summary><p class="muted" style="margin:6px 0;font-size:12px">Redrawn every five minutes: when the price crosses a strike the walls change side and number, so these orders move during the day. The record does not use them.</p><table class="ob-t oo-t"><tbody>${now.map((m, i) => row(m, i, now, true)).join('')}</tbody></table></details>` : '')
+    + '</details>'
     + `<p class="ob-note muted">${esc(WALLS_NOTE)}${plan.date ? ` Plan written for ${esc(plan.date)}.` : ''}</p>`
-    + '<p class="ob-note muted">Which kind of orders the record writes comes from its own registered input (the nearest main expiry), kept unchanged while it is scored; the gamma state printed beside it is the site\'s, from the whole book.</p>'
+    + '<p class="ob-note muted">Which kind of orders the record writes comes from its own registered input (the nearest main expiry); that rule is kept unchanged for as long as it is being scored. The gamma state printed beside it is the site\'s, from the whole book.</p>'
     + (plan.evidence ? `<p class="ob-note muted">${esc(tidyText(plan.evidence))}</p>` : '');
 }

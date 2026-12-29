@@ -33859,8 +33859,14 @@ async function _hedgingPlanOiPayload(fresh = false) {
   }
   return _hpoCache.v;
 }
+// 2026-12-29: the reply also carries today's STORED plan (record), read only. `markets` is redrawn from the live price every five minutes; what is scored is the one snapshot
+// the tick below writes between 07:00 and 08:00 London. The card used to print the redrawn orders under words that said they were the kept ones.
 app.get('/api/hedging-plan-oi', async (req, res) => {
-  try { res.json({ ok: true, ...(await _hedgingPlanOiPayload(req.query.fresh === '1')) }); }
+  try {
+    const p = _hfLondon(new Date()), date = `${p.year}-${p.month}-${p.day}`, r = await _r2GetJSON(`${_HPO_PREFIX}${date}.json`).catch(() => undefined);
+    const record = r === undefined ? { date, unread: true } : r ? { date, snapshotAt: r.snapshotAt ?? null, missed: r.missed ?? null, scoredAt: r.scoredAt ?? null, markets: (r.markets ?? []).map(({ pair, spot, sigma, regime, book, plan }) => ({ pair, spot, sigma, regime, book, plan })) } : { date, snapshotAt: null, missed: null, markets: [] };
+    res.json({ ok: true, ...(await _hedgingPlanOiPayload(req.query.fresh === '1')), drawnAt: _hpoCache.at, record });
+  }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // GET /api/hedging-plan-oi/export -> the same plan as the text block pine/OI Bot Trades.pine draws (TZ lines; mode word oi-fade / oi-follow), each order with its live state.

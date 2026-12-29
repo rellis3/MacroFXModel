@@ -1188,10 +1188,10 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   //    is fetched once for the tab rather than again on each market change.
   const drawOrders = async () => {
     const box = el('opt-orders'); if (!box) return;
-    if (!T.oiPlan) T.oiPlan = await J('/api/hedging-plan-oi').catch(e => ({ ok: false, error: e?.message }));
+    if (!T.oiPlan || Date.now() - (T.oiPlanAt ?? 0) > 5 * 60_000) { T.oiPlanAt = Date.now(); T.oiPlan = await J('/api/hedging-plan-oi').catch(e => ({ ok: false, error: e?.message })); }
     // the panel opens on the market the tab is showing (site review 2026-12-28: the tab said every chart shows this market while this one listed them all); every market is one click away
     const mk = T.optMkt;
-    box.innerHTML = OOR.ordersHtml(T.oiPlan, { nameOf: pr => OPV.NAME[OPV.idOf(pr)] ?? pr, gammaFor: pr => coreOf(OPV.idOf(pr))?.gamma ?? null, only: T.ordAll ? true : m => OPV.idOf(m.pair) === mk, onlyName: nameOf(mk) });
+    box.innerHTML = OOR.ordersHtml(T.oiPlan, { nameOf: pr => OPV.NAME[OPV.idOf(pr)] ?? pr, gammaFor: pr => coreOf(OPV.idOf(pr))?.gamma ?? null, withheldFor: pr => coreOf(OPV.idOf(pr))?.withheld ?? null, only: T.ordAll ? true : m => OPV.idOf(m.pair) === mk, onlyName: nameOf(mk) });
     box.onclick = e => { const b = e.target.closest?.('[data-ord-all]'); if (!b) return; T.ordAll = b.dataset.ordAll === '1'; drawOrders().catch(() => {}); };
   };
 
