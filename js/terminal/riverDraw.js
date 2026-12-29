@@ -108,6 +108,18 @@ export function drawRiver(ctx, box, d, opts = {}) {
     ctx.globalAlpha = fade * 0.7; ctx.fillStyle = C.tx2; ctx.textAlign = h === 0 ? 'left' : 'center'; ctx.fillText(`${String(h).padStart(2, '0')}:00`, x, bot + fs);
   }
   for (const [m, l] of [[32, 'LONDON'], [54, 'NEW YORK']]) { ctx.globalAlpha = fade * 0.45; ctx.fillStyle = C.tx2; ctx.textAlign = 'left'; ctx.fillText(l, X(m) + 3, top + fs * 0.6); }
+  // the price axis (2026-12-29: the picture had prices only at the 5% and 95% marks): round levels across the plot, labelled at the far right of the gutter,
+  // a label left out where it would sit on one of those two marks
+  {
+    const busy = d.close?.length === 5 ? [Y(d.close[4]) - fs * 0.7, Y(d.close[0]) + fs * 0.7] : [];
+    for (const p of priceTicks(p0, p1, compact ? 4 : 6)) {
+      const y = Y(p); if (y < top + 2 || y > bot - 2) continue;
+      ctx.globalAlpha = fade * 0.1; ctx.strokeStyle = C.tx2; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+      if (busy.some(b => Math.abs(b - y) < fs * 1.1)) continue;
+      ctx.globalAlpha = fade * 0.6; ctx.fillStyle = C.tx2; ctx.textAlign = 'right'; ctx.fillText(fmtPrice(p, d.price), box.x + box.w - 2, y);
+    }
+    ctx.textAlign = 'left';
+  }
 
   // bands (as polygons between the price now and each quarter-hour's quantiles)
   const bands = d.bands ?? [], vis = Math.max(1, Math.round(bands.length * reveal));

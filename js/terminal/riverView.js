@@ -5,7 +5,26 @@ import { drawRiver, riverWords, chosenWords, drawBook, bookWords, drawScorecard,
 import { pickBranch, explainBranch, branchWords } from './riverTree.js';
 import { ownerLink } from './links.js';
 
+import { NAME } from './commandCore.js';
+
 const FALLBACK = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'GOLD', 'NQ', 'SPX500', 'DE30'];
+// ONE NAME PER MARKET (2026-12-29). The server holds two libraries of past sessions for some markets, under two raw symbols: the forecaster's own bars (GOLD, NQ,
+// DE30, SPX500: from 2016) and the server's own OANDA build (XAUUSD, NAS100, DE40, US500: from 2021, kept up to date). The list printed both symbols as if they
+// were two markets. Each market is now listed once under the terminal's name; where two libraries exist a second box picks between them and says what each is.
+// Nothing is removed, and the default is the library the tab opened on before (the terminal's own key).
+export const LIB_OF = { DE40: 'DE30', NAS100: 'NQ', XAUUSD: 'GOLD', US500: 'SPX500', XAGUSD: 'SILVER', XPTUSD: 'PLATINUM' };
+const nameOf = k => NAME[k] ?? (/^[A-Z]{6}$/.test(k) ? `${k.slice(0, 3)}/${k.slice(3)}` : k);
+/** keys = the library symbols the server holds; libs = /api/multiverse/status .libraries. -> [{ key (terminal key), name, libs: [{ sym, text }] }] sorted by name, the terminal's own library first. */
+export function riverMarkets(keys, libs = {}) {
+  const by = {};
+  for (const k of keys) (by[LIB_OF[k] ?? k] ??= []).push(k);
+  const span = s => { const l = libs?.[s]; return l?.first && l?.last ? `${String(l.first).slice(0, 4)} to ${String(l.last).slice(0, 10)}, ${Number(l.n ?? 0).toLocaleString('en-GB')} sessions${/oanda/i.test(l.source ?? '') ? ', the server\'s OANDA bars' : ', the forecaster\'s own bars'}` : s; };
+  return Object.entries(by).map(([key, syms]) => ({ key, name: nameOf(key), libs: syms.sort((a, b) => (a === key ? -1 : b === key ? 1 : a.localeCompare(b))).map(sym => ({ sym, text: span(sym) })) })).sort((a, b) => a.name.localeCompare(b.name));
+}
+const CSS = `.rv-bar label{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.rv-bar select,.rv-bar input[type=text]{background:var(--bg2);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font:600 12px var(--mono);max-width:100%}
+.rv-bar select:focus,.rv-bar input[type=text]:focus{outline:none;border-color:var(--blue)}
+.rv-bar input[type=text]::placeholder{color:var(--tx3)}`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function mountRiver({ doc = document, win = window, fetchJson = null } = {}) {
@@ -14,8 +33,8 @@ export function mountRiver({ doc = document, win = window, fetchJson = null } = 
   sec.dataset.mounted = '1';
   const getJson = fetchJson ?? (async url => { try { const r = await win.fetch(url, { credentials: 'same-origin' }); return await r.json(); } catch { return { ok: false, error: 'The server did not answer.' }; } });
   const tc = n => win.themeColor?.(n) ?? win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim();
-  sec.innerHTML = `<div class="rv-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">
-<label for="rv-inst">Market</label><select id="rv-inst"></select>
+  sec.innerHTML = `<style>${CSS}</style><div class="rv-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">
+<label for="rv-inst">Market</label><select id="rv-inst"></select><label for="rv-lib" id="rv-libl" hidden>Past sessions from</label><select id="rv-lib" hidden title="This market has two libraries of past sessions. The first is the one this tab has always opened on."></select>
 <label for="rv-lv">Levels</label><input id="rv-lv" type="text" size="20" spellcheck="false" placeholder="e.g. 1.0850, 1.0900">
 <button type="button" class="btn" data-rv="live" aria-pressed="true">Live</button><button type="button" class="btn" data-rv="28" aria-pressed="false">From 07:00</button><button type="button" class="btn" data-rv="book" aria-pressed="false" title="Every open swing-book trade on the same past sessions: the book's rest of today in R and each stop's odds">Book</button><button type="button" class="btn" data-rv="score" aria-pressed="false" title="Is the multiverse honest? The five checks written down before any result, and the live record">Scorecard</button><button type="button" class="btn" data-rv="tree" aria-pressed="true" title="Draw the futures as a branching timeline: one trunk at now, forking where the futures stop agreeing. Trunk thickness = how many futures travel that way">Tree</button>
 ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide: true })}<span class="muted" id="rv-st" role="status" aria-live="polite"></span></div>
@@ -24,7 +43,10 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
 <p class="muted" id="rv-words" style="max-width:120ch"></p>
 <p class="muted" style="font-size:11px">The Multiverse cloud: past London sessions like today, weighted by volatility, calendar, weekday and the range used so far, laid from now to 22:00. Symmetric by design. Being scored against a clock every day (prereg Q5); not yet shown to be calibrated.</p>`;
   const $ = s => sec.querySelector(s);
-  let open = false, timer = null, mode = 'live', data = null, full = null, tree = true, pick = -1;
+  let open = false, timer = null, mode = 'live', data = null, full = null, tree = true, pick = -1, markets = [];
+  // the library symbol the server is asked for: the second box's when this market has two, otherwise the market's own
+  const libSym = () => { const m = markets.find(x => x.key === $('#rv-inst').value); return m ? (m.libs.length > 1 && $('#rv-lib').value ? $('#rv-lib').value : m.libs[0].sym) : $('#rv-inst').value; };
+  const fillLib = () => { const m = markets.find(x => x.key === $('#rv-inst').value), two = (m?.libs.length ?? 0) > 1; $('#rv-lib').hidden = $('#rv-libl').hidden = !two; $('#rv-lib').innerHTML = two ? m.libs.map(l => `<option value="${esc(l.sym)}">${esc(l.text)}</option>`).join('') : ''; };
 
   const paint = () => {
     const cv = $('#rv-cv'), r = cv.getBoundingClientRect(); if (!r.width) return;
@@ -49,7 +71,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
   };
   async function load() {
     if (!open) return;
-    const inst = $('#rv-inst').value, lv = $('#rv-lv').value.split(/[,\s]+/).filter(Boolean).map(Number).filter(x => Number.isFinite(x) && x > 0).join(',');
+    const inst = libSym(), lv = $('#rv-lv').value.split(/[,\s]+/).filter(Boolean).map(Number).filter(x => Number.isFinite(x) && x > 0).join(',');
     $('#rv-st').textContent = 'Reading…';
     if (mode === 'score') {
       data = await getJson('/api/multiverse/scorecard'); full = null; $('#rv-st').textContent = '';
@@ -70,16 +92,19 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     open = true;
     if (!$('#rv-inst').options.length) {
       const st = await getJson('/api/multiverse/status'), list = Object.keys(st?.libraries ?? {}).sort();
-      const keys = list.length ? list : FALLBACK, pick = win.deskSelection?.get?.()?.inst;
-      $('#rv-inst').innerHTML = keys.map(k => `<option>${esc(k)}</option>`).join('');
+      const pick0 = win.deskSelection?.get?.()?.inst, pick = LIB_OF[pick0] ?? pick0;
+      markets = riverMarkets(list.length ? list : FALLBACK, st?.libraries ?? {});
+      const keys = markets.map(m => m.key);
+      $('#rv-inst').innerHTML = markets.map(m => `<option value="${esc(m.key)}">${esc(m.name)}</option>`).join('');
       $('#rv-inst').value = keys.includes(pick) ? pick : keys.includes('EURUSD') ? 'EURUSD' : keys[0];
+      fillLib();
     }
     await load();
     clearInterval(timer); timer = win.setInterval(load, 60_000);
   }
   function leave() { open = false; clearInterval(timer); timer = null; }
   for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { if ((e.currentTarget ?? e.target).dataset.t === 'river') win.setTimeout(enter, 0); else leave(); });
-  $('#rv-inst').addEventListener('change', load); $('#rv-lv').addEventListener('change', load);
+  $('#rv-inst').addEventListener('change', () => { fillLib(); load(); }); $('#rv-lib').addEventListener('change', load); $('#rv-lv').addEventListener('change', load);
   for (const b of sec.querySelectorAll('[data-rv]')) b.addEventListener('click', () => {
     if (b.dataset.rv === 'tree') { tree = !tree; pick = -1; sayWhy(); b.setAttribute('aria-pressed', String(tree)); paint(); return; }   // a view toggle, not a mode
     mode = b.dataset.rv;
@@ -94,7 +119,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     pick = i === pick ? -1 : i; sayWhy(); paint();
   });
   win.addEventListener('resize', () => { if (open) paint(); });
-  win.deskRiver = { show: inst => { if (inst) $('#rv-inst').value = inst; return load(); } };
+  win.deskRiver = { show: inst => { if (inst) { $('#rv-inst').value = LIB_OF[inst] ?? inst; fillLib(); if (LIB_OF[inst]) $('#rv-lib').value = inst; } return load(); } };
   if (!sec.hidden) enter();
   return true;
 }
