@@ -330,6 +330,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `bias-engine` | 4 | Bias engine V1 | /api/bias-engine |
 | `bias-engine-v2` | 4 | Bias engine V2 | /api/bias-engine-v2 |
 | `range-calls` | 4 | Range calls | /api/range-calls |
+| `morning-sheet` | 4 | Morning sheet: one market on one screen before the open (price, today's levels with the Level engine's chance, releases, the forecast's day beside the options' day, the call); composed by js/core/morningSheet.js from the routes that already hold each figure, no maths of its own; read by the Pair card and the Today board; added 2026-12-29 | /api/core/morning-sheet |
 | `daily-brief` | 5 | Daily brief | /api/daily-brief |
 | `morning-brief` | 5 | Morning brief | /api/morning-brief |
 | `desk-pack` | 5 | Desk Pack (the desk run’s inputs) | /api/desk-pack |
