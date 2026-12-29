@@ -76,7 +76,7 @@ function computeAll() {
   const win = S.win in stories.byWin ? S.win : 1 in stories.byWin ? 1 : Number(Object.keys(stories.byWin)[0] ?? 20);   // a window with no story can be picked: it says so
   const short = win === 20 ? 5 : win, idea = stories.byWin[win];
   const ft = TR.followThrough(vals[short] ?? {}, short);
-  const clocks = TR.twoClocks(vals[short] ?? {}, short, vals[20] ?? {}, 20);
+  const clocks = TR.twoClocks(vals[short] ?? {}, short, vals[20] ?? {}, 20, undefined, { day: ft?.day ?? null });
   const crowd = TR.crowdedExposed(S.cot, vals[short] ?? {}, short);
   const news = TR.newsVsPrice(S.rr?.recent ?? [], { nowMs });
   const checks = TR.checklist({ idea, links: links[win] ?? [], ft, clocks, crowd, news, events: S.ev, nowMs });
@@ -151,10 +151,12 @@ function barsSvg(rows, { leadKey = null } = {}) {
   for (const r of rows) {
     const yy = y + rowH / 2;
     if (r.group !== lastGroup) { out.push(`<line x1="8" x2="${W - 8}" y1="${y}" y2="${y}" stroke="var(--line)"/>`); lastGroup = r.group; }
-    const moved = Math.abs(r.z) >= 1, col = r.key === leadKey ? 'var(--gold)' : moved ? 'var(--pur)' : 'var(--line2)';
+    // a market that did not print on the lead day is drawn grey with its own date (2026-12-29: the Fed broad dollar's 24 Dec move sat under a 28 Dec label)
+    const moved = Math.abs(r.z) >= 1, col = r.offDay ? 'var(--line2)' : r.key === leadKey ? 'var(--gold)' : moved ? 'var(--pur)' : 'var(--line2)';
+    const own = r.offDay && r.asOf ? ` (${dm(r.asOf)})` : '', ownT = r.offDay ? `. Its last print is ${r.asOf ? dm(r.asOf) : 'older'}, not the day of the stock move, so it is left out of the verdict` : '';
     out.push(`<text class="lab" x="10" y="${yy + 4}">${h(CB.CHAIN_NODES[r.key] ? CB.shortLabel(CB.CHAIN_NODES[r.key]) : r.label)}</text>
-<rect x="${Math.min(x0, x(r.z)).toFixed(1)}" y="${yy - 6}" width="${Math.abs(x(r.z) - x0).toFixed(1)}" height="12" rx="3" fill="${col}"><title>${h(r.label)}: ${h(r.text)} (${sgn(r.z)}× its band)</title></rect>
-<text class="val" x="${W - 8}" y="${yy + 4}" text-anchor="end">${h(r.text)}</text>`);
+<rect x="${Math.min(x0, x(r.z)).toFixed(1)}" y="${yy - 6}" width="${Math.abs(x(r.z) - x0).toFixed(1)}" height="12" rx="3" fill="${col}"><title>${h(r.label)}: ${h(r.text)} (${sgn(r.z)}× its band)${h(ownT)}</title></rect>
+<text class="val" x="${W - 8}" y="${yy + 4}" text-anchor="end"${r.offDay ? ' style="fill:var(--tx3)"' : ''}>${h(r.text + own)}</text>`);
     y += rowH;
   }
   g = `<rect x="${x(-1)}" y="${top}" width="${x(1) - x(-1)}" height="${rows.length * rowH}" fill="rgba(var(--purrgb),.07)"/><line x1="${x0}" x2="${x0}" y1="${top - 4}" y2="${top + rows.length * rowH}" stroke="var(--tx3)" stroke-width="1"/>`;
@@ -166,14 +168,15 @@ function clocksSvg(rows, shortWin) {
   const show = rows.slice(0, 8), W = 460, rowH = 24, top = 18, L = 150, R = 16, Z = 5, H = top + show.length * rowH + 24;
   const x = z => L + ((Math.max(-Z, Math.min(Z, z)) + Z) / (2 * Z)) * (W - L - R);
   const body = show.map((r, i) => {
-    const y = top + i * rowH + rowH / 2, col = r.state === 'opposed' ? 'var(--gold)' : r.state === 'aligned' ? 'var(--pur2)' : 'var(--tx3)';
+    const y = top + i * rowH + rowH / 2, col = r.state === 'opposed' ? 'var(--gold)' : r.state === 'aligned' ? 'var(--pur2)' : 'var(--tx3)', off = r.state === 'offday';
+    if (off) return `<text class="lab" x="10" y="${y + 4}" style="fill:var(--tx3)">${h(CB.shortLabel(CB.CHAIN_NODES[r.key]))}</text><text class="ax" x="${L}" y="${y + 4}"><title>${h(r.label)}: its last print is ${h(r.shortDay ? dm(r.shortDay) : 'older')}, so it has no move for the day the others are measured on. Over 20 days: ${h(r.long)}</title>last print ${h(r.shortDay ? dm(r.shortDay) : 'older')}: left out</text>`;
     return `<text class="lab" x="10" y="${y + 4}" ${r.state === 'opposed' ? 'style="fill:var(--gold)"' : ''}>${h(CB.shortLabel(CB.CHAIN_NODES[r.key]))}</text>
 <line x1="${x(r.zl)}" x2="${x(r.zs)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2" opacity=".7"/>
 <circle cx="${x(r.zl)}" cy="${y}" r="5" fill="var(--bg1)" stroke="${col}" stroke-width="1.6"><title>${h(r.label)} over 20 days: ${h(r.long)}</title></circle>
 <circle cx="${x(r.zs)}" cy="${y}" r="5" fill="${col}"><title>${h(r.label)} ${h(winWord(shortWin))}: ${h(r.short)}</title></circle>`;
   }).join('');
   const band = `<rect x="${x(-1)}" y="${top}" width="${x(1) - x(-1)}" height="${show.length * rowH}" fill="rgba(var(--purrgb),.07)"/><line x1="${x(0)}" x2="${x(0)}" y1="${top - 4}" y2="${top + show.length * rowH}" stroke="var(--tx3)"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="short window against the month">${band}${body}<text class="ax" x="${L}" y="11">● ${h(winWord(shortWin))} · ○ 20 days · in × noise band</text>${[-4, -1, 0, 1, 4].map(t => `<text class="ax" x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="short window against the month">${band}${body}<text class="ax" x="10" y="11">● ${h(winWord(shortWin))} · ○ 20 days · in × noise band</text>${[-4, -1, 0, 1, 4].map(t => `<text class="ax" x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 }
 // chart: crowding gauge per market with the short-window move
 export function crowdSvg(rows) {
