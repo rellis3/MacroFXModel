@@ -111,7 +111,7 @@ export function buildFundingRead(series = {}, { now = Date.now(), basis = null }
   add({ id: 'rrp', group: 'Plumbing', label: 'Fed overnight reverse repo (excess cash buffer)', unit: '$bn', stat: rr,
         state: !rr ? null : rr.value < 50 ? 'buffer gone' : 'buffer',
         fresh: !!rr && rr.value < 50 && !(rrAgo && rrAgo.value < 50),
-        text: rr && `$${f1(rr.value)}bn${rr.value < 50 ? ': the money-fund cash buffer is used up, so further drains hit bank reserves directly' : ''}` });
+        text: rr && `${bnTxt(rr.value)}${rr.value < 50 ? ': the money-fund cash buffer is used up, so further drains hit bank reserves directly' : ''}` });
 
   // Ranked against the last 5 years (as the liquidity board does), not since 2008: reserves were tens of billions
   // before QE1, so the 10th pct since 2008 (about $1.0tn) sat below anything seen since 2019 and "low" could not fire.
@@ -173,7 +173,8 @@ export function fundingCalendar(date) {
   const day = x.getUTCDate();
   return day >= 14 && day <= 18 ? 'mid-month tax and settlement date' : null;
 }
-const bnTxt = v => (Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(2)}tn` : `$${Math.abs(v) < 10 ? v.toFixed(1) : v.toFixed(0)}bn`);
+// a balance under $10bn keeps two decimals, rounded half up, the same on every panel (js/marketBoards.js liquidityBoard)
+const bnTxt = v => (Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(2)}tn` : `$${Math.abs(v) < 10 ? (Math.round(v * 100) / 100).toFixed(2) : v.toFixed(0)}bn`);
 const sgBn = v => `${v >= 0 ? '+' : '−'}$${Math.abs(v).toFixed(0)}bn`;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dm = d => `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`;
@@ -266,7 +267,7 @@ export function fundingLine(read) {
   const parts = [];
   const sw = g('swaplines'); if (sw) parts.push(`swap lines $${sw.stat.value.toFixed(1)}bn (${sw.state})`);
   const sp = g('sofrIorb'); if (sp) parts.push(`SOFR−IORB ${sg(sp.stat.value)}bp`);
-  const rr = g('rrp'); if (rr) parts.push(`RRP $${f1(rr.stat.value)}bn`);
+  const rr = g('rrp'); if (rr) parts.push(`RRP ${bnTxt(rr.stat.value)}`);
   const rs = g('reserves'); if (rs) parts.push(`reserves $${(rs.stat.value / 1000).toFixed(2)}tn (${sg(rs.stat.change)}bn 4w)`);
   const lv = g('basisTrade'); if (lv) parts.push(`lev funds net Treasury ${lv.stat.value < 0 ? 'short' : 'long'} $${Math.abs(lv.stat.value).toFixed(0)}bn (${lv.state})`);
   const cu = g('custodyUst'); if (cu?.stat.change != null) parts.push(`foreign official UST ${sg(cu.stat.change)}bn 4w`);

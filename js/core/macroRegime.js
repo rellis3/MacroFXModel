@@ -202,7 +202,7 @@ export function bankingPillar(funding, bankCredit) {
   for (const x of [swap, due, basis, cust]) if (x) inputs.push(inp(x.label, x.stat?.value, x.unit, x.stat?.date, { change: r2(x.stat?.change), changeDays: x.stat?.changeDays, pctile: x.stat?.pctile, state: x.state }));
   if (h) inputs.push(inp('Cross-border bank credit in dollars, growth y/y (BIS)', h.usdG, '%', bankCredit.latest, { prev: h.usdGPrev, regime: h.regime }));
   return { score: r2(clip(s)), trend: t, inputs, asOf: swap?.stat?.date ?? null,
-    line: `${swap ? `swap lines $${r2(swap.stat?.value)}bn (${swap.state})` : 'swap lines n/a'}${basis ? `; leveraged funds' Treasury basis short ${Math.round(Math.abs(basis.stat?.value))}k (${basis.state})` : ''}${h ? `; offshore dollar bank credit +${h.usdG}% y/y to ${bankCredit.latest} (${h.regime})` : ''}` };
+    line: `${swap ? `swap lines $${r2(swap.stat?.value)}bn (${swap.state})` : 'swap lines n/a'}${basis ? `; leveraged funds' net Treasury futures ${basis.stat?.value < 0 ? 'short' : 'long'} $${Math.round(Math.abs(basis.stat?.value))}bn face (${basis.state})` : ''}${h ? `; offshore dollar bank credit +${h.usdG}% y/y to ${bankCredit.latest} (${h.regime})` : ''}` };
 }
 
 export function riskPillar(riskState, flags) {
