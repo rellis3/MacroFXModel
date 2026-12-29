@@ -7,7 +7,9 @@
  * r* (the neutral REAL rate) and u* (the natural rate of unemployment) are STATED CONSTANTS per bank, below: change them here. They are
  * rough mid-points of the banks' own and the usual published estimates, rounded; reasonable people differ by a percentage point.
  * π is the latest headline CPI y/y we hold (Japan: national core CPI ex fresh food, the BoJ's usual gauge); u is the latest unemployment
- * rate we hold (euro area: Germany's harmonised rate, as elsewhere in this repo; no live euro-area series). Every input carries its date.
+ * rate we hold (euro area: Eurostat's euro-area rate). Every input carries its date.
+ * 2026-12-29 (owner: "Yes, correct the ECB rate"): the ECB's u* was 3.5, chosen for Germany's rate, and stayed there when the unemployment input
+ * became the euro area's. It is now 6.5, the European Commission's own estimate (AMECO ZNAWRU, EA21, 2026). Review it each spring and autumn.
  *
  * A RULE OF THUMB, not a forecast of the bank and not a signal. The gap to the policy rate says which way the simple rule leans, nothing more.
  */
@@ -15,7 +17,7 @@
 /** Per bank: inflation target π* (the mid-point of a band), neutral real rate r*, natural unemployment u*, and what each means. */
 export const TAYLOR_BANKS = {
   USD: { bank: 'Fed', target: 2.0, rStar: 1.0, uStar: 4.2, notes: 'π* 2% (PCE target; CPI used, CPI runs a little above PCE). r* 1.0 (FOMC long-run dot ~3% less 2%). u* 4.2 (CBO / FOMC long-run).' },
-  EUR: { bank: 'ECB', target: 2.0, rStar: 0.5, uStar: 3.5, notes: 'π* 2% HICP. r* 0.5 (ECB staff range about −0.5 to +1). u* 3.5 for Germany\'s harmonised rate (the u held).' },
+  EUR: { bank: 'ECB', target: 2.0, rStar: 0.5, uStar: 6.5, notes: 'π* 2% HICP. r* 0.5 (ECB staff range about −0.5 to +1). u* 6.5 for the euro area (European Commission NAWRU, 21 countries, 2026: AMECO, November 2026).' },
   GBP: { bank: 'BoE', target: 2.0, rStar: 0.75, uStar: 4.5, notes: 'π* 2% CPI. r* 0.75 (BoE estimates 0 to 1.5). u* 4.5 (BoE / OBR equilibrium unemployment).' },
   JPY: { bank: 'BoJ', target: 2.0, rStar: 0.0, uStar: 2.5, notes: 'π* 2%. r* 0.0 (BoJ staff range about −1 to +0.5). u* 2.5. π is national core CPI ex fresh food.' },
   CAD: { bank: 'BoC', target: 2.0, rStar: 0.75, uStar: 6.0, notes: 'π* 2% (1-3% band). r* 0.75 (BoC nominal neutral 2.25-3.25% less 2%). u* 6.0.' },

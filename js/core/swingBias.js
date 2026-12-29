@@ -18,7 +18,9 @@
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 
-export const DATASET = 'swing-bias', VERSION = 'core-swing-1';
+// core-swing-2 (2026-12-29, owner's yes): the ECB row of the Taylor rule moved from Germany's natural unemployment rate (3.5) to the euro area's (6.5), so the
+// euro's policy-gap input steps up from this date. Weights and rules are unchanged. Read the record split at the version.
+export const DATASET = 'swing-bias', VERSION = 'core-swing-2';
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
 /** The 28 crosses, market-convention order (the vol-forecast keys). */
 export const PAIRS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'EURGBP', 'EURJPY', 'EURCHF', 'EURAUD', 'EURCAD', 'EURNZD',
