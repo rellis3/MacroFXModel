@@ -23,13 +23,19 @@ export function asOfHtml(r, today = new Date().toLocaleDateString('en-CA', { tim
   return r.stale ? `<span class="chip gold wm-stale" title="this source is behind its normal publishing lag: ${r.behind} close${r.behind === 1 ? '' : 's'} of its own market missed">${esc(d)} · ${esc(age)}</span>` : `<span class="muted mono"${r.behind > 0 ? ' title="inside this source\'s usual publishing lag"' : ''}>${esc(d)}${r.behind > 0 ? ` · ${esc(age)}` : ''}</span>`;
 }
 
-export function sectionHtml(s) {
+/** Today so far, from the live layer (/api/market-live: since 00:00 London), under the same number as the price tape. No live price: an empty cell. */
+export const LIVE_KEYS = new Set(['SPX500', 'NQ', 'US30', 'US2000', 'DE30', 'UK100', 'GOLD', 'SILVER', 'WTI', 'BRENT', 'COPPER', 'NATGAS', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF']);
+const today = (id, live) => (LIVE_KEYS.has(id) ? `<td class="n" data-wm-live="${esc(id)}">${todayHtml(live?.[id])}</td>` : '<td class="n muted" title="no live price is held for this row">–</td>');
+export const todayHtml = m => (fin(m?.chgPct) ? `<span class="${cls(m.chgPct)}">${pct(m.chgPct)}</span>` : '–');
+export function fillToday(host, live) { for (const td of host?.querySelectorAll?.('[data-wm-live]') ?? []) { const h = todayHtml(live?.[td.dataset.wmLive]); if (td.innerHTML !== h) td.innerHTML = h; } }
+
+export function sectionHtml(s, live = null) {
   if (!s?.rows?.length) return '';
   const unitNote = s.unit === 'bp' ? 'changes in bp' : 'changes in %';
   const rows = s.rows.map(r => r.ok
-    ? `<tr data-id="${esc(r.id)}"${fin(r.z) && Math.abs(r.z) >= 2 ? ' class="wm-big"' : ''}><td><b>${esc(r.label)}</b>${fin(r.z) && Math.abs(r.z) >= 2 ? ' <span class="chip" title="the 1D move is at least twice the usual size of this market\'s daily moves over the past year">unusual day</span>' : ''}${r.region ? ` <span class="muted mono">${esc(r.region)}</span>` : ''}${r.note ? ` <span class="muted" title="${esc(r.note)}">ⓘ</span>` : ''}</td><td class="n">${level(r)}</td>${chg(r, 'd1')}${chg(r, 'w1')}${chg(r, 'ytd')}${zCell(r.z)}<td class="n">${asOfHtml(r)}</td></tr>`
-    : `<tr><td><b>${esc(r.label)}</b></td><td colspan="6" class="muted">${esc(r.why ?? 'no data')}</td></tr>`).join('');
-  return `<tbody class="wm-sec" data-sec="${esc(s.id)}"><tr class="wm-h"><th colspan="7" scope="rowgroup">${esc(s.label)} <span class="muted">· ${unitNote}${s.note ? `. ${esc(s.note)}` : ''}</span></th></tr>${rows}</tbody>`;
+    ? `<tr data-id="${esc(r.id)}"${fin(r.z) && Math.abs(r.z) >= 2 ? ' class="wm-big"' : ''}><td><b>${esc(r.label)}</b>${fin(r.z) && Math.abs(r.z) >= 2 ? ' <span class="chip" title="the 1D move is at least twice the usual size of this market\'s daily moves over the past year">unusual day</span>' : ''}${r.region ? ` <span class="muted mono">${esc(r.region)}</span>` : ''}${r.note ? ` <span class="muted" title="${esc(r.note)}">ⓘ</span>` : ''}</td><td class="n">${level(r)}</td>${today(r.id, live)}${chg(r, 'd1')}${chg(r, 'w1')}${chg(r, 'ytd')}${zCell(r.z)}<td class="n">${asOfHtml(r)}</td></tr>`
+    : `<tr><td><b>${esc(r.label)}</b></td><td colspan="7" class="muted">${esc(r.why ?? 'no data')}</td></tr>`).join('');
+  return `<tbody class="wm-sec" data-sec="${esc(s.id)}"><tr class="wm-h"><th colspan="8" scope="rowgroup">${esc(s.label)} <span class="muted">· ${unitNote}${s.note ? `. ${esc(s.note)}` : ''}</span></th></tr>${rows}</tbody>`;
 }
 
 export function sourcesHtml(data) {
@@ -40,11 +46,18 @@ export function sourcesHtml(data) {
   return `${src} ${miss}`;
 }
 
-export function worldMonitorHtml(data) {
+const WM_HEAD = `<thead><tr><th>Market</th><th class="n" title="The last finished daily close, dated in the As of column: not the live price on the tape">Last close</th><th class="n" title="The move since 00:00 London, live: the same figure as the price tape and the asset cards. Yields and the dollar indices have no live price here.">Today</th><th class="n" title="One finished daily close against the one before it; hover a figure for the two dates. Not the move since 00:00 London that the price tape shows.">1D close</th><th class="n" title="Prices: the last close against the close one calendar week before. Yields: 5 trading sessions, the site's one 5-day change for yields. Hover a figure for its two dates.">1W</th><th class="n">YTD</th><th class="n" title="The 1D move against the past year of daily moves: the move divided by their standard deviation. Not the tape's u (the move since 00:00 London against the usual distance from the open), so +1.0 here and +3.4u there can be the same day.">z 1D</th><th class="n">As of</th></tr></thead>`;
+/** The sections in two columns of about the same length, in their own order, so the whole board is on one screen (2026-12-29: it was one column of 37 rows). */
+export function halves(secs) {
+  const n = s => (s?.rows?.length ?? 0) + 1.6, total = secs.reduce((a, s) => a + n(s), 0), left = [], right = []; let used = 0;
+  for (const s of secs) { if (used + n(s) / 2 <= total / 2 && used < total / 2) { left.push(s); used += n(s); } else right.push(s); }
+  return right.length ? [left, right] : [left];
+}
+export function worldMonitorHtml(data, { live = null } = {}) {
   if (!data?.ok) return `<div class="card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span></div><p class="muted">${esc(data?.error ?? 'The world monitor is not available yet.')}</p></div>`;
   return `<div class="card wm-card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span><span class="r">${sourcesHtml(data)}</span></div>
 ${data.big?.length ? `<p class="muted" style="margin:0 0 8px;font-size:12.5px">Unusual on the last close: ${data.big.slice(0, 5).map(r => `<b>${esc(r.label)}</b> ${r.unit === 'bp' ? bp(r.d1) : pct(r.d1)} (z ${r.z > 0 ? '+' : '−'}${Math.abs(r.z).toFixed(1)})`).join(' · ')}</p>` : ''}
-<div class="scroll fxp-box"><table class="wm-t"><thead><tr><th>Market</th><th class="n" title="The last finished daily close, dated in the As of column: not the live price on the tape">Last close</th><th class="n" title="One finished daily close against the one before it; hover a figure for the two dates. Not the move since 00:00 London that the price tape shows.">1D close to close</th><th class="n" title="Prices: the last close against the close one calendar week before. Yields: 5 trading sessions, the site's one 5-day change for yields. Hover a figure for its two dates.">1W</th><th class="n">YTD</th><th class="n" title="The 1D move against the past year of daily moves: the move divided by their standard deviation. Not the tape's u (the move since 00:00 London against the usual distance from the open), so +1.0 here and +3.4u there can be the same day.">z 1D (vs past year)</th><th class="n">As of</th></tr></thead>
-${(data.sections ?? []).map(sectionHtml).join('')}</table></div>
+<div class="wm-cols">${halves(data.sections ?? []).map(part => `<div class="scroll fxp-box"><table class="wm-t">${WM_HEAD}
+${part.map(s => sectionHtml(s, live)).join('')}</table></div>`).join('')}</div>
 <p class="muted fxp-foot">${esc(data.note ?? '')}</p></div>`;
 }

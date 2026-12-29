@@ -16,6 +16,8 @@ export const NAME_MAX = 40;
 export const STARTERS = [
   { name: 'FX majors', items: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF'] },
   { name: 'Indices, gold and oil', items: ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100', 'GOLD', 'SILVER', 'WTI', 'BTCUSD'] },
+  { name: 'FX crosses, the main twelve', items: ['EURGBP', 'EURJPY', 'GBPJPY', 'AUDJPY', 'CADJPY', 'CHFJPY', 'EURCHF', 'EURAUD', 'EURCAD', 'GBPAUD', 'AUDNZD', 'AUDCAD'] },
+  { name: 'Metals, energy and crops', items: ['GOLD', 'SILVER', 'COPPER', 'PLATINUM', 'PALLADIUM', 'WTI', 'BRENT', 'NATGAS', 'CORN', 'WHEAT', 'SOYBEAN', 'SUGAR'] },
 ];
 export const starterByName = n => STARTERS.find(s => s.name.toLowerCase() === String(n ?? '').trim().toLowerCase()) ?? null;
 

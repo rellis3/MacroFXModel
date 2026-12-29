@@ -9,7 +9,7 @@
 //                               rest) and all of it on the World tab under the world monitor. Surfaces panel.ov.movedwhy and panel.world.movedwhy.
 // Each board fetches only while its tab is open (one call per board, refreshed on a timer) and is skipped when its surface is switched off
 // (js/terminal/tabRegistry.js: panel.world.monitor, panel.world.fxperf, panel.world.fxmatrix, panel.cal.ecogrid).
-import { worldMonitorHtml } from './worldMonitorView.js';
+import { worldMonitorHtml, fillToday } from './worldMonitorView.js';
 import { mountFxPerf } from './fxPerfView.js';
 import './loadFail.js';
 import { mountEcoGrid, fromCore } from './ecoGridView.js';
@@ -45,12 +45,13 @@ export function mountWorld() {
   async function load() {
     const [w, f, m] = await Promise.all([on('panel.world.monitor') ? getJson('/api/world-monitor') : null, on('panel.world.fxperf') || on('panel.world.fxmatrix') ? getJson('/api/fx-performance') : null,
       on('panel.world.movedwhy') ? movedGet() : null]);
-    if (w) wm.innerHTML = worldMonitorHtml(w); else wm.innerHTML = '';
-    if (m) mw.innerHTML = movedWhyHtml(m, { max: 0, callOf: callOfLive, surface: 'panel.world.movedwhy' }); else mw.innerHTML = '';
+    if (w) wm.innerHTML = worldMonitorHtml(w, { live: globalThis.liveLayer?.payload?.()?.markets }); else wm.innerHTML = '';
+    if (m) mw.innerHTML = movedWhyHtml(m, { max: 4, dedupe: true, callOf: callOfLive, surface: 'panel.world.movedwhy' }); else mw.innerHTML = '';
     wireMovedWhy(mw);
     if (f) fx.set(f);
     loaded = true;
   }
+  addEventListener('marketlive', () => { if (!sec.hidden) fillToday(wm, globalThis.liveLayer?.payload?.()?.markets); });
   onTab('world', () => { if (timer) return; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.world); }, () => { if (timer) clearInterval(timer); timer = null; });
   return { load, get loaded() { return loaded; } };
 }

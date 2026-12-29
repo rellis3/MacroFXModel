@@ -76,11 +76,16 @@ import { outOfView } from './kchartCore.js';   // which drawn lines sit off the 
 import { mountTfBar } from './timeframePills.js';
 import { mountShade } from './signalShade.js';
 import { historyAction, backTarget, pairHash } from './pairHistory.js';
-import { setOptionBook, fillOptionQuotes } from './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
+import { setOptionBook, fillOptionQuotes, optionLevels } from './textFacts.js';   // globalThis.deskFactCheck: a sentence of desk text that contradicts the card's own figures is left out (site review 2026-12-28)
 import './ccyCardsLive.js';   // the Currencies cards in today's strength order, with a chip where the price runs against the desk's read
 import './liveFigures.js';   // globalThis.deskLiveText: a sentence whose figure the site now shows differently is dated, with the site's figure under it (site review 2026-12-29)
 import * as CT from './cardTidy.js';   // the tidy full view (owner 2026-11-24): status strip, then and now, one level ladder, accordions
-import { DEEP_SECTIONS, PAIR_ORDER, CARD_LABELS, LOADING_WORDS, sectionOf, deepHash, parseDeepHash } from './deepDive.js';
+import { sparkSvg, ccysOf, evCcy, againstCall } from './liveLayer.js';
+import * as HD from './humanDrivers.js';
+import * as PL from './pairLead.js';   // the Pair page's first screen (2026-12-29)
+import { memFold, setPreview } from './memFold.js';
+import { levelsOf, namedAt } from '../optionLevels.js';
+import { DEEP_SECTIONS, DEEP_ALL, PAIR_ORDER, CARD_LABELS, LOADING_WORDS, sectionOf, deepHash, parseDeepHash } from './deepDive.js';
 import { getFavourites } from './favourites.js';
 import * as FAVV from './favouritesView.js';
 import { mountAssetFavourites } from './assetFavourites.js';
@@ -559,7 +564,7 @@ function pickHtml(list, n, top) {
   const shown = onlyFav ? list.filter(x => FAV.has(x) || x === n) : list;
   const sel = `<select id="tt-sel">${Object.entries(GROUPS).map(([g, gl]) => { const xs = shown.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${star(x) ? '★ ' : ''}${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>`;
   const chips = onlyFav ? FAV.list().filter(x => D.cards?.[x]).map(x => [x, D.cards[x]]) : top;
-  const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer" title="${h(nice(x))}: open its page">${h(x)}${d ? ` ${d > 0 ? 'long' : 'short'}` : ''}</button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
+  const chipHtml = chips.map(([x, cx]) => { const d = DIR[cx.rating] ?? 0; return `<span class="tt-chipwrap"><button class="chip ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}" data-p="${x}" style="cursor:pointer" title="${h(nice(x))}: open its page">${h(x)}${d ? ` ${d > 0 ? 'long' : 'short'}` : ''} <span class="mono" data-mv="${x}" title="today's move so far, in u"></span></button>${on ? FAVV.starHtml(x, FAV.has(x)) : ''}</span>`; }).join('');
   return `<div class="tt-pick"><label class="lbl" for="tt-sel">Market</label>${sel}${on ? FAVV.starHtml(n, FAV.has(n), nice(n)) + FAVV.pillHtml(FAV.count, onlyFav) : ''}${chipHtml ? `<span class="muted" style="font-size:11.5px">${onlyFav ? 'starred:' : 'the site\'s calls with a side today, strongest first:'}</span>${chipHtml}` : ''}<a class="muted" style="margin-left:auto" href="#pair=${h(n)}" title="The address of this page for ${h(nice(n))}: desk-terminal.html#pair=${h(n)}. Right-click to copy it.">link to this page</a></div>`;
 }
 // The 13 reference cards of a market (flow review item 5). Each loader is the line the Pair page always ran for that card, moved here unchanged so the
@@ -603,7 +608,7 @@ const deepCardsHtml = keys => keys.map(k => DEEP_WRAP[k](`<div class="card" id="
 // While the Deep dive is a preview a desk login still gets every card on the Pair page; when the tab is on, the cards render there instead.
 // Unknown access state (the page is still loading it) shows the full Pair page: never hide something a viewer had.
 const deepOn = () => !!globalThis.deskAccessState && !!globalThis.deskSurfaceOn?.('tab.deep');
-const deepLinksHtml = n => `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">More on ${h(nice(n))}</span><span class="r muted">opens the Deep dive</span></div><div class="tt-pills" style="display:flex;flex-wrap:wrap;gap:8px">${DEEP_SECTIONS.map(x => `<button type="button" class="btn" data-deep="${x.key}">${h(x.label)}</button>`).join('')}</div><p class="tt-note">${DEEP_SECTIONS.map(x => h(x.cards.map(k => CARD_LABELS[k].toLowerCase()).join(', '))).join('; ')}.</p></div>`;
+const deepLinksHtml = n => `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">More on ${h(nice(n))}</span><span class="r muted">the first four open the Deep dive, the rest their own tab on this market</span></div><div class="tt-pills" style="display:flex;flex-wrap:wrap;gap:8px">${DEEP_SECTIONS.map(x => `<button type="button" class="btn" data-deep="${x.key}">${h(x.label)}</button>`).join('')}${[['kchart', 'Chart'], ['river', 'River'], ['options', 'Options']].filter(([t]) => { const b = document.querySelector(`#tabs [data-t="${t}"]`); return b && !b.hidden; }).map(([t, w]) => `<button type="button" class="btn" data-pl-tab="${t}">${w}</button>`).join('')}</div><p class="tt-note">${DEEP_SECTIONS.map(x => h(x.cards.map(k => CARD_LABELS[k].toLowerCase()).join(', '))).join('; ')}.</p></div>`;
 // bias first (owner 2026-11-29): the plan is the trade layer, folded under the view in the one "Levels & trade plan" disclosure (js/terminal/biasLead.js)
 const tradeOpen = () => !!globalThis.biasLead?.isOpen() && (globalThis.deskSurfaceOn?.('panel.asset.plan') ?? true);
 const noPlan = c => (c ? { ...c, plan: null, invalidation: null } : c);
@@ -627,8 +632,41 @@ ${(() => {
     // the commentary above already prints its explanation in full: the fold shows only what it has not said, and says so when that is nothing
     const left = c.commentary ? CT.reasoningLeft(CT.tidyText(c.why), CT.tidyText([c.explains, c.agreeWhy, c.wouldChange, c.timing].filter(Boolean).join(' '))) : { text: CT.tidyText(c.why), same: false };
     return left.same ? '<p class="muted" style="margin:6px 0 0;font-size:12px" data-reason-same>The desk wrote no reasoning beyond the commentary above.</p>' : CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(left.text)}</p>${left.text !== CT.tidyText(c.why) ? '<p class="muted" style="margin:4px 0 0;font-size:12px">The sentences already in the commentary above are not repeated here.</p>' : ''}`);
-  })()}${whatDrivesHtml(n)}${pairPlanFold(n, c)}</details>`;
+  })()}${pairPlanFold(n, c)}</details>`;
 }
+// What drives this follows the rates and options cards (2026-12-29), folded with the analysts' one-line sum on the closed line
+function pairDrivesFold(n) {
+  const body = whatDrivesHtml(n); if (!body) return '';
+  let pre = ''; try { const x = HD.directional(cardDrivers(D.run, n, { cap: 12 })), pts = (x.analysts ?? []).reduce((a, b) => a + (b.points?.length ?? 0), 0); pre = `${pts} point${pts === 1 ? '' : 's'} from the analysts${globalThis.deskRunAt?.() ? `, ${h(globalThis.deskRunAt())}` : ''}: ${h(HD.summaryLine(x.analysts, nice(n)))}`; } catch { /* the closed line stays bare */ }
+  return memFold({ id: 'pair.drives', title: 'What drives this', preview: pre, body, attrs: 'id="tt-p-drives" style="margin-top:14px"' });
+}
+// ── the first screen (2026-12-29): price, range used, the nearest levels, the call and the desk's read, the next release, what pushes the score. Every figure is one the page
+// already holds; it is drawn again with each live read, in place.
+const PAIR_GR = { cards: null }, marketCcys = n => (PV.isFx(n) ? PV.legsOf(n) : ccysOf(n));
+function drawPairLead() {
+  const n = T.pair, root = el('pair'), box = root?.querySelector('[data-pl-lead]'); if (!box || box.dataset.plLead !== n) return;
+  const L = globalThis.liveLayer, live = L?.payload?.() ?? null, m = L?.move?.(n) ?? null, c = D.cards?.[n] ?? null, now = Date.now(), ccys = marketCcys(n);
+  const shown = tradeOpen() ? c : noPlan(c), at = L?.at?.() ?? null, ev = PL.eventsAhead(D.ev, ccys, { now, ccyOf: evCcy }), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
+  set(box, PL.leadHtml({ inst: n, m, card: c, now, rows: CT.mergedLevels(shown, m, optionLevels(n)), biases: D.ccy, ccys, runAt: globalThis.deskRunAt?.() ?? '', events: ev, readAt: at ? `${hm(at)} London` : '', against: againstCall(c?.rating, m),
+    spark: m ? sparkSvg(m.path, m.open, 160, 30) : '', callHtml: c ? `${callChipHtml(c)}${gradeChip(c)}${globalThis.deskUpdChip?.(n) ?? ''}` : '<span class="chip">no card today</span>',
+    drives: '<a href="#" class="pl-s" data-pl-goto="pair.drives">the analysts\' reasons ↓</a>' }));
+  const sh = E?.['session-heat'];
+  set(root.querySelector('[data-pl-row]'), `${PL.sessionsHtml(n, m)}${PL.hoursHtml(sh?.ok ? PV.rowFor(sh.rows, n) : null, { now, window: sh?.window ?? '' })}${PL.chipsHtml({ cot: D.cot?.instruments?.[n], retail: live?.retail?.[n], gr: PAIR_GR.cards?.[n], risk: live?.risk })}`);
+  set(root.querySelector('[data-pl-news]'), D.news ? globalThis.newsLatestLine?.(D.news, n, c?.rating) ?? '' : '');
+  setPreview('pair.events', h(PL.eventsPreview(ev, now)), root);
+  const evb = root.querySelector('[data-pl-events]'); set(evb, PL.eventsRows(ev, now) || '<p class="muted" style="margin:0">Nothing of medium or high impact is on the calendar for this market\'s currencies in the next seven days.</p>');
+  for (const e of root.querySelectorAll('[data-mv]')) { const q = L?.move?.(e.dataset.mv); const t = Number.isFinite(q?.nowU) ? `${sg(q.nowU, 1)}u` : ''; if (e.textContent !== t) e.textContent = t; }
+}
+addEventListener('marketlive', () => { if (T.tab === 'pair') { try { drawPairLead(); } catch (e) { console.warn('pair lead', e); } } });
+// the pinned strip repeats the tiles, so it comes in only when they have scrolled away
+function watchPairLead(root) {
+  T.pairPin?.disconnect?.(); T.pairPin = null;
+  const lead = root.querySelector('[data-pl-lead]'), pin = root.querySelector('[data-lv-pstrip]'); if (!lead || !pin) return;
+  if (typeof IntersectionObserver !== 'function') { pin.classList.add('on'); return; }
+  T.pairPin = new IntersectionObserver(es => { const e = es.at(-1); pin.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0); }, { rootMargin: '-120px 0px 0px 0px' });
+  T.pairPin.observe(lead);
+}
+const callChipHtml = c => (c.call ? globalThis.callOfRecord?.callChip?.(c) ?? '' : rateChipC(c));
 // The reference cards are found by id (tt-p-<key>), and the Pair page and the Deep dive can both hold one: a card left in the hidden tab took the loader's answer and the
 // visible one stayed on "Loading rates…" for ever (found by the second walk, 2026-12-28, after the Pair page gained its own rates and options cards). The tab being
 // drawn takes the ids: any left in the other tab are released first.
@@ -645,30 +683,35 @@ async function renderPair() {
   // the picker's shortcuts: the kept bias system's strongest calls (validated rules first, then by its score); there is no size to order by
   const top = (globalThis.callOfRecord?.rankCards(D.cards ?? {}) ?? []).filter(([, x]) => (DIR[x.rating] ?? 0) !== 0).slice(0, 8);
   T.pairChart?.destroy?.(); T.pairChart = null;
-  root.innerHTML = `${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}
+  root.innerHTML = `<div class="pl-pick">${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}</div>
 <div data-lv-pstrip="${h(n)}"></div>
-<div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c && (DIR[c.rating] ?? 0) ? gradeChip(c) : ''}</span></div>
-<h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
-<div data-lv-thennow="${h(n)}" data-part="levels"></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
-<div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p></div>
-<div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
-<div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>
-<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab)${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>
+<div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
+<div data-pl-lead="${h(n)}"></div><div class="pl-row" data-pl-row></div><div class="pl-news" data-pl-news></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
+<div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
+<div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
+${memFold({ id: 'pair.events', title: 'Releases ahead', body: '<div data-pl-events></div>', attrs: 'style="margin-top:12px"' })}
+${memFold({ id: 'pair.chartnote', title: 'About the chart', preview: 'the forecast lines of record and the candle sizes', cls: 'mf-small', body: `<p class="tt-note" style="margin:0">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the forecast lines of record (the open, and the high and low p50 / p75 / p90 from it: the same prices as the level list beside it and the Chart tab)${c?.call ? '. The site\'s calls carry a side and no entry, stop or size, so none is drawn' : '; with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them'}.</p>` })}</div>
+<div class="tt-lead-l">${CT.details('<b>Levels</b> <span class="muted">· highest first, the price in its place</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}</div></div>
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
-${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
+${deep ? `<div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}${c ? pairDrivesFold(n) : ''}
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
 <div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
 ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_ORDER)}</div>`}`;
+  const mine = () => T.pair === n;
   const wirePick = () => {
     root.querySelector('#tt-sel').onchange = e => openPair(e.target.value);
     root.querySelectorAll('.tt-pick [data-p]').forEach(b => (b.onclick = () => openPair(b.dataset.p)));
   };
   wirePick();
+  try { drawPairLead(); watchPairLead(root); } catch (e) { console.warn('pair lead', e); }
+  root.querySelector('[data-pl-lead]').onclick = e => { const g = e.target.closest?.('[data-pl-goto]'); if (!g) return; e.preventDefault(); const d = root.querySelector(`[data-mf="${g.dataset.plGoto}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+  root.querySelectorAll('[data-pl-tab]').forEach(b => (b.onclick = () => document.querySelector(`#tabs [data-t="${b.dataset.plTab}"]`)?.click()));
+  J('/api/global-read').then(g => { if (g?.cards) { PAIR_GR.cards = g.cards; if (mine()) drawPairLead(); } });   /* the Rates card reads the same answer */
   root.querySelectorAll('[data-deep]').forEach(b => (b.onclick = () => openDeep(n, b.dataset.deep)));
   // a star, the Favourites pill, or a STAR / UNSTAR / FAV command repaints only the market row and the tools line (not the chart and the cards)
   const repaintPick = () => {
     const row = root.querySelector('.tt-pick'); if (!row) return;
-    row.outerHTML = pickHtml(list, n, top); wirePick();
+    row.outerHTML = pickHtml(list, n, top); wirePick(); drawPairLead();
     const sm = root.querySelector('.fav-tools summary span'); if (sm) sm.textContent = FAV.count ? `${FAV.count} starred` : 'none yet';
     for (const b of root.querySelectorAll('.fav-tools [data-fav-act="copy"], .fav-tools [data-fav-act="clear"]')) b.disabled = !FAV.count;
   };
@@ -686,8 +729,7 @@ ${deep ? deepLinksHtml(n) : `<div class="tt-grid2" style="margin-top:14px">${dee
   AAV.mount(root.querySelector('[data-aa]')).catch(e => console.warn('analyse', e));
   pairChart(n, c);
   // an option price in the commentary gets the site's level now beside it, once the core option book is in
-  J('/api/core/oi').then(core => { if (setOptionBook(core, OPV.idOf)) fillOptionQuotes(document); });
-  const mine = () => T.pair === n;
+  J('/api/core/oi').then(core => { if (setOptionBook(core, OPV.idOf)) { fillOptionQuotes(document); if (mine()) drawPairLead(); globalThis.liveLayer?.patch?.(); } });
   if (!deep) loadCards(n, c, legs, PAIR_ORDER);
   else loadCards(n, c, legs, PAIR_LEAD);   // what is priced and where the option levels sit stay on the page; the other reference cards are one click away
   const fold = el('tt-p-call'); if (fold) fold.querySelector('summary')?.addEventListener('click', () => lsSet(PAIR_CALL_LS, fold.open ? 'shut' : 'open'));   /* the reader's own click only: a fold drawn open because the market has a call is not a choice */
@@ -790,9 +832,9 @@ async function renderDeep() {
   const n = T.pair, c = D.cards?.[n], legs = PV.legsOf(n);
   releaseCardIds('pair');
   const opts = Object.entries(GROUPS).map(([g, gl]) => { const xs = list.filter(x => groupOf(x) === g); return xs.length ? `<optgroup label="${h(gl)}">${xs.map(x => `<option value="${x}"${x === n ? ' selected' : ''}>${h(nice(x))}</option>`).join('')}</optgroup>` : ''; }).join('');
-  root.innerHTML = `<div class="tt-pick"><label class="lbl" for="dd-sel">Market</label><select id="dd-sel">${opts}</select><button type="button" class="btn" id="dd-pair">&larr; ${h(nice(n))} page</button><span class="muted" style="margin-left:auto">the reference cards for one market, one section at a time</span></div>
+  root.innerHTML = `<div class="tt-pick"><label class="lbl" for="dd-sel">Market</label><select id="dd-sel">${opts}</select><button type="button" class="btn" id="dd-pair">&larr; ${h(nice(n))} page</button><span class="muted" style="margin-left:auto">the reference cards for one market, one section at a time or all of them</span></div>
 <h2 style="margin:10px 0 8px;font:700 22px var(--sans)">${h(nice(n))} <span class="muted" style="font-weight:500;font-size:15px">deep dive</span></h2>
-<div class="tt-pills" role="tablist" aria-label="Deep dive sections" style="display:flex;flex-wrap:wrap;gap:8px">${DEEP_SECTIONS.map(x => `<button type="button" class="btn" role="tab" data-dsec="${x.key}" aria-selected="${x.key === sec.key}" aria-pressed="${x.key === sec.key}">${h(x.label)}</button>`).join('')}</div>
+<div class="tt-pills" role="tablist" aria-label="Deep dive sections" style="display:flex;flex-wrap:wrap;gap:8px">${[...DEEP_SECTIONS, DEEP_ALL].map(x => `<button type="button" class="btn" role="tab" data-dsec="${x.key}" aria-selected="${x.key === sec.key}" aria-pressed="${x.key === sec.key}">${h(x.label)}</button>`).join('')}</div>
 <div class="tt-grid2 tt-own" style="margin-top:14px">${deepCardsHtml(sec.cards)}</div>`;
   root.querySelector('#dd-sel').onchange = e => openDeep(e.target.value, sec.key);
   root.querySelector('#dd-pair').onclick = () => openPair(n);
@@ -844,7 +886,7 @@ function pairRates(n, g) {
   box.innerHTML = `<div class="lbl">Rates · ${a} minus ${b}</div>
 <div class="tt-kv" style="margin-top:8px">${row('Policy', gap.policy, 'pp', 'policy rates from each bank (/api/policy-rates)')}${RRV?.pairRowsHtml?.(RRV.data(), a, b) ?? '<b>2-year gap</b><span class="muted">not loaded</span>'}${row10}${row(`10-year minus inflation${gap.real != null && cpiMon ? `, ${h(new Date(`${cpiMon}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }))} (monthly)` : ''}`, gap.real, 'pp', '10Y yield minus CPI y/y, monthly (/api/real-yield): backward-looking, not the TIPS / index-linked real yield', miss(D.ry, 'latestReal', '10Y minus CPI in the feed (it covers USD, EUR and CHF)'))}${zs ? `<b title="The LEVEL of each currency's short-rate gap to the US against its own past levels (Global Read, monthly series for some legs). The z on the row above is for the CHANGE.">Level of the gap against its past, z</b><span class="mono">${a} ${a === 'USD' ? 'is the base' : sg(ca?.spreadZ)} · ${b} ${b === 'USD' ? 'is the base' : sg(cb?.spreadZ)}</span>` : ''}</div>
 <div class="tt-kv" style="margin-top:10px">${[a, b].map(x => `<b>${x}</b><span>${pol(x) ? `policy ${typeof polTxt === 'function' ? polTxt(x) : pct(pol(x).rate)}` : ''}${D.sc?.cbSentiment?.[x] ? ` · ${h(D.sc.cbSentiment[x].regime.toLowerCase())} (${D.sc.cbSentiment[x].score})` : ''}${D.ry?.byCcy?.[x]?.latestReal != null ? ` · <span title="the 10-year yield less CPI year on year, monthly: not the TIPS real yield">10y minus inflation ${D.ry.byCcy[x].latestReal}%</span>` : ''}</span>`).join('')}</div>
-<p class="tt-note">Two different z figures: on the change row, z compares that change with the gap's own usual change over the same number of days (which is not zero, so a small rise can carry a small minus z)${zs ? '; on the level row it compares where the gap stands with its own past levels' : ''}. ${a === 'EUR' || b === 'EUR' ? 'The euro 2-year is the ECB\'s curve of AAA euro-area bonds; the 10-year is the German Bund. ' : ''}${a === 'USD' || b === 'USD' ? fedWords() : ''}Rate gaps were tested here as a guide to direction and did not work, so this is context.</p>`;
+${memFold({ id: 'pair.ratesnote', cls: 'mf-small', title: 'How to read the rates', preview: 'context: rate gaps were tested here as a guide to direction and did not work', body: `<p class="tt-note" style="margin:0">Two different z figures: on the change row, z compares that change with the gap's own usual change over the same number of days (which is not zero, so a small rise can carry a small minus z)${zs ? '; on the level row it compares where the gap stands with its own past levels' : ''}. ${a === 'EUR' || b === 'EUR' ? 'The euro 2-year is the ECB\'s curve of AAA euro-area bonds; the 10-year is the German Bund. ' : ''}${a === 'USD' || b === 'USD' ? fedWords() : ''}Rate gaps were tested here as a guide to direction and did not work, so this is context.</p>` })}`;
 }
 function pairFair(n, fv) {
   const box = el('tt-p-fv'); if (!box) return;
@@ -878,7 +920,10 @@ function pairHours(n, sh, ss) {
   const MON = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], cm = new Date().getUTCMonth();
   const usual = seasonUsual(ss);
   const mm = ss?.ok ? Math.max(...ss.months.map(m => Math.abs(m.mean ?? 0)), 0.01) : 1;
-  box.innerHTML = `<div class="lbl">When it moves · London hours</div>${r ? `<div class="tt-hours">${r.share.map((v, i) => `<i title="${String(i).padStart(2, '0')}:00 London · ${v}% of the day's range" style="background:rgba(var(--goldrgb),${(0.08 + (v / mx) * 0.85).toFixed(2)});${i === r.peakHour ? 'outline:1px solid var(--tx)' : ''}"></i>`).join('')}</div><div class="ladlab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="muted">busiest hour ${String(r.peakHour).padStart(2, '0')}:00 London · last ${h(sh.window)}. Brighter = a larger share of the day's range; hover an hour for its figure${r.share.some(v => v === 0) ? '. An hour at 0% is the market\'s daily break' : ''}</div>` : `<p class="muted">${h(sh?.ok ? 'Not on the session board (it covers EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, GOLD, NQ, WTI).' : sh?.error ?? 'No session board.')}</p>`}
+  // the clock hour now, and how much of a usual day's movement comes after it (the same figure as the Pair page's strip, pairLead.hoursHtml)
+  const hr = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' })), min = new Date().getUTCMinutes(), tot = r ? r.share.reduce((a, b) => a + b, 0) || 1 : 1;
+  const toCome = r ? Math.round((r.share.slice(hr + 1).reduce((a, b) => a + b, 0) + r.share[hr] * (1 - min / 60)) / tot * 100) : null;
+  box.innerHTML = `<div class="lbl">When it moves · London hours</div>${r ? `<div class="tt-hours">${r.share.map((v, i) => `<i title="${String(i).padStart(2, '0')}:00 London · ${v}% of the day's range" style="background:rgba(var(--goldrgb),${(0.08 + (v / mx) * 0.85).toFixed(2)});${i === r.peakHour ? 'outline:1px solid var(--tx);' : ''}${i === hr ? 'box-shadow:0 5px 0 -1px var(--pur2)' : ''}"></i>`).join('')}</div><div class="ladlab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div style="font-size:12.5px;margin-bottom:4px"><b>Now ${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}</b> (underlined): ${toCome}% of a usual day's hourly movement is still to come.</div><div class="muted">busiest hour (outlined) ${String(r.peakHour).padStart(2, '0')}:00 London · last ${h(sh.window)}. Brighter = a larger share of the day's range; hover an hour for its figure${r.share.some(v => v === 0) ? '. An hour at 0% is the market\'s daily break' : ''}</div>` : `<p class="muted">${h(sh?.ok ? 'Not on the session board (it covers EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, GOLD, NQ, WTI).' : sh?.error ?? 'No session board.')}</p>`}
 <div class="lbl" style="margin-top:14px">Seasonality · mean monthly return</div>${ss?.ok ? `<div class="tt-months">${ss.months.map((m, i) => `<div title="${MON[i]}: mean ${m.mean ?? '–'}% · up ${Math.round((m.up ?? 0) * 100)}% of ${m.n} years"><i style="height:${Math.max(2, Math.abs(m.mean ?? 0) / mm * 64)}px;background:${(m.mean ?? 0) >= 0 ? 'var(--up)' : 'var(--dn)'};opacity:${i === cm ? 1 : 0.55};${i === cm ? 'box-shadow:0 0 10px var(--gold)' : ''}"></i><span style="${i === cm ? 'color:var(--gold)' : ''}">${MON[i]}</span></div>`).join('')}</div><div class="muted">${h(ss.from)} → ${h(ss.to)} · the average ${new Date(Date.UTC(2026, cm, 15)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })} in those years: ${ss.months[cm]?.mean != null ? `${sg(ss.months[cm].mean)}%, up in ${Math.round((ss.months[cm].up ?? 0) * 100)}% of ${ss.months[cm].n} years (past years only, not this month so far)${usual != null ? `; its average month is ${sg(usual)}%, and the difference is ${seasonNoise(ss.months[cm], usual) ? 'inside the noise' : 'more than the usual noise'}` : ''}` : '–'}. History, not a forecast.</div>` : `<p class="muted">${h(ss?.error ?? 'No daily history.')}</p>`}`;
 }
 function pairPrec(n, m) {
@@ -1035,35 +1080,36 @@ ${d.events?.length ? `<div class="lbl" style="margin-top:12px">Releases the econ
 // ═════════════════════════════════════════════ wiring ═════════════════════════════════════════════
 // ═════════════════════════════════════════════ OPTIONS TAB ═════════════════════════════════════════════
 // Options as a lens on positioning (js/terminal/optionsView.js): gauges, lines, the path, dealers, skew, VIX.
+// a reference panel of this tab as a remembered fold: its own name, and today's figure on the closed line once the book is read (2026-12-29)
+const optFold = (k, title, sub, body) => memFold({ id: `opt.${k}`, title: `<span title="${h(sub)}">${title}</span>`, preview: h(sub), body, attrs: 'style="margin-top:14px"' });
 async function renderOptions() {
   const root = el('options'); if (!root) return;
   if (!root.dataset.built) {
     root.dataset.built = '1';
-    root.innerHTML = `<div class="card glow" style="padding:9px 14px"><details style="font-size:12.5px"><summary style="text-transform:none;letter-spacing:0;font-family:var(--sans)"><b style="font-size:14px">What the options market is positioned for</b> <span class="muted">· how to read this tab</span></summary><p style="margin:6px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested. Dealer gamma and Calls against puts list every market; Level orders opens on this market with the rest one click away.</p></details></div>
-<div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><span class="omb-spot"><b id="opt-spot">–</b><i id="opt-asof">book –</i></span><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="omb-r">${OG.pillsHtml(OG.DEFAULT_GROUP)}</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span></div>
-<p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:8px 0 0"></p>
+    root.innerHTML = `<div class="card glow" style="padding:9px 14px"><details style="font-size:12.5px"><summary style="text-transform:none;letter-spacing:0;font-family:var(--sans)"><b style="font-size:14px">What the options market is positioned for</b> <span class="muted">· how to read this tab</span></summary><p style="margin:6px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested. Dealer gamma and Calls against puts list every market; Level orders opens on this market with the rest one click away.</p><p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:8px 0 0"></p></details></div>
+<div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><span class="omb-spot"><b id="opt-spot">–</b><i id="opt-asof">book –</i></span><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="omb-r">${OG.pillsHtml(OG.DEFAULT_GROUP)}</span><span id="opt-today" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;min-height:22px"></span><span id="opt-mkt-cov" class="muted" style="flex-basis:100%;font-size:11.5px"></span></div>
 ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
 <div class="sfc" data-surface="panel.opt.gammalive">${sec('Live gamma chart', 'live price over the prices where option dealers are estimated long or short gamma')}${gammaLiveHtml()}</div>
 <div class="sfc" data-surface="panel.opt.read">${sec('The read', 'six questions in order: how far, which levels, long or short gamma, calmer or nervier, is positioning building, which side is dearer')}<div id="opt-read">${loading('the read')}</div></div>
-<div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
-<div class="sfc" data-surface="panel.opt.zones">${sec('Zones near price', 'the biggest gamma zones above and below spot')}<div class="card" id="opt-zones">${loading('the zones')}</div></div>
-<div class="sfc" data-surface="panel.opt.ripple">${sec('What each level is made of', 'each band\'s gamma split by how soon it expires')}<div class="card" id="opt-ripple">${loading('the ripple')}</div></div>
 <div class="sfc" data-surface="panel.opt.srzones">${sec('S/R zones', 'the desk-note ladder of support and resistance zones')}<div class="card" id="opt-srzones">${loading('the S/R zones')}</div></div>
+<div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
+<div class="sfc" data-surface="panel.opt.zones">${optFold('zones', 'Zones near price', 'the biggest gamma zones above and below spot', `<div class="card" id="opt-zones">${loading('the zones')}</div>`)}</div>
 <div class="sfc" data-surface="panel.opt.orders">${sec('Level orders (textbook)', 'shadow, not live: the textbook orders on the OI levels')}<div class="card" id="opt-orders">${loading('the textbook plan')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer gamma', 'the one gamma state per market: dealers estimated long or short gamma, at which price and when')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
-<div class="sfc" data-surface="panel.opt.hedgeflow">${sec('Dealer hedge flow', 'what dealers must trade on the way to each price')}<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div></div>
 <div class="sfc" data-surface="panel.opt.gammaprice">${sec('Gamma by price level', 'net dealer gamma at each price: the whole book, and the part expiring within three days when there is one')}<div class="card" id="opt-gammaprice">${loading('gamma by price')}</div></div>
-<div class="sfc" data-surface="panel.opt.greeks">${sec('Greek layers', 'each Greek by strike, switchable')}<div class="card" id="opt-greeks">${loading('the Greek layers')}</div></div>
+<div class="sfc" data-surface="panel.opt.ripple">${optFold('ripple', 'What each level is made of', 'each band\'s gamma split by how soon it expires', `<div class="card" id="opt-ripple">${loading('the ripple')}</div>`)}</div>
+<div class="sfc" data-surface="panel.opt.heat">${optFold('heat', 'Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma', `<div class="card" id="opt-heat">${loading('the strike map')}</div>`)}</div>
+<div class="sfc" data-surface="panel.opt.hedgeflow">${optFold('hedgeflow', 'Dealer hedge flow', 'what dealers must trade on the way to each price', `<div class="card" id="opt-hedgeflow">${loading('the hedge flow')}</div>`)}</div>
+<div class="sfc" data-surface="panel.opt.greeks">${optFold('greeks', 'Greek layers', 'each Greek by strike, switchable', `<div class="card" id="opt-greeks">${loading('the Greek layers')}</div>`)}</div>
 <div class="sfc" data-surface="panel.opt.putcall">${sec('Calls against puts', 'how many puts and calls are open in every market, all expiries together')}<div id="opt-pos">${loading('open interest')}</div></div>
-<div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
-<div class="sfc" data-surface="panel.opt.smile">${sec('The IV smile', 'implied vol against strike, one curve per expiry, with the IV and realised-vol reference lines')}<div id="opt-smile-none" class="card muted" hidden></div><div id="opt-smile">${smilePanelHtml()}</div></div>
 <div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
-<div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>
-<div class="sfc" data-surface="panel.opt.heat">${sec('Strike against expiry', 'every strike in every expiry, by share of the book\'s gamma')}<div class="card" id="opt-heat">${loading('the strike map')}</div></div>
+<div class="sfc" data-surface="panel.opt.smile">${sec('The IV smile', 'implied vol against strike, one curve per expiry, with the IV and realised-vol reference lines')}<div id="opt-smile-none" class="card muted" hidden></div><div id="opt-smile">${smilePanelHtml()}</div></div>
+<div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
+<div class="sfc" data-surface="panel.opt.vix">${optFold('vix', 'Fear gauge', 'the VIX and its term structure', `<div id="opt-vix">${loading('the VIX')}</div>`)}</div>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'where each option expiry\'s open interest sits, by expiry date')}<div class="card" id="opt-path">${loading('the path')}</div></div>
 <div class="sfc" data-surface="panel.opt.ahead">${sec('The day ahead', 'where the simulated paths put price next, with the levels on top')}<div class="card" id="opt-ahead">${loading('the day ahead')}</div></div>
 <div class="sfc" data-surface="panel.opt.expiry">${sec('When the gamma expires', 'how much of the book\'s gamma leaves at each expiry')}<div class="card" id="opt-expiry">${loading('the expiry split')}</div></div>
-<div class="sfc" data-surface="panel.opt.intraday">${sec('Through the day', 'gamma and the hedge the clock alone forces, stepped forward')}<div class="card" id="opt-intraday">${loading('the day surface')}</div></div>
+<div class="sfc" data-surface="panel.opt.intraday">${optFold('intraday', 'Through the day', 'gamma and the hedge the clock alone forces, stepped forward', `<div class="card" id="opt-intraday">${loading('the day surface')}</div>`)}</div>
 <div class="sfc" data-surface="panel.opt.export">${sec('Exports', 'the TradingView pastes (every paste, as one panel)')}<div class="card" id="opt-export"></div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
@@ -1127,6 +1173,31 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     });
     const b = el(boxId); if (b) T.optRO.observe(b);
   };
+  // the closed lines of the folded panels, and the share of the book's gamma that expires within three days in the bar at the top: each from the same derived book the panel draws
+  const drawPreviews = (id, D, peaks) => {
+    const C = coreOf(id), day = C?.oiAsOf ? ` · book of ${h(dMon(C.oiAsOf))}` : '', px = ORD.px, set = (k, html) => setPreview(`opt.${k}`, html);
+    if (!D?.L) { for (const k of ['zones', 'ripple', 'hedgeflow', 'greeks', 'heat', 'intraday']) set(k, `no option book with strikes for ${h(nameOf(id))} today`); T.optNear = null; return; }
+    const up = peaks.filter(p => p.P > D.spot).sort((x, y) => x.P - y.P)[0], dn = peaks.filter(p => p.P < D.spot).sort((x, y) => y.P - x.P)[0], j = D.share?.length ? D.share.indexOf(Math.max(...D.share)) : -1, big = j >= 0 ? D.ser[j] : null;
+    set('zones', `${dn ? `nearest below ${h(px(dn.P))}` : 'none below'} · ${up ? `nearest above ${h(px(up.P))}` : 'none above'}${day}`);
+    set('ripple', `${D.nearNone ? 'nothing in this book expires' : `${D.nearShare.toFixed(1)}% of the gamma expires`} within three days of the capture${day}`);
+    set('heat', `${D.ser.length} expiries${big ? `, the biggest ${big.rest ? 'is everything later' : `${big.dte} days out`} with ${Math.round(D.share[j])}% of the gamma` : ''}${day}`);
+    set('hedgeflow', `dealers estimated ${h(C?.gamma?.state ?? 'not read')}${C?.gamma?.state ? ' gamma' : ''}: what the model has them trade on the way up and down${day}`);
+    set('greeks', `${ODL.cleanLayers(T.optLayers).length} layer${ODL.cleanLayers(T.optLayers).length === 1 ? '' : 's'} on, by strike${day}`);
+    set('intraday', `a what-if for the clock alone, with price held still${day}`);
+    T.optNear = { id, none: D.nearNone, share: D.nearShare }; drawToday(id);
+  };
+  // today in this market, in one line: the gamma state, the nearest option line each side, today's size from the options against the forecast, and the gamma about to expire
+  const drawToday = id => {
+    const box = el('opt-today'); if (!box) return;
+    const C = coreOf(id), sp = C?.spot, bit = (l, v, tip = '') => `<span${tip ? ` title="${h(tip)}"` : ''}><span class="lbl" style="margin-right:6px">${l}</span>${v}</span>`;
+    if (!Number.isFinite(sp)) { box.innerHTML = ''; return; }
+    const ls = levelsOf(C).filter(l => l.book !== 'day' && Number.isFinite(l.price)).sort((x, y) => x.price - y.price), up = ls.find(l => l.price > sp), dn = ls.filter(l => l.price < sp).at(-1);
+    const lv = l => (l ? `<b class="mono">${h(ORD.px(l.price))}</b> ${h(namedAt(l, sp).name)} <span class="muted mono">${sg((l.price / sp - 1) * 100)}%</span>` : '<span class="muted">none held</span>');
+    const v = (typeof E !== 'undefined' ? E?.['vol-clock']?.tiles : null)?.find(x => x.sym === id), near = T.optNear?.id === id ? T.optNear : null;
+    box.innerHTML = [C.gamma?.state ? bit('Dealers', `<b>${h(C.gamma.state)} gamma</b> <span class="muted">(estimated)</span>`) : '', bit('Above', lv(up), 'The nearest line above the price in the Option lines table (Levels). Tested: no better than placebo lines beside them.'), bit('Below', lv(dn), 'The nearest line below the price in the Option lines table (Levels). Tested: no better than placebo lines beside them.'),
+      Number.isFinite(v?.ratio) && Number.isFinite(v?.sigma) ? bit('Today', `<b class="mono">±${(v.ratio * v.sigma).toFixed(2)}%</b> priced by options, <span class="mono">±${v.sigma.toFixed(2)}%</span> forecast`, 'One standard deviation of today\'s move, from the options and from the forecast before its event adjustment: the same two figures as the market\'s dial on Assets.') : '',
+      near ? bit('Expiring', near.none ? 'nothing within three days of the capture' : `<b class="mono">${near.share.toFixed(1)}%</b> of the gamma within three days of the capture`, 'When the gamma expires (Path & time) shows every expiry.') : ''].join('');
+  };
   const drawBookPanels = id => {
     const sym = Object.keys(store ?? {}).find(k => store[k]?.spot > 0 && OPV.idOf(k) === id) ?? null;
     let D = null, peaks = [], ripple = null;
@@ -1139,6 +1210,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     // huge"). watchBox redraws a box once its real width is known, and again whenever that width changes.
     const w = (boxId = 'opt-gammaprice') => { const cw = el(boxId)?.clientWidth || 0; watchBox(boxId, cw); return Math.max(460, (cw || el('opt-gammaprice')?.clientWidth || 760) - 36); };
     const put = (boxId, html) => { const b = el(boxId); if (b) b.innerHTML = html; };
+    drawPreviews(id, D, peaks);
     put('opt-zones', D?.L ? OBK.zonesHtml(D, peaks, { core: coreOf(id) }) : none('the zones'));
     put('opt-expiry', D?.L ? OBK.expiryHtml(D, { core: coreOf(id) }) : none('the expiry split'));
     put('opt-gammaprice', D?.L ? OBK.gammaPriceHtml(D, { width: w(), core: coreOf(id) }) : none('gamma by price'));
@@ -1262,6 +1334,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const ldn = (ms, o) => (Number.isFinite(ms) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...o }).format(ms) : null);
     const readAt = ldn(C?.gamma?.priceAt ?? C?.basisAt, { hour: '2-digit', minute: '2-digit' }), capAt = ldn(Date.parse(C?.savedAt ?? ''), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const ao = el('opt-asof'); if (ao) { ao.textContent = [readAt ? `price the distances use, read ${readAt} London` : null, capAt ? `option book captured ${capAt}` : 'option book: no capture time'].filter(Boolean).join(' · '); ao.title = 'The price is the one the gamma state and the distances on this tab are worked out at, read again every five minutes while this tab is open; the live chart below carries the latest traded price. The option book is the CME open interest as captured that morning.'; }
+    drawToday(id);
     // the read: six questions, each carrying its Evidence Book verdict
     const rd = el('opt-read');
     if (rd) {
@@ -1271,6 +1344,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
         // the panel may sit in another section of the tab: open that one first
         const to = b.dataset.goto, sec = OSE.sectionOfCard(to)?.key; if (sec && sec !== T.optSection) root.querySelector(`[data-optsec="${sec}"]`)?.click();
         const p = root.querySelector(`.sfc[data-surface="${to}"]`);
+        const fd = p?.querySelector('details.mfold'); if (fd) fd.open = true;
         if (p && p.style.display !== 'none') p.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }));
     }
@@ -1350,8 +1424,10 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
   T.optRedraw = Object.assign(() => { showGroup(); drawMarket(); }, { book: drawBookPanels, ahead: drawAhead });   // a function that also carries the two width redraws watchBox calls (assigning a bare function here dropped them)
   showGroup();
   // the level, percentile and ratio are the core risk state's (the risk chip's figures): read once, then the card is drawn again with it
+  const vixPre = () => { const c = T.coreRisk?.data?.components?.vixLevel, l = (hist?.vix?.vix ?? []).at(-1), v = Number.isFinite(c?.level) ? c.level : l?.value, d = Number.isFinite(c?.level) ? c.asOf : l?.date; if (Number.isFinite(v)) setPreview('opt.vix', `VIX ${v.toFixed(1)}${d ? ` on ${h(dMon(d))}` : ''}${Number.isFinite(c?.pct1y) ? `, above ${Math.round(c.pct1y)}% of the past year` : ''}`); };
+  vixPre();
   const vx = el('opt-vix'); if (vx) { vx.innerHTML = OPV.vixHtml(hist, T.coreRisk ?? null) || '<div class="card muted">No VIX series.</div>';
-    if (!T.coreRisk && !T.coreRiskAsked) { T.coreRiskAsked = true; J('/api/core/risk-state').then(r => { if (r?.ok) { T.coreRisk = r; const e2 = el('opt-vix'), h2 = OPV.vixHtml(hist, r); if (e2 && h2) e2.innerHTML = h2; } }).catch(() => {}); } }
+    if (!T.coreRisk && !T.coreRiskAsked) { T.coreRiskAsked = true; J('/api/core/risk-state').then(r => { if (r?.ok) { T.coreRisk = r; vixPre(); const e2 = el('opt-vix'), h2 = OPV.vixHtml(hist, r); if (e2 && h2) e2.innerHTML = h2; } }).catch(() => {}); } }
   const drawPath = async (inst, anchor = T.optAnchor ?? 'gammaCentre') => {
     const box = el('opt-path'); if (!box) return;
     box.innerHTML = loading(`the ${inst} path`);

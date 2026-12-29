@@ -46,7 +46,13 @@ ${f ? `<p class="in-foot"><b>The biggest changes</b></p><ul class="in-ul">${f}</
 <p class="in-foot muted">Correlation of daily moves (a log change for prices and volatility, a plain difference for yields and spreads). Blue = move together, gold = move opposite ways, brighter = closer. It describes the last few weeks; it does not say the link will hold. As at the close of ${esc(c.asOf)}.</p>`;
 }
 
-export function crossHtml(grid, corr, mode, st = null) { return `<h3 class="in-h">Moves across markets</h3>${gridHtml(grid)}<h3 class="in-h">How markets have been moving together</h3>${corrHtml(corr, mode, st)}`; }
+/** The board in one line: which markets made a move they rarely make, and the pair whose link has changed most. Counts and figures from the two tables under it. */
+export function crossLead(grid, corr) {
+  const big = grid.rows.flatMap(r => r.moves.map((m, i) => (m && m.pct >= 0.95 ? { r, m, w: [1, 5, 20][i] } : null))).filter(Boolean).sort((a, b) => b.m.pct - a.m.pct), seen = new Set(), top = big.filter(x => !seen.has(x.r.key ?? x.r.label) && seen.add(x.r.key ?? x.r.label)).slice(0, 3), n = new Set(big.map(x => x.r.label)).size;
+  const p = corr.flagged?.[0];
+  return `<p class="in-chance quiet" style="max-width:none"><b>${n ? `${n} of ${grid.rows.length} markets ${n === 1 ? 'has made a move bigger than 95% of its own' : 'have made a move bigger than 95% of their own'}:` : 'No market has made a move bigger than 95% of its own.'}</b> ${top.map(x => `${esc(x.r.label)} ${esc(x.m.text)} over ${x.w} session${x.w === 1 ? '' : 's'}`).join(', ')}${top.length ? '.' : ''} ${p ? `<b>Links:</b> ${corr.flagged.length} of ${corr.pairs.length} pairs have changed by more than noise, most of all ${esc(lbl(p.a))} with ${esc(lbl(p.b))} (${p.r120.toFixed(2)} before, ${p.r20.toFixed(2)} now).` : '<b>Links:</b> no pair has changed by more than noise.'}</p>`;
+}
+export function crossHtml(grid, corr, mode, st = null) { return `${grid.rows.length && corr.keys.length ? crossLead(grid, corr) : ''}<div class="in-two"><div><h3 class="in-h">Moves across markets</h3>${gridHtml(grid)}</div><div><h3 class="in-h">How markets have been moving together</h3>${corrHtml(corr, mode, st)}</div></div>`; }
 
 // ── the rotation map ──
 const W = 640, H = 420, PADL = 46, PADR = 14, PADT = 16, PADB = 40;
@@ -89,7 +95,10 @@ export function rotationHtml(r) {
   const rows = r.items.map(i => `<tr><td class="in-rk">${i.rank}</td><th scope="row">${esc(i.label)} <i class="in-gr">${esc(i.key.toUpperCase())}</i></th><td><span class="in-mv ${i.rel20 >= 0 ? 'u' : 'd'}" style="--s:${Math.min(1, Math.abs(i.rel20) / 10).toFixed(2)}">${i.rel20 >= 0 ? '+' : '-'}${Math.abs(i.rel20).toFixed(1)}</span></td><td>${i.abs20 == null ? 'n/a' : pct1(i.abs20)}</td><td>${i.abs5 == null ? 'n/a' : pct1(i.abs5)}</td><td class="in-qc ${i.quadrant}">${i.quadrant} <i class="in-gr">${REL_WORD[i.quadrant]}</i></td></tr>`).join('');
   const lead = r.items.filter(i => i.quadrant === 'leading').map(i => i.label), imp = r.items.filter(i => i.quadrant === 'improving').map(i => i.label);
   const read = `Over the last ${r.rsWin} sessions ${r.counts.find(c => c.q === 'leading').n + r.counts.find(c => c.q === 'weakening').n} of 11 sectors beat the S&P 500. ${lead.length ? `Still gaining: ${lead.join(', ')}. ` : 'None is both ahead and still gaining. '}${imp.length ? `Closing the gap: ${imp.join(', ')}.` : ''}`;
-  return `<p class="in-chance quiet">${esc(read)}</p><div class="in-rotw">${rotationSvg(r)}
+  // one number for the balance: the plain average lead over the S&P 500 of four cyclical sectors against three defensive ones, from the rows below
+  const avg = ks => { const v = r.items.filter(i => ks.includes(i.key) && Number.isFinite(i.rel20)); return v.length === ks.length ? v.reduce((a, i) => a + i.rel20, 0) / v.length : null; }, cy = avg(['xly', 'xli', 'xlb', 'xlf']), de = avg(['xlp', 'xlu', 'xlv']), sp = x => `${x >= 0 ? '+' : '-'}${Math.abs(x).toFixed(1)}`;
+  const bal = cy == null || de == null ? '' : ` <b title="Plain averages of the first column: consumer discretionary, industrials, materials and financials, against staples, utilities and health care">Cyclicals ${sp(cy)} points against the S&amp;P, defensives ${sp(de)}.</b>`;
+  return `<p class="in-chance quiet">${esc(read)}${bal}</p><div class="in-rotw">${rotationSvg(r)}
 <div class="in-tblw"><table class="in-tbl"><thead><tr><th>#</th><th>Sector</th><th>vs S&amp;P ${r.rsWin}s (pts)</th><th>${r.rsWin} sessions</th><th>5 sessions</th><th>Against the S&amp;P</th></tr></thead><tbody>${rows}</tbody></table></div></div>
 <p class="in-foot muted">Each dot is where a sector stands against the S&amp;P 500 now; the bright tail is the last five sessions and the faint ones the three weeks before (cut where they leave the map). "Weakening" and "improving" are about the lead over the S&amp;P 500, not the sector's own price, which can still be up. Describes where money has been going. It is not a forecast: we have not found that rotation continues, so read it as context. As at the close of ${esc(r.asOf)}.</p>`;
 }

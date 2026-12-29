@@ -113,6 +113,8 @@ function targets(S, D) {
   return { book, ids };
 }
 
+/** The first row of the list in words: what has offset most, at what size, and what that size really removed out of sample. Past figures, not advice. */
+export const topText = (r, w) => (r && Number.isFinite(r.ratio) && Number.isFinite(r.oos?.cut) ? ` The top of the list: <b>${esc(r.side)} ${name(r.id)}</b> at ${Math.abs(r.ratio).toFixed(2)} units, which removed ${Math.round(r.oos.cut * 100)}% of the variance over the last ${esc(r.oos.n)} days, each sized from the ${esc(w)} days before it.` : '');
 /** The sub-view's HTML (state kept in this module; the tab redraws on any control). */
 export function html(S, { win = 60, book: D = {}, winPills = () => '' } = {}) {
   const { book, ids } = targets(S, D);
@@ -130,7 +132,7 @@ ${todayHtml(S, H.today, { err: H.todayErr })}
 <div class="ct-bar"><label class="ct-sel">Market <select data-htgt><optgroup label="Today's book">${book.map(c => opt(c.id, `${M.labelOf(c.id)} · ${c.side > 0 ? 'long' : 'short'}`)).join('')}${bookNote}</optgroup><optgroup label="Markets">${ids.map(id => opt(id, M.labelOf(id))).join('')}</optgroup></select></label>
 <div class="tt-pills" role="group"><button type="button" data-hside="1" aria-pressed="${H.side > 0}">Long it</button><button type="button" data-hside="-1" aria-pressed="${H.side < 0}">Short it</button></div>
 <div class="tt-pills" role="group"><button type="button" data-hinv="0" aria-pressed="${!H.inv}">Any sign</button><button type="button" data-hinv="1" aria-pressed="${H.inv}">Inverse only</button></div></div>
-<p class="tt-sum">Hedges for being <b>${H.side > 0 ? 'long' : 'short'} ${name(H.target)}</b> over the last ${esc(win)} days.</p>
+<p class="tt-sum">Hedges for being <b>${H.side > 0 ? 'long' : 'short'} ${name(H.target)}</b> over the last ${esc(win)} days.${topText(rows[0], win)}</p>
 <div id="ct-hlist">${listHtml(rows.slice(0, 12), { cv: H.carry, w: win })}</div>
 <p class="tt-note">Bar: today's ${esc(win)}-day correlation (purple = moves with it, gold = moves against it); the shaded band is where that correlation sat 80% of the time over the last year. "sign held" = share of those windows with today's sign. "ratio" = the min-variance hedge size, "ewma" = the same size from a recency-weighted fit, "held up" = the variance the ratio really removed on the last 250 days it had not seen (against "cuts", which is in-window), "cuts" = the variance it would have removed in-window. Past co-movement only.</p>${chipsFor('hedges')}</div>
 <div class="card"><div class="ch"><span class="lbl">Book hedge</span><span class="r"><span class="chip">descriptive · read-only</span></span></div>${bookHedgeHtml(bh, exp, win, D?.cards)}</div>

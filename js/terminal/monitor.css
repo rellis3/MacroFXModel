@@ -30,6 +30,9 @@
 .mon-age.red { color: var(--dn); }
 .mon-age.shut { color: var(--tx3); }
 .mon-ctl { width: 1%; white-space: nowrap; }
+.mon-lv thead th { padding: 7px 10px; }
+.mon-lv .mon-lvc { white-space: normal; }
+#mon-lv, #mon-tf { margin-top: 12px; }
 .mon-x { background: transparent; border: 0; color: var(--tx3); font-size: 13px; cursor: pointer; padding: 2px 5px; border-radius: 6px; }
 .mon-x:hover { color: var(--tx); background: var(--bg3); }
 .mon-t .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

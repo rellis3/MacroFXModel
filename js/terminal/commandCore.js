@@ -14,7 +14,7 @@
 //   { kind:'tf', tf }  { kind:'link', on }  { kind:'help' }
 // js/terminal/commandLine.js is the DOM half: the box, the keys and doing the action. Tested by commandCore.test.mjs.
 import { SURFACES, surfaceById } from './tabRegistry.js';
-import { DEEP_SECTIONS, sectionOf } from './deepDive.js';
+import { DEEP_SECTIONS, DEEP_ALL, sectionOf } from './deepDive.js';
 import { MACRO_SUBS, ALL_BLOCKS, BLOCK_SUB, subById } from './macroSubtabs.js';
 import { THEMES } from './themes.js';
 import { parseHelixArgs } from './helixNav.js';
@@ -241,7 +241,7 @@ export function buildCommands({ isOn = () => true, now = () => Date.now(), works
       c.example = 'monitor indices';
     }
     if (key === 'deep') {
-      c.args = `[market] [${DEEP_SECTIONS.map(x => x.key).join('|')}]`;
+      c.args = `[market] [${[...DEEP_SECTIONS, DEEP_ALL].map(x => x.key).join('|')}]`;
       c.run = args => deepRun(args);
       c.example = 'deep gold rates';
     }
@@ -531,7 +531,7 @@ export function buildCommands({ isOn = () => true, now = () => Date.now(), works
     if (!toks.length) return { action: { kind: 'tab', t: 'deep' }, summary: 'Opens the Deep dive tab.' };
     let inst = null, section = null;
     for (const t of toks) { const sec = sectionOf(t); if (sec && !section) { section = sec.key; continue; } const i = resolveInstrument(t); if (i && !inst) inst = i; else return { error: `"${t}" is not a market or a section. Sections: ${DEEP_SECTIONS.map(x => x.key).join(', ')}.` }; }
-    const label = inst ? instLabel(inst) : 'the current market', sec = DEEP_SECTIONS.find(x => x.key === section);
+    const label = inst ? instLabel(inst) : 'the current market', sec = [...DEEP_SECTIONS, DEEP_ALL].find(x => x.key === section);
     return { action: { kind: 'deep', inst, section }, summary: `Opens the Deep dive on ${label}${sec ? `, ${sec.label}` : ''}.` };
   }
   function workspaceRun(args) {

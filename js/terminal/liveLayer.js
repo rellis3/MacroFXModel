@@ -14,6 +14,8 @@ import { SESSION_TEXT } from '../core/sessions.js';            // the one set of
 import { riskLead, leadChip } from '../core/riskLead.js';      // the one risk lead: the core risk state, the equity leg beside it
 import { last as lastStrength } from './ccyStrengthRead.js';   // the terminal's one strength read (the core dataset): the cards print the board's numbers
 import { ccyStrength } from '../marketLive.js';
+import { distText } from './pairLead.js';
+import { optionLevels } from './textFacts.js';
 import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -312,7 +314,11 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-asset]').forEach(el => {
     const n = el.dataset.lvAsset, full = el.hasAttribute('data-lv-full') || !!el.closest('#modal'), card = globalThis.deskCardOf?.(n), ag = againstCall(card?.rating, mk[n]);
     const agRow = ag.length ? `<div class="lv-row lv-sub"><span class="chip gold" title="${E(ag.join('; '))}">⚠ day against the call</span>${full ? `<span class="muted">${E(ag.join('; '))}</span>` : ''}</div>` : '';
-    if (full) {
+    if (el.hasAttribute('data-lv-rest')) {
+      // the Pair page (2026-12-29): price, move, range and sessions are the tiles at the top (js/terminal/pairLead.js); this block keeps what they do not carry, the latest print
+      // and what the market did after it, so no figure is on the page twice
+      set(el, eventHtml(n, [], LIVE?.reactions)); markSeen(n, mk[n], card);
+    } else if (full) {
       // the full view's strip and then-and-now already say whether the day is against the call: the live block starts at the move
       set(el, (el.closest('#modal') ? agRow : '') + assetHtml(mk[n], at) + eventHtml(n, globalThis.deskEvents?.(), LIVE?.reactions) + retailHtml(LIVE?.retail?.[n]));
       markSeen(n, mk[n], card);
@@ -335,7 +341,7 @@ export function patch(doc = document) {
     const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     if (!card && !m) return;
     const wasOpen = [...el.querySelectorAll('details')].map(d => d.open);   // a price update redraws the ladder: a fold the reader opened stays open
-    set(el, CT.ladderBox(CT.mergedLevels(c, m), m));
+    set(el, CT.ladderBox(CT.mergedLevels(c, m, optionLevels(n)), m, { dist: d => distText(n, d) }));
     el.querySelectorAll('details').forEach((d, i) => { if (wasOpen[i] != null && d.open !== wasOpen[i]) d.open = wasOpen[i]; });
   });
   doc.querySelectorAll('[data-lv-ccy]').forEach(el => set(el, ccyHtml(ccy[el.dataset.lvCcy], csT?.available ? csAt : at)));

@@ -18,6 +18,7 @@ import * as M from './corrMath.js';
 import { chipsFor } from './corrEvidence.js';
 import * as HV from './hedgeView.js';
 import { ownerLink, ownerOnly } from './links.js';
+import { memFold } from './memFold.js';
 
 export const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fin = v => v != null && Number.isFinite(v);
@@ -122,6 +123,19 @@ export function regimeTableHtml(rows, def, counts, { now = null, today = null } 
   return `<div class="scroll ct-scroll"><table class="ct-rt"><thead><tr><th>Pair</th>${L.map(l => `<th class="n"${l === now ? ' style="color:var(--pur2)"' : ''}>${esc(l)}${l === now ? ' · now' : ''}<br><span class="muted" style="font-weight:400">${esc(counts[l] ?? 0)} days</span></th>`).join('')}${today ? '<th class="n">Last 60 days</th>' : ''}<th class="n">Spread</th></tr></thead><tbody>${rows.map(r => `<tr class="ct-click" data-a="${esc(r.a)}" data-b="${esc(r.b)}" tabindex="0"><td class="mono">${name(r.a)} · ${name(r.b)}</td>${L.map(l => { const c = r.c[l]; return `<td class="n" style="background:${corrColor(c.r, 0.45)}" title="${esc(`${c.n} days`)}">${sg(c.r)}</td>`; }).join('')}${today ? `<td class="n">${sg(today(r.a, r.b))}</td>` : ''}<td class="n"><b>${fin(r.spread) ? r.spread.toFixed(2) : '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 
+/**
+ * What is different, in one line: how many key-market pairs changed by more than luck, and the market most of them share. all: M.changes over every pair with
+ * the noise band; w: the short window. A count and the largest figures, never a reading of why.
+ */
+export function leadText(all, w = 60) {
+  const moved = (all ?? []).filter(c => c.label !== 'steady'); if (!all?.length) return '';
+  if (!moved.length) return `<b>Nothing has changed by more than luck:</b> none of the ${all.length} key-market pairs' ${esc(w)}-day correlation stands outside its usual wobble against the 120-day.`;
+  const by = {}; for (const c of moved) for (const id of [c.a, c.b]) (by[id] ??= []).push(c);
+  const [hub, hs] = Object.entries(by).sort((x, y) => y[1].length - x[1].length)[0], one = (c, id) => `${name(c.a === id ? c.b : c.a)} (${sg(c.base)} to ${sg(c.now)})`;
+  const top = moved[0], lead = hs.length > 1 ? `${hs.length} of them involve <b>${name(hub)}</b>: ${hs.slice(0, 3).map(c => one(c, hub)).join(', ')}${hs.length > 3 ? ' and more' : ''}` : `the largest is <b>${name(top.a)} with ${name(top.b)}</b> (${sg(top.base)} to ${sg(top.now)})`;
+  return `<b>What has changed:</b> ${moved.length} of ${all.length} key-market pairs by more than luck, ${esc(w)}-day against 120-day; ${lead}.`;
+}
+
 // ═════════════════════ THE TAB ═════════════════════
 const ST = { view: 'matrix', win: 60, hwin: 60, set: 'key', a: 'EURUSD', b: 'GOLD', range: 250, shade: 'vol', fset: 'key', reg: 'vol', resp: null, S: null, loading: null };
 try { const v = localStorage.getItem('deskTerminalCorrView'); if (VIEWS.some(([k]) => k === v)) ST.view = v; } catch { /* storage blocked */ }
@@ -144,9 +158,10 @@ export async function render(root, { getJson, book = () => ({}) } = {}) {
   if (!document.querySelector('link[data-corr-css]')) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${new URL('./corr-tab.css', import.meta.url).href}" data-corr-css>`);
   if (!root.dataset.built) {
     root.dataset.built = '1';
-    root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Correlations &amp; hedges</span><h2 style="flex-basis:100%">How markets are moving together, and what has offset what</h2><span id="ct-asof"></span></div>
-<div class="ct-bar">${pills('view', VIEWS.filter(([k]) => k !== 'hedges' || globalThis.deskSurfaceOn?.('panel.corr.hedges') !== false), ST.view)}</div>
-<p class="tt-note">Daily log-return correlations over trailing 20, 60 and 120 trading days. <b>Descriptive, not a signal:</b> what has moved together, not what will. Each view says at its foot what has been tested. The web of today's published calls is on ${globalThis.document?.querySelector?.('#tabs button[data-t="ana"]:not([hidden])') ? '<button type="button" class="ct-golink" data-tabgo="ana">Analytics</button>' : 'Analytics'}. ${ownerOnly(`The earlier, fuller version of this board is still there: ${ownerLink('correlations.html', 'open the full correlations page')}.`)}</p></div>
+    root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Correlations &amp; hedges</span><h2 style="flex-basis:100%">How markets are moving together, and what has offset what</h2></div>
+<p class="tt-sum" id="ct-lead" style="margin:0 0 10px;min-height:22px"></p>
+<div class="ct-bar" style="margin-bottom:8px">${pills('view', VIEWS.filter(([k]) => k !== 'hedges' || globalThis.deskSurfaceOn?.('panel.corr.hedges') !== false), ST.view)}</div>
+${memFold({ id: 'corr.how', title: 'How to read this', cls: 'mf-lite', preview: '<span id="ct-asof"></span>', body: `<p class="tt-note" style="margin-top:0">Daily log-return correlations over trailing 20, 60 and 120 trading days. <b>Descriptive, not a signal:</b> what has moved together, not what will. Each view says at its foot what has been tested. The web of today's published calls is on ${globalThis.document?.querySelector?.('#tabs button[data-t="ana"]:not([hidden])') ? '<button type="button" class="ct-golink" data-tabgo="ana">Analytics</button>' : 'Analytics'}. ${ownerOnly(`The earlier, fuller version of this board is still there: ${ownerLink('correlations.html', 'open the full correlations page')}.`)}</p>` })}</div>
 <div id="ct-body" style="margin-top:14px"><div class="tt-load">Loading the correlation panel…</div></div>
 ${globalThis.deskIsViewer?.() ? '' : '<details class="ct-admin"><summary>Admin</summary><p class="muted">The server rebuilds this every 6 hours from OANDA four-hour prices; the tab uses the last 780 daily closes, about three years. Force a rebuild only if the time above is stale.</p><button class="btn" data-rebuild>Rebuild now</button> <span class="muted" id="ct-rb"></span></details>'}`;
     root.addEventListener('click', e => onClick(e, root, getJson, book));
@@ -200,7 +215,8 @@ function draw(root, getJson, book) {
     if (r && !r.ok) setTimeout(() => load(getJson, true).then(() => { if (!root.hidden) draw(root, getJson, book); }), 60_000);
     return;
   }
-  const v = ST.view;
+  const v = ST.view, leadEl = root.querySelector('#ct-lead');
+  if (leadEl) { const k = idsFor(S, 'key'); leadEl.innerHTML = leadText(M.changes(S, k, { w: 60, base: 120, top: Infinity, noise: M.changeNoise(S, k, { w: 60, base: 120 }) }), 60); }
   if (v === 'matrix') {
     const ids = idsFor(S, ST.set), mx = M.matrix(S, ids, ST.win), cw = ST.win === 120 ? 20 : ST.win;
     // the dashed marks compare the shorter window with the 120-day, so the 120-day map itself carries none

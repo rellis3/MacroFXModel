@@ -129,9 +129,10 @@ export function mountFlow({ doc = document, win = window } = {}) {
       if (where?.parentNode === parent) parent.insertBefore(row, where); else if (where === 'start') parent.insertBefore(row, parent.firstChild); else parent.appendChild(row);
     };
     // the strength line and the filters come first on Assets; the link with no figures sits just above the cards (2026-12-29)
-    put('assets', doc.getElementById('assets'), doc.getElementById('assetgrid') ?? 'start');
+    const axr = doc.querySelector('#assets .ax-row'); put('assets', axr ?? doc.getElementById('assets'), axr ? 'end' : doc.getElementById('assetgrid') ?? 'start');
     put('macro', doc.getElementById('macro'), 'start');
-    const pair = doc.getElementById('pair'); if (pair?.querySelector('.tt-pick')) put('pair', pair, 'start');
+    // under the level list it is about, not above the market itself (2026-12-29)
+    const pair = doc.getElementById('pair'); if (pair?.querySelector('.tt-pick')) put('pair', pair.querySelector('.tt-lead-l') ?? pair, pair.querySelector('.tt-lead-l') ? 'end' : 'start');
     const ws = doc.getElementById('wstrip')?.firstElementChild; put('stress', ws, 'end');
     const st = doc.querySelector('[data-surface="panel.ov.strength"] .card'); put('strength', st, 'end');
   }

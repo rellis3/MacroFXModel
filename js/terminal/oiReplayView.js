@@ -45,7 +45,8 @@ export function mountOiReplay({ doc = document, win = window, fetchJson = null, 
 </div>
 <div class="or-grid" id="or-grid">
 <div class="or-main">
-<div class="or-wrap" id="or-wrap"><div class="or-chart" id="or-chart"></div><canvas class="or-ov" id="or-ov"></canvas><div class="or-chips" id="or-chips"></div><div class="or-tip" id="or-tip" hidden></div><div class="or-ctx" id="or-ctx" role="menu" hidden></div><div class="or-hint" id="or-hint">Loading the option book…</div></div>
+<div class="or-chips" id="or-chips"></div>
+<div class="or-wrap" id="or-wrap"><div class="or-chart" id="or-chart"></div><canvas class="or-ov" id="or-ov"></canvas><div class="or-tip" id="or-tip" hidden></div><div class="or-ctx" id="or-ctx" role="menu" hidden></div><div class="or-hint" id="or-hint">Loading the option book…</div></div>
 <div class="or-play" id="or-play" hidden></div>
 <section class="or-flow" id="or-flow" aria-label="Strikes through the day"></section>
 <div class="or-strip"><div class="or-striphead"><span class="or-k">Capture days</span><span class="muted" id="or-stripnote"></span><span class="or-legend"><i class="or-sw or-bg-up"></i>long gamma<i class="or-sw or-bg-flat"></i>neutral<i class="or-sw or-bg-dn"></i>short gamma<i class="or-sw or-bg-none"></i>not loaded</span></div><div class="or-days" id="or-days"></div></div>
@@ -301,7 +302,7 @@ ${chip('opt', 'hilo', cfg.hilo, 'day high / low')}${chip('opt', 'capLine', cfg.c
 ${seg('speed', K.SPEEDS.map(s => [s, `${s}×`, `${s} candle${s > 1 ? 's' : ''} a second`]), speed, 'Speed')}
 <span class="or-clock" id="or-clock">${K.hhmm(barTimes[clockI])} London</span>
 <input type="range" id="or-slider" class="or-slider" min="${i0}" max="${i1}" step="1" value="${clockI}" aria-label="Time of day">
-${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from here') : ''}${jump(ny, 'New York', '13:00 London')}<button type="button" class="btn" data-play="end" title="The end of the day">End</button>
+${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from here') : ''}${jump(ny - 5 * 3600, 'London', '08:00 London, the open')}${jump(ny, 'New York', '13:00 London')}<button type="button" class="btn" data-play="end" title="The end of the day">End</button>
 <span class="or-sep"></span>${blind ? '<button type="button" class="btn or-go" data-play="reveal" title="Show which day this was">Reveal the day</button>' : ''}<button type="button" class="btn" data-play="blind" title="A random loaded day with its date hidden, played from 07:00">${blind ? 'Another blind day' : 'Blind day'}</button>`;
   }
 
@@ -316,7 +317,7 @@ ${d ? jump(d.act, 'Capture', 'The moment the book landed: the lines count from h
       const m = x.date.slice(0, 7), head = m !== lastM ? `<span class="or-mon">${esc(K.dayLabel(x.date + '', { year: false }).split(' ')[2])}</span>` : ''; lastM = m;
       const cls = !x.loaded || x.future ? 'or-bg-none' : x.regime ? `or-bg-${x.tone}` : 'or-bg-tx';
       const title = !x.loaded ? `${K.dayLabel(x.date)}: not loaded, click to load` : x.future ? `${K.dayLabel(x.date)}: not finished at the replay clock` : `${K.dayLabel(x.date)}${x.regime ? ` · ${x.regime}` : ''}${x.range != null ? ` · range ${x.range.toFixed(2)} day-moves` : ''} · ${x.touched} of ${x.lines} shown lines touched`;
-      return `${head}<button type="button" class="or-day${x.date === selDate ? ' sel' : ''}" data-day="${x.date}" title="${esc(title)}" aria-label="${esc(title)}" aria-pressed="${x.date === selDate}"><i class="${cls}" style="height:${Math.round((x.loaded && !x.future ? x.h : x.future ? 0.3 : 0.12) * 100)}%"></i></button>`;
+      return `${head}<button type="button" class="or-day${x.date === selDate ? ' sel' : ''}" data-day="${x.date}" title="${esc(title)}" aria-label="${esc(title)}" aria-pressed="${x.date === selDate}"><i class="${cls}" style="height:${Math.round((x.loaded && !x.future ? x.h : x.future ? 0.3 : 0.22) * 100)}%"></i></button>`;
     }).join('') || '<p class="muted or-none">No capture days listed for this market.</p>';
     // scroll the strip only: scrollIntoView would also pull the page down to it, away from the chart
     const on = el.querySelector('.or-day.sel'), x = on ? on.offsetLeft - el.offsetLeft : 0;

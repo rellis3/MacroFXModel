@@ -55,7 +55,7 @@ export function swingsHtml(sw) {
  * The panel. opts.max = unusual movers shown before "show all" (0 = every mover, the ordinary ones under a divider); opts.callOf = the call of record;
  * opts.surface = the data-surface id. A mover is unusual at |z| >= 1 (movedWhyCore UNUSUAL_Z): on a quiet day the panel says so instead of ranking noise.
  */
-export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov.movedwhy', title = 'What moved and why', maxCauses = 0 } = {}) {
+export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov.movedwhy', title = 'What moved and why', maxCauses = 0, dedupe = false } = {}) {
   const head = sub => `<div class="ch"><span class="lbl">${esc(title)}</span>${sub ? `<span class="r muted">${sub}</span>` : ''}</div>`;
   if (!data?.ok && !data?.movers) return `<div class="card mw-card" data-surface="${esc(surface)}">${head('')}<p class="muted">${esc(data?.error ?? 'The recap is not available yet.')}</p></div>`;
   const s = data.session ?? {}, movers = data.movers ?? [];
@@ -64,7 +64,7 @@ export function movedWhyHtml(data, { max = 5, callOf = null, surface = 'panel.ov
   const s0 = data.session0, since = s0?.fromHm ? ` · ${s.mode === 'today' ? 'since' : 'from'} the New York close (${esc(s0.fromHm)} London ${esc(s0.fromDay ?? '')})` : '';
   const day = `<span title="This panel's day is the trading session: from the New York close (17:00 New York) to the next. The tiles above count from 00:00 London, so a move made between the two starts is in this panel's figure and not in theirs.">${s.mode === 'today' ? 'today so far' : 'last full day'} · ${esc(dayTxt(s.date))}${since}</span>`;
   if (!movers.length) return `<div class="card mw-card" data-surface="${esc(surface)}">${head(day)}<p class="muted">${esc((data.skipped ?? []).length && data.skipped.every(x => /no price|no print/.test(x.why ?? '')) ? 'No market has a price for this session yet: a holiday, or it has not opened.' : 'No market moved enough to rank (or no z yet) for this session.')}</p></div>`;
-  const big = movers.filter(unusual), ord = movers.filter(r => !unusual(r)), seen = max > 0 ? null : new Map(), row = r => moverHtml(r, { callOf, maxCauses, seen });
+  const big = movers.filter(unusual), ord = movers.filter(r => !unusual(r)), seen = max > 0 && !dedupe ? null : new Map(), row = r => moverHtml(r, { callOf, maxCauses, seen });
   const nBig = data.unusual ?? big.length, sub = `${day} · ${nBig ? `${nBig} past an ordinary day's move` : 'nothing unusual'}`;
   const top = ord[0] ?? null, part = s.partial ? ' A part day is measured against full days, so early readings are small.' : '';
   const quiet = big.length ? '' : `<p class="mw-quiet"><b>Nothing unusual${s.partial ? ' so far' : ''}.</b> ${data.rankedPrices ? `None of the ${data.ranked} markets ranked here` : 'No market'} has moved more than one ordinary day's move${top ? `; the largest is ${esc(top.label)} ${esc(moveTxt(top))} (z ${esc(sg(top.z, 1))})` : ''}.${part}</p>`;
