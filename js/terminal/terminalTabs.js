@@ -66,6 +66,7 @@ import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from '
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
 import { mountPathChart } from './pathChart.js';
 import * as NV from './newsView.js';
+globalThis.newsImpactSure = NV.impactSure;   // the Overview's wire uses the same rule for its arrows (desk-terminal.html impactChips / impactTxt)
 import * as NCV from './newsChannelView.js';
 import { createLevelChart } from '../levelChart.js';
 import { mountTfBar } from './timeframePills.js';

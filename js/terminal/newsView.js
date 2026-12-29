@@ -218,9 +218,18 @@ export function whenTxt(ms, now) {
 export const arrow = v => { const n = Math.min(2, Math.abs(Math.round(+v))) || 1; return (+v > 0 ? '↑' : '↓').repeat(n); };
 const sources = h => { const s = h?.sources?.length ? h.sources : [h?.source].filter(Boolean); return s.length > 3 ? `${s.slice(0, 3).join(', ')} +${s.length - 3}` : s.join(', '); };
 const tierChip = t => `<span class="chip ${t === 1 ? 'gold' : ''}" title="tier ${t}: ${t === 1 ? 'market-moving' : t === 2 ? 'relevant' : 'background'}">T${t}</span>`;
+/**
+ * 2026-12-29: the arrows are the news analyst's READ of which way a headline pushes a currency (a model's read, per headline), and it is not consistent on
+ * headlines that report a level or a risk and not an event: "Yen nears intervention threshold" was tagged JPY up (intervention would lift it) and "yen near
+ * 5-month low" JPY down (it is weak), two tags for one fact. A headline of that kind (near / approaching a level, a threshold, a warning, something that
+ * could or may happen) shows the currency as mentioned, with no arrow; the read stays in the hover. An event headline keeps its arrow.
+ */
+export const IMPACT_UNSURE = /\b(near|nears|nearing|approach\w*|threshold|interven\w*|could|may|might|warn\w*|eyes|eyeing|risks?|fears?|ahead of|awaits?|braces?|speculat\w*|watch\w*|-(?:month|week|year) (?:low|high))\b/i;
+export const impactSure = h => !IMPACT_UNSURE.test(String(h?.title ?? ''));
 export function impactChips(h) {
   const im = h?.read?.impact ?? {}, ks = Object.keys(im).filter(k => +im[k]);
-  if (ks.length) return ks.map(k => `<span class="chip ${+im[k] > 0 ? 'up' : 'dn'}" title="${esc(keyLabel(k))}: ${+im[k] > 0 ? 'up' : 'down'}${Math.abs(+im[k]) >= 2 ? ', strongly' : ''}">${esc(keyLabel(k))} ${arrow(im[k])}</span>`).join('');
+  if (ks.length && !impactSure(h)) return ks.map(k => `<span class="chip" title="This headline reports a level or a risk, not an event, so no direction is shown for ${esc(keyLabel(k))}. The news analyst's read was ${+im[k] > 0 ? 'up' : 'down'}; on headlines like this that read is not reliable.">mentions ${esc(keyLabel(k))}</span>`).join('');
+  if (ks.length) return ks.map(k => `<span class="chip ${+im[k] > 0 ? 'up' : 'dn'}" title="The news analyst's read of this headline: it pushes ${esc(keyLabel(k))} ${+im[k] > 0 ? 'up' : 'down'}${Math.abs(+im[k]) >= 2 ? ', strongly' : ''}. A model's read of the words, not a measured move.">${esc(keyLabel(k))} ${arrow(im[k])}</span>`).join('');
   return [...new Set(h?.touches ?? [])].map(k => `<span class="chip" title="touches ${esc(keyLabel(k))}; no read">${esc(keyLabel(k))}</span>`).join('');
 }
 const STANCE = { supports: ['sup', 'supports your card'], against: ['ag', 'against your card'] };

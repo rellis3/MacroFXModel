@@ -286,17 +286,23 @@ export function smileSourceHtml(j, { now = Date.now() } = {}) {
 export function dealersHtml(coreOi) {
   const mk = coreOi?.data?.markets; if (!mk) return globalThis.loadFail?.html('Dealer gamma', coreOi) ?? '<div class="card muted">Dealer gamma: could not load.</div>';
   const rows = Object.values(mk).filter(m => m?.gamma).map(m => ({ id: idOf(m.key), m, g: m.gamma })).sort((a, b) => ((ORDER.indexOf(a.id) + 1) || 99) - ((ORDER.indexOf(b.id) + 1) || 99));
+  // 2026-12-29: the evidence sentence and the book's times were printed on every one of the 17 cards, word for word. The sentence most cards share and the
+  // times most cards share are said once at the top; a card prints its own only where it differs (the S&P's tested effect, a book captured at another time),
+  // and keeps the shared ones in its hover.
+  const mode = xs => { const c = new Map(); for (const x of xs) if (x) c.set(x, (c.get(x) ?? 0) + 1); const top = [...c.entries()].sort((a, b) => b[1] - a[1])[0]; return top && top[1] > 1 ? top[0] : null; };
+  const live = rows.filter(r => r.g.state), commonLine = mode(live.map(r => gammaEvidenceOf(r.id).line)), commonTimes = mode(live.map(r => gammaTimes(r.g)));
   const card = ({ id, m, g }) => { const ev = gammaEvidenceOf(id), name = esc(NAME[id] ?? m.key), head = chip => `<div class="ch"><span class="lbl">${name}</span><span class="r" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${chip}${gammaChip(id)}</span></div>`;
     if (!g.state) return `<div class="card" data-pair="${esc(id)}" data-gamma="none" style="opacity:.75">${head('')}<div class="muted" style="font-size:12px">${esc(gammaLine(g).replace(/^n/, 'N'))}.</div></div>`;
     const up = g.hedge1pct?.up ?? 0, dn = g.hedge1pct?.down ?? 0, top = Math.max(Math.abs(up), Math.abs(dn), 1);
     const bar = (label, v) => `<div style="display:flex;gap:6px;align-items:center;margin:3px 0;font-size:11px"><span class="muted" style="width:50px">${label}</span><div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;position:relative"><i style="position:absolute;${v < 0 ? 'right:50%' : 'left:50%'};top:0;bottom:0;width:${(Math.abs(v) / top * 50).toFixed(0)}%;background:${v < 0 ? 'var(--dn)' : 'var(--up)'};border-radius:4px"></i></div><span class="mono" style="width:104px;text-align:right">${v < 0 ? 'sell' : 'buy'} ${big(Math.abs(v))}</span></div>`;
-    return `<div class="card tt-click" data-pair="${esc(id)}" data-gamma="${esc(g.state)}">${head(`<span class="chip">dealers ${gammaShort(g)}</span>`)}
+    const ownLine = ev.line !== commonLine, ownTimes = gammaTimes(g) !== commonTimes;
+    return `<div class="card tt-click" data-pair="${esc(id)}" data-gamma="${esc(g.state)}" title="${esc(`${ev.line} ${gammaTimes(g)}`)}">${head(`<span class="chip">dealers ${gammaShort(g)}</span>`)}
 <div class="mono" style="font-size:12px">at ${esc(gammaLine(g).replace(/^.* at /, ''))} · ${esc(gammaSwitch(g) || 'no sign change within 25% of price')}</div>
 ${bar('fall 1%', dn)}${bar('rise 1%', up)}
-<div style="font-size:12px">${g.changedSinceCapture ? `<b>${esc(gammaMoved(g))}</b> ` : ''}${ev.quote ? `${esc(ev.quote)} ` : ''}<span class="muted">${esc(ev.line)}</span></div>
-<div class="muted" style="font-size:11px;margin-top:4px">${esc(gammaTimes(g))}</div></div>`; };
+${g.changedSinceCapture || ev.quote || ownLine ? `<div style="font-size:12px">${g.changedSinceCapture ? `<b>${esc(gammaMoved(g))}</b> ` : ''}${ev.quote ? `${esc(ev.quote)} ` : ''}${ownLine ? `<span class="muted">${esc(ev.line)}</span>` : ''}</div>` : ''}
+${ownTimes ? `<div class="muted" style="font-size:11px;margin-top:4px">${esc(gammaTimes(g))}</div>` : ''}</div>`; };
   const n = rows.filter(r => r.g.state).length;
-  return `<div class="card" style="margin-bottom:10px"><p style="margin:0;font-size:13px">${esc(GAMMA_DEFINITION)} ${esc(DEALER_ASSUMPTION)}</p></div><div class="opt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px">${rows.map(card).join('')}</div>
+  return `<div class="card" style="margin-bottom:10px"><p style="margin:0;font-size:13px">${esc(GAMMA_DEFINITION)} ${esc(DEALER_ASSUMPTION)}</p>${commonLine || commonTimes ? `<p class="muted" style="margin:6px 0 0;font-size:12px">${commonLine ? `${esc(commonLine)} That holds for every card below that does not say otherwise. ` : ''}${commonTimes ? `${esc(commonTimes)}, unless a card gives its own.` : ''}</p>` : ''}</div><div class="opt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px">${rows.map(card).join('')}</div>
 <p class="tt-note">${n} of ${rows.length} markets have a read. Bars: the futures contracts dealers would buy or sell to stay hedged after a 1% move, if the assumption above holds (an upper limit; the comparison is what counts). The one tested effect is on the S&amp;P 500 and is about the size of the day, so it is printed there only. A second book, the cash-index options with their ETF, is kept for a forward record that is still being scored and is not shown as a state.</p>`;
 }
 

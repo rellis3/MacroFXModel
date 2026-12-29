@@ -1472,8 +1472,10 @@ function dayShape() {
 
 // the news analyst's read of a headline as arrows per currency (two arrows = a strong push, impact ±2)
 const arw = v => (v > 0 ? '▲' : '▼').repeat(Math.min(2, Math.abs(v)) || 1);
-const impactTxt = h => { const im = h.read?.impact ?? {}; const k = Object.keys(im); return k.length ? ` <b>${k.map(c => `${c}${arw(im[c])}`).join(' ')}</b>` : ''; };
-const impactChips = h => { const im = h.read?.impact ?? {}; return Object.keys(im).length ? Object.entries(im).map(([c, v]) => `<span class="chip ${v > 0 ? 'up' : 'dn'}">${esc(c)} ${arw(v)}</span>`).join(' ') : (h.touches ?? []).map(c => `<span class="chip">${esc(c)}</span>`).join(' '); };
+// a headline that reports a level or a risk, not an event, shows the currency as mentioned with no arrow (js/terminal/newsView.js impactSure, 2026-12-29)
+const impactSureH = h => globalThis.newsImpactSure?.(h) ?? true;
+const impactTxt = h => { const im = h.read?.impact ?? {}; const k = Object.keys(im); return k.length ? ` <b>${impactSureH(h) ? k.map(c => `${c}${arw(im[c])}`).join(' ') : `mentions ${k.join(', ')}`}</b>` : ''; };
+const impactChips = h => { const im = h.read?.impact ?? {}; return Object.keys(im).length ? Object.entries(im).map(([c, v]) => (impactSureH(h) ? `<span class="chip ${v > 0 ? 'up' : 'dn'}" title="The news analyst's read of this headline, not a measured move">${esc(c)} ${arw(v)}</span>` : `<span class="chip" title="This headline reports a level or a risk, not an event, so no direction is shown">mentions ${esc(c)}</span>`)).join(' ') : (h.touches ?? []).map(c => `<span class="chip">${esc(c)}</span>`).join(' '); };
 // the desk's markets the read implies (base minus quote), cards first: gold = it supports the card, red ring = against
 const pairChips = (h, max = 6) => { const ps = (h.pairs ?? []).slice().sort((a, b) => (b.stance ? 1 : 0) - (a.stance ? 1 : 0)).slice(0, max); if (!ps.length) return '';
   return `<div class="nwp">${ps.map(p => `<span class="${p.stance === 'supports' ? 'sup' : p.stance === 'against' ? 'ag' : ''}" title="${esc(p.inst)}: implied ${p.dir > 0 ? 'up' : 'down'}${p.card ? `; the ${esc(p.card)} card: ${esc(p.stance)}` : ''}">${esc(p.inst)} ${p.dir > 0 ? '▲' : '▼'}${p.stance ? ` <b>${p.stance === 'supports' ? 'for card' : 'vs card'}</b>` : ''}</span>`).join('')}${(h.pairs.length > max) ? `<span class="muted" title="${esc(h.pairs.slice(max).map(p => p.inst).join(', '))}">+${h.pairs.length - max} more market${h.pairs.length - max === 1 ? '' : 's'}</span>` : ''}</div>`; };
