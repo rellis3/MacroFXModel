@@ -21,7 +21,7 @@ import { boardClosed } from '../marketCalendars.js';
 
 const fin = v => v != null && Number.isFinite(+v);
 export const HORIZONS = ['ROS', 'EOD', 'EOW'];
-export const HORIZON_LABEL = { ROS: 'Rest of the London day (from now to 22:00)', EOD: 'At any point in today\'s session (from its open)', EOW: 'At any point this week (from Monday\'s open)' };
+export const HORIZON_LABEL = { ROS: 'Rest of the London day (from now to 22:00)', EOD: 'At any point in today\'s session (from its open)', EOW: 'From now to Friday\'s 22:00 London close' };
 const INDICES = new Set(['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100']);
 /** The 34 CFD instruments Phase 2 fitted and scored M1 on (level-p2-reach `instruments`; a test checks they agree). Anything else (silver, oil, crypto, futures keys)
  *  would be scored as a "cross" by js/levelReach.js classOfSym: outside the fitted population, so the card gives no M1 number for it. */
@@ -33,20 +33,20 @@ const FX_CCY = new Set(['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'])
 /** Every component the engine shows, with the Evidence id it rests on and that entry's verdict (the test checks both against js/deskEvidence.js). `shown` overrides the chip word
  *  when the number is not the tested thing itself (plain geometry beside a validated model is CONTEXT, never borrowed validation). */
 export const COMPONENTS = {
-  m1:         { ev: 'level-p2-reach', verdict: 'validated', note: 'The Phase 2 reach model for ANY level price (distance in sigma over the vol-time left, range used, extension side, hour, class), fitted before 2022: Brier skill +1.7% [+1.1, +2.2] over plain vol-time geometry at 22:00 (+5.4% at 30 minutes), calibration gap 5.7 -> 0.9 points, every class above 0. Starts at 03:00 London; 0.05-3 sigma; only the 34 CFD instruments it was fitted on (FX, gold, six indices) and only levels outside the day\'s range so far. Fitted at the 03/07/10/13/16 London checkpoints; between them the hour term is the last checkpoint\'s.' },
-  identity:   { ev: 'level-p2-identity', verdict: 'null', note: 'What the level is (ladder line, pivot, prior high, round number, VWAP, fib...) adds no reach information: -0.01% [-0.03, +0.02]. The chance depends on where the level is, not what it is.' },
-  session:    { ev: 'ladder-calibration', verdict: 'validated', note: 'The forecast ladder: price reaches its p50 line 50%, p75 25%, p90 10% of sessions by design; off by up to ~3 points by volatility regime.' },
-  p90:        { ev: 'day-recon-p90-boundary', verdict: 'context', note: 'p90 is a frequency (about one day in ten), not a ceiling: two thirds of the days that reach it go a further quarter sigma.' },
-  week:       { ev: 'horizon-reversion', verdict: 'validated', shown: 'context', note: 'Weekly lines that let sigma fade back to its long-run level beat the square-root-of-time lines on 33 of 33 instruments (high-low range pinball, lines drawn before the week). Here they are read as a reach from Monday\'s open on the open-to-high / open-to-low lines, redrawn each day from that day\'s sigma: not the tested object, so the chip says context.' },
-  geometry:   { ev: 'level-p2-reach', verdict: 'validated', shown: 'context', note: 'Plain random-walk geometry, not a fitted model: within the day it overstates reach by 5-9 points at the decile level (Phase 2; M1 fixes that), and the near-miss study found it under-predicts at very short range. The chip is the Phase 2 model it is scaled to (to 22:00) or compared with (to Friday): read these as approximate.' },
-  race:       { ev: 'level-p2-race', verdict: 'null', note: 'Which level first: a fitted model does not beat the random walk b/(a+b) (+0.05% [-0.03, +0.12]); b/(a+b) is already calibrated within about 2 points. Within a time limit the same walk is used, scaled so the reach of each level matches M1. Real lines race like placebo lines (live-range-line-race).' },
-  drawdown:   { ev: 'drawdown-forecast-error-fx', ev2: 'drawdown-forecast-error-idx', verdict: 'validated', note: 'After a 20-day S&P fall of 2% or more, FX ranges run about 6.7% and index ranges about 2.8% wider than the shipped daily lines (validated on daily London sessions only, so the card never applies it to the week; the forward shadow record is research only).' },
-  nextRung:   { ev: 'line-touch-reach', verdict: 'validated', note: 'After a line is touched, the odds of the next line before the close held as measured: p50 to p75 about 50%, p75 to p90 about 40%. Banked validated, but unverified: the 2026-10-31 code audit did not trace it (a calibration check).' },
-  exhaustion: { ev: 'exhaustion-v2-lockbox', verdict: 'validated', note: 'Out of sample (2026-08-24 to 2026-11-18, ~1,560 touches a track): next-rung odds fall through the London day, 25-27% observed after 16:00.' },
-  adverse:    { ev: 'vol-layer-stops-confirm-skill', verdict: 'validated', shown: 'context', note: 'The vol-clock + spread model of adverse-move odds beats sigma-only on unseen data; it is not wired into the terminal yet, so the adverse-move odds here are the plain geometry (the chip says context: that validation is not borrowed).' },
-  reaction:   { ev: 'level-context-engine', verdict: 'null', note: 'Fading or following a touch: net -0.18R / -0.15R, line minus placebo about 0 (645k futures + 1.1M CFD touches, 2020-2026). Placebo after costs.' },
-  nearMiss:   { ev: 'level-near-miss-entry', verdict: 'null', note: 'Price turns before our lines no more than before placebo lines: 15.9% vs 15.8% (645k approach episodes).' },
-  lineRace:   { ev: 'live-range-line-race', verdict: 'null', note: 'Continue or fade at a touch: real = placebo within 1 point pooled (92,914 real vs 96,912 placebo touches).' },
+  m1:         { name: 'the desk\'s reach model', plain: 'A model fitted on past sessions and checked on years it had not seen: it uses how far the level is, the time left, and how much of the day\'s usual range is spent.', ev: 'level-p2-reach', verdict: 'validated', note: 'The Phase 2 reach model for ANY level price (distance in sigma over the vol-time left, range used, extension side, hour, class), fitted before 2022: Brier skill +1.7% [+1.1, +2.2] over plain vol-time geometry at 22:00 (+5.4% at 30 minutes), calibration gap 5.7 -> 0.9 points, every class above 0. Starts at 03:00 London; 0.05-3 sigma; only the 34 CFD instruments it was fitted on (FX, gold, six indices) and only levels outside the day\'s range so far. Fitted at the 03/07/10/13/16 London checkpoints; between them the hour term is the last checkpoint\'s.' },
+  identity:   { name: 'what kind of level it is', plain: 'What the level is (a pivot, a prior high, a round number) adds nothing: the chance depends on where it is.', ev: 'level-p2-identity', verdict: 'null', note: 'What the level is (ladder line, pivot, prior high, round number, VWAP, fib...) adds no reach information: -0.01% [-0.03, +0.02]. The chance depends on where the level is, not what it is.' },
+  session:    { name: 'the forecast lines for the day', plain: 'The day\'s forecast lines are reached about as often as they say: half the days for p50, a quarter for p75, a tenth for p90.', ev: 'ladder-calibration', verdict: 'validated', note: 'The forecast ladder: price reaches its p50 line 50%, p75 25%, p90 10% of sessions by design; off by up to ~3 points by volatility regime.' },
+  p90:        { name: 'the p90 line is not a ceiling', plain: 'p90 is passed about one day in ten, and two thirds of those days go further.', ev: 'day-recon-p90-boundary', verdict: 'context', note: 'p90 is a frequency (about one day in ten), not a ceiling: two thirds of the days that reach it go a further quarter sigma.' },
+  week:       { name: 'the forecast lines for the week', plain: 'The weekly lines are tested as lines drawn before the week; here they are read as a chance from Monday\'s open, so this is background.', ev: 'horizon-reversion', verdict: 'validated', shown: 'context', note: 'Weekly lines that let sigma fade back to its long-run level beat the square-root-of-time lines on 33 of 33 instruments (high-low range pinball, lines drawn before the week). Here they are read as a reach from Monday\'s open on the open-to-high / open-to-low lines, redrawn each day from that day\'s sigma: not the tested object, so the chip says context.' },
+  geometry:   { name: 'simple walk, not a fitted model', plain: 'A simple random walk over the time left: approximate.', ev: 'level-p2-reach', verdict: 'validated', shown: 'context', note: 'Plain random-walk geometry, not a fitted model: within the day it overstates reach by 5-9 points at the decile level (Phase 2; M1 fixes that), and the near-miss study found it under-predicts at very short range. The chip is the reach model it is scaled to (to 22:00) or compared with (to Friday): read these as approximate.' },
+  race:       { name: 'simple walk between the two prices', plain: 'A fitted model did no better than the simple walk shown, so the simple walk is what you see.', ev: 'level-p2-race', verdict: 'null', note: 'Which level first: a fitted model does not beat the random walk b/(a+b) (+0.05% [-0.03, +0.12]); b/(a+b) is already calibrated within about 2 points. Within a time limit the same walk is used, scaled so the reach of each level matches M1. Real lines race like placebo lines (live-range-line-race).' },
+  drawdown:   { name: 'wider ranges after a 20-day fall in the S&P', plain: 'After a 20-day S&P 500 fall of 2% or more, FX and index ranges have run a little wider.', ev: 'drawdown-forecast-error-fx', ev2: 'drawdown-forecast-error-idx', verdict: 'validated', note: 'After a 20-day S&P fall of 2% or more, FX ranges run about 6.7% and index ranges about 2.8% wider than the shipped daily lines (validated on daily London sessions only, so the card never applies it to the week; the forward shadow record is research only).' },
+  nextRung:   { name: 'touch of one line, then the next', plain: 'After one line is touched, the next has been reached before the close about as often as shown.', ev: 'line-touch-reach', verdict: 'validated', note: 'After a line is touched, the odds of the next line before the close held as measured: p50 to p75 about 50%, p75 to p90 about 40%. Banked validated, but unverified: the 2026-10-31 code audit did not trace it (a calibration check).' },
+  exhaustion: { name: 'later touches run less far', plain: 'The later in the London day a line is touched, the less often the next one is reached.', ev: 'exhaustion-v2-lockbox', verdict: 'validated', note: 'Out of sample (2026-08-24 to 2026-11-18, ~1,560 touches a track): next-rung odds fall through the London day, 25-27% observed after 16:00.' },
+  adverse:    { name: 'how far against first', plain: 'A better model of this exists but is not wired in here, so these are the simple walk: approximate.', ev: 'vol-layer-stops-confirm-skill', verdict: 'validated', shown: 'context', note: 'The vol-clock + spread model of adverse-move odds beats sigma-only on unseen data; it is not wired into the terminal yet, so the adverse-move odds here are the plain geometry (the chip says context: that validation is not borrowed).' },
+  reaction:   { name: 'fade or follow at the touch', plain: 'Fading or following a touch lost money after costs, and our lines did no better than made-up ones.', ev: 'level-context-engine', verdict: 'null', note: 'Fading or following a touch: net -0.18R / -0.15R, line minus placebo about 0 (645k futures + 1.1M CFD touches, 2020-2026). Placebo after costs.' },
+  nearMiss:   { name: 'turning just before a line', plain: 'Price turns just short of our lines no more often than short of made-up ones.', ev: 'level-near-miss-entry', verdict: 'null', note: 'Price turns before our lines no more than before placebo lines: 15.9% vs 15.8% (645k approach episodes).' },
+  lineRace:   { name: 'continue or turn at a line', plain: 'Price carries on or turns at a real line as often as at a made-up one.', ev: 'live-range-line-race', verdict: 'null', note: 'Continue or fade at a touch: real = placebo within 1 point pooled (92,914 real vs 96,912 placebo touches).' },
 };
 
 /** X7 next-rung odds after a touch, by London hour bucket (exhaustion-v2-lockbox RESULTS.md, CFD track; futures within 1-2 points). NQ, GOLD, EURUSD only. */
@@ -209,9 +209,9 @@ export function levelCard({ sym, fc, bars, weekBars = null, nowMs, level, level2
   if (!r.started) notes.push(todayLeft > 0 ? 'The London session of today has not started, so the session chance is its prior measured from the last price.' : 'The market is shut: the session chance is the prior of the next session measured from the last price, and "this week" is the week just ended.');
   const reachOut = { ROS: null, EOD: null, EOW: null, EOWnow: null };
   if (mX.ok) reachOut.ROS = { p: mX.p.end, by: { '30': mX.p['30'], '60': mX.p['60'], '120': mX.p['120'], '240': mX.p['240'] }, geometry: mX.geo.end, c: 'm1' };
-  else if (r.alreadyTouched) notes.push('No from-now chance today: price has already traded at this level today, and the Phase 2 model scored only levels outside the day\'s range so far (a from-now number would be outside what it was fitted on).');
-  else notes.push(`No from-now chance today: ${mX.why === 'not fitted' ? `the Phase 2 model was fitted on 34 CFD instruments (FX, gold, six indices) and ${sym} is not one of them` : mX.why === 'beyond 3σ' ? 'the level is more than 3 sigma (of the forecast ladder\'s sigma) away, outside the range the model covers' : mX.why === 'at price' ? 'the level is within 0.05 sigma of the price' : mX.why === 'model starts 03:00 London' ? 'the model starts at 03:00 London' : mX.why}.`);
-  if (mX.ok && sym === 'GOLD') notes.push('Gold is the Phase 2 model\'s weakest class: on the confirmation years it ran about 3 points above the realised touch rate on average (22.5% vs 19.6% by 22:00), with a worst-decile gap of 6.2 points. Read gold\'s from-now chance as a little high.');
+  else if (r.alreadyTouched) notes.push('No from-now chance today: price has already traded at this level today, and the reach model scored only levels outside the day\'s range so far (a from-now number would be outside what it was fitted on).');
+  else notes.push(`No from-now chance today: ${mX.why === 'not fitted' ? `the reach model was fitted on 34 CFD instruments (FX, gold, six indices) and ${sym} is not one of them` : mX.why === 'beyond 3σ' ? 'the level is more than 3 sigma (of the forecast ladder\'s sigma) away, outside the range the model covers' : mX.why === 'at price' ? 'the level is within 0.05 sigma of the price' : mX.why === 'model starts 03:00 London' ? 'the model starts at 03:00 London' : mX.why}.`);
+  if (mX.ok && sym === 'GOLD') notes.push('Gold is the reach model\'s weakest class: on the confirmation years it ran about 3 points above the realised touch rate on average (22.5% vs 19.6% by 22:00), with a worst-decile gap of 6.2 points. Read gold\'s from-now chance as a little high.');
   if (r.whole) {
     const withDd = dd.on ? fromAnchor(fc.ladder, side, r.open, level, dd.factor) : null;
     reachOut.EOD = { p: r.alreadyTouched ? 1 : r.whole.p, touched: r.alreadyTouched, band: r.whole.band, tail: r.whole.tail, lines: r.whole.rungs, fromOpen: r.whole.fromOpen, c: r.whole.tail ? 'p90' : 'session', drawdown: withDd ? { p: withDd.p } : null };
@@ -232,7 +232,7 @@ export function levelCard({ sym, fc, bars, weekBars = null, nowMs, level, level2
     const s = sigmaPrice * Math.sqrt(weekLeft);
     reachOut.EOWnow = { p: brownianReach(dist, s), s, sessionsLeft: weekLeft, c: 'geometry', drawdown: null };
   }
-  if (reachOut.EOW?.alreadyTouched) notes.push(`Price has already touched ${level} this week; the whole-week chance counts that touch (100% by the week's own measure from its open).`);
+  if (reachOut.EOW?.alreadyTouched) notes.push(`Price has already touched ${level} this week; the chance shown for the week is from now, of trading there again by Friday.`);
 
   // the spread s to the end of the horizon, for the race and the adverse move: to 22:00 London the random walk is scaled so its reach equals M1's for that distance; to Friday, sigma x sqrt(sessions left)
   const sToday = sigmaPrice && todayLeft > 0 ? sigmaPrice * Math.sqrt(todayLeft) : null;
@@ -310,9 +310,14 @@ export function levelCard({ sym, fc, bars, weekBars = null, nowMs, level, level2
 }
 
 /** The headline number for the chosen horizon ({ p, c, label } or null): ROS = M1 from now to 22:00; EOD = the session ladder; EOW = the weekly ladder from Monday. */
+/** The chance a horizon leads with. For the week that is the from-now one (sigma over the sessions left): the weekly ladder's own number is measured from Monday's open and counts
+ *  touches already made, and shown as today's chance it put >99% on a level further off than one given 75% (review 2026-12-29). It stays on the card in its own row. */
+export const horizonRead = card => card?.reach?.[card.horizon === 'EOW' ? 'EOWnow' : card.horizon] ?? null;
+/** What the reader is told in place of a chance the model does not give: the level is inside the range already traded, or out of the model's reach. */
+const noChance = c => (c.horizon !== 'ROS' ? null : c.alreadyTouched ? 'inside today\'s range' : c.notes?.some(n => /more than 3 sigma/.test(n)) ? 'too far to model' : c.notes?.some(n => /within 0.05 sigma/.test(n)) ? 'at the price' : null);
 export function headline(card) {
   if (!card?.ok) return null;
-  const x = card.reach[card.horizon];
+  const x = horizonRead(card);
   return x ? { p: x.p, c: x.c, label: HORIZON_LABEL[card.horizon] } : null;
 }
 
@@ -321,8 +326,13 @@ export function ladderLevels(args, mults = [0.25, 0.5, 1, 1.5, 2, 3]) {
   const b = asOfBars(args.bars?.length ? args.bars : args.weekBars, args.nowMs), P = b[b.length - 1]?.close, sig = sigmaPct(args.fc);
   if (!(P > 0) || !(sig > 0)) return [];
   const unit = sig / 100 * P;
-  const pick = c => { if (!c.ok) return null; const h = c.reach[c.horizon]; return h ? h.p : null; };
-  return mults.map(k => ({ k, up: { level: P + k * unit, p: pick(levelCard({ ...args, level: P + k * unit, level2: null })) }, down: { level: P - k * unit, p: pick(levelCard({ ...args, level: P - k * unit, level2: null })) } }));
+  const at = level => {
+    const c = levelCard({ ...args, level, level2: null }); if (!c.ok) return { level, p: null };
+    const p = horizonRead(c)?.p ?? null, out = { level, p }, why = p == null ? noChance(c) : null; if (why) out.why = why;
+    if (c.horizon === 'EOW' && c.reach.EOW?.alreadyTouched) out.touched = 'touched this week'; else if (c.horizon === 'EOD' && c.alreadyTouched) out.touched = 'touched today';
+    return out;
+  };
+  return mults.map(k => ({ k, up: at(P + k * unit), down: at(P - k * unit) }));
 }
 
 /** Why the ladder's chance column is empty for the chosen horizon, in the card's own words, or '' when it is not empty.
@@ -332,8 +342,8 @@ export function ladderWhy(args, rows = ladderLevels(args)) {
   const c = levelCard({ ...args, level: rows.find(r => r.k === 1)?.up.level ?? rows[0].up.level, level2: null });
   if (!c.ok) return c.error ?? '';
   const hz = HORIZONS.includes(args.horizon) ? args.horizon : 'ROS';
-  const note = (c.notes ?? []).find(n => (hz === 'ROS' ? /^No from-now chance/.test(n) : hz === 'EOW' ? /weekly ladder/.test(n) : /market is shut|has not started/.test(n))) ?? '';
-  const name = hz === 'ROS' ? 'rest of session (ROS: from now to 22:00 London)' : hz === 'EOD' ? 'whole session (EOD)' : 'whole week (EOW)';
+  const note = (c.notes ?? []).find(n => (hz === 'ROS' ? /^No from-now chance/.test(n) : hz === 'EOW' ? /market is shut/.test(n) : /market is shut|has not started/.test(n))) ?? '';
+  const name = hz === 'ROS' ? 'rest of session (ROS: from now to 22:00 London)' : hz === 'EOD' ? 'whole session (EOD)' : 'rest of the week (EOW)';
   return `No chance for the ${name} right now${note ? `. ${note}` : '.'}${hz === 'ROS' ? ' EOD and EOW above still give one.' : ''}`;
 }
 

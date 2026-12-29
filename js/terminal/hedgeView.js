@@ -64,11 +64,11 @@ export function rowHtml(r, { cv = null, w = 60 } = {}) {
   const bar = `<svg viewBox="0 0 ${W} 18" width="${W}" height="18" role="img" aria-label="correlation ${sg(r.rho)}, p10 to p90 ${sg(r.p10)} to ${sg(r.p90)}"><rect x="0" y="8" width="${W}" height="2" fill="var(--line)"/><line x1="${W / 2}" x2="${W / 2}" y1="1" y2="17" stroke="var(--line2)"/>${band}<line x1="${W / 2}" x2="${X(r.rho)}" y1="9" y2="9" stroke="${r.rho >= 0 ? 'var(--pur)' : 'var(--gold)'}" stroke-width="4" stroke-linecap="round"/><circle cx="${X(r.rho)}" cy="9" r="4" fill="var(--tx)"/></svg>`;
   return `<div class="ct-hrow"><span class="ct-hn"><b class="mono">${name(r.id)}</b> <span class="chip ${r.side === 'long' ? 'pur' : 'gold'}" title="${r.side === 'long' ? 'moves against: held long alongside' : 'moves with: held short against'}">${esc(r.side)}</span></span>
 <span class="ct-hb">${bar}<span class="mono">${sg(r.rho)}</span></span>
-<span class="ct-hms"><span class="ct-hm mono" title="share of ${esc(w)}-day windows over the last year with the same sign as today">held ${fin(r.share) ? Math.round(r.share * 100) + '%' : '–'}</span>
-<span class="ct-hm mono" title="min-variance hedge ratio: units of this per unit of the exposure, from the window's volatilities">ratio ${fin(r.ratio) ? r.ratio.toFixed(2) : '–'}</span>
-<span class="ct-hm mono" title="the same ratio from a recency-weighted fit (EWMA, 250 days, decay 0.97). Out of sample over 12 test sets it removed about 1pp more variance than the plain window ratio (hedge-method-comparison)">ewma ${fin(r.ratioEwma) ? r.ratioEwma.toFixed(2) : '–'}</span>
-<span class="ct-hm mono" title="share of the exposure's variance that ratio would have removed in-window (r²)">cuts ${Math.round(r.varCut * 100)}%</span>
-<span class="ct-hm mono" title="${fin(r.oos?.cut) ? `what this ratio really removed over the last ${esc(r.oos.n)} days, each day hedged with the ratio from the ${esc(w)} days before it${fin(r.oosEwma?.cut) ? `; the recency-weighted ratio removed ${Math.round(r.oosEwma.cut * 100)}%` : ''}` : 'not enough days'}">held up ${fin(r.oos?.cut) ? Math.round(r.oos.cut * 100) + '%' : '–'}</span>
+<span class="ct-hms"><span class="ct-hm ct-lead mono" title="min-variance hedge ratio: units of this per unit of the exposure, from the window's volatilities">ratio ${fin(r.ratio) ? r.ratio.toFixed(2) : '–'}</span>
+<span class="ct-hm ct-lead mono" title="${fin(r.oos?.cut) ? `what this ratio really removed over the last ${esc(r.oos.n)} days, each day hedged with the ratio from the ${esc(w)} days before it${fin(r.oosEwma?.cut) ? `; the recency-weighted ratio removed ${Math.round(r.oosEwma.cut * 100)}%` : ''}` : 'not enough days'}">held up ${fin(r.oos?.cut) ? Math.round(r.oos.cut * 100) + '%' : '–'}</span>
+<span class="ct-hm ct-minor mono" title="share of ${esc(w)}-day windows over the last year with the same sign as today">sign held ${fin(r.share) ? Math.round(r.share * 100) + '%' : '–'}</span>
+<span class="ct-hm ct-minor mono" title="the same ratio from a recency-weighted fit (EWMA, 250 days, decay 0.97). Out of sample over 12 test sets it removed about 1pp more variance than the plain window ratio (hedge-method-comparison)">ewma ${fin(r.ratioEwma) ? r.ratioEwma.toFixed(2) : '–'}</span>
+<span class="ct-hm ct-minor mono" title="share of the exposure's variance that ratio would have removed in-window (r²)">cuts ${Math.round(r.varCut * 100)}%</span>
 <span class="ct-hm">${carryTxt(carryOf(r.id, r.side === 'long' ? 1 : -1, cv), r.id, cv)}</span>${M.failedOos(r) ? '<span class="chip dn" title="this ratio added variance on the days it had not seen: ranked last">failed out of sample</span>' : ''}</span></span></div>`;
 }
 export function listHtml(rows, opts = {}) {
@@ -125,14 +125,14 @@ export function html(S, { win = 60, book: D = {}, winPills = () => '' } = {}) {
   const exp = callsExposure(D?.cards), bh = exp ? M.bookHedges(S, exp, S.ids, { w: win }) : null;
   return `<div class="ct-bar">${winPills(win)}</div>
 ${todayHtml(S, H.today, { err: H.todayErr })}
-<div class="ct-grid">
+<div class="ct-grid${bh ? '' : ' ct-solo'}">
 <div class="card"><div class="ch"><span class="lbl">Hedge finder</span><span class="r muted">ranked by |correlation| × how often its sign held</span></div>
 <div class="ct-bar"><label class="ct-sel">Market <select data-htgt><optgroup label="Today's book">${book.map(c => opt(c.id, `${M.labelOf(c.id)} · ${c.side > 0 ? 'long' : 'short'}`)).join('')}${bookNote}</optgroup><optgroup label="Markets">${ids.map(id => opt(id, M.labelOf(id))).join('')}</optgroup></select></label>
 <div class="tt-pills" role="group"><button type="button" data-hside="1" aria-pressed="${H.side > 0}">Long it</button><button type="button" data-hside="-1" aria-pressed="${H.side < 0}">Short it</button></div>
 <div class="tt-pills" role="group"><button type="button" data-hinv="0" aria-pressed="${!H.inv}">Any sign</button><button type="button" data-hinv="1" aria-pressed="${H.inv}">Inverse only</button></div></div>
 <p class="tt-sum">Hedges for being <b>${H.side > 0 ? 'long' : 'short'} ${name(H.target)}</b> over the last ${esc(win)} days.</p>
 <div id="ct-hlist">${listHtml(rows.slice(0, 12), { cv: H.carry, w: win })}</div>
-<p class="tt-note">Bar: today's ${esc(win)}-day correlation (purple = moves with it, gold = moves against it); the shaded band is where that correlation sat 80% of the time over the last year. "held" = share of those windows with today's sign. "ratio" = the min-variance hedge size, "ewma" = the same size from a recency-weighted fit, "held up" = the variance the ratio really removed on the last 250 days it had not seen (against "cuts", which is in-window), "cuts" = the variance it would have removed in-window. Past co-movement only.</p>${chipsFor('hedges')}</div>
+<p class="tt-note">Bar: today's ${esc(win)}-day correlation (purple = moves with it, gold = moves against it); the shaded band is where that correlation sat 80% of the time over the last year. "sign held" = share of those windows with today's sign. "ratio" = the min-variance hedge size, "ewma" = the same size from a recency-weighted fit, "held up" = the variance the ratio really removed on the last 250 days it had not seen (against "cuts", which is in-window), "cuts" = the variance it would have removed in-window. Past co-movement only.</p>${chipsFor('hedges')}</div>
 <div class="card"><div class="ch"><span class="lbl">Book hedge</span><span class="r"><span class="chip">descriptive · read-only</span></span></div>${bookHedgeHtml(bh, exp, win, D?.cards)}</div>
 </div>`;
 }
@@ -141,9 +141,9 @@ export function bookHedgeHtml(bh, exp, win, calls = null) {
   if (!exp) {
     const x = publishedExposure(calls), kinds = x.groups.map(g => `${g.n} on ${g.key} (${g.names.join(', ')})`).join(', ');
     return `<p class="muted">${!x.n ? 'The bias system has no call either way right now, so there is nothing to offset.'
-      : `None of the ${x.n} published call${x.n === 1 ? '' : 's'} is on a currency pair: ${esc(kinds)}. So there is no currency exposure to offset. To see what has moved against one of them, pick it in the hedge finder.`}</p>${chipsFor('bookHedge')}`;
+      : `${x.n === 1 ? 'The one published call is not on a currency pair' : `None of the ${x.n} published calls is on a currency pair`}: ${esc(kinds)}. So there is no currency exposure to offset. To see what has moved against ${x.n === 1 ? 'it' : 'one of them'}, pick it in the hedge finder.`}</p>`;
   }
-  if (!bh) return `<p class="muted">The published currency-pair calls (${esc((exp.calls ?? []).join(', '))}) cancel out: no net exposure among the eight currencies.</p>${chipsFor('bookHedge')}`;
+  if (!bh) return `<p class="muted">The published currency-pair calls (${esc((exp.calls ?? []).join(', '))}) cancel out: no net exposure among the eight currencies.</p>`;
   const capped = exp.before && fin(exp.before[bh.ccy]) && exp.before[bh.ccy] !== bh.net ? ` (${sg(exp.before[bh.ccy], 1)} before the ±${esc(exp.cap)} cap)` : '';
   return `<p class="tt-sum">Biggest net exposure: <b>${bh.net > 0 ? 'long' : 'short'} ${esc(bh.ccy)} ${sg(bh.net, 1)}</b>${esc(capped)}.</p>
 <p class="muted">From ${exp.calls ? `the currency-pair calls (${esc(exp.calls.join(', '))}): ${EQUAL_SIZE}` : 'the book'}. Read as the ${esc(bh.ccy)} basket (against the other seven), ${bh.net > 0 ? 'long' : 'short'}. These are the markets that have moved against that over the last ${esc(win)} days. Pairs that contain ${esc(bh.ccy)} are left out: trading those cuts the exposure rather than hedging it.</p>
@@ -155,14 +155,16 @@ export function after(box, S, { getJson, redraw } = {}) {
   if (!box) return;
   if (!H.today && !H.todayAsked) {
     H.todayAsked = true;
-    const load = retry => getJson('/api/hedge-today').then(d => {
+    // redraw() itself checks that this view is still open. Testing the box instead left the card on "it fills in here on its own" for good: the carry answer lands first and
+    // redraws the view, so by the time the session panel arrives the box this call was given is no longer on the page (site review 2026-12-29).
+    const load = tries => getJson('/api/hedge-today').then(d => {
       if (d?.ok && d.panel) { H.today = d.panel; H.todayErr = null; }
-      else { H.todayErr = d?.error ?? 'The session panel did not load.'; if (retry && d?.building) setTimeout(() => load(false), 40_000); }
-      if (box.isConnected) redraw?.();
-    }).catch(e => { H.todayErr = `The session panel did not load: ${e?.message ?? e}`; if (box.isConnected) redraw?.(); });
-    load(true);
+      else { H.todayErr = d?.error ?? 'The session panel did not load.'; if (tries > 0 && d?.building) setTimeout(() => load(tries - 1), 40_000); }
+      redraw?.();
+    }).catch(e => { H.todayErr = `The session panel did not load: ${e?.message ?? e}`; redraw?.(); });
+    load(6);
   }
-  if (!H.carry && !H.carryAsked) { H.carryAsked = true; getJson('/api/carry-vol').then(cv => { if (cv?.ok) { H.carry = cv; H.carryFail = null; } else H.carryFail = globalThis.loadFail?.text('carry') ?? 'carry: could not load'; if (box.isConnected) redraw?.(); }).catch(() => { H.carryFail = globalThis.loadFail?.text('carry') ?? 'carry: could not load'; if (box.isConnected) redraw?.(); }); }
+  if (!H.carry && !H.carryAsked) { H.carryAsked = true; getJson('/api/carry-vol').then(cv => { if (cv?.ok) { H.carry = cv; H.carryFail = null; } else H.carryFail = globalThis.loadFail?.text('carry') ?? 'carry: could not load'; redraw?.(); }).catch(() => { H.carryFail = globalThis.loadFail?.text('carry') ?? 'carry: could not load'; redraw?.(); }); }
 }
 export function onClick(_e, t, redraw) {
   const ds = t.dataset;

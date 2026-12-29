@@ -1,7 +1,9 @@
 // js/terminal/matrixCore.test.mjs: correlations, the returns grid and the rotation map on synthetic series with known answers. node --test js/terminal/matrixCore.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyMoves, corr, corrMatrix, corrWords, returnsGrid, rotation, ASSET_BASKET, CORR_BASKET, QUADRANT_TEXT } from './matrixCore.js';
+import { dailyMoves, corr, corrMatrix, corrWords, returnsGrid, rotation, ASSET_BASKET, CORR_BASKET, QUADRANT_TEXT, MIN_CHANGE, lastFull } from './matrixCore.js';
+import { rotationHtml } from './matrixView.js';
+import { SECTORS } from './insightSeries.js';
 
 const dates = n => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2020, 0, 1) + i * 86_400_000).toISOString().slice(0, 10));
 const rnd = seed => { let s = seed; return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296 - 0.5; }; };
@@ -50,4 +52,20 @@ test('rotation: a sector that out-runs the base for 20 sessions is "leading" wit
   const gap = s => s.map((v, i) => (i === n - 21 || i === n - 1 ? null : v)), keep = s => s.filter((_, i) => i !== n - 21 && i !== n - 1), sec = { sectors: ['xlk', 'xle'] };
   const h = rotation({ dates: dates(n), series: { spy: gap(flat), xlk: gap(up), xle: gap(down) } }, sec), c = rotation({ dates: keep(dates(n)), series: { spy: keep(flat), xlk: keep(up), xle: keep(down) } }, sec);
   assert.deepEqual(h, c); assert.equal(h.asOf, dates(n)[n - 2]); assert.equal(h.items[0].now.date, h.asOf);
+});
+test('corrMatrix: a change under 0.1 is never ringed, however tight the pair (DXY and EUR/USD, -0.99 v -0.97, site review 2026-12-29)', () => {
+  const n = 300, a = moves(n, 3), wob = moves(n, 4, 0.003), b = a.map((x, i) => x + (i < n - 20 ? wob[i] : wob[i] / 20));   // very tight, tighter still lately
+  const m = corrMatrix({ dates: dates(n), series: { gold: path(n, a), silver: path(n, b) } }, ['gold', 'silver']), c = m.cells[0][1];
+  assert.ok(Math.abs(c.dz) > m.noise, 'past the noise bar on its own'); assert.ok(Math.abs(c.r20 - c.r120) < MIN_CHANGE); assert.equal(c.moved, false); assert.equal(m.flagged.length, 0);
+});
+test('lastFull: a newest row only one series has printed is not the day the board ends on', () => {
+  const n = 200, S = { gold: path(n, moves(n, 1)), silver: path(n, moves(n, 2)), copper: path(n, moves(n, 5)) }; for (const k of ['silver', 'copper']) S[k][n - 1] = null;
+  assert.equal(lastFull({ dates: dates(n), series: S }, ['gold', 'silver', 'copper']), n - 2);
+  assert.equal(returnsGrid({ dates: dates(n), series: S, to: dates(n)[n - 1] }, ['gold', 'silver', 'copper']).asOf, dates(n)[n - 2]);
+});
+test('rotationHtml: the quadrant word says it is about the lead over the S&P, old tails are faint and cut at the edge, and no two labels overlap', () => {
+  const n = 120, series = { spy: path(n, moves(n, 1)) }; SECTORS.forEach((k, i) => { series[k] = path(n, moves(n, 10 + i)); });
+  const h = rotationHtml(rotation({ dates: dates(n), series })); assert.match(h, /lead shrinking|still gaining|catching up|still losing/); assert.match(h, /clip-path="url\(#in-rotclip\)"/);
+  const tags = [...h.matchAll(/<text x="([\d.]+)" y="([\d.]+)" class="in-tag">([^<]+)</g)].map(m => [+m[1], +m[2], m[3].length * 6]); assert.equal(tags.length, 11);
+  for (let i = 0; i < 11; i++) for (let j = i + 1; j < 11; j++) { const [a, b] = [tags[i], tags[j]]; assert.ok(Math.abs(a[1] - b[1]) >= 9 || a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0], `${i} ${j}`); }
 });

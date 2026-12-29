@@ -7,19 +7,21 @@
 // in commandCore.js (INSIGHT_WORDS). ctx: { getBundle(), fetchJson(url), go(target), win, doc }.
 import { getBundle, getExtras } from './insightData.js';
 
+// In the order a morning reads them (2026-12-29): today's boards, then the background ones, which change by the week or the quarter.
+export const BACKGROUND_FROM = 'economies';
 export const PANELS = [
   { key: 'unusual', surface: 'panel.insight.unusual', pill: '<button type="button" class="in-tab" data-p="unusual" data-surface="panel.insight.unusual">Unusual now</button>', load: () => import('./unusualView.js').then(m => m.mountUnusual) },
   { key: 'matrix', surface: 'panel.insight.matrix', pill: '<button type="button" class="in-tab" data-p="matrix" data-surface="panel.insight.matrix">Cross-asset</button>', load: () => import('./matrixView.js').then(m => m.mountCross) },
+  { key: 'flags', surface: 'panel.insight.flags', pill: '<button type="button" class="in-tab" data-p="flags" data-surface="panel.insight.flags">Risk flags</button>', load: () => import('./flagsView.js').then(m => m.mountFlags) },
+  { key: 'reach', surface: 'panel.insight.reach', pill: '<button type="button" class="in-tab" data-p="reach" data-surface="panel.insight.reach">Level engine</button>', load: () => import('./levelEngineView.js').then(m => m.mountLevelEngine) },   // was Level reach (reachView.js, retired 2026-11-28); the surface id is kept
+  { key: 'spreads', surface: 'panel.insight.spreads', pill: '<button type="button" class="in-tab" data-p="spreads" data-surface="panel.insight.spreads">Spreads &amp; ratios</button>', load: () => import('./spreadsView.js').then(m => m.mountSpreads) },
+  { key: 'gold', surface: 'panel.insight.gold', pill: '<button type="button" class="in-tab" data-p="gold" data-surface="panel.insight.gold">Gold</button>', load: () => import('./goldView.js').then(m => m.mountGold) },
+  { key: 'roc', surface: 'panel.insight.roc', pill: '<button type="button" class="in-tab" data-p="roc" data-surface="panel.insight.roc">Momentum</button>', load: () => import('./rocView.js').then(m => m.mountRoc) },
   { key: 'rotation', surface: 'panel.insight.rotation', pill: '<button type="button" class="in-tab" data-p="rotation" data-surface="panel.insight.rotation">Sector rotation</button>', load: () => import('./matrixView.js').then(m => m.mountRotation) },
   { key: 'fxmatrix', surface: 'panel.insight.fxmatrix', pill: '<button type="button" class="in-tab" data-p="fxmatrix" data-surface="panel.insight.fxmatrix">Currency matrix</button>', load: () => import('./fxMatrixView.js').then(m => m.mountFxPointer) },   // a pointer since 2026-11-29: the board is on the Currencies tab (panel.ccy.strength)
-  { key: 'gold', surface: 'panel.insight.gold', pill: '<button type="button" class="in-tab" data-p="gold" data-surface="panel.insight.gold">Gold</button>', load: () => import('./goldView.js').then(m => m.mountGold) },
-  { key: 'reach', surface: 'panel.insight.reach', pill: '<button type="button" class="in-tab" data-p="reach" data-surface="panel.insight.reach">Level engine</button>', load: () => import('./levelEngineView.js').then(m => m.mountLevelEngine) },   // was Level reach (reachView.js, retired 2026-11-28); the surface id is kept
-  { key: 'flags', surface: 'panel.insight.flags', pill: '<button type="button" class="in-tab" data-p="flags" data-surface="panel.insight.flags">Risk flags</button>', load: () => import('./flagsView.js').then(m => m.mountFlags) },
-  { key: 'bis', surface: 'panel.insight.bis', pill: '<button type="button" class="in-tab" data-p="bis" data-surface="panel.insight.bis">Bank credit</button>', load: () => import('./bisView.js').then(m => m.mountBis) },
   { key: 'economies', surface: 'panel.insight.economies', pill: '<button type="button" class="in-tab" data-p="economies" data-surface="panel.insight.economies">Economies</button>', load: () => import('./economiesView.js').then(m => m.mountEconomies) },
-  { key: 'spreads', surface: 'panel.insight.spreads', pill: '<button type="button" class="in-tab" data-p="spreads" data-surface="panel.insight.spreads">Spreads &amp; ratios</button>', load: () => import('./spreadsView.js').then(m => m.mountSpreads) },
+  { key: 'bis', surface: 'panel.insight.bis', pill: '<button type="button" class="in-tab" data-p="bis" data-surface="panel.insight.bis">Bank credit</button>', load: () => import('./bisView.js').then(m => m.mountBis) },
   { key: 'evidence', surface: 'panel.insight.evidence', pill: '<button type="button" class="in-tab" data-p="evidence" data-surface="panel.insight.evidence">Evidence week</button>', load: () => import('./evidenceWeekView.js').then(m => m.mountEvidenceWeek) },   // 2026-12-13: what the Evidence Book banked this week
-  { key: 'roc', surface: 'panel.insight.roc', pill: '<button type="button" class="in-tab" data-p="roc" data-surface="panel.insight.roc">Momentum</button>', load: () => import('./rocView.js').then(m => m.mountRoc) },
 ];
 const LS = 'deskInsight:v1';
 
@@ -35,7 +37,7 @@ export function mountInsight({ doc = document, win = window, fetchJson = null } 
   const on = id => win.deskSurfaceOn?.(id) ?? true;
   const first = () => PANELS.find(p => on(p.surface)) ?? null;
 
-  sec.innerHTML = `<div class="in-tools"><div class="in-tabs" role="tablist" aria-label="Insight boards">${PANELS.map(p => p.pill).join('')}</div></div>
+  sec.innerHTML = `<div class="in-tools"><div class="in-tabs" role="tablist" aria-label="Insight boards">${PANELS.map(p => (p.key === BACKGROUND_FROM ? '<span class="in-tabbr" aria-hidden="true"></span><span class="in-tabsep" aria-hidden="true">background</span>' : '') + p.pill).join('')}</div></div>
 <p class="in-intro muted">Boards that read the data the terminal already holds in a new way. Each says how far to trust it. Context for the day, not trade signals.</p>
 ${PANELS.map(p => `<div class="in-panel" id="in-p-${p.key}" data-p="${p.key}" data-surface="${p.surface}" hidden></div>`).join('')}`;
   const tabs = [...sec.querySelectorAll('.in-tab')];

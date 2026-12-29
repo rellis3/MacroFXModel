@@ -64,6 +64,21 @@ export function series(panel, { yields = null } = {}) {
   return { dates, ids, ret, trend: panel?.trend ?? dates.map(() => null), n: dates.length, cache: new Map() };
 }
 
+/**
+ * The panel without a day that had not finished when it was built. A daily close is the 17:00 New York price; the 6-hourly build writes the day in progress as if it had closed,
+ * so a 20-day correlation moved through the day and read -0.62 here beside -0.59 on the Cross-asset board, which holds finished days only (site review 2026-12-29).
+ * Every on-screen reader of the panel goes through this; research scripts keep the panel as stored. partDay = the day left out, or null.
+ */
+export function finishedPanel(panel) {
+  const built = Date.parse(panel?.generated ?? ''), n = panel?.dates?.length ?? 0;
+  if (!n || !Number.isFinite(built)) return panel;
+  const o = {}; for (const p of new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(built))) o[p.type] = p.value;
+  const today = `${o.year}-${o.month}-${o.day}`, done = d => d < today || (d === today && +o.hour >= 17);
+  let k = n; while (k > 0 && !done(panel.dates[k - 1])) k--;
+  if (k === n) return panel;
+  return { ...panel, dates: panel.dates.slice(0, k), closes: Object.fromEntries(Object.entries(panel.closes ?? {}).map(([s, v]) => [s, v.slice(0, k)])), trend: panel.trend?.slice(0, k), to: panel.dates[k - 1] ?? null, partDay: panel.dates[n - 1] };
+}
+
 /** A currency's log value in dollars, day by day (USD = 0). null when the leg is missing. */
 function xOf(S, c) {
   if (c === 'USD') return new Array(S.n).fill(0);
@@ -362,7 +377,7 @@ export function volRegime(S, { ref = 'SPX500', w = 20, look = 250, minLook = 120
 }
 export const REGIMES = {
   vol: { labels: ['LOW', 'MID', 'HIGH'], name: 'S&P 500 volatility', note: 'the S&P 500\'s 20-day realised vol against the terciles of its own previous year (point-in-time)' },
-  trend: { labels: ['BULL', 'RANGE', 'BEAR'], name: 'EUR/USD trend', note: 'the old page\'s regime: EUR/USD 20/50 EMA spread and slope on H4 bars. A trend state of one pair, not a market regime' },
+  trend: { labels: ['BULL', 'RANGE', 'BEAR'], name: 'EUR/USD trend', note: 'EUR/USD\'s own trend, from its 20 and 50 period averages on four-hour prices (their gap and slope). A trend state of one pair, not a market regime' },
 };
 export const regimeOf = (S, kind) => (kind === 'trend' ? S.trend : (S._vol ??= volRegime(S)));
 

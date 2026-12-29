@@ -176,7 +176,8 @@ test('corrFrames answers honestly when the bundle is too short or lacks the bask
 
 test('corrCaption counts the ringed pairs against chance and names the biggest change; description only', () => {
   const r = corrFrames(bundle(), { sessions: 30, keys: ['spx', 'nq', 'dxy', 'gold', 'oil', 'btc'] }), c = corrCaption(r.frames, 29, k => k.toUpperCase());
-  assert.match(c, /of 15 pairs have a 20 session correlation further from their 120 session one than one correlation's own noise\. The usual count over these 30 sessions was \d+\./);
+  // 2026-12-29: the sentence also says why the board's own usual count can differ
+  assert.match(c, /of 15 pairs have a 20 session correlation further from their 120 session one than one correlation's own noise\. The usual count over these 30 sessions was \d+ \(the board's own/);
   assert.doesNotMatch(c, /will |forecast|buy|sell/i); assert.equal(corrCaption([], 0), '');
 });
 

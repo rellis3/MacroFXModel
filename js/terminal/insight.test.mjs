@@ -50,7 +50,8 @@ test('unusualHtml: the chance line, the sky map, a row per series, the working w
   series.gold[n - 1] = series.gold[n - 2] * 1.2;
   const rank = rankBundle({ dates: d, series, to: d[n - 1] });
   const h = unusualHtml(rank, { open: 'gold' });
-  assert.match(h, /readings are hot\. Too few past days/); assert.match(h, /class="in-sky"/); assert.equal((h.match(/class="in-row"/g) ?? []).length, 6); assert.match(h, /class="in-detail"/);
+  // 2026-12-29: the line also counts the series behind the readings
+  assert.match(h, /readings are hot, on <b>\d+<\/b> series[^.]*\. Too few past days/); assert.match(h, /class="in-sky"/); assert.equal((h.match(/class="in-row"/g) ?? []).length, 6); assert.match(h, /class="in-detail"/);
   assert.match(h, /not a signal/); assert.match(h, /Open the source board/);
   assert.ok(!/\b(buy|sell|go long|go short|entry|stop loss|take profit)\b/i.test(h.replace(/<[^>]+>/g, ' ')), 'no trade wording');
   assert.ok(!/#[0-9a-f]{6}\b/i.test(h), 'no hard-coded colours: tokens only');

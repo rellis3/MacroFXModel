@@ -31,12 +31,12 @@ function detail(r) {
   return `<div class="in-detail" role="region" aria-label="${esc(r.label)} working"><ul>${ms}${lv}</ul><p class="muted">${esc(trustNote(r))}.</p>${go}</div>`;
 }
 
-function rowHtml(r, open) {
+function rowHtml(r, open, refDate = null) {
   return `<li class="in-li"><button type="button" class="in-row" data-key="${esc(r.key)}" aria-expanded="${open ? 'true' : 'false'}">
 <span class="in-rk">${r.rank}</span>
-<span class="in-nm"><b>${esc(r.label)}</b><i class="in-gr">${esc(GROUPS[r.group] ?? r.group)}${r.short ? ' · short history' : ''}${r.stale ? ' · stale' : ''}</i></span>
+<span class="in-nm"><b>${esc(r.label)}</b><i class="in-gr">${esc(GROUPS[r.group] ?? r.group)}${r.short ? ' · short history' : ''}${r.stale ? ' · stale' : ''}${refDate && r.to && r.to !== refDate ? ` · to ${esc(niceDate(r.to).replace(/ \d{4}$/, ''))}` : ''}</i></span>
 <span class="in-why">${esc(r.driver.text)}</span>
-${bar(r.score)}<span class="in-pc">${nth(r.score)}</span>
+${bar(r.score)}<span class="in-pc" title="How unusual, whichever way: 99 = more unusual than 99% of its own past. Where the level itself sits is in the sentence.">${nth(r.score)}</span>
 ${spark(r.spark)}<span class="in-val">${esc(r.lastFmt)}</span></button>${open ? detail(r) : ''}</li>`;
 }
 
@@ -55,7 +55,7 @@ export function asOfText(rows = [], refDate = null) {
 }
 
 /** The whole board as HTML for a ranking (rankBundle) and view state { group, all, open }. Pure. */
-export function unusualHtml(rank, { group = 'all', all = false, open = null, threshold = 0.95, past = null, groups = null } = {}) {
+export function unusualHtml(rank, { group = 'all', all = false, open = null, threshold = 0.95, past = null, groups = null, still = false } = {}) {
   const rows = rank.rows;
   if (!rows.length) return `<div class="in-empty">No series had enough history to rank (${rank.tooShort.length} too short).</div>`;
   const chance = expectedByChance(rows, threshold), gc = groupCounts(rows, GROUPS, threshold);
@@ -66,10 +66,12 @@ export function unusualHtml(rank, { group = 'all', all = false, open = null, thr
   const pills = [`<button type="button" class="in-pill" data-group="all" aria-pressed="${group === 'all'}">All <b>${rows.length}</b></button>`,
     ...gc.map(g => `<button type="button" class="in-pill" data-group="${esc(g.group)}" aria-pressed="${group === g.group}">${esc(g.label)} <b>${g.n}</b>${g.hot ? ` <span class="in-hot">${g.hot} hot</span>` : ''}</button>`)].join('');
   return `<div class="in-head"><div class="in-asof">${asOfText(rows, rank.refDate)} ${rows.length} series, each against its own history since ${esc(niceDate(rank.windowFrom))}. A reading is "hot" at the ${ordinal(Math.round(threshold * 100))} percentile or beyond.</div>
-<div class="in-chance ${st?.word === 'high' ? 'busy' : 'quiet'}"><b>${chance.hits}</b> of ${chance.measures} readings are hot. ${esc(standingText(st))}${together}</div></div>
+<div class="in-chance ${st?.word === 'high' ? 'busy' : 'quiet'}"><b>${chance.hits}</b> of ${chance.measures} readings are hot, on <b>${rows.filter(r => r.score >= threshold).length}</b> series (a series is read up to four ways: its 1, 5 and 20-day move, and its level). ${esc(standingText(st))}${together}</div></div>
+<p class="in-cap in-skyc">One square for each series, most unusual first; the brighter, the more unusual. Point at one for its name, press it to open its row.</p>
 <div class="in-sky" role="group" aria-label="Every series, brightest = most unusual">${sky}</div>
 <div class="in-pills" role="group" aria-label="Filter by group">${pills}</div>
-<ol class="in-list">${list.map(r => rowHtml(r, open === r.key)).join('')}</ol>
+<div class="in-row in-lh"><span></span><span>Series</span><span>What is unusual about it</span><span>How unusual</span><span></span><span>60 closes</span><span class="in-val">Last close</span></div>
+<ol class="in-list${still ? ' in-still' : ''}">${list.map(r => rowHtml(r, open === r.key, rank.refDate)).join('')}</ol>
 ${shown.length > TOP ? `<button type="button" class="btn in-more" data-all="${all ? 0 : 1}">${all ? `Show the top ${TOP}` : `Show all ${shown.length}`}</button>` : ''}
 ${rank.tooShort.length ? `<p class="in-foot muted">Too little history to rank (under 120 closes): ${esc(rank.tooShort.map(r => r.label).join(', '))}.</p>` : ''}
 <p class="in-foot muted">What this says: how big a reading is against that series' own past (a percentile, not a size). What it does not say: which way anything goes next. Moves are on completed daily closes; the 5 and 20 day windows overlap. This is context, not a signal.</p>`;
@@ -78,8 +80,8 @@ ${rank.tooShort.length ? `<p class="in-foot muted">Too little history to rank (u
 /** Mount the board into host. ctx: { getBundle(), go(target), win, doc }. Returns { destroy }. */
 export function mountUnusual(host, ctx) {
   const state = { group: 'all', all: false, open: null };
-  let rank = null, seen = {}, alive = true;
-  const draw = () => { if (rank) host.innerHTML = unusualHtml(rank, { ...state, ...seen }); };
+  let rank = null, seen = {}, alive = true, drawn = false;
+  const draw = () => { if (rank) { host.innerHTML = unusualHtml(rank, { ...state, ...seen, still: drawn }); drawn = true; } };
   const onClick = e => {
     const t = e.target.closest?.('button'); if (!t || !host.contains(t)) return;
     if (t.dataset.group) { state.group = t.dataset.group; state.open = null; draw(); return; }

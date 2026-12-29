@@ -25693,7 +25693,8 @@ async function _stockBondCorr() {
     fetchYahooOHLC('SPY', fromUnix),
     fetchYahooOHLC('TLT', fromUnix),
   ]);
-  const dates = [...spyMap.keys()].filter(d => tltMap.has(d)).sort();
+  // finished New York closes only, as the lights beside it (the session in progress was the 20th return, dated today: site review 2026-12-29)
+  const ny = _nyNow(), dates = [...spyMap.keys()].filter(d => tltMap.has(d) && (d < ny.date || (d === ny.date && ny.hour >= 17))).sort();
   if (dates.length < 21) return null;
   const win = dates.slice(-21);           // 21 closes -> 20 daily returns
   const spyRet = [], tltRet = [];
@@ -25778,12 +25779,12 @@ async function computeRiskFlags() {
   const flags = [
     { key: 'vix_level', label: 'VIX elevated',
       on: vix != null ? vix >= 25 : null, value: vix, asOf: fred.vix?.asOf ?? null,   // dated: other cards show a later Cboe close, so the reader can tell which day each number is
-      detail: vix != null ? `VIX ${vix.toFixed(1)}${fred.vix?.asOf ? ` (${fred.vix.source ?? 'FRED'} close ${fred.vix.asOf})` : ''} (flag ≥25)` : 'VIX unavailable' },
+      detail: vix != null ? `VIX ${vix.toFixed(2)}${fred.vix?.asOf ? ` (${fred.vix.source ?? 'FRED'} close ${fred.vix.asOf})` : ''} (flag ≥25)` : 'VIX unavailable' },
     { key: 'vix_term', label: 'VIX curve backwardated',
       on: vt ? vt.ratio >= 1.0 : null,
       value: vt ? Math.round(vt.ratio * 100 + 1e-9) / 100 : null, asOf: vt?.date ?? null, dayN: vt?.dayN ?? null,
       detail: vt
-        ? `VIX/VIX3M ${(Math.round(vt.ratio * 100 + 1e-9) / 100).toFixed(2)}${vt.date ? ` on ${vt.date}, the last date both printed` : ''} (flag ≥1.00 — near-term fear above 3-month)${vt.inverted && vt.dayN > 1 ? `; inverted ${vt.dayN} sessions in a row` : ''}`
+        ? `VIX/VIX3M ${vt.ratio.toFixed(3)}${vt.date ? ` on ${vt.date}, the last date both printed` : ''} (flag ≥1.00 — near-term fear above 3-month)${vt.inverted && vt.dayN > 1 ? `; inverted ${vt.dayN} sessions in a row` : ''}`
         : 'VIX3M (VXVCLS) unavailable' },
     { key: 'hy_speed', label: 'Credit widening fast',
       on: hyChg != null ? hyChg >= 0.25 : null,
@@ -25791,8 +25792,9 @@ async function computeRiskFlags() {
       detail: hyChg != null ? `HY OAS ${hyChg >= 0 ? '+' : ''}${(hyChg * 100).toFixed(0)}bp over the last 5 daily prints${Array.isArray(hyHist) && hyHist.at(-1)?.date ? ` to ${hyHist.at(-1).date}` : ''} (flag ≥+25bp)` : 'HY OAS history unavailable' },
     { key: 'jpy_bid', label: 'JPY safe-haven bid',
       on: jpyChg != null ? jpyChg <= -1.5 : null,
-      value: jpyChg != null ? +jpyChg.toFixed(2) : null,
-      detail: jpyChg != null ? `USD/JPY ${jpyChg >= 0 ? '+' : ''}${jpyChg.toFixed(1)}% / 5 obs (flag ≤−1.5%)` : 'USD/JPY history unavailable' },
+      value: jpyChg != null ? +jpyChg.toFixed(2) : null, asOf: jpyHist.at(-1)?.date ?? null,
+      // the Fed's own USD/JPY fixing, published weekly: its five days end earlier than the live boards' five (+0.1% here beside +0.59% there, review 2026-12-29), so it says which five
+      detail: jpyChg != null ? `USD/JPY ${jpyChg >= 0 ? '+' : ''}${jpyChg.toFixed(1)}% from ${jpyHist.at(-6)?.date} to ${jpyHist.at(-1)?.date}, the last five daily fixings the Federal Reserve has published (noon New York, released weekly, so it ends earlier than the live price boards; flag ≤−1.5%)` : 'USD/JPY history unavailable' },
     { key: 'evz_stress', label: 'FX implied vol stressed',
       on: evzPct != null ? evzPct >= 80 : null, value: evzPct,
       detail: evzPct != null
@@ -26409,12 +26411,15 @@ async function _refreshDrillBundleRun() {
       try { const d = await _cboeCsv(sym); raw[k] = new Map(d.filter(o => o.date >= since).map(o => [o.date, o.value])); }
       catch (e) { console.warn('[drill]', k, e.message); }
     }
+    // completed closes only: Yahoo's daily file carries the session in progress, and a rebuild at 19:31 on 29 Dec 2026 wrote 26 half-day ETF and share prices into the bundle as that
+    // day's close (the sector board then said "as at the close of 2026-12-29" with New York still open). Same rule as _moveDaily.
+    const ny = _nyNow(), shut = o => o.date < ny.date || (o.date === ny.date && ny.hour >= 17);
     for (const [k, t] of Object.entries(_YAHOO_EQ)) {
-      try { const d = k === 'move' ? await _moveDaily() : await _yahooDaily(t); raw[k] = new Map(d.filter(o => o.date >= since).map(o => [o.date, o.value])); }   // move: the one shared series (_moveDaily)
+      try { const d = k === 'move' ? await _moveDaily() : (await _yahooDaily(t)).filter(shut); raw[k] = new Map(d.filter(o => o.date >= since).map(o => [o.date, o.value])); }   // move: the one shared series (_moveDaily)
       catch (e) { console.warn('[drill]', k, e.message); }
     }
     for (const [k, t] of Object.entries(_YAHOO_STOCK)) {
-      try { const d = await _yahooDaily(t, '3y'); raw[k] = new Map(d.map(o => [o.date, o.value])); }
+      try { const d = (await _yahooDaily(t, '3y')).filter(shut); raw[k] = new Map(d.map(o => [o.date, o.value])); }
       catch (e) { console.warn('[drill]', k, e.message); }
     }
     for (const [k, sym] of Object.entries(_DRILL_OANDA)) {
@@ -42699,6 +42704,17 @@ async function _pcRun() {
     if (i >= 0 && j >= 0 && m.to === r.lastDate && Number.isFinite(r[w]) && Math.abs(m.cells[i][j] - r[w]) > 0.0051) fxBad.push(`${r.name} ${w} ${r[w]} in the table, ${m.cells[i][j]} in the matrix`); }
   for (const r of wmFx) { const t = (fxp?.rows ?? []).find(x => x.name === r.id); if (t?.ok && t.lastDate === r.asOf) for (const w of ['d1', 'ytd']) same.push({ key: `fx:${r.id}:${w}`, label: `${r.label} ${w === 'd1' ? '1D close to close' : 'year to date'} (%)`, tol: 0.011, items: [{ route: '/api/world-monitor', value: r[w], date: r.asOf }, { route: '/api/fx-performance', value: t[w === 'd1' ? '1d' : w], date: t.lastDate }] }); }
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
+  // site review 2026-12-29 (Correlations and Insight): the correlation tab counted the day in progress and read EUR/USD against USD/JPY at -0.62 beside -0.59 on the Cross-asset
+  // board. Both on finished days now, held when the two end on the same close; VIX, and the day the ETF and share closes end on.
+  const [cTm, dCx] = await Promise.all(['corr-terminal', 'drill-series?keys=eurusd,usdjpy,gold,nq,spy&tail=140'].map(soft));
+  if (cTm?.panel && dCx?.series) {
+    const [CM, MX] = await Promise.all([import('./js/terminal/corrMath.js'), import('./js/terminal/matrixCore.js')]), cS = CM.series(CM.finishedPanel(cTm.panel)), cEnd = cS.dates.at(-1), at = dCx.dates.lastIndexOf(cEnd);
+    const newest = dCx.dates.filter((_, i) => Number.isFinite(dCx.series.eurusd?.[i])).at(-1);
+    if (at >= 121 && newest === cEnd) for (const [a, b, ka, kb, lab] of [['EURUSD', 'USDJPY', 'eurusd', 'usdjpy', 'EUR/USD against USD/JPY'], ['GOLD', 'NQ', 'gold', 'nq', 'Gold against the Nasdaq']]) for (const w of [20, 120])
+      same.push({ key: `corr:${ka}:${kb}:${w}`, label: `${lab}, ${w}-session correlation`, tol: 0.03, items: [{ route: '/api/corr-terminal', value: CM.corrAt(cS, a, b, w), date: cEnd }, { route: '/api/drill-series', value: MX.corr(MX.dailyMoves(dCx.series[ka], 'ratio'), MX.dailyMoves(dCx.series[kb], 'ratio'), w, at)?.r, date: cEnd }] });
+  }
+  const vxFl = (rfl?.flags ?? []).find(f => f.key === 'vix_level'); if (vxFl?.value != null && core.vix) same.push({ key: 'vix-flag', label: 'The VIX on the risk flags', tol: 0.011, items: [{ route: '/api/risk-flags', value: vxFl.value, date: vxFl.asOf }, { route: '/api/core/macro-series', value: core.vix.value, date: core.vix.date }] });
+  const spyDay = (dCx?.dates ?? []).filter((_, i) => Number.isFinite(dCx.series?.spy?.[i])).at(-1) ?? null, spyBuilt = Date.parse(dCx?.at ?? ''), spyNy = Number.isFinite(spyBuilt) ? new Date(spyBuilt).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null, spyHr = Number.isFinite(spyBuilt) ? +new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(spyBuilt) : null;
   // the calendar, the surprise log and the reactions table hold the same releases (2026-12-29)
   const [calS, wkE, rsS, rrS] = await Promise.all(['core/event-calendar', 'events', 'release-surprises?n=30', 'release-reactions'].map(soft));
   const calC = PC.calendarChecks({ cal: calS?.data, week: Array.isArray(wkE) ? wkE : null, surprises: rsS?.log, reactions: rrS?.live, now });
@@ -42713,6 +42729,7 @@ async function _pcRun() {
   same.push(...calC.same);
   const rules = [
     ...calC.rules,
+    { id: 'drill-partday', ok: spyDay && spyNy ? !(spyDay > spyNy || (spyDay === spyNy && spyHr < 17)) : null, text: `The daily bundle holds a ${spyDay} close for the S&P 500 ETF though it was built at ${spyHr}:00 New York that day, before the close` },
     { id: 'boe-curve-day', ok: boeP?.asOf && boeDay ? boeP.asOf === boeDay : null, text: `The Bank of England curve is dated ${boeP?.asOf} on its own board and ${boeDay} on the pricing boards` },
     { id: 'rr-sign', ok: skb?.rows && coi?.data?.markets ? rrBad.length === 0 : null, text: `The risk reversal points opposite ways on two panels: ${rrBad.join('; ')}` },
     { id: 'level-orders-record', ok: hpl?.ok && hpl.record && !hpl.record.unread && wdL >= 1 && wdL <= 5 && ldnH >= 9 ? !!hpl.record.snapshotAt : null, text: 'Level orders has no stored plan for today, so the card can only show the redrawn one and the record will have a missing day' },

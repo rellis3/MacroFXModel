@@ -2,7 +2,7 @@
 // node --test js/terminal/rocCore.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rocArray, walk, runs, read, rankAll, caption, nth, fmtChange, evidenceFor, EVIDENCE_IDS, RELATED_IDS, MIN_HIST, N_LOOK } from './rocCore.js';
+import { onUsSessions, speedWord, rocArray, walk, runs, read, rankAll, caption, nth, fmtChange, evidenceFor, EVIDENCE_IDS, RELATED_IDS, MIN_HIST, N_LOOK } from './rocCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 
 const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -67,6 +67,12 @@ test('a short record is ranked as short, not guessed', () => {
   const v = series(2, 300), d = dates(v.length), r = read(d, v, 'ratio');
   assert.equal(r.short, true); assert.equal(r.pct50, null); assert.match(caption({ def: { label: 'Short one' }, ...r }), /too short to rank/);
   assert.equal(read(dates(30), series(2, 30), 'ratio'), null, 'under 50 closes there is no 50-session move at all');
+});
+
+test('a US index is counted on US market days only, and its last close is kept when SPY has not printed yet (2026-12-29)', () => {
+  const b = onUsSessions({ dates: ['a', 'b', 'c', 'd'], series: { spy: [1, null, 3, null], spx: [10, 20, 30, 40], gold: [5, 6, 7, 8] } });
+  assert.deepEqual(b.series.spx, [10, null, 30, 40]); assert.deepEqual(b.series.gold, [5, 6, 7, 8]); assert.deepEqual(onUsSessions({ series: { spx: [1] } }).series.spx, [1]);
+  assert.equal(speedWord({ accUp: true, roc50: -15 }), 'fall easing'); assert.equal(speedWord({ accDown: true, roc50: -15 }), 'falling faster');
 });
 
 test('runs(): consecutive true flags become [from, to] pairs', () => {

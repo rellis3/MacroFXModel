@@ -33,14 +33,16 @@ const volBand = () => ({ kind: 'volratio', ref: { band: true } });
 const rel = (extra = {}) => ({ kind: 'relstrength', ref: { trend: true }, ...extra });
 const rccy = (extra = {}) => ({ kind: 'riskccy', ref: { trend: true }, ...extra });
 const level = (zero = null) => ({ kind: 'level', ref: zero ? { zero } : { band: true } });
-const curve = flat => spread([Z(0, 'inverted', 'the shorter-dated yield is above the longer-dated one'), Z(flat, 'flat', 'the long end yields only a little more than the short end'), Z(INF, 'steep', 'the long end yields clearly more than the short end')]);
+/** One table of curve words for every yield gap on the board. Each pair used to have its own cut, so +90bp read "flat" on one row while +40bp read "steep" on another (review 2026-12-29). */
+export const CURVE_WORDS = { flat: 50, sloped: 150 };
+const curve = () => spread([Z(0, 'inverted', 'the shorter-dated yield is above the longer-dated one'), Z(CURVE_WORDS.flat, 'flat', `the long end yields only a little more than the short end (under ${CURVE_WORDS.flat}bp)`), Z(CURVE_WORDS.sloped, 'upward-sloping', `the long end yields clearly more than the short end (${CURVE_WORDS.flat} to ${CURVE_WORDS.sloped}bp)`), Z(INF, 'steep', `the long end yields far more than the short end (over ${CURVE_WORDS.sloped}bp)`)]);
 const div = () => ({ kind: 'divergence', ref: { zero: true, sigma: [1, 2] }, zones: [Z(1, 'in line', 'they are moving as they usually do against each other'), Z(2, 'stretched', 'they have come apart by more than usual'), Z(INF, 'far out of line', 'they are further apart than they usually get')] });
 
 export const TEMPLATES = {
   'rsp-spy': rel(), 'smh-spy': rel(), 'nvda-smh': rel(), 'nvda-spy': rel(), 'r2k-spx': rel(), 'nq-spx': rel(), 'xly-xlp': rel(), 'xle-oil': rel(),
   'xli-xlu': rel(), 'xlk-xlu': rel(), 'xlf-spy': rel(), 'xlk-spy': rel(), 'btc-nq': rel(), 'copper-gold': rel(), 'gold-silver': rel(), 'gold-dxy': rel(),
   'btc-gold': rel(), 'gold-oil': rel(), 'plat-gold': rel(),
-  'curve-2s10s': curve(50), 'curve-5s30s': curve(60), 'curve-10s5s': curve(25), 'curve-30s10s': curve(20), 'y3m10y': curve(50), 'y10-dff': curve(100),
+  'curve-2s10s': curve(), 'curve-5s30s': curve(), 'curve-10s5s': curve(), 'curve-30s10s': curve(), 'y3m10y': curve(), 'y10-dff': curve(),
   'y2-dff': spread([Z(-15, 'cuts priced', 'the market is pricing the Fed lower over two years'), Z(15, 'about neutral', 'the 2-year is about where overnight rates are'), Z(INF, 'hikes priced', 'the market is pricing the Fed higher over two years')]),
   'real-bei': spread([Z(0, 'inflation-led', 'inflation expectations are the bigger part of the 10-year'), Z(INF, 'real-yield-led', 'the real yield is the bigger part of the 10-year')]),
   'sofr-iorb': spread([Z(-5, 'below the floor', 'overnight cash is plentiful'), Z(5, 'at the floor', 'calm: SOFR sits at the Fed\'s floor'), Z(INF, 'above the floor', 'overnight cash is getting scarcer')]),
@@ -119,7 +121,10 @@ export function meaningOf(row) {
       else if (ts.state === 'above50') s = `Above its 50-day average: ${p.up}.`;
       else if (ts.state === 'below50') s = `Below its 50-day average: ${p.down}.`;
       else s = pctSay();
-      return t.kind === 'riskccy' && row.c1 ? `${s} Today ${row.c1.text}.` : s;
+      // the averages are the last ten weeks and longer; the latest close can go the other way, and the sentence says so instead of letting one mood stand for both (review 2026-12-29)
+      if (t.kind !== 'riskccy' || !row.c1) return s;
+      const trend = /^above/.test(ts.state) ? 1 : /^below/.test(ts.state) ? -1 : 0, other = trend && Math.sign(row.c1.v) === -trend;
+      return `${s} That is its trend. On the last close it moved ${row.c1.text}${other ? ', the other way' : ''}.`;
     }
     case 'correlation': {
       if (t.ref.zero) return `At ${val}, ${v >= 0.15 ? t.ref.zero.above : v <= -0.15 ? t.ref.zero.below : 'close to zero, so the two are not moving together or apart in any steady way'}.`;

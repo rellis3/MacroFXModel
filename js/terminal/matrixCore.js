@@ -17,6 +17,14 @@ const held = (keys, S) => keys.map(k => (k === 'dxyIce' && !S?.dxyIce ? 'dxy' : 
 export const CORR_BASKET = ['spx', 'nq', 'r2k', 'dxyIce', 'us10y', 'tips', 'hy', 'vix', 'gold', 'oil', 'copper', 'btc', 'eurusd', 'usdjpy'];
 export const WIN_SHORT = 20, WIN_LONG = 120;
 const fin = v => v != null && Number.isFinite(+v);
+/** A 20 session correlation counts as moved only when it is ALSO this far from the 120 session one: near 1 the noise bar shrinks to nothing, and -0.99 against -0.97 was ringed (review 2026-12-29). */
+export const MIN_CHANGE = 0.1;
+/** The last row at least half of the basket has printed. The bundle's newest row can hold only the few series that print first, and a window ending there is a session short for the rest. */
+export function lastFull(bundle, keys = CORR_BASKET) {
+  const S = bundle?.series ?? {}, have = held(keys, S); let i = (bundle?.dates?.length ?? 0) - 1; if (!have.length) return i;
+  while (i > 0 && have.filter(k => fin(S[k][i])).length * 2 < have.length) i--;
+  return i;
+}
 
 /** Daily moves of a series on the bundle's date axis (index i = the move from row i-1 to row i), null where either end is missing. */
 export function dailyMoves(vals, kind) {
@@ -51,7 +59,7 @@ export function corrMatrix(bundle, keys = CORR_BASKET, { short = WIN_SHORT, long
     const s = corr(mv[a], mv[b], short, end), l = corr(mv[a], mv[b], long, end);
     if (!s || !l) return null;
     const dz = fisher(s.r) - fisher(l.r);
-    return { r20: s.r, r120: l.r, n20: s.n, n120: l.n, dz, moved: Math.abs(dz) > bar(s.n, l.n) };
+    return { r20: s.r, r120: l.r, n20: s.n, n120: l.n, dz, moved: Math.abs(dz) > bar(s.n, l.n) && Math.abs(s.r - l.r) >= MIN_CHANGE };
   }));
   const pairs = [];
   for (let i = 0; i < have.length; i++) for (let j = i + 1; j < have.length; j++) if (cells[i][j]) pairs.push({ a: have[i], b: have[j], ...cells[i][j] });
@@ -77,7 +85,9 @@ export function returnsGrid(bundle, keys = ASSET_BASKET) {
     const a = analyse(key, dates, series[key], { refDate }); if (!a || a.tooShort) continue;
     rows.push({ key, label: a.label, group: a.group, go: a.go, stale: a.stale, to: a.to, moves: [1, 5, 20].map(k => a.moves[k] ?? null), last: a.lastFmt, kind: a.kind });
   }
-  return { rows, asOf: refDate };
+  // the day most rows end on, not the bundle's newest row: with one early series on a new day, every row was marked "to" the day before
+  const n = {}; for (const r of rows) n[r.to] = (n[r.to] ?? 0) + 1;
+  return { rows, asOf: Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? 1 : -1))[0] ?? refDate };
 }
 
 /** Relative strength map for the sector ETFs against `base` (spy). Needs ~45 sessions. null when the bundle lacks the base or every sector. */

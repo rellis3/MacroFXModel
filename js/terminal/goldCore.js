@@ -55,7 +55,10 @@ export function goldFit(bundle, { fitWin = FIT_WIN, win = 20 } = {}) {
   // the ICE dollar index prints every day; the Fed's broad index (dxy) runs about a week behind and left only 15 of the 20 sessions to judge
   const s = bundle?.series ?? {}, usd = s.dxyIce ?? s.dxy; if (!s.gold || !usd || !s.tips) return null;
   const y = dailyMoves(s.gold, 'ratio'), x1 = dailyMoves(usd, 'ratio'), x2 = dailyMoves(s.tips, 'rate');
-  const end = y.length - 1, cut = end - win;                       // fit on rows up to the day before the window, so the window is out of sample
+  // the window ends on gold's own last close: a row of the bundle that only other series have printed is not one of gold's sessions
+  // (review 2026-12-29: the card said -0.9% over 20 sessions beside the tile's -1.59%)
+  let end = y.length - 1; while (end > 0 && !fin(y[end])) end--;
+  const cut = end - win;                       // fit on rows up to the day before the window, so the window is out of sample
   const slice = a => a.slice(Math.max(0, cut - fitWin + 1), cut + 1);
   const fit = ols2(slice(y), slice(x1), slice(x2)); if (!fit) return null;
   let actual = 0, fitted = 0, n = 0, whole = 0;
@@ -78,7 +81,7 @@ export function goldFit(bundle, { fitWin = FIT_WIN, win = 20 } = {}) {
 export function positioning(cot, now) {
   const g = cot?.instruments?.GOLD; if (!cot?.ok || !g) return null;
   const rd = g.reportDate ?? cot.reportDate, age = rd ? Math.floor((now - Date.parse(`${rd}T00:00:00Z`)) / 86_400_000) : null;
-  return { pct: g.pct, zone: g.zone, label: g.label, line: g.line, reportDate: rd, ageDays: age, stale: age != null && age > COT_STALE_DAYS, share: g.share, move13: g.move13, trend: g.trend, verdict: g.verdict ?? 'descriptive' };
+  return { dow: rd ? new Date(`${rd}T12:00:00Z`).getUTCDay() : null, pct: g.pct, zone: g.zone, label: g.label, line: g.line, reportDate: rd, ageDays: age, stale: age != null && age > COT_STALE_DAYS, share: g.share, move13: g.move13, trend: g.trend, verdict: g.verdict ?? 'descriptive' };
 }
 
 /**
@@ -89,8 +92,23 @@ export function etfFlows(etf, goldByDate = null) {
   const r = etfFlowsDollars(etf, goldByDate), t = etf?.tonnes;
   // tonnes held is the better read of a flow (dollars also move with the gold price): GLD's from SPDR's own archive, IAU's from its page, each with its as-of date
   if (!t?.last?.gld && !t?.last?.iau) return r;
-  return { ...r, tonnes: { asOf: t.asOf, gld: t.last.gld ?? null, iau: t.last.iau ?? null, total: t.last.total ?? null, deltas: t.deltas ?? null, source: etf.fetch?.source ?? null } };
+  return { ...r, tonnes: { asOf: t.asOf, gld: t.last.gld ?? null, iau: t.last.iau ?? null, total: t.last.total ?? null, deltas: t.deltas ?? null, source: etf.fetch?.source ?? null,
+    series: (t.series ?? []).filter(p => p?.date), windows: tonnesWindows(t.series) } };
 }
+/** The change in tonnes over 1, 5 and 20 of the trusts' own trading days, each with the date it starts on: { k: { from, gld, iau, total } }. The archive has a row for every trading
+ *  day, so rows ARE days here (unlike the dollar captures, which can miss one). A fund with no figure on either end is null. */
+export function tonnesWindows(series, ks = [1, 5, 20]) {
+  const rows = (series ?? []).filter(p => p?.date && fin(p.gld)), n = rows.length, last = rows[n - 1], out = {};
+  for (const k of ks) {
+    const a = rows[n - 1 - k]; if (!a) continue;
+    const d = f => (fin(last[f]) && fin(a[f]) ? last[f] - a[f] : null), gld = d('gld'), iau = d('iau');
+    out[k] = { from: a.date, to: last.date, gld, iau, total: gld != null && iau != null ? gld + iau : null, pct: gld != null && iau != null ? (gld + iau) / (a.gld + a.iau) * 100 : null };
+  }
+  return out;
+}
+const DAY = 86_400_000;
+/** Weekdays from a to b (YYYY-MM-DD), b counted, a not. */
+export const weekdaysBetween = (a, b) => { let n = 0; for (let t = Date.parse(`${a}T12:00:00Z`) + DAY; t <= Date.parse(`${b}T12:00:00Z`); t += DAY) { const w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
 function etfFlowsDollars(etf, goldByDate = null) {
   if (!etf?.ok) return { state: 'error', note: etf?.error ?? 'the gold ETF feed is not available' };
   // each capture carries the fund's own as-of date (the day before it is read): the change and gold's move are measured between THOSE dates
@@ -98,10 +116,14 @@ function etfFlowsDollars(etf, goldByDate = null) {
   if (!s.length) return { state: 'empty', days: 0, note: `No history held yet: the daily capture of GLD and IAU assets has not recorded a day together.${etf.fetch?.reason ? ` Last try: ${etf.fetch.reason}.` : ''}` };
   const last = s[s.length - 1];
   if (s.length < 2) return { state: 'one', days: 1, last: last.value, asOf: last.date, note: 'One day held so far. A change needs two.' };
-  const out = { state: 'ok', days: s.length, last: last.value, asOf: last.date, from: s[0].date, deltas: {} };
+  // holes: days the capture has no dollar figure for. A window that would have to reach back over one is not given: "5 days" once ran from 9 to 28 December (site review 2026-12-29)
+  const gaps = []; for (let i = 1; i < s.length; i++) { const w = weekdaysBetween(s[i - 1].date, s[i].date); if (w > 2) gaps.push({ after: s[i - 1].date, until: s[i].date, missing: w - 1 }); }
+  const out = { state: 'ok', days: s.length, last: last.value, asOf: last.date, from: s[0].date, gaps, deltas: {}, missing: [] };
   for (const k of [1, 5, 20]) {
     if (s.length <= k) continue;
-    const a = s[s.length - 1 - k], raw = (last.value / a.value - 1) * 100;
+    const a = s[s.length - 1 - k];
+    if (weekdaysBetween(a.date, last.date) > k + 2) { out.missing.push(k); continue; }
+    const raw = (last.value / a.value - 1) * 100;
     let flow = null;
     if (goldByDate && fin(goldByDate[a.date]) && fin(goldByDate[last.date])) flow = raw - (goldByDate[last.date] / goldByDate[a.date] - 1) * 100;
     out.deltas[k] = { raw, flow, from: a.date };
@@ -132,7 +154,7 @@ export function goldBoard(bundle, cot, etf, { now = Date.now() } = {}) {
     if (!Array.isArray(s[key])) return null;
     const a = analyse(key, dates, s[key], { refDate }); if (!a || a.tooShort) return null;
     const meta = metaFor(key);
-    return { key, label: meta.label, tone, last: a.lastFmt, lastRaw: lastOf(s[key]), spark: tail(s[key], CHART_N), moves: a.moves, level: a.level, stale: a.stale, n: a.n, unit, go: meta.go, to: a.to !== refDate ? a.to : null };
+    return { key, label: meta.label, tone, last: a.lastFmt, lastRaw: lastOf(s[key]), spark: tail(s[key], CHART_N), moves: a.moves, level: a.level, stale: a.stale, n: a.n, years: a.years, lastDate: a.to, unit, go: meta.go, to: a.to !== refDate ? a.to : null };
   };
   const cards = [card('gold', 'var(--gold)'), card('tips', 'var(--blue)'), card(s.dxyIce ? 'dxyIce' : 'dxy', 'var(--teal)'), card('gvz', 'var(--pur2)')].filter(Boolean);
   const rv = Array.isArray(s.gold) ? realisedVol(s.gold, 20) : null, gv = lastOf(s.gvz ?? []);
@@ -146,6 +168,10 @@ export function goldBoard(bundle, cot, etf, { now = Date.now() } = {}) {
     const tonnesPct = Object.fromEntries(Object.entries(dT).filter(([, v]) => fin(v) && fin(base)).map(([k, v]) => [k, v / (base - v) * 100]));
     const goldPct = Object.fromEntries(Object.entries(e.deltas).map(([k, d]) => [k, goldByDate && fin(goldByDate[d.from]) && fin(goldByDate[e.asOf]) ? (goldByDate[e.asOf] / goldByDate[d.from] - 1) * 100 : null]));
     e.deltas = etfCheck(e.deltas, tonnesPct, goldPct);
+    // the tonnes the two trusts gained or lost between the SAME two as-of dates: that, not the dollars less gold's move, is the flow. The trusts value gold at the London price and the
+    // chart's gold is the New York close, so the subtraction read +1.10% on a day the tonnes fell (28 December 2026, London shut: the trusts' price had not moved at all)
+    const at = Object.fromEntries((T.series ?? []).filter(p => fin(p.gld) && fin(p.iau)).map(p => [p.date, p.gld + p.iau]));
+    for (const d of Object.values(e.deltas)) d.tonnesPct = fin(at[d.from]) && fin(at[e.asOf]) ? (at[e.asOf] / at[d.from] - 1) * 100 : null;
   }
   return { asOf: refDate, cards, vol: rv != null && gv != null ? { implied: gv, impliedAt: gvAt, realised: rv, ratio: gv / rv, ...ratioPast(s, gv / rv) } : null, fit: goldFit(bundle), positioning: positioning(cot, now), etf: e, haveBundle: !!bundle?.ok };
 }

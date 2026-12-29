@@ -3,7 +3,7 @@
 // node --test js/terminal/rocView.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ladderHtml, listsHtml, heroHtml, foundHtml, trackHtml, stateChip, DEFS } from './rocView.js';
+import { foundLine, ladderHtml, listsHtml, heroHtml, foundHtml, trackHtml, stateChip, DEFS } from './rocView.js';
 import { rankAll, MIN_HIST } from './rocCore.js';
 import { buildCommands } from './commandCore.js';
 import { surfaceById } from './tabRegistry.js';
@@ -24,7 +24,7 @@ test('the board draws only price series (a yield or a vol index is read by level
 
 test('ladder: one row per ranked series, the track has a marker and a ghost tick, the stalled series carries its chip, no NaN or undefined', () => {
   const html = ladderHtml(rank, { group: 'all', sort: 'move', open: null, hw: '3y' }, bundle);
-  assert.equal((html.match(/class="in-row rc-row"/g) ?? []).length, 3);
+  assert.equal((html.match(/class="in-row rc-row"/g) ?? []).length, 3); assert.match(html, /50-session move<\/span>/); assert.match(html, /since \d+ [A-Z][a-z]{2}/);
   assert.match(html, /rc-now/); assert.match(html, /rc-prior/); assert.match(html, /stalled run/);
   assert.doesNotMatch(html, /NaN|undefined|null/);
   const sorted = ladderHtml(rank, { group: 'all', sort: 'stall', open: null, hw: '3y' }, bundle);
@@ -38,13 +38,14 @@ test('hero: opens under its row with the caption, an SVG with the price, the rat
   assert.match(ladderHtml(rank, { group: 'all', sort: 'move', open: 'spx', hw: '3y' }, bundle), /class="rc-hero"/);
 });
 
-test('lists: stalled leaders carry the series that stalled; empty lists say so', () => {
-  const html = listsHtml(rank); assert.match(html, /Stalled leaders <b>1<\/b>/); assert.match(html, /data-open="spx"/); assert.match(html, /None right now/);
+// 2026-12-29: the lists use the ladder's own names (stalled runs, stalled falls)
+test('lists: stalled runs carry the series that stalled; empty lists say so', () => {
+  const html = listsHtml(rank); assert.match(html, /Stalled runs <b>1<\/b>/); assert.match(html, /data-open="spx"/); assert.match(html, /None right now/);
 });
 
 test('what we found: six verdict chips from the Evidence Book, and an honest line when the test is not banked yet', () => {
   const html = foundHtml(DESK_EVIDENCE); assert.equal((html.match(/rc-found-row/g) ?? []).length, 6); assert.match(html, /rc-v-(null|underpowered|validated|context)/);
-  assert.match(foundHtml([]), /running and is not in the Evidence Book yet/);
+  assert.match(foundLine(), /not followed by the weakness/); assert.match(foundLine([]), /still being tested/); assert.match(foundHtml([]), /running and is not in the Evidence Book yet/);
 });
 
 test('a short record shows a dashed track and no percentile', () => {

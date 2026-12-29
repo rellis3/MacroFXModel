@@ -127,11 +127,13 @@ test('mount: lays the extras on the bundle when they answer, still draws every o
   const win = { localStorage: mem() }, doc = { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } };
   const b = bundle(), ctx = { win, doc, getBundle: async () => b, getExtras: async () => extras(b) };
   mountSpreads(host, ctx); await new Promise(r => setTimeout(r, 5));
+  // 2026-12-29: the wall is the first view now, so the test asks for the ladder
+  const ladder = h => (h.l.click ?? []).forEach(f => f({ target: { closest: () => ({ dataset: { view: 'ladder' } }) } })); ladder(host);
   assert.match(host.innerHTML, /data-id="y3m10y"/); assert.match(host.innerHTML, /Stories now/);
   (host.l.click ?? []).forEach(f => f({ target: { dataset: { story: 'Liquidity' }, closest: () => ({ dataset: { story: 'Liquidity' } }) } }));
   assert.match(win.localStorage.getItem('deskSpreads:v1'), /"story":"Liquidity"/); assert.ok(!/data-id="xli-xlu"/.test(host.innerHTML));
   const host2 = { ...host, l: {}, _h: '', addEventListener(t, f) { (this.l[t] ??= []).push(f); }, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h; } };
-  mountSpreads(host2, { win: { localStorage: mem() }, doc, getBundle: async () => b, getExtras: async () => { throw new Error('FRED down'); } }); await new Promise(r => setTimeout(r, 5));
+  mountSpreads(host2, { win: { localStorage: mem() }, doc, getBundle: async () => b, getExtras: async () => { throw new Error('FRED down'); } }); await new Promise(r => setTimeout(r, 5)); ladder(host2);
   assert.ok(!/data-id="y3m10y" aria-expanded/.test(host2.innerHTML) && /data-id="xli-xlu"/.test(host2.innerHTML), 'the pair that needs an extra is dropped, the rest still draw');
 });
 test('buildSeries on the dollar spread op: Brent minus WTI is a plain difference in dollars', () => {

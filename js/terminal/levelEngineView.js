@@ -3,14 +3,14 @@
 // Pick a market, type a price (or click one in the ladder), optionally a second price for the race, and a horizon (ROS / EOD / EOW). The command line does the same:
 // REACH <market> <price> [<second price>] [ROS|EOD|EOW]. The time machine (?asof=) works: the clock is the as-of time and the reads come from the saved records.
 // Reach, race and size are context; direction is never implied and nothing here is a trade. Presentation only; tokens only.
-import { levelCard, ladderLevels, ladderWhy, COMPONENTS, HORIZONS, HORIZON_LABEL } from './levelEngineCore.js';
+import { levelCard, ladderLevels, ladderWhy, horizonRead, COMPONENTS, HORIZONS, HORIZON_LABEL } from './levelEngineCore.js';
 import { harSigmaDailyPct } from './reachCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { auditStatus } from '../evidenceAudit.js';
 import { esc } from './boardViz.js';
 
 const EV = new Map(DESK_EVIDENCE.map(e => [e.id, e]));
-const WORD = { validated: 'validated', null: 'null', underpowered: 'underpowered', context: 'context', notbanked: 'not banked', unverified: 'unverified', reopened: 'reopened' };
+const WORD = { validated: 'validated', null: 'no effect found', underpowered: 'too little data', context: 'context', notbanked: 'not banked', unverified: 'unverified', reopened: 'reopened' };
 const pc = p => (p == null || !Number.isFinite(p) ? 'n/a' : p >= 0.995 ? '&gt;99%' : p < 0.005 ? '&lt;1%' : `${Math.round(p * 100)}%`);
 const px = (v, sym) => (!Number.isFinite(v) ? 'n/a' : v >= 1000 ? v.toFixed(1) : v >= 100 ? v.toFixed(2) : v >= 10 ? v.toFixed(3) : /JPY/.test(sym) ? v.toFixed(3) : v.toFixed(5));
 const utc = ms => (Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'n/a');
@@ -22,17 +22,19 @@ export function chip(key) {
   const e = c.ev ? EV.get(c.ev) : null, au = c.ev ? auditStatus(c.ev) : null;
   const v = c.shown ?? (au === 'reopened' || au === 'unverified' ? au : e?.verdict ?? c.verdict);
   const ids = [c.ev, c.ev2].filter(Boolean);
-  return `<span class="in-vd ${esc(v)}">${esc(WORD[v] ?? v)}</span><span class="le-id">${ids.length ? ids.map(esc).join(' / ') : esc(c.doc ?? '')}</span>`;
+  return `<span class="in-vd ${esc(v)}">${esc(WORD[v] ?? v)}</span><span class="le-id" title="${esc(`Evidence Book: ${ids.length ? ids.join(' / ') : c.doc ?? ''}`)}">${esc(c.name ?? '')}</span>`;
 }
-const why = key => `<p class="in-cap">${esc(COMPONENTS[key]?.note ?? '')}</p>`;
+// one plain line on the card; the method and the study's figures sit in one fold under it (review 2026-12-29: four paragraphs of method under a four-row table)
+const why = key => `<p class="in-cap">${esc(COMPONENTS[key]?.plain ?? '')}</p>`;
+const method = keys => `<details class="in-fold"><summary>How this was tested</summary>${keys.map(k => { const c = COMPONENTS[k]; return c ? `<p class="in-cap"><b>${esc(c.name)}</b> <span class="le-id">${esc([c.ev, c.ev2].filter(Boolean).join(', '))}</span>: ${esc(c.note)}</p>` : ''; }).join('')}</details>`;
 
 function reachRows(c) {
   const R = c.reach, dd = c.drawdown.on, rows = [];
   const row = (hz, label, x, extra = '') => rows.push(`<tr${c.horizon === hz ? ' class="le-on"' : ''}><th scope="row">${esc(label)}</th><td class="le-p">${x ? (x.touched ? (x.today ? 'touched today' : 'touched') : pc(x.p)) : 'n/a'}</td><td>${x?.band && !x.touched ? `${Math.round(x.band.lo * 100)}-${Math.round(x.band.hi * 100)}%` : ''}</td>${dd ? `<td>${x?.drawdown && !x.touched ? pc(x.drawdown.p) : ''}</td>` : ''}<td>${x ? chip(x.c) : ''}${extra}</td></tr>`);
   row('ROS', 'From now to the 22:00 London close', R.ROS ? { ...R.ROS } : c.alreadyTouched ? { touched: true, today: true } : null, R.ROS?.by ? ` <i class="in-gr">30 min ${pc(R.ROS.by['30'])} · 1 h ${pc(R.ROS.by['60'])} · 2 h ${pc(R.ROS.by['120'])} · 4 h ${pc(R.ROS.by['240'])}</i>` : '');
-  row('EOD', 'Today\'s session, from its open (the day\'s prior)', R.EOD ? { ...R.EOD, touched: c.alreadyTouched } : null, R.EOD?.tail ? ' <i class="in-gr">beyond p90: extrapolated</i>' : '');
-  row('EOW', 'This week, from Monday\'s open', R.EOW ? { ...R.EOW, touched: R.EOW.alreadyTouched } : null, R.EOW ? ` <i class="in-gr">${esc(R.EOW.ladder)} weekly lines</i>` : '');
-  row('EOWnow', 'From now to Friday\'s close (plain geometry)', R.EOWnow);
+  row('EOW', 'From now to Friday\'s 22:00 London close', R.EOWnow, R.EOWnow && R.EOW?.alreadyTouched ? ' <i class="in-gr">already touched this week; this is the chance of trading there again</i>' : '');
+  row('EOD', 'Today\'s whole session, seen from its open', R.EOD ? { ...R.EOD, touched: c.alreadyTouched } : null, R.EOD?.tail ? ' <i class="in-gr">beyond p90: extrapolated</i>' : '');
+  row('week', 'This whole week, seen from Monday\'s open', R.EOW ? { ...R.EOW, touched: R.EOW.alreadyTouched } : null, R.EOW ? ` <i class="in-gr">${esc(R.EOW.ladder)} weekly lines</i>` : '');
   return `<div class="in-scrollx"><table class="in-tbl le-tbl"><thead><tr><th>Touches ${esc(px(c.level, c.sym))}</th><th>Chance</th><th>Likely</th>${dd ? '<th>With drawdown layer</th>' : ''}<th>Rests on</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
@@ -41,22 +43,22 @@ function raceHtml(c) {
   if (r.sameSide) return `<p>${esc(r.note)}</p>`;
   if (r.error) return `<p class="in-cap">${esc(r.error)}</p>`;
   const dd = r.drawdown;
-  return `<div class="in-scrollx"><table class="in-tbl le-tbl"><thead><tr><th>By ${esc(r.end)}</th><th>Chance</th>${dd ? '<th>With drawdown layer</th>' : ''}</tr></thead><tbody>
+  return `<div class="in-scrollx"><table class="in-tbl le-tbl"><thead><tr><th>From now to ${esc(r.end)}</th><th>Chance</th>${dd ? '<th>With drawdown layer</th>' : ''}</tr></thead><tbody>
 <tr><th scope="row">${esc(px(r.up, c.sym))} touched first</th><td class="le-p">${pc(r.upFirst)}</td>${dd ? `<td>${pc(dd.upFirst)}</td>` : ''}</tr>
 <tr><th scope="row">${esc(px(r.down, c.sym))} touched first</th><td class="le-p">${pc(r.downFirst)}</td>${dd ? `<td>${pc(dd.downFirst)}</td>` : ''}</tr>
 <tr><th scope="row">Neither by then</th><td class="le-p">${pc(r.neither)}</td>${dd ? `<td>${pc(dd.neither)}</td>` : ''}</tr>
 <tr><th scope="row">With no time limit, ${esc(px(r.up, c.sym))} first</th><td class="le-p">${pc(r.upEventually)}</td>${dd ? '<td></td>' : ''}</tr></tbody></table></div>
-<p class="le-chips">${chip('race')}</p>${why('race')}`;
+<p class="le-chips">${chip('race')}</p>${why('race')}${method(['race'])}`;
 }
 
 function maeHtml(c) {
   if (!c.mae.length) return `<p class="in-cap">${c.sigmaPrice ? 'The level is at the price, so there is no way to go against before it.' : 'No sigma for this market, so no adverse-move odds.'}</p>`;
   const dd = c.drawdown.on;
   const body = c.mae.map(m => `<tr><th scope="row">${m.k} sigma (${esc(px(m.price, c.sym))})</th><td class="le-p">${pc(m.againstFirst)}</td>${dd ? `<td>${pc(m.drawdown?.againstFirst)}</td>` : ''}<td>${pc(m.againstEventually)}</td></tr>`).join('');
-  return `<div class="in-scrollx"><table class="in-tbl le-tbl"><thead><tr><th>Goes this far the other way before ${esc(px(c.level, c.sym))}</th><th>By ${esc(c.horizonEnd)}</th>${dd ? '<th>With drawdown layer</th>' : ''}<th>No time limit</th></tr></thead><tbody>${body}</tbody></table></div>
+  return `<div class="in-scrollx"><table class="in-tbl le-tbl"><thead><tr><th>Goes this far the other way before ${esc(px(c.level, c.sym))}</th><th>By ${esc(/Friday/.test(c.horizonEnd) ? 'Friday' : '22:00')}</th>${dd ? '<th>With drawdown layer</th>' : ''}<th>No time limit</th></tr></thead><tbody>${body}</tbody></table></div>
 <p class="le-chips">${chip('geometry')}</p>${why('geometry')}
-<p class="le-chips">${chip('drawdown')}</p><p class="in-cap">${esc(COMPONENTS.drawdown.note)} ${c.drawdown.spx20 == null ? 'The S&P 20-day move was not available, so the layer is off.' : `S&P 20-day move ${c.drawdown.spx20.toFixed(2)}%: the layer is ${c.drawdown.on ? `ON (x${c.drawdown.factor}), shown beside the base numbers, never replacing them` : 'off (the fall is under 2%, or this market is not FX or an index)'}.`}</p>
-<p class="le-chips">${chip('adverse')}</p>${why('adverse')}`;
+<p class="le-chips">${chip('drawdown')}</p><p class="in-cap">${esc(COMPONENTS.drawdown.plain)} ${c.drawdown.spx20 == null ? 'The S&P 20-day move was not available, so the layer is off.' : `S&P 20-day move ${c.drawdown.spx20.toFixed(2)}%: the layer is ${c.drawdown.on ? `ON (x${c.drawdown.factor}), shown beside the base numbers, never replacing them` : 'off (the fall is under 2%, or this market is not FX or an index)'}.`}</p>
+<p class="le-chips">${chip('adverse')}</p>${why('adverse')}${method(['geometry', 'drawdown', 'adverse'])}`;
 }
 
 function afterHtml(c) {
@@ -66,7 +68,7 @@ function afterHtml(c) {
   if (a.nextRung?.p && a.x7) out.push(`<p>If it is touched between ${String(a.x7.from).padStart(2, '0')}:00 and ${a.x7.to}:00 London, the next line (${esc(a.nextRung.to)}) is reached before the close about <b>${pc(a.x7.p)}</b> of the time (${pc(a.x7.obs)} on days the test had not seen).</p><p class="le-chips">${chip('exhaustion')}</p>${why('exhaustion')}`);
   else if (a.nextRung?.p) out.push(`<p>If it is touched, the next line (${esc(a.nextRung.to)}) is reached before the close about <b>${pc(a.nextRung.p)}</b> of the time. That is an average over the whole day: a touch late in the day has less time, so the chance is lower.</p><p class="le-chips">${chip('nextRung')}</p>${why('nextRung')}`);
   else if (a.nextRung?.c === 'p90') out.push(`<p class="le-chips">${chip('p90')}</p>${why('p90')}`);
-  out.push(`<p><b>Fade or follow at the touch: no edge.</b> Every reaction test at our levels is placebo after costs.</p>${a.reaction.items.map(k => `<div class="in-ev">${chip(k)}${why(k)}</div>`).join('')}`);
+  out.push(`<p><b>Fade or follow at the touch: no edge.</b> Every reaction test at our levels is placebo after costs.</p><div class="in-evs">${a.reaction.items.map(k => `<div class="in-ev">${chip(k)}${why(k)}</div>`).join('')}</div>${method([a.x7 ? 'exhaustion' : a.nextRung?.p ? 'nextRung' : a.nextRung?.c === 'p90' ? 'p90' : null, ...a.reaction.items].filter(Boolean))}`);
   return out.join('');
 }
 
@@ -74,21 +76,23 @@ function afterHtml(c) {
 export function cardHtml(c) {
   if (!c?.ok) return `<div class="in-empty">${esc(c?.error ?? 'No answer.')}</div>`;
   // pc() returns HTML (&lt;1%). From now (ROS) a level already traded today has no number (Phase 2 scored only levels outside the day's range): it says so, never 100%
-  const dir = c.side === 'up' ? 'above' : 'below', h = c.reach[c.horizon], lead = h ? (h.touched || (c.horizon === 'EOD' && c.alreadyTouched) || (c.horizon === 'EOW' && h.alreadyTouched) ? 'touched' : pc(h.p)) : c.horizon === 'ROS' && c.alreadyTouched ? 'touched today' : 'n/a';
+  const dir = c.side === 'up' ? 'above' : 'below', h = horizonRead(c), lead = h ? (h.touched || (c.horizon === 'EOD' && c.alreadyTouched) ? 'touched' : pc(h.p)) : c.horizon === 'ROS' && c.alreadyTouched ? 'touched today' : 'n/a';
   return `<p class="in-asof">${esc(c.sym)} at <b>${esc(px(c.price, c.sym))}</b> (last bar ${esc(utc(c.lastBarMs))}). ${esc(px(c.level, c.sym))} is <b>${Math.abs(c.distancePct).toFixed(2)}%</b> ${dir}${c.dSigma != null ? `, <b>${c.dSigma.toFixed(2)}</b> of the day's sigma` : ''}.</p>
-<div class="in-chance le-head"><span class="le-hl">${esc(HORIZON_LABEL[c.horizon])}</span><b class="le-big">${lead}</b>${h ? `<span class="le-chips">${chip(h.c)}</span>` : ''}</div>
+<div class="in-chance le-head"><span class="le-hl">${esc(HORIZON_LABEL[c.horizon])}</span><b class="le-big">${lead}</b>${h ? `<span class="le-chips">${chip(h.c)}</span>` : ''}${c.horizon === 'EOW' && h && c.reach.EOW?.alreadyTouched ? '<span class="in-cap">Price has already been there this week; this is the chance of trading there again.</span>' : ''}</div>
 <div class="in-ggrid">
-<div class="in-gcard wide"><h3 class="in-h">Reach: does price touch it</h3>${reachRows(c)}${why('session')}${why('week')}${c.reach.ROS ? why('m1') : ''}${why('identity')}</div>
-<div class="in-gcard"><h3 class="in-h">Race: which level first</h3>${raceHtml(c)}</div>
-<div class="in-gcard"><h3 class="in-h">On the way: how far the other way</h3>${maeHtml(c)}</div>
+<div class="in-gcard wide"><h3 class="in-h">Reach: does price touch it</h3>${reachRows(c)}${why('identity')}${method([...(c.reach.ROS ? ['m1'] : []), 'session', 'week', 'geometry', 'identity'])}</div>
+<div class="in-gcard half"><h3 class="in-h">Race: which level first</h3>${raceHtml(c)}</div>
+<div class="in-gcard half"><h3 class="in-h">On the way: how far the other way</h3>${maeHtml(c)}</div>
 <div class="in-gcard wide"><h3 class="in-h">Reaction: after a touch</h3>${afterHtml(c)}</div>
 </div>${c.notes.length ? `<ul class="in-ul">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`;
 }
 
-export function ladderHtml(rows, sym) {
+/** What the ladder's chances are measured from, per horizon. */
+const BASIS = { ROS: 'Chances are from now to 22:00 London. A level inside today\'s range has already traded, so it gets no from-now chance.', EOD: 'Chances are for today\'s whole session, seen from its open: they are not what is left from here (press ROS for that).', EOW: 'Chances are from now to Friday\'s 22:00 London close, by a simple walk: approximate. "Touched" is a fact about this week so far.' };
+export function ladderHtml(rows, sym, horizon = null) {
   if (!rows.length) return '';
-  const cell = x => `<td><button type="button" class="in-link" data-level="${x.level}">${esc(px(x.level, sym))}</button> <button type="button" class="in-link le-2" data-level2="${x.level}" aria-label="Race against ${esc(px(x.level, sym))}">vs</button></td><td><span class="in-mv" style="--s:${(x.p ?? 0).toFixed(2)}">${pc(x.p)}</span></td>`;
-  return `<h3 class="in-h">Other levels (click a price; "vs" sets it as the second level for the race)</h3><div class="in-tblw"><table class="in-tbl"><thead><tr><th>Distance</th><th>Below</th><th>Chance</th><th>Above</th><th>Chance</th></tr></thead><tbody>${rows.map(x => `<tr><th scope="row">${x.k} sigma</th>${cell(x.down)}${cell(x.up)}</tr>`).join('')}</tbody></table></div>`;
+  const cell = x => `<td><button type="button" class="in-link" data-level="${x.level}">${esc(px(x.level, sym))}</button> <button type="button" class="in-link le-2" data-level2="${x.level}" aria-label="Race against ${esc(px(x.level, sym))}">vs</button></td><td>${x.p == null && x.why ? `<span class="muted">${esc(x.why)}</span>` : x.touched === 'touched today' ? `<span class="in-mv" style="--s:1">${esc(x.touched)}</span>` : `<span class="in-mv" style="--s:${(x.p ?? 0).toFixed(2)}">${pc(x.p)}</span>${x.touched ? ` <i class="in-gr">${esc(x.touched)}</i>` : ''}`}</td>`;
+  return `<h3 class="in-h">Other levels (click a price; "vs" sets it as the second level for the race)</h3>${BASIS[horizon] ? `<p class="in-cap" data-le-basis>${esc(BASIS[horizon])}</p>` : ''}<div class="in-tblw"><table class="in-tbl"><thead><tr><th>Distance</th><th>Below</th><th>Chance</th><th>Above</th><th>Chance</th></tr></thead><tbody>${rows.map(x => `<tr><th scope="row">${x.k} sigma</th>${cell(x.down)}${cell(x.up)}</tr>`).join('')}</tbody></table></div>`;
 }
 export const footHtml = () => '<p class="in-foot muted">Level engine: reach, race and how far price may travel are context built from the components the Evidence Book holds, each with its own verdict. No level has a reaction edge after costs, the direction of the next move is never implied, and nothing here is a trade or a signal.</p>';
 
@@ -127,7 +131,7 @@ export function mountLevelEngine(host, ctx) {
     const card = Number.isFinite(lvl) ? levelCard({ ...args, level: lvl, level2: Number.isFinite(l2) ? l2 : null }) : { ok: false, error: 'Type a price level, or click one in the ladder below.' };
     const when = `<p class="in-cap le-when">${clock.asof ? `<b>Time machine:</b> as of ${esc(utc(clock.ms))}; prices and the forecast are the saved records from then.` : 'Live.'} Forecast for the session of ${esc(state.sessionDate ?? 'n/a')}.</p>`;
     const lad = ladderLevels(args), why = ladderWhy(args, lad);
-    out.innerHTML = `${when}${cardHtml(card)}${ladderHtml(lad, state.sym)}${why ? `<p class="in-cap gold" data-le-why>${esc(why)}</p>` : ''}${state.pinned ? `<p class="muted" data-le-line>The lines on this card are the older export line${state.sessionDate ? `, forecast of ${esc(state.sessionDate)}` : ''}: its odds were tested on that line. Ranges elsewhere on the terminal are on the chosen line.</p>` : ''}${footHtml()}`;
+    out.innerHTML = `${when}${cardHtml(card)}${ladderHtml(lad, state.sym, state.horizon)}${why ? `<p class="in-cap gold" data-le-why>${esc(why)}</p>` : ''}${state.pinned ? `<p class="muted" data-le-line>The lines on this card are the older export line${state.sessionDate ? `, forecast of ${esc(state.sessionDate)}` : ''}: its odds were tested on that line. Ranges elsewhere on the terminal are on the chosen line.</p>` : ''}${footHtml()}`;
   }
   const setLevel = (k, v) => { state[k] = v; const el = host.querySelector(k === 'level' ? '#le-level' : '#le-level2'); if (el) el.value = v; };
   const onInput = e => { if (e.target.id === 'le-level') { state.level = e.target.value; compute(); } else if (e.target.id === 'le-level2') { state.level2 = e.target.value; compute(); } };
@@ -136,8 +140,8 @@ export function mountLevelEngine(host, ctx) {
   const onClick = e => {
     const b = e.target.closest?.('[data-hz],[data-level],[data-level2]'); if (!b || !host.contains(b)) return;
     if (b.dataset.hz) { state.horizon = b.dataset.hz; for (const x of host.querySelectorAll('[data-hz]')) { x.classList.toggle('on', x.dataset.hz === state.horizon); x.setAttribute('aria-pressed', String(x.dataset.hz === state.horizon)); } }
-    else if (b.dataset.level2) setLevel('level2', String(+(+b.dataset.level2).toPrecision(7)));
-    else setLevel('level', String(+(+b.dataset.level).toPrecision(7)));
+    else if (b.dataset.level2) setLevel('level2', px(+b.dataset.level2, state.sym));
+    else setLevel('level', px(+b.dataset.level, state.sym));
     compute();
   };
   const onAsof = () => { state.b5 = state.b1 = null; load(); };

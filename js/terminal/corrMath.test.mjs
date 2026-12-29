@@ -265,3 +265,21 @@ test('rankHedges: a hedge that failed out of sample ranks last and is marked; ca
   assert.match(rowHtml({ id: 'USDCNH', rho: 0.5, side: 'short', share: 0.9, ratio: 1, varCut: 0.25 }, { cv: { rates: { USD: 4 } } }), /carry: no CNH rate/);
   assert.match(rowHtml({ id: 'USDJPY', rho: 0.5, side: 'short', share: 0.9, ratio: 1, varCut: 0.25 }, { cv: { rates: { USD: 4, JPY: 1.227 } } }), /pays 2\.77%\/yr/);
 });
+
+test('finishedPanel: a day still open when the panel was built is left out; after 17:00 New York it is in (site review 2026-12-29)', () => {
+  const mk = generated => ({ generated, dates: ['2026-12-24', '2026-12-28', '2026-12-29'], syms: ['EURUSD'], closes: { EURUSD: [1.07, 1.067, 1.063] }, trend: ['BULL', 'BEAR', 'BEAR'], to: '2026-12-29' });
+  const open = M.finishedPanel(mk('2026-12-29T18:02:52Z')), done = M.finishedPanel(mk('2026-12-29T22:01:00Z'));
+  assert.deepEqual([open.dates.at(-1), open.to, open.partDay, open.closes.EURUSD.length, open.trend.length], ['2026-12-28', '2026-12-28', '2026-12-29', 2, 2]);
+  assert.equal(done.dates.length, 3); assert.equal(done.partDay, undefined);
+  assert.equal(M.finishedPanel(mk('2026-12-29T21:30:00Z')).to, '2026-12-28', '16:30 New York is not a close');
+});
+
+test('the hedge views fill in by themselves: the session panel redraws even though the carry answer replaced the box first', async () => {
+  const { after, _state } = await import('./hedgeView.js');
+  const keep = { ..._state }; Object.assign(_state, { today: null, todayAsked: false, carry: null, carryAsked: false });
+  let give; const slow = new Promise(r => { give = r; }), box = { isConnected: true }; let draws = 0;
+  after(box, null, { getJson: u => (/hedge-today/.test(u) ? slow : Promise.resolve({ ok: true, rates: {} })), redraw: () => { draws++; box.isConnected = false; } });
+  await new Promise(r => setTimeout(r, 5)); assert.equal(draws, 1);
+  give({ ok: true, panel: { syms: [], sessions: [] } }); await new Promise(r => setTimeout(r, 5));
+  assert.equal(draws, 2, 'the box was replaced by the first redraw; the second answer still draws'); Object.assign(_state, keep);
+});

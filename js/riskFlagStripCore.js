@@ -93,7 +93,7 @@ export function model(points, { flagEvidence = {}, evidence = [] } = {}) {
   if (p.length < 2 || !Object.values(sr).some(s => s.length)) return { ok: false, why: p.length ? 'Only one saved capture so far, so there is no history yet.' : 'No saved snapshots were found, so there is no history to show yet.', depth: depthText(points) };
   const rows = FLAGS.map(f => { const sum = summarise(sr[f.key]); return { key: f.key, label: f.label, series: sr[f.key], sum, ended: !sum.read && f.ended ? f.ended : null, evidence: evidenceKind(f.key, flagEvidence, evidence), text: sentence(f.key, sum, now) }; });
   const anyOn = rows.filter(r => r.sum.now === 1).length;
-  return { ok: true, rows, t0: p[0].ts, t1: now, ticks: dayTicks(points), spacingMin: spacingMin(points), depth: depthText(points), nowOn: anyOn, headline: `${anyOn} of ${rows.filter(r => r.sum.now !== null).length} readable flags are on now; ${rows.filter(r => r.sum.on > 0).length} of the six have been on at some point since ${niceDay(p[0].ts)}.` };
+  return { ok: true, rows, t0: p[0].ts, t1: now, ticks: dayTicks(points), spacingMin: spacingMin(points), depth: depthText(points), nowOn: anyOn, headline: `${anyOn || 'None'} of the ${rows.filter(r => r.sum.now !== null).length} lights that can be read ${anyOn > 1 ? 'are' : 'is'} on now. Since ${niceDay(p[0].ts)}, ${rows.filter(r => r.sum.on > 0).length} of all ${rows.length} have been on at some point.` };
 }
 
 /** CSV: one row per capture, one column per flag (1 on, 0 off, empty = could not be read). */
