@@ -8,7 +8,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fin = v => v != null && Number.isFinite(+v);
 const sg = (v, dp = 3) => (fin(v) ? `${+v > 0 ? '+' : ''}${(+v).toFixed(dp)}` : '–');
 const cellBg = (r, m = 0.08) => (!fin(r) ? 'transparent' : r > 0 ? `rgba(var(--uprgb),${Math.min(0.9, Math.abs(r) / m * 0.9).toFixed(2)})` : `rgba(var(--dnrgb),${Math.min(0.9, Math.abs(r) / m * 0.9).toFixed(2)})`);
-const chip = x => (x.isLead ? '<span class="chip up">lead</span>' : x.survivedBH ? '<span class="chip gold">halves disagree</span>' : '<span class="chip">near miss</span>');
+const chip = x => (x.isLead ? '<span class="chip up">lead</span>' : x.survivedBH ? '<span class="chip gold">halves disagree</span>' : '<span class="chip" title="Did not survive the correction for testing every pair: a failed test, not an almost-signal">did not pass</span>');
 
 function row(x, labels) {
   return `<tr class="tt-click" data-pair="${esc(x.follow)}" title="${esc(pairLine(x, labels))}"><td class="mono"><b>${esc(x.lead)}</b> → <b>${esc(x.follow)}</b></td><td class="n mono">${x.k}d</td><td class="n mono ${x.r > 0 ? 'up' : 'dn'}">${sg(x.r)}</td><td class="n mono muted">${sg(x.sameDay, 2)}</td><td class="n mono muted">${sg(x.halves?.[0], 3)} / ${sg(x.halves?.[1], 3)}</td><td class="n mono">${x.p ?? '–'}</td><td>${chip(x)}</td></tr>`;
@@ -19,25 +19,25 @@ const HEAD = '<thead><tr><th>Leader → follower</th><th class="n">Lag</th><th c
 export function heatGrid(d) {
   const ids = d?.ids ?? []; if (!ids.length) return '';
   const leads = new Set(d.leadKeys ?? []);
-  const th = id => `<th class="mono" style="font-size:9px;padding:1px;writing-mode:vertical-rl;transform:rotate(180deg);height:46px">${esc(id)}</th>`;
-  return `<div class="scroll"><table style="border-collapse:collapse;min-width:${ids.length * 14 + 70}px"><thead><tr><th style="font-size:9px;text-align:left">leads ↓ / follows →</th>${ids.map(th).join('')}</tr></thead><tbody>${ids.map(A => `<tr><td class="mono" style="font-size:9px;padding:0 4px;white-space:nowrap">${esc(A)}</td>${ids.map(B => {
-    if (A === B) return '<td style="background:var(--bg3);width:12px;height:12px;padding:0"></td>';
+  const th = id => `<th class="mono" style="font-size:11px;padding:2px 0;writing-mode:vertical-rl;transform:rotate(180deg);height:64px;width:18px">${esc(id)}</th>`;
+  return `<div class="scroll"><table style="border-collapse:collapse;width:auto"><thead><tr><th style="font-size:11px;text-align:left">leads ↓ / follows →</th>${ids.map(th).join('')}</tr></thead><tbody>${ids.map(A => `<tr><td class="mono" style="font-size:11px;padding:0 6px 0 0;white-space:nowrap">${esc(A)}</td>${ids.map(B => {
+    if (A === B) return '<td style="background:var(--bg3);width:18px;min-width:18px;height:18px;padding:0"></td>';
     const r = d.matrix?.[A]?.[B], lead = leads.has(`${A}>${B}`);
-    return `<td title="${esc(A)} today → ${esc(B)} tomorrow: r ${sg(r)}${lead ? ' (a lead)' : ''}" style="width:12px;height:12px;padding:0;background:${cellBg(r)};${lead ? 'outline:2px solid var(--gold);outline-offset:-2px' : ''}"></td>`;
+    return `<td title="${esc(A)} today → ${esc(B)} tomorrow: r ${sg(r)}${lead ? ' (a lead)' : ''}" style="width:18px;min-width:18px;height:18px;padding:0;background:${cellBg(r)};${lead ? 'outline:2px solid var(--gold);outline-offset:-2px' : ''}"></td>`;
   }).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 /** The Assets-tab section. */
 export function gridHtml(d) {
   if (!d) return '';
-  const head = '<div class="sec"><h2>Who leads whom</h2><span class="lbl">lead-lag: does one market\'s move today show up in another 1-5 days later? · daily · description, not a signal</span></div>';
+  const head = '<div class="sec"><h2>Who leads whom</h2><span class="lbl">lead-lag: does one market\'s move today show up in another 1-5 days later? · daily · description, not a signal</span><span class="chip" title="Background on how these markets have behaved over years. It is not a reading of today.">reference</span></div>';
   if (!d.ok) return `${head}<div class="card muted">${esc(d.error ?? 'Not available yet.')}</div>`;
   const leads = d.leads ?? [], near = (d.near ?? []).slice(0, 12);
   // folded by default with its one-line result (review 2026-11-27: the research boards made Assets ~16,000px)
   return `${head}<details class="card"><summary style="cursor:pointer"><b>${d.tested}</b> leader → follower pairs across ${d.ids.length} markets, lags 1-${d.lags} days, ${esc(d.from)} to ${esc(d.to)}: <b class="${leads.length ? 'gold' : ''}">${leads.length} lead${leads.length === 1 ? '' : 's'}</b> survive the correction and hold in both halves. <span class="muted">Open for the table and the grid.</span></summary>
 ${leads.length ? `<div class="scroll"><table style="min-width:560px">${HEAD}<tbody>${leads.map(x => row(x, d.labels)).join('')}</tbody></table></div>` : '<p class="muted" style="margin:4px 0">No market reliably leads another at the daily horizon: what you would expect in liquid markets that all price off the same news.</p>'}
-<details style="margin-top:8px"><summary class="muted">The ${near.length} strongest that did not pass</summary><div class="scroll"><table style="min-width:560px">${HEAD}<tbody>${near.map(x => row(x, d.labels)).join('')}</tbody></table></div></details>
-<details style="margin-top:8px"><summary class="muted">The full grid (one day ahead)</summary>${heatGrid(d)}<p class="muted" style="font-size:12px">Each cell: the correlation of the row market's move today with the column market's move tomorrow. Green = the follower tends to move the same way, red = the opposite way; a gold outline is a lead that passed. Most cells are near zero.</p></details>
+<details data-fold="ll-near" style="margin-top:8px"><summary class="muted">The ${near.length} strongest that did not pass (failed tests, kept for the record)</summary><div class="scroll"><table style="min-width:560px">${HEAD}<tbody>${near.map(x => row(x, d.labels)).join('')}</tbody></table></div></details>
+<details data-fold="ll-grid" style="margin-top:8px"><summary class="muted">The full grid (one day ahead)</summary>${heatGrid(d)}<p class="muted" style="font-size:12px">Each cell: the correlation of the row market's move today with the column market's move tomorrow. Green = the follower tends to move the same way, red = the opposite way; a gold outline is a lead that passed. Most cells are near zero.</p></details>
 <p class="muted" style="font-size:12px">How to read it. <b>r</b> is the correlation at the best lag; even a real lead of 0.05 explains a quarter of a percent of the follower's next move. <b>Same day</b> is how much the two move together on the day itself: pairs sharing a currency (EURUSD and GBPUSD) score high here, and that is not a lead. A market that trades thinly or closes late can look like it is led, because its stale price catches up the next day. ${esc(d.label)}${Object.keys(d.errors ?? {}).length ? ` Not loaded: ${Object.keys(d.errors).map(esc).join(', ')}.` : ''}</p></details>`;
 }
 
