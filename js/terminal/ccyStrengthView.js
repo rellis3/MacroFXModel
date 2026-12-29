@@ -126,11 +126,19 @@ export const _state = S;
  *  same noise-floor rule as the board, and the link to the one currency strength board (Currencies tab). Falls to 1D, 4H, 1W, 1H only when today has
  *  no reading (just after midnight London). Pure. payload = ccyStrengthRead.fromCore(...). */
 export const SUMMARY_ORDER = [HEADLINE, '1D', '4H', '1W', '1H'];
+/** The rest of the line in words: the runners-up, how far the ends stand clear and the gap a name needs, so a leader that comes and goes reads as a close race. */
+function nextText(h, e) {
+  const s = h.scores ?? [], fl = h.noise?.floor; if (s.length < 4) return '';
+  const g = (a, b) => Math.abs(a.score - b.score).toFixed(2), x = r => `${r.ccy} ${fmt(r.score)}`, need = Number.isFinite(fl) ? ` (a name needs ${fl.toFixed(2)})` : '';
+  const top = e.leader ? `next ${x(s[1])}` : `top two ${x(s[0])}, ${x(s[1])}, ${g(s[0], s[1])} apart${need}`;
+  const bot = e.laggard ? `next weakest ${x(s.at(-2))}` : `bottom two ${x(s.at(-1))}, ${x(s.at(-2))}, ${g(s.at(-1), s.at(-2))} apart${need}`;
+  return `${top} · ${bot} · ${h.words}; × = one typical currency move over that time`;
+}
 export function summaryLineHtml(payload, { label = `Currency strength · price, ${UNIT.name}` } = {}) {
   const hz = payload?.ok ? firstAvailable(payload, SUMMARY_ORDER) : null;
   const go = '<button type="button" class="btn cs-go" data-open-strength>open the currency strength board →</button>';
   if (!payload?.ok || !hz) return `<div class="card cs-line"><span class="lbl">${esc(label)}</span><span class="muted">${esc(payload?.error ?? 'the price read is not available right now')}</span>${go}</div>`;
   const h = payload.horizons[hz], e = endsOf(h), w = WINDOWS.find(x => x.key === hz);
   const one = (x, word) => (x ? `${word} <b class="${tone(x.score)}">${FLAG[x.ccy] ?? ''} ${esc(x.ccy)} ${fmt(x.score)}</b>` : `<span class="muted">no clear ${word === 'strongest' ? 'leader' : 'laggard'}</span>`);
-  return `<div class="card cs-line"><span class="lbl">${esc(label)}</span><span title="${esc(`${w?.words ?? hz}. ${UNIT.definition} A leader or laggard is named only past the window's noise floor (${h.noise ? h.noise.floor.toFixed(2) : '?'}${UNIT.short}).`)}">${esc(w?.pill ?? hz)}: ${h.flat ? '<span class="muted">no currency has moved</span>' : `${one(e.leader, 'strongest')} · ${one(e.laggard, 'weakest')}`}</span>${go}</div>`;
+  return `<div class="card cs-line"><span class="lbl">${esc(label)}</span><span title="${esc(`${w?.words ?? hz}. ${UNIT.definition} A leader or laggard is named only past the window's noise floor (${h.noise ? h.noise.floor.toFixed(2) : '?'}${UNIT.short}).`)}">${esc(w?.pill ?? hz)}: ${h.flat ? '<span class="muted">no currency has moved</span>' : `${one(e.leader, 'strongest')} · ${one(e.laggard, 'weakest')}`}</span>${h.flat ? '' : `<span class="muted" style="font-size:12px">${esc(nextText(h, e))}</span>`}${go}</div>`;
 }

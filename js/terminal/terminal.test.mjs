@@ -496,11 +496,13 @@ test('newsView.pairCard / latestLine / filtersHtml', () => {
   assert.match(NV.pairCard([], 'EURUSD', { now: NOW }), /No tier-1\/2 headlines/);
   // the Assets card's line leads with what the headline means for this market, then the (escaped) title
   const ll = NV.latestLine(NEWS, 'GBPAUD', 'LONG');
-  assert.match(ll, /news:<\/span> GBP ↑↑ → <b class="up">GBPAUD ↑↑<\/b>/); assert.match(ll, /supports your card/);
+  assert.match(ll, /headline implies:<\/span> GBP ↑↑ → <b class="up">GBPAUD ↑↑<\/b>/); assert.match(ll, /supports your card/);
   assert.match(ll, /<div class="nt-latest-h">BoE hikes to 4% &lt;b&gt;<\/div>/);
   assert.match(NV.latestLine(NEWS, 'GBPAUD', 'SHORT'), /against your card/);
   assert.match(NV.latestLine(NEWS, 'GBPAUD', 'FLAT'), /card is flat/);
   assert.equal(NV.latestLine(NEWS, 'COPPER'), '');
+  // 2026-12-29: the arrow is the headline's, so a card whose price went the other way says so
+  assert.match(NV.latestLine(NEWS, 'GBPAUD', 'FLAT', -0.8), /price has gone the other way today/); assert.doesNotMatch(NV.latestLine(NEWS, 'GBPAUD', 'FLAT', 0.8), /other way/);
   const f = NV.filtersHtml({ tier: 1, keys: ['EUR', 'USD'], market: 'EURUSD', onlyBook: true, q: '"x"' });
   assert.match(f, /data-nt-tier="1" aria-pressed="true"/); assert.match(f, /data-nt-key="EUR" aria-pressed="true"/); assert.match(f, /data-nt-key="GBP" aria-pressed="false"/);
   assert.match(f, /data-nt-book checked/); assert.match(f, /value="&quot;x&quot;"/); assert.match(f, /EURUSD/);

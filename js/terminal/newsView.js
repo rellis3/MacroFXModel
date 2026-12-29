@@ -341,8 +341,11 @@ export function pairCard(items, inst, { rating = null, now, name = inst } = {}) 
  * means for the market (USDCAD ↑), and whether that supports or goes against today's card. The headline title follows;
  * the analyst's one-line why is the tooltip.
  */
-export function latestLine(items, inst, rating = null) {
-  const x = marketNews(items, inst, { n: 1, rating })[0];
+export function latestLine(items, inst, rating = null, nowU = null) {
+  // One euro headline was the news on twelve cards (review 2026-12-29). A currency pair takes the newest headline whose read moves its own non-dollar leg when
+  // there is one from the 12 hours before its newest; otherwise its newest stays, and the read below names the currency it comes through.
+  const list = marketNews(items, inst, { n: 12, rating }), own = newsKeysFor(inst).filter(k => k !== 'USD'), isFx = newsKeysFor(inst).length === 2;
+  const x = (isFx ? list.find(e => own.some(k => +(e.h?.read?.impact ?? {})[k]) && !(+list[0].h.ms - +e.h.ms > 12 * 3600e3)) : null) ?? list[0];
   if (!x) return '';
   const im = x.h?.read?.impact ?? {}, keys = newsKeysFor(inst).filter(k => Number.isFinite(+im[k]) && +im[k] !== 0);
   const drv = keys.map(k => `${keyLabel(k)} ${arrow(+im[k])}`).join(', ');
@@ -350,8 +353,8 @@ export function latestLine(items, inst, rating = null) {
   // judged against the card on screen, not the book the wire saw when it read the headline (the card can change in the day)
   x.stance = rating != null ? cardStance(rating, x.dir) : x.stance;
   const meaning = x.dir
-    ? `${drv ? `${esc(drv)} → ` : ''}<b class="${x.dir > 0 ? 'up' : 'dn'}">${esc(inst)} ${arrow(x.dir)}</b> · ${STANCE[x.stance] ? `<span class="${x.stance === 'supports' ? 'up' : 'dn'}">${STANCE[x.stance][1]}</span>` : live ? 'no read against the card' : 'card is flat'}`
+    ? `${drv ? `${esc(drv)} → ` : ''}<b class="${x.dir > 0 ? 'up' : 'dn'}">${esc(inst)} ${arrow(x.dir)}</b> · ${STANCE[x.stance] ? `<span class="${x.stance === 'supports' ? 'up' : 'dn'}">${STANCE[x.stance][1]}</span>` : live ? 'no read against the card' : 'card is flat'}${Number.isFinite(nowU) && Math.abs(nowU) >= 0.25 && nowU * x.dir < 0 ? ' · <span class="gold" title="The arrow is what the headline implies for a first move. Price since 00:00 London has gone the other way.">price has gone the other way today</span>' : ''}`
     : '<span class="muted">no read for this market</span>';
   const tip = [x.h.title, x.h?.read?.why].filter(Boolean).join(' · ');
-  return `<div class="nt-latest" title="${esc(tip)}"><span class="muted">news:</span> ${meaning}<div class="nt-latest-h">${esc(x.h.title)}</div></div>`;
+  return `<div class="nt-latest" title="${esc(tip)}"><span class="muted" title="What the news reader takes this headline to imply, not what price has done">headline implies:</span> ${meaning}<div class="nt-latest-h">${esc(x.h.title)}</div></div>`;
 }
