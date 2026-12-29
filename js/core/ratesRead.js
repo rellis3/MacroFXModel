@@ -265,7 +265,7 @@ export function coreStore({ yield2y = null, series = null, cbPricing = null, pol
     const y2 = { level: off ? r4(off.value) : null, date: off?.date ?? null, official: !!off,
       newest: newest ? { level: r4(newest.value), date: newest.date, estimated: newest.estimated, source: newest.estimated ? (rows[c]?.estimate?.source ?? 'a proxy series') : src } : null,
       source: src, chg: s.length ? allChanges(s.map(p => ({ date: p.date, v: p.value * 100 }))) : null, n: s.length, ...st,
-      staleWhy: st.stale ? (off ? `${st.staleWhy}${src ? `: ${src} has published nothing newer` : ''}` : `no 2y series held for ${c}${rows[c]?.source?.error ? ` (${String(rows[c].source.error).slice(0, 80)})` : ''}`) : null };
+      staleWhy: st.stale ? (off ? `${st.staleWhy}${src ? `: ${src} has published nothing newer` : ''}` : `no 2y series held for ${c}${rows[c]?.source?.error ? ` (${String(rows[c].source.error).slice(0, 160)})` : ''}`) : null };
     let gap = c === 'USD' ? null : { vs: 'USD', ...gapOf(s, legs.USD, today, [c, 'USD']) };
     const p = policyRates?.rates?.[c] ?? null, b = banks[c] ?? null, priced = b?.status === 'priced';
     const policy = p && fin(num(p.rate)) ? { rate: num(p.rate), asOf: p.asOf ?? null, source: p.source ?? null, fromDecision: p.fromDecision ?? null, carried: !!p.carried, warning: polWarn(c) }

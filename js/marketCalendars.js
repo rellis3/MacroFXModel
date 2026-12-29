@@ -112,8 +112,8 @@ export function plainAge(text, rowDate, today) {
   return String(text ?? '')
     .replace(/\b\d+ sessions behind where a (\S+) cadence should be/g, `${w} on a $1 cadence`)
     .replace(/\b\d+ sessions behind\b/g, w)
-    .replace(/\b(\d+) business days old, limit (\d+)/g, `${w} (flagged by its own check, which counts weekdays: $1 against a limit of $2)`)
-    .replace(/\b(\d+) business days old \(limit (\d+)\)/g, `${w} (flagged by its own check, which counts weekdays: $1 against a limit of $2)`)
+    .replace(/\b(\d+) business days old, limit (\d+)/g, `${w}, past its $2-weekday limit`)
+    .replace(/\b(\d+) business days old \(limit (\d+)\)/g, `${w}, past its $2-weekday limit`)
     .replace(/\b\d+ business days old\b/g, w);
 }
 export const staleDaily = (rowDate, today) => { const n = sessionsBehind(rowDate, today); return n != null && n > STALE_SESSIONS; };

@@ -73,9 +73,13 @@ export function levelOf(L, ccyNode, cadence) {
     ...(n.source ? { source: n.source } : {}), ...(n.differs ? { differs: n.differs } : {}) };
 }
 
+// the ONS rates are three-month averages stamped with their MIDDLE month (September = August to October, printed mid-December), so the period ends a month
+// after its label: judged by the label they read "3.0 months behind" two weeks after a print (2026-12-29)
+const CENTRED = { GBP: new Set(['unemployment', 'participation']) };
+const labelEnd = (ccy, id, lv) => { if (!CENTRED[ccy]?.has(id) || !/-01$/.test(String(lv.date).slice(0, 10))) return periodEnd(lv.date, lv.cadence); const t = new Date(`${String(lv.date).slice(0, 10)}T00:00:00Z`); t.setUTCMonth(t.getUTCMonth() + 1); return periodEnd(t.toISOString().slice(0, 10), lv.cadence); };
 export function qualityOf(L, ccy, lv, now = Date.now()) {
   return Q.item([
-    isoDay(lv.date) ? Q.onSchedule('schedule', { last: periodEnd(lv.date, lv.cadence), cadenceDays: lv.cadence === 'quarterly' ? 92 : 31, market: false, label: `${ccy} ${L.id}` }, now) : Q.res('date', 'fail', 'no print date'),
+    isoDay(lv.date) ? Q.onSchedule('schedule', { last: labelEnd(ccy, L.id, lv), cadenceDays: lv.cadence === 'quarterly' ? 92 : 31, market: false, label: `${ccy} ${L.id}` }, now) : Q.res('date', 'fail', 'no print date'),
     isoDay(lv.date) ? Q.notFuture('date', Date.parse(`${String(lv.date).slice(0, 10)}T00:00:00Z`), now, 864e5) : null,
     L.soft && fin(lv.value) ? Q.inRange('range', lv.value, { soft: L.soft, hard: L.hard, unit: '%' }) : null,
   ]);

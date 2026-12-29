@@ -25455,7 +25455,7 @@ async function _buildDataHealth() {
     for (const [sid, when] of Object.entries(cv.asOf ?? {})) {
       const isSnap = sid.startsWith('CME_');
       // EVZ: Cboe retired the FX vol index family (FRED EVZCLS last printed 2025-03-11; see _getCvol). Gone at source, not late.
-      push(`cvol:${sid}`, `Implied vol · ${sid}`, when, 1, isSnap ? { kind: 'snapshot' } : sid === 'EVZCLS' ? { kind: 'retired', retiredNote: 'Cboe retired the FX vol index family; FX implied vol comes from CME CVOL' } : {});
+      push(`cvol:${sid}`, `Implied vol · ${sid}`, when, 1, isSnap ? { kind: 'snapshot' } : sid === 'EVZCLS' ? { kind: 'retired', retiredNote: 'Cboe retired the FX vol index family; FX implied vol now comes from the laptop\'s IBKR options pull (the CME CVOL export that replaced it first is itself a frozen hand export, listed under Written by hand)' } : {});
     }
   } catch {}
 
@@ -25514,7 +25514,7 @@ async function _buildDataHealth() {
     const t = b ? (b.date ?? b.d ?? b.time ?? b.t ?? null) : null;
     push('oanda', 'OANDA daily candles', typeof t === 'number' && t < 1e12 ? t * 1000 : t, 1, { refreshEveryH: 24 });
   } catch { push('oanda', 'OANDA daily candles', null, 1, { refreshEveryH: 24 }); }
-  push('spreads', 'Live spreads', _spreadsCache.at || null, 1, { market: false, refreshEveryH: 0.2 });
+  push('spreads', 'Live spreads', _spreadsCache.at || null, 1, { market: false, refreshEveryH: 0.2, onDemand: true });
   push('intlYields', 'International yields', _intlYields.at || null, 1, { market: false, refreshEveryH: 6 });
   push('weekmap', 'The week, scored', _weekMap.at || null, 1, { market: false, refreshEveryH: 24 });
   push('calFeed', 'Calendar with actuals', _calFeed.at || null, 1, { market: false, refreshEveryH: 0.5 });
@@ -25582,7 +25582,7 @@ async function _buildDataHealth() {
     push('jgbCurve', 'Japan JGB curve (MoF file, 2-40y)', s.jgb, 4, { market: false, refreshEveryH: 6 });
     push('fomcTimes', 'FOMC statement and press-conference times (schedule)', s.fomc, 3, { market: false, refreshEveryH: 12 });
     push('policyUncert', `Economic policy uncertainty (FRED)${s.errors?.epu && Object.keys(s.errors.epu).length ? ` (${Object.entries(s.errors.epu).map(([k, v]) => `${k}: ${v}`).join('; ').slice(0, 120)})` : ''}`, s.epu, 6, { market: false, refreshEveryH: 6 });
-    push('auctionResults', 'Treasury auction results (TreasuryDirect)', s.auctions, 14, { market: false, refreshEveryH: 1 });
+    push('auctionResults', 'Treasury auction results (TreasuryDirect)', s.auctions, 14, { market: false, refreshEveryH: 1, onDemand: true });
   } catch { /* best-effort */ }
   // Rows that are not failing when old (written only when someone presses a button, a paid model call), and rows a laptop task refreshes: say so in the row,
   // so a stale chip reads as 'press the button' or 'the laptop task has not run' instead of 'check the job' (owner 2026-11-16: why is so much out of date?).

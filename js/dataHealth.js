@@ -41,6 +41,9 @@ export function businessDaysBetween(fromMs, toMs) {
   return n;
 }
 
+/** Whole days since, in words: a store written this morning is "from today", never "1 days old". */
+const daysWord = d => { const n = Math.max(0, Math.floor(d)); return n === 0 ? 'from today' : `${n} day${n === 1 ? '' : 's'} old`; };
+const everyWord = h => (h < 1 ? `${Math.round(h * 60)} minutes` : h === 1 ? 'hour' : `${h} hours`);
 /**
  * Classify one source.
  *
@@ -53,6 +56,7 @@ export function businessDaysBetween(fromMs, toMs) {
  * @param {string} [s.retiredNote]     for kind 'retired': why it stopped (shown in the row)
  * @param {string} [s.manualNote]      for kind 'manual': why it is only updated by hand (shown in the row)
  * @param {string} [s.updatedBy]       who refreshes it, e.g. 'a task on your laptop' (shown when it is stale)
+ * @param {boolean} [s.onDemand]       filled only when a page asks for it: an empty one after a restart is not a job that missed its run
  * @param {boolean} [s.market=true]     market data (count business days) vs wall-clock
  * @param {number} [now=Date.now()]
  */
@@ -71,7 +75,9 @@ export function classify(s, now = Date.now()) {
     // the panel. Where the boot time and the refresh interval are known, say which it is.
     const bootMin = Number.isFinite(s?.bootedAt) ? Math.round((now - s.bootedAt) / 60000) : null;
     const why = bootMin != null && s?.refreshEveryH
-      ? `not refreshed since the restart ${bootMin} min ago — this one runs every ${s.refreshEveryH}h, so it is waiting, not broken`
+      ? (s?.onDemand ? `filled only when a page asks for it, and none has since the restart ${bootMin} min ago`
+        : bootMin > s.refreshEveryH * 120 + 10 ? `no time reported since the restart ${bootMin} min ago, though it refreshes every ${everyWord(s.refreshEveryH)}: about ${Math.floor(bootMin / (s.refreshEveryH * 60))} refreshes are due. Either nothing has asked for it or it is failing; open its panel to tell`
+        : `not refreshed since the restart ${bootMin} min ago; it refreshes every ${everyWord(s.refreshEveryH)}, so its first run is still ahead or in hand`)
       : bootMin != null ? `nothing cached since the restart ${bootMin} min ago`
       : 'no last-update time reported';
     // `waiting` lets a reader tell the two unknowns apart: a cache with a refresh interval
@@ -88,7 +94,7 @@ export function classify(s, now = Date.now()) {
 
   if (base.kind === 'snapshot' || base.kind === 'manual') {
     return { ...base, state: 'snapshot', ageDays: ageExact, overdue,
-      why: s?.manualNote ? `${s.manualNote} The last one is ${Math.round(ageExact)} days old. Not failing.` : `a manual export, ${Math.round(ageExact)} days old. Not failing — it updates when someone refreshes it.` };
+      why: s?.manualNote ? `${s.manualNote} The last one is ${daysWord(ageExact)}. Not failing.` : `a manual export, ${daysWord(ageExact)}. Not failing — it updates when someone refreshes it.` };
   }
   // THE BANDS ARE DELIBERATELY FORGIVING. Several "daily" FRED series are published on a
   // lag -- the H.10 FX fixings (DEXUSEU and friends) routinely sit five business days
