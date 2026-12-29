@@ -35,10 +35,10 @@ const empty = what => `<p class="muted" style="margin:0">${esc(what)}</p>`;
 /** The one sentence every one of these panels ends on. */
 export const DESCRIPTIVE_NOTE = 'A picture of where the book sits. In our tests price held at these option levels no more often than at made-up levels beside them, so nothing here says a level will hold or break.';
 
-/** Which book these pictures are drawn from, in one line: they are the saved capture at its own price, not the live one in the bar (2026-12-29: none of them said so). */
+/** Which book these pictures are drawn from, in one line: the open interest is the saved capture; the price is the live one the store was moved to when it was read (2026-12-29: none of them said so). */
 export function bookStamp(D) {
   const t = fin(D?.e?.savedAtMs) ? D.e.savedAtMs : null, at = t ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(t).replace(',', '') : D?.e?.savedAt ? String(D.e.savedAt) : null;
-  return `CME open interest captured ${at ? `${esc(at)} London` : 'at an unstated time'}${fin(D?.spot) ? `, drawn around the price at capture, ${px(D.spot)}` : ''}.`;
+  return `CME open interest captured ${at ? `${esc(at)} London` : 'at an unstated time'}${fin(D?.spot) ? `, drawn around the live price when this page read it, ${px(D.spot)}` : ''}.`;
 }
 /** The one price grid of the by-price pictures (this file and the Greek layers), so a band has one centre everywhere. */
 export const GRID = { nb: 24, span: 1.6 };
@@ -86,9 +86,9 @@ export function zonesHtml(D, peaks = [], { n = 3, core = null } = {}) {
       + `<td><span style="display:inline-block;height:6px;border-radius:3px;background:${col};width:${Math.max(6, Math.round(Math.abs(f.v) / mx * 70))}px"></span> <span class="muted">${Math.round(Math.abs(f.v) / mx * 100)}</span></td>`
       + `<td class="muted">${esc(sourceAt(D, f.P))}</td></tr>`;
   };
-  return `<table class="ob-t"><thead><tr><th>Level</th><th title="From the price when the book was captured, on the row in the middle, not the price in the bar above">From the captured price</th><th>Modelled as</th><th title="Against the largest zone of this book, which is 100">Size, largest = 100</th><th title="The expiry that holds most of the gamma there, in days from the capture">Mostly from</th></tr></thead><tbody>`
+  return `<table class="ob-t"><thead><tr><th>Level</th><th title="From the live price when this page read the book, on the row in the middle">From the price</th><th>Modelled as</th><th title="Against the largest zone of this book, which is 100">Size, largest = 100</th><th title="The expiry that holds most of the gamma there, in days from the capture">Mostly from</th></tr></thead><tbody>`
     + above.map(row).join('')
-    + `<tr class="ob-spot"><td>${px(D.spot, D.spot)}</td><td colspan="4">price when the book was captured</td></tr>`
+    + `<tr class="ob-spot"><td>${px(D.spot, D.spot)}</td><td colspan="4">price when this page read the book</td></tr>`
     + below.map(row).join('')
     + `</tbody></table><p class="ob-note muted">${bookStamp(D)} ${DESCRIPTIVE_NOTE}</p>`;
 }
@@ -238,5 +238,5 @@ export function heatHtml(D, { width = 900, maxStrikes = 28 } = {}) {
     });
   });
   return `<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Strike against expiry, by share of the book's gamma">${h}</svg>`
-    + `<p class="ob-note muted">Every cell is one strike in one expiry, shaded by its share of the book's gamma; green is long gamma at that strike, red short. The brightest cell is ${(mx / (D.total || 1) * 100).toFixed(1)}% of the book's gamma; an empty cell has no contracts at that strike. The strike nearest the price at capture is in amber, and one strike listed in several expiries is one row. Strikes within two of the day's sizes of that price. ${bookStamp(D)} ${DESCRIPTIVE_NOTE}</p>`;
+    + `<p class="ob-note muted">Every cell is one strike in one expiry, shaded by its share of the book's gamma; green is long gamma at that strike, red short. The brightest cell is ${(mx / (D.total || 1) * 100).toFixed(1)}% of the book's gamma; an empty cell has no contracts at that strike. The strike nearest the price is in amber, and one strike listed in several expiries is one row. Strikes within two of the day's sizes of that price. ${bookStamp(D)} ${DESCRIPTIVE_NOTE}</p>`;
 }

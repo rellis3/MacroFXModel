@@ -1309,7 +1309,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     // drawn at the card's own width, so a phone gets full-size text rather than a shrunken chart
     const width = Math.max(300, (box.clientWidth || 460) - 26), view = (T.optPathView ??= {});   // zoom, range and "hide small books", kept for the session
     view.hideSmall ??= window.innerWidth < 600;
-    box.innerHTML = OPV.pathHtml(sm, inst, { walk, anchor, width, o, hideSmall: view.hideSmall, pickMarket: false });
+    box.innerHTML = OPV.pathHtml(sm, inst, { walk, anchor, width, o, hideSmall: view.hideSmall, pickMarket: false, book: Object.values(core?.data?.markets ?? {}).find(m => OPV.idOf(m.key) === inst) ?? null });
     try { mountPathChart(box, { sm, walk, anchor, o, width, inst, state: view }); } catch (e) { console.warn('path chart zoom', e); }
     box.querySelectorAll('[data-wopt]').forEach(c => (c.onchange = () => { o[c.dataset.wopt] = c.checked; drawPath(inst, T.optAnchor ?? anchor); }));
     const pq = box.querySelector('#opt-path-src'); if (pq) pq.onchange = () => { T.optSrc = pq.value; drawPath(inst, T.optAnchor ?? anchor); };

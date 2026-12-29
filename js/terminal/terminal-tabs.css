@@ -3,6 +3,11 @@
    green / red = direction only. */
 .tt-pills{display:inline-flex;gap:3px;padding:3px;background:var(--bg1);border:1px solid var(--line);border-radius:999px;max-width:100%;overflow-x:auto;scrollbar-width:none}   /* a five-pill row was 373px in a 357px phone card (Correlations at 390): scroll inside itself, never widen the page */
 .tt-pills button{flex:none}
+/* the terrain card's replay windows behind one button (C09-077) */
+.tr-rep{position:relative}
+.tr-rep>summary{list-style:none;cursor:pointer}
+.tr-rep>summary::-webkit-details-marker{display:none}
+.tr-rep-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:190px;padding:10px;background:var(--bg2);border:1px solid var(--line3);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .tt-pills button{cursor:pointer;background:none;border:0;color:var(--tx3);padding:4px 11px;border-radius:999px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .tt-pills button[aria-pressed="true"]{background:var(--purbg);color:var(--pur2);box-shadow:inset 0 0 0 1px rgba(var(--purrgb),.45)}
 .tt-pills button:focus-visible{outline:2px solid var(--pur)}

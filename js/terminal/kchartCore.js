@@ -8,6 +8,7 @@
 //   chartLines   today's QLIKE per-line forecast lines for a market, off the 00:00 London open (levelsFromDay below, the same calc as the gamma chart)
 //   levelsFromDay   today's lines from a day payload (/api/replay/day shape): forecast lines, option walls within 3% of price, the session range.
 //               Described as where price has been drawn to, never as which way it goes. The Chart tab draws only its QLIKE lines.
+import { levelsOf, namedAt } from '../optionLevels.js';
 import { INSTRUMENTS as REPLAY_INSTRUMENTS, sessionOpen, sessionWindow, londonDate, levelsAt, londonHM } from '../replayCore.js';
 
 export const NEAR = 0.03;   // option walls are drawn only within 3% of price
@@ -82,7 +83,20 @@ export function dayFromBars(inst, bars, now) {
  * Returns { ok, lines:[{ id, label, price, tone, kind }], dawn: string|null, price, note, calc: 'qlike'|'forecast'|null } or { ok:false, note } when the market has no Replay data.
  * `tone` is a theme token name (pur2 for option walls, gold for forecast lines, tx2 for the session range): colour says WHAT the line is, never a direction.
  */
-export function levelsFromDay(day, now, qb = null) {
+// the Replay's own words for an option line, in the site's names (js/optionLevels.js), for a past day or when the core option book did not answer
+const OI_KIND = { call: 'call_wall', put: 'put_wall', maxpain: 'max_pain', gammaflip: 'gamma_flip', gexflip: 'gex_flip' };
+/** Today's option lines from the core option book (one list for the whole site), the ones within reach of the chart. Headlines first; one line per price. */
+export function coreOptionLines(market, price, near = NEAR) {
+  const by = new Map();
+  for (const l of levelsOf(market)) {
+    if (!fin(price) || !['gamma_switch', 'call_wall', 'put_wall', 'max_pain', 'gamma_flip', 'gex_flip'].includes(l.kind) || Math.abs(l.price / price - 1) > near) continue;
+    if (!l.headline && l.book !== 'main' && l.book !== 'day') continue;
+    const n = namedAt(l, price), when = l.book === 'whole' ? 'whole book' : l.book === 'day' ? (l.dte === 0 ? 'today' : `${l.dte}d`) : `main ${l.dte ?? ''}d`, label = `${l.headline ? '★ ' : ''}${n.short} · ${when}`, k = fmtLevel(l.price, price), g = by.get(k);
+    if (g) { if (!g.labels.includes(label)) g.labels.push(label); } else by.set(k, { price: l.price, headline: !!l.headline, labels: [label] });
+  }
+  return [...by.values()].map(g => ({ id: `oi:core:${fmtLevel(g.price, price)}`, label: g.labels.slice(0, 2).join(' + ') + (g.labels.length > 2 ? ` + ${g.labels.length - 2} more` : ''), price: g.price, tone: 'pur2', kind: 'oi', headline: g.headline }));
+}
+export function levelsFromDay(day, now, qb = null, { market = null } = {}) {
   const m1 = Array.isArray(day?.bars) ? day.bars : [], win = day?.win;
   if (!day?.ok || !m1.length || !win) return { ok: false, lines: [], dawn: null, price: null, note: 'No option or forecast lines for this market today.' };
   const open = sessionOpen(m1, win), seen = m1.filter(b => b[0] >= win.start && b[0] <= now);
@@ -90,10 +104,11 @@ export function levelsFromDay(day, now, qb = null) {
   const ts = Math.min(now, win.end - 1);
   const q = qb?.session === win.date ? qb.levels?.[String(day.inst ?? '').toUpperCase()] ?? null : null, useQ = !!(q && fin(q.oh_p50));
   const lines = []; let used = false;
-  for (const l of levelsAt({ oi: day.oi?.entries ?? [], fc: useQ ? null : day.forecast, open }, ts)) {
+  if (market) lines.push(...coreOptionLines(market, price));
+  for (const l of levelsAt({ oi: market ? [] : day.oi?.entries ?? [], fc: useQ ? null : day.forecast, open }, ts)) {
     if (l.kind === 'open') { lines.push({ id: l.id, label: 'Session open', price: l.price, tone: 'tx3', kind: 'open' }); continue; }
     if (l.kind === 'oi' && fin(price) && Math.abs(l.price / price - 1) > NEAR) continue;
-    lines.push({ id: l.id, label: l.label, price: l.price, tone: l.kind === 'oi' ? 'pur2' : 'gold', kind: l.kind, ...(l.stale ? { stale: true } : {}) });
+    lines.push({ id: l.id, label: l.kind === 'oi' && OI_KIND[l.type] ? `${namedAt({ kind: OI_KIND[l.type], price: l.price }, price).short} · main expiry` : l.label, price: l.price, tone: l.kind === 'oi' ? 'pur2' : 'gold', kind: l.kind, ...(l.stale ? { stale: true } : {}) });
   }
   if (seen.length) {
     const hi = Math.max(...seen.map(b => b[2])), lo = Math.min(...seen.map(b => b[3]));

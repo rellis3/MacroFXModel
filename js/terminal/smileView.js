@@ -23,7 +23,7 @@ export function smileDef(sym0, mode0, h, { fetchJson = J } = {}) {
   const dayVals = (idays.length ? idays : ['']).map(d => ({ v: d, label: d ? S.niceDay(d) : 'no 15-minute days' }));
   const first = Math.max(0, dayVals.findIndex(x => x.v)), ordered = [dayVals[first], ...dayVals.filter((_, i) => i !== first)];
   return {
-    id: 'smile', title: 'IV smile: the quoted vol by strike, through time',
+    id: 'smile', openLast: true, title: 'IV smile: the quoted vol by strike, through time',
     note: 'Implied vol from Cboe\'s own chain, out-of-the-money options only (puts below spot, calls above), averaged into 0.5% buckets, for the nearest expiries. The faint dashed line is the same expiry one step earlier. It shows how the quoted smile looked and changed, not where price goes.',
     picks: [{ id: 'sym', label: 'Symbol', reload: true, values: [sym, ...SYMS.filter(k => k !== sym)].map(k => ({ v: k, label: k })) },
       { id: 'mode', label: 'Steps', reload: true, values: (mode0 === 'intraday' ? [['intraday', 'Within a day (15 minutes)'], ['eod', 'Day by day (end of day)']] : [['eod', 'Day by day (end of day)'], ['intraday', 'Within a day (15 minutes)']]).map(([v, label]) => ({ v, label })) },
@@ -46,7 +46,7 @@ export function smileDef(sym0, mode0, h, { fetchJson = J } = {}) {
       frames = frames.filter(f => f.curves?.length); if (frames.length < 2) throw new Error(`too few ${p.mode === 'intraday' ? '15-minute' : 'end-of-day'} chains with a drawable smile are held for ${p.sym} to replay (${frames.length})`);
       const y = S.yRange(frames), extra = { sym: p.sym, y, mode: p.mode };
       current = { frames, extra };
-      return { frames: frames.map((f, i) => ({ t: i, data: f })), extra, wanted: null,
+      return { frames: frames.map((f, i) => ({ t: i, data: f })), extra, wanted: null, staleNote: archiveEnd(p.mode === 'intraday' ? hs.intraday : hs.days),
         coverage: `${S.coverageText({ sym: p.sym, days: hs.days, intraday: hs.intraday })}${skipped ? ` ${skipped} day${skipped === 1 ? '' : 's'} could not be read and ${skipped === 1 ? 'is' : 'are'} skipped.` : ''} Showing ${frames.length} step${frames.length === 1 ? '' : 's'}.` };
     },
     coverage: (frames, r) => r.coverage,
@@ -55,6 +55,8 @@ export function smileDef(sym0, mode0, h, { fetchJson = J } = {}) {
     label: (f, i, n, picks) => `${f.data.label} · ${picks.sym} · step ${i + 1} of ${n}`,
   };
 }
+/** 'the chain archive ends 19 Nov, 40 days ago' once the newest day held is over a week old, else null. */
+export function archiveEnd(days, now = Date.now()) { const d = (days ?? []).at(-1), n = d ? Math.floor((now - Date.parse(`${d}T12:00:00Z`)) / 864e5) : null; return n > 7 ? `the chain archive ends ${S.niceDay(d)}, ${n} days ago` : null; }
 let current = null;
 
 export function mountSmile({ doc = document, win = window, fetchJson = J } = {}) {
@@ -80,7 +82,7 @@ export function mountSmile({ doc = document, win = window, fetchJson = J } = {})
     const row = card.querySelector('#tr-name')?.parentElement ?? card.firstElementChild; if (!row) return;
     const tmp = doc.createElement('span');
     tmp.innerHTML = '<button type="button" class="btn rpv-open smv-open" data-smv-open data-noexport data-surface="widget.smile" title="Replay the implied-vol smile of this market\'s option chain, day by day or within a day, from the Cboe chains the server keeps">IV smile replay</button>';
-    const b = tmp.querySelector('button'); if (b) row.appendChild(b);
+    const b = tmp.querySelector('button'); if (b) (card.querySelector('#tr-replays') ?? row).appendChild(b);
   }
   const schedule = () => { if (!scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };
   const obs = win.MutationObserver ? new win.MutationObserver(schedule) : null; obs?.observe?.(doc.body, { childList: true, subtree: true });

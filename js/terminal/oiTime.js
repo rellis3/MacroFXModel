@@ -118,7 +118,7 @@ export function defFor(id, inst0, date0, { fetchJson = J, now = () => Date.now()
   if (id === 'path') {
     const pf = PR.PATH_MARKETS.includes(first) ? first : 'GOLD';
     return {
-      id: 'oi-path', title: 'The Path through time: expiry levels counting down, then into the past',
+      id: 'oi-path', openLast: true, title: 'The Path through time: expiry levels counting down, then into the past',
       note: 'Now sits in the middle. Left: the real price (15-minute bars) over the last three days. Right: the level of each live expiry, from the nightly record in force, at its days to expiry (compressed scale); the purple dots are the same expiry on earlier nights, and the shading is one and two expected moves. As the days pass the expiries count down (8d, 7d, 6d ... 0d); when one expires its final level slides into the past (-1d, -2d) as a faded line with a ring where price came closest. A record is used only from its capture session on. Beside the closest approach is the same distance mirrored through the price when the level was set: what chance gives. These levels were tested and are context, never a target.',
       picks: [marketPick(pf, PR.PATH_MARKETS), { id: 'anchor', label: 'Level', reload: true, values: PR.ANCHORS.map(a => ({ v: a.v, label: a.label })) }, { id: 'small', label: 'Small books', reload: true, values: [{ v: 'show', label: 'Shown (near expiries too)' }, { v: 'hide', label: 'Hidden' }] }],
       load: async picks => {
@@ -137,7 +137,7 @@ export function defFor(id, inst0, date0, { fetchJson = J, now = () => Date.now()
   }
   if (id === 'gauge') {
     return {
-      id: 'oi-gauge', title: 'The calls-against-puts gauge through time',
+      id: 'oi-gauge', openLast: true, title: 'The calls-against-puts gauge through time',
       note: 'The dial the Options tab draws (needle at the puts\' share of the main expiry\'s open interest; which expiry is named under it, and a change of expiry is said), one frame per daily capture, the frame outlined green or red by whether price rose or fell that day, with a strip of daily price changes behind it. It is CME option open interest, not COT. It describes how the positioning looked and what price did; it is not a signal.',
       picks: [marketPick(first)],
       load: async picks => { const p = await daysOf(picks.inst, fetchJson); tooFew(p, 5); const frames = gaugeFrames(p.days); if (frames.length < 5) throw new Error('too few days with a put/call ratio are held'); return { frames, extra: { label: p.label }, coverage: cov(p, 'One frame per day.') }; },
@@ -173,7 +173,7 @@ export function mountOiTime({ doc = document, win = window, fetchJson = J } = {}
     const row = card.querySelector('#tr-name')?.parentElement ?? card.firstElementChild; if (!row) return;
     const tmp = doc.createElement('span');
     tmp.innerHTML = VIEWS.filter(v => v.id !== 'path').map(v => `<button type="button" class="btn rpv-open gw-open" data-oit-open="${v.id}" data-noexport data-surface="widget.oitime" title="Replay ${v.what.replace(/"/g, '')}" aria-label="${v.name}">▶ ${v.short}</button>`).join('');
-    for (const b of [...tmp.querySelectorAll('button')]) row.appendChild(b);
+    for (const b of [...tmp.querySelectorAll('button')]) (card.querySelector('#tr-replays') ?? row).appendChild(b);
   }
   const schedule = () => { if (!scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };
   const obs = win.MutationObserver ? new win.MutationObserver(schedule) : null;

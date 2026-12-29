@@ -112,7 +112,7 @@ export function distFor(desk) {
 /** "▲ call wall +0.4σ · +12.4" (above) or "▼ put wall −0.9σ · −31.0" (below). dist formats a gap in this market's unit (distFor). */
 export function distanceText(dir, d, dist = String) {
   if (!d) return '';
-  const sg = dir === 'up' ? '+' : '−', sig = d.sigma != null ? `${sg}${d.sigma.toFixed(d.sigma < 10 ? 1 : 0)}σ · ` : '';
+  const sg = dir === 'up' ? '+' : '−', sig = d.sigma != null ? `${d.sigma < 0.05 ? 'under 0.1' : `${sg}${d.sigma.toFixed(d.sigma < 10 ? 1 : 0)}`}σ · ` : '';
   return `${dir === 'up' ? '▲' : '▼'} ${nameShort(d.name)} ${sig}${sg}${dist(d.pts)}`;
 }
 

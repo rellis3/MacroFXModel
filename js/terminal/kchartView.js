@@ -10,6 +10,7 @@ import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { practiceButton, practiceHtml, attachPractice } from './practiceView.js';
 import { LAYERS, loadLayers, saveLayers, releaseMarkers, sessionMarkers, touchMarkers, mergeMarkers, eventLines } from './kchartEvents.js';
 import { londonDate } from '../replayCore.js';
+import { idOf } from './optionsView.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const LAST_KEY = 'deskKchartInst';
@@ -26,7 +27,7 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, st
   const sel = () => win.deskSelection ?? null;
   const tc = n => win.themeColor?.(n) ?? win.getComputedStyle(doc.documentElement).getPropertyValue(`--${n}`).trim();
   const tokens = () => Object.fromEntries(TOKENS.map(k => [k, tc(k)]));
-  let lvOn = loadLinesOn(ls), layers = loadLayers(ls);
+  let bookAt = null, lvOn = loadLinesOn(ls), layers = loadLayers(ls);
 
   sec.innerHTML = `<div class="kc-bar" role="toolbar" aria-label="Chart tools">
 <label class="kc-l" for="kc-sym">Market</label><input id="kc-sym" list="kc-syms" autocomplete="off" spellcheck="false" maxlength="12"><datalist id="kc-syms">${ALL_INSTRUMENTS.map(k => `<option value="${k}">${esc(instLabel(k))}</option>`).join('')}</datalist>
@@ -124,14 +125,17 @@ ${practiceButton()}
       evRows = Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []; evAt = now;
     }
     if (needDay) {
-      const [b5, qb, rd] = await Promise.all([`/api/desk-bars?inst=${sym}&tf=5m&days=2`, QLIKE_URL, layers.walls ? `/api/replay/day?inst=${sym}&date=${londonDate(now)}` : null]
+      // today's option lines are the core option book's (the list the Options tab draws); a past view reads the Replay's stored day
+      const past = !!win.__deskAsof?.active;
+      const [b5, qb, rd, co] = await Promise.all([`/api/desk-bars?inst=${sym}&tf=5m&days=2`, QLIKE_URL, layers.walls ? `/api/replay/day?inst=${sym}&date=${londonDate(now)}` : null, layers.walls && !past ? '/api/core/oi' : null]
         .map(u => (u ? Promise.resolve().then(() => getJson(u)).catch(() => null) : null)));
       if (my !== evSeq || sym !== inst || !series) return;
-      evDay = eventLines(sym, b5?.ok ? b5.bars : null, qb, now, rd, layers, tokens());
+      const mk = Object.values(co?.data?.markets ?? {}).find(m => idOf(m.key) === sym && !m.withheld) ?? null; bookAt = mk?.savedAt ?? null;
+      evDay = eventLines(sym, b5?.ok ? b5.bars : null, qb, now, rd, layers, tokens(), mk);
     } else evDay = null;
     clearEvLines();
     evLines = (evDay?.lines ?? []).map(({ layer, ...l }) => series.createPriceLine({ ...l, axisLabelVisible: true, lineVisible: true }));
-    layerNote(layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(sym)}, so there are no option walls to draw.` : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : '');
+    layerNote(layers.walls && evDay && !evDay.hasBook ? `No option book is held for ${instLabel(sym)}, so there are no option walls to draw.` : layers.touches && evDay && !evDay.ql.length ? 'The forecast lines are not ready for this session, so no line has been reached yet.' : layers.walls && bookAt ? `Option lines: the Options tab's list, CME open interest saved ${new Date(bookAt).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} London, moved from the futures to this price scale. ★ = headline. Tested: price held at them no more often than at made-up levels.` : '');
     drawMarkers();
     evTimer = win.setInterval(() => { if (open && doc.visibilityState !== 'hidden') loadEvents(); }, 5 * 60_000);
   }

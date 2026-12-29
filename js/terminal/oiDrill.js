@@ -10,6 +10,7 @@ import { cardMarket, refuse, notCovered } from './ghostWalk.js';
 import { GHOST_MARKETS } from '../ghostWalkCore.js';
 import { PATH_MARKETS as PATH } from '../pathReplayCore.js';
 import { esc } from './boardViz.js';
+import { waitTicker } from './replayPlayer.js';
 import { saveBlob } from './exportView.js';
 
 const J = async u => { const r = await fetch(u, { credentials: 'same-origin' }); const j = await r.json().catch(() => null); if (!r.ok || !j || j.ok === false) throw new Error(j?.error ?? `HTTP ${r.status}`); return j; };
@@ -47,7 +48,7 @@ export function mountOiDrill({ doc = document, win = window, fetchJson = J, now 
   const close = () => { doc.getElementById('oid-back')?.remove(); st = null; };
   async function paint() {
     const back = doc.getElementById('oid-back'); if (!back || !st) return;
-    const body = back.querySelector('.oid-body'); body.innerHTML = '<p class="muted">Reading the stored captures…</p>';
+    const body = back.querySelector('.oid-body'); body.innerHTML = '<p class="muted">Reading the stored captures…</p>'; waitTicker(body.firstElementChild, 'Reading the stored captures', win);
     try {
       const j = await days(st.inst, fetchJson, now); st.j = j; st.m = C.drill(j.days, st.target, { inverted: ['USDJPY', 'USDCAD', 'USDCHF'].includes(st.inst) });
       body.innerHTML = drillHtml(st.m, { target: st.target, dp: j.dp, label: j.label, pathOk: PATH.includes(st.inst) });
@@ -55,7 +56,7 @@ export function mountOiDrill({ doc = document, win = window, fetchJson = J, now 
   }
   function open(inst, target = 'callwall', opener = null) {
     const k = String(inst ?? 'NQ').toUpperCase(); if (!GHOST_MARKETS.includes(k)) return refuse(doc, win, notCovered('The OI drill', k, GHOST_MARKETS));
-    doc.getElementById('oid-back')?.remove();
+    doc.getElementById('oid-back')?.remove(); doc.getElementById('rpv-back')?.querySelector('[data-rpv="close"]')?.click?.();
     st = { inst: k, target: C.targetById(target) ? target : 'callwall', opener };
     const back = doc.createElement('div'); back.id = 'oid-back'; back.className = 'rpv-back'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', 'OI drill');
     back.innerHTML = `<div class="rpv"><div class="rpv-head"><b class="rpv-title">OI drill: one level through time</b><span class="chip rpv-chip">History, not live</span><button type="button" class="btn rpv-x" data-oid-x aria-label="Close">×</button></div><div class="oid-body"></div></div>`;
@@ -79,7 +80,7 @@ export function mountOiDrill({ doc = document, win = window, fetchJson = J, now 
     const row = card.querySelector('#tr-name')?.parentElement ?? card.firstElementChild; if (!row) return;
     const tmp = doc.createElement('span');
     tmp.innerHTML = '<button type="button" class="btn rpv-open oid-open" data-oid-open data-noexport data-surface="widget.oidrill" title="Follow one level of this market (the biggest call strike, the biggest put strike, max pain or the gamma flip) back through the stored captures: days held, open interest, distance from the close, and whether price traded through it">Drill a level</button>';
-    const b = tmp.querySelector('button'); if (b) row.appendChild(b);
+    const b = tmp.querySelector('button'); if (b) (card.querySelector('#tr-replays') ?? row).appendChild(b);
   }
   const schedule = () => { if (!scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };
   const obs = win.MutationObserver ? new win.MutationObserver(schedule) : null; obs?.observe?.(doc.body, { childList: true, subtree: true });

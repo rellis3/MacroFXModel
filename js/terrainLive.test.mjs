@@ -77,7 +77,7 @@ test('distanceText: arrow, short lower-case name, signed sigma and points; no si
   assert.equal(nameShort('GEX FLIP (ZERO CROSSING)'), 'gex flip');
   const dist = distFor('NQ');
   assert.equal(distanceText('up', d.above, dist), '▲ major wall +0.2σ · +9.50');
-  assert.equal(distanceText('down', d.below, dist), '▼ max pain −0.0σ · −0.500');
+  assert.equal(distanceText('down', d.below, dist), '▼ max pain under 0.1σ · −0.500');
   const ns = levelDistances(5000.5, LV, null); assert.equal(distanceText('up', ns.above, dist), '▲ major wall +9.50');
   assert.equal(distanceText('up', null, dist), '');
 });

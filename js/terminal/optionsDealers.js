@@ -42,7 +42,7 @@ export function compact(v) {
 /** The layers offered in the picker, in the order OI Lab shows them: the flow Greeks first, then P&L, then the rest. */
 export const LAYER_ORDER = ['gex', 'dex', 'vanna', 'charm', 'vex', 'tex', 'oi'];
 export const LAYERS = LAYER_ORDER.map(k => GREEKS.find(g => g.key === k)).filter(Boolean);
-export const DEFAULT_LAYERS = ['gex', 'dex'];
+export const DEFAULT_LAYERS = ['gex', 'dex', 'vanna', 'charm'];
 /** Keep only layers that exist, never an empty set (an empty chart would just read as broken). */
 export const cleanLayers = keys => {
   const k = (Array.isArray(keys) ? keys : []).filter(x => LAYERS.some(g => g.key === x));
@@ -137,7 +137,7 @@ export function hedgeFlowHtml(legsBook, D, { maxDte = Infinity, width = 760, isI
     + `<line x1="${L}" x2="${W - R}" y1="${zero}" y2="${zero}" stroke="var(--line2)"/>`
     + `<path d="${path}" fill="none" stroke="var(--pur2)" stroke-width="2"/>`
     + `<line x1="${x(D.spot).toFixed(1)}" x2="${x(D.spot).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="var(--gold)" stroke-dasharray="4 4"/>`
-    + `<text x="${x(D.spot).toFixed(1)}" y="${H - B + 14}" text-anchor="middle" fill="var(--gold)" font-size="10.5">price at capture ${px(D.spot, D.spot)}</text>`
+    + `<text x="${x(D.spot).toFixed(1)}" y="${H - B + 14}" text-anchor="middle" fill="var(--gold)" font-size="10.5">price ${px(D.spot, D.spot)}</text>`
     // the scale: the top and bottom of the drawing, in the money the tiles are in
     + `<text x="${L - 6}" y="${T + 10}" text-anchor="end" fill="var(--tx3)" font-size="10">${compact(mx)}</text><text x="${L - 6}" y="${(zero + 3).toFixed(1)}" text-anchor="end" fill="var(--tx3)" font-size="10">0</text><text x="${L - 6}" y="${H - B}" text-anchor="end" fill="var(--tx3)" font-size="10">${compact(mx)}</text>${size?.cur ? `<text x="${L - 6}" y="${T + 24}" text-anchor="end" fill="var(--tx3)" font-size="10">${esc(size.cur)}</text>` : ''}`
     + `<text x="${W - R + 8}" y="${T + 12}" fill="var(--up)" font-size="10.5">dealers BUY</text>`

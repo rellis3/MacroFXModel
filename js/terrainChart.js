@@ -166,11 +166,15 @@ export function drawTerrain(cv, o) {
   let lastY = -99;
   lv.forEach(([p, col, name, style]) => { const y = yOf(p); g.strokeStyle = col; g.lineWidth = style === 'solid' ? 1.5 : 1.1; g.setLineDash(style === 'dash' ? [7, 5] : style === 'dot' ? [2, 4] : []); g.globalAlpha = .9;
     g.beginPath(); g.moveTo(PL, y); g.lineTo(PL + pw, y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
-    const ly = Math.max(y - 8, lastY + 13); lastY = ly; g.textAlign = 'right'; g.font = mono; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#090e13'; g.strokeText(`${name}${tagOf(name)}: ${px(p)}`, PL + pw - 6, ly); g.fillStyle = col; g.fillText(`${name}${tagOf(name)}: ${px(p)}`, PL + pw - 6, ly); });
+    const shown = name.startsWith('GEX FLIP') && o.flipName ? o.flipName : name;
+    const ly = Math.max(y - 8, lastY + 13); lastY = ly; g.textAlign = 'right'; g.font = mono; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#090e13'; g.strokeText(`${shown}${tagOf(name)}: ${px(p)}`, PL + pw - 6, ly); g.fillStyle = col; g.fillText(`${shown}${tagOf(name)}: ${px(p)}`, PL + pw - 6, ly); });
   // headers + axes
   g.font = '10.5px ui-monospace,Consolas,monospace'; g.fillStyle = '#8a95a3'; g.textBaseline = 'alphabetic';
   g.textAlign = 'left'; g.fillText(drewSmile || useSmile ? 'PUTS IV LESS ATM  −2 pt' : 'PUT GAMMA BY EXPIRY, SMOOTHED', xl0 + 4, 16); g.textAlign = 'right'; g.fillText(drewSmile || useSmile ? '+4 pt' : '', xc0 - 4, 16);
   g.textAlign = 'left'; g.fillText(drewSmile || useSmile ? '−2 pt' : '', xr0 + 4, 16); g.textAlign = 'right'; g.fillText(drewSmile || useSmile ? 'CALLS IV LESS ATM  +4 pt' : 'CALL GAMMA BY EXPIRY, SMOOTHED', xr1 - 4, 16);
+  // an old index smile says its age on the picture, not only in the note under it (C09-074)
+  const smDays = drewSmile && useSmile && Number.isFinite(smile?.asOfMs) ? Math.floor((Date.now() - smile.asOfMs) / 864e5) : 0;
+  if (smDays >= 2) { g.fillStyle = '#ee6d66'; g.textAlign = 'left'; g.fillText(`SMILES ${smDays} DAYS OLD`, xl0 + 4, 30); g.textAlign = 'right'; g.fillText(`SMILES ${smDays} DAYS OLD`, xr1 - 4, 30); g.fillStyle = '#8a95a3'; }
   g.textAlign = 'center';
   [-1, -0.5, 0, 0.5, 1].forEach(f => { const x = cx + f * half, v = Math.abs(f) * oiMax; g.fillText(f === 0 ? '0' : (fmtBig(v)), x, cssH - PB + 18); });
   g.fillText('OI (contracts)  ·  puts ←   → calls', cx, cssH - 6);

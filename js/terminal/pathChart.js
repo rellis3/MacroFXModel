@@ -189,6 +189,9 @@ export function mountPathChart(box, { sm, walk, anchor = 'gammaCentre', o, width
     showTip(p, { pinned: true });
     plot.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
   };
+  // small books are folded under one button (C09-104: the table ran to 2,300 px, mostly small books)
+  const mb = box.querySelector('[data-wmore]'), mr = box.querySelector('.opt-walk-smallrows');
+  if (mb && mr) mb.onclick = () => { mr.hidden = !mr.hidden; mb.setAttribute('aria-expanded', String(!mr.hidden)); mb.textContent = mb.textContent.replace(mr.hidden ? 'Hide' : 'Show', mr.hidden ? 'Show' : 'Hide'); };
   box.querySelectorAll('.opt-walk-t tr[data-exp]').forEach(r => {
     r.onclick = () => focusExpiry(r.dataset.exp);
     if (r.classList.contains('opt-walk-row')) r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusExpiry(r.dataset.exp); } };

@@ -111,7 +111,7 @@ export function mountGhostWalk({ doc = document, win = window, fetchJson = J } =
     const row = card.querySelector('#tr-name')?.parentElement ?? card.firstElementChild; if (!row) return;
     const tmp = doc.createElement('span');
     tmp.innerHTML = '<button type="button" class="btn rpv-open gw-open" data-gw-open data-noexport data-surface="widget.ghostwalk" title="Play this market\'s day against its own expected range, over the paths of earlier days, with these option levels" aria-label="Ghost walk">▶ Ghost walk</button>';
-    const b = tmp.querySelector('button'); if (b) row.appendChild(b);
+    const b = tmp.querySelector('button'); if (b) (card.querySelector('#tr-replays') ?? row).appendChild(b);
   }
   const schedule = () => { if (!scheduled) { scheduled = true; (win.requestAnimationFrame ?? (f => win.setTimeout(f, 50)))(decorate); } };
   const obs = win.MutationObserver ? new win.MutationObserver(schedule) : null;

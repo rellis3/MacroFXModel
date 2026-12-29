@@ -22,11 +22,12 @@ export function terrainHtml() {
   return `<div class="card" id="tr-card" style="padding:14px 14px 10px">
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px">
 <b id="tr-name" style="font-size:13px"></b>
-<span id="tr-exp" class="tt-pills" style="margin-left:auto">${[[3, '≤3 DTE (daily)'], [30, '≤30 DTE'], [400, 'whole book']].map(([d, t], i) => `<button type="button" data-d="${d}" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</span></div>
+<span id="tr-exp" class="tt-pills" style="margin-left:auto">${[[3, '≤3 DTE (daily)'], [30, '≤30 DTE'], [400, 'whole book']].map(([d, t], i) => `<button type="button" data-d="${d}" aria-pressed="${i ? 'false' : 'true'}">${t}</button>`).join('')}</span>
+<details class="tr-rep"><summary class="btn">Replays and drill</summary><div id="tr-replays" class="tr-rep-pop"></div></details></div>
 <div class="muted" style="font-size:12.5px;margin-bottom:6px">Centre: open interest by strike, <span style="color:#6fb6ff">calls</span> right, <span style="color:#f0b04a">puts</span> left. Outer panels: one line per expiry. They are the <b>IV smile</b> (vol points above or below the at-the-money vol; every line meets at spot) where one is held: the index option chain for SPX, NDX and RUT, the CME capture for the rest. Without a smile they are gamma by strike. The heading over each side says which. The price range is about one day's plausible move; <b>≤3 DTE</b> keeps only the expiries that can matter today.</div>
 <canvas id="tr-cv" style="width:100%;height:760px;display:block;border-radius:8px;background:#090e13"></canvas>
 <div class="muted" id="tr-leg" style="font-size:12px;margin-top:8px"></div>
-${ownerOnly(`<div class="muted" style="font-size:12px;margin-top:6px">All the greeks (vanna, charm, vega, delta flow) for this market are in ${ownerLink('oi-dashboard-v2.html', 'OI Lab', { id: 'tr-lab' })}.</div>`)}</div>`;
+${ownerOnly(`<div class="muted" style="font-size:12px;margin-top:6px">Vanna, charm and the other greeks for this market are on this tab under Dealers, Greek layers. The older full instrument panel is ${ownerLink('oi-dashboard-v2.html', 'OI Lab', { id: 'tr-lab' })}.</div>`)}</div>`;
 }
 
 let STORE = null, STORE_AT = 0, TIP = null;
@@ -103,7 +104,7 @@ export async function mountTerrain(root, J, state = {}, { idOf = k => k, nameOf 
     const useSmile = SMILE_SYMS.includes(sym), smile = useSmile ? (SMILE[sym] ?? (loadSmile(sym, draw), { state: 'loading' })) : null;
     const desk = liveOn() ? DESK_OF_SYM[sym] ?? null : null;
     const r = drawTerrain(cv, { e: store[sym], sym, maxDte: state.maxDte, smile, smileCover: useSmile, px: pxFor(sym), fmtBig, showTip, hideTip, spotLabel: desk ? 'SNAPSHOT SPOT' : undefined,
-      legMap: liveLegs(store[sym], sym), primaryTag: primaryTag(store[sym]) });
+      legMap: liveLegs(store[sym], sym), primaryTag: primaryTag(store[sym]), flipName: 'FLIP, RE-PRICED' });
     const paintLeg = () => { leg.innerHTML = (r.legend || '') + (state.liveNote ? `<div style="margin-top:6px"><span style="color:${LIVE_COLOUR}">&#9632;</span> ${esc(state.liveNote)}</div>` : ''); };
     state.liveNote = ''; paintLeg();
     if (!state.liveCtl || state.liveCv !== cv) {

@@ -118,7 +118,8 @@ test('renderWalk: zooming spreads the crowded weeks, the y axis and date ticks f
   // the card
   const p = walk.points.find(q => q.dte === 19), tip = OPV.walkTip(sm, p, 'strike');
   for (const re of [/24 Nov/, /CME · 19 days/, /strongest strike/, /from price now/, /book/, /calls \/ puts/, /biggest strike/, /350 \/ 210/]) assert.match(tip, re);
-  assert.equal(OPV.cpOfExpiry(sm, p.expiry).r.toFixed(2), '1.67');
+  // 2026-12-29 (C09-069, C09-099): puts per call, the way round every other panel prints it, and none under 500 contracts a side
+  assert.equal(OPV.cpOfExpiry(sm, p.expiry).r, null); assert.equal(OPV.cpOfExpiry({ expiries: [{ expiry: 'x', ladder: [[1, 1000, 600]] }] }, 'x')?.r?.toFixed(2), '0.60');
   // pathHtml carries the toolbar, the zoomable plot and clickable rows
   const ph = OPV.pathHtml(sm, 'GOLD', { walk, anchor: 'strike', width: 404, hideSmall: true });
   for (const re of [/data-wview="2W"/, /data-wview="1M"/, /data-wview="3M"/, /data-wview="All"/, /data-wreset/, /data-wsmall checked/, /class="opt-walk-plot"[^>]*touch-action:pan-y/, /tr class="opt-walk-row[^"]*" data-exp="2026-11-24"/]) assert.match(ph, re);

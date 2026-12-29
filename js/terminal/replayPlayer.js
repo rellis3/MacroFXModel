@@ -20,8 +20,15 @@ import * as C from '../replayVizCore.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Seconds on the waiting line, so a slow first read is not taken for a hang. Stops by itself when the line leaves the page. */
+export function waitTicker(el, words, win = window) {
+  if (!el || !win.setInterval) return null; const t0 = Date.now();
+  const t = win.setInterval(() => { if (!el.isConnected) { win.clearInterval(t); return; } const s = Math.round((Date.now() - t0) / 1000); el.textContent = `${words}… ${s}s${s >= 3 ? '. The first read of a market can take up to half a minute; after that it is quick.' : ''}`; }, 1000);
+  t?.unref?.(); return t;
+}
 export function openPlayer(def, { doc = document, win = window, raf = win.requestAnimationFrame?.bind(win), caf = win.cancelAnimationFrame?.bind(win), now = () => Date.now(), opener = null } = {}) {
-  doc.getElementById('rpv-back')?.remove();
+  // one window at a time (C09-169: a drill opened on top of a replay that had not closed)
+  doc.getElementById('rpv-back')?.querySelector('[data-rpv="close"]')?.click?.(); doc.getElementById('rpv-back')?.remove(); doc.getElementById('oid-back')?.querySelector('[data-oid-x]')?.click?.();
   const reduced = () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const back = doc.createElement('div');
   back.id = 'rpv-back'; back.className = 'rpv-back'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', `Replay: ${def.title}`);
@@ -100,7 +107,7 @@ ${(def.picks ?? []).map(k => `<div class="rpv-picks" role="group" aria-label="${
 
   async function load() {
     const my = ++loadSeq;
-    stage.innerHTML = '<p class="muted">Loading the history we hold…</p>'; capEl.textContent = ''; dateEl.textContent = '';
+    stage.innerHTML = '<p class="muted" data-rpv-wait>Loading the history we hold…</p>'; waitTicker(stage.querySelector('[data-rpv-wait]'), 'Loading the history we hold', win); capEl.textContent = ''; dateEl.textContent = '';
     try {
       const r = await def.load(picks);
       if (closed || my !== loadSeq) return;
@@ -108,7 +115,8 @@ ${(def.picks ?? []).map(k => `<div class="rpv-picks" role="group" aria-label="${
       const cov = C.coverageOf(frames, r?.wanted ?? null);
       covEl.textContent = def.coverage ? def.coverage(frames, r, picks) : cov.text;
       if (cov.n < 2) { scrub.disabled = true; scrub.setAttribute('disabled', ''); stage.innerHTML = `<p class="muted">${esc(cov.n ? 'Only one frame is held, so there is nothing to play.' : cov.text)}</p>`; return; }
-      st = C.initState(frames.length, { i: 0 });
+      st = C.initState(frames.length, { i: def.openLast ? frames.length - 1 : 0 });
+      const chip = back.querySelector('.rpv-chip'); if (chip) { chip.textContent = r?.staleNote ? `Replaying history, not live · ${r.staleNote}` : 'Replaying history, not live'; if (r?.staleNote) chip.classList?.add?.('dn') };
       scrub.max = String(frames.length - 1); scrub.disabled = false; scrub.removeAttribute?.('disabled');
       paint(); q('#rpv-play')?.focus?.();
     } catch (e) {

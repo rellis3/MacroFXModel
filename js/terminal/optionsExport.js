@@ -27,13 +27,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 export const EXPORTS = [
   { id: 'levels', label: 'Levels', scope: 'market', indicator: 'Confluence Zones',
     title: 'The normal levels paste',
-    what: 'The C+Z and OI lines for the market on screen, the same block the OI Analytics export button produces.' },
+    what: 'The confluence zones and option lines for the market on screen, as one block of text.' },
   { id: 'profile', label: 'OI Profile', scope: 'market', indicator: 'OI Profile',
     title: 'The profile paste for this market',
     what: 'Reaction levels with a live touch read, plus the GEX, vanna, volume, OI-change and vega profiles.' },
   { id: 'profile-core', label: 'Profile · core', scope: 'core', slow: true, indicator: 'OI Profile',
     title: 'Every core market in one paste',
-    what: 'Every FX pair, gold and index in one block (about 28K characters, inside Pine v6\'s 40,960 limit). The indicator picks the block matching the chart.' },
+    what: 'Every FX pair, gold and index in one block (about 28,000 characters, inside TradingView\'s limit). The indicator picks the block matching the chart.' },
   { id: 'profile-all', label: 'Profile · all', scope: 'all', slow: true, indicator: 'OI Profile',
     title: 'Core plus the commodities',
     what: 'As core, plus Brent, natural gas, WTI, silver, copper and platinum. Grains and palladium are left out; ask for them by name.' },
@@ -66,7 +66,7 @@ export const EXPORT_NOTE = 'Every paste draws levels: a map of where the option 
 export function exportHtml({ busy = null, opts = defaultOptions() } = {}) {
   const row = e => `<div class="oe-row">
 <div class="oe-main"><b>${esc(e.title)}</b><span class="oe-what">${esc(e.what)}</span>
-<span class="oe-meta">${esc(SCOPE_WORDS[e.scope] ?? e.scope)} · reads into <code>${esc(e.indicator)}</code>${e.slow ? ' · takes 10–20 s' : ''}</span></div>
+<span class="oe-meta">${esc(SCOPE_WORDS[e.scope] ?? e.scope)} · paste it into our TradingView indicator <code>${esc(e.indicator)}</code>${e.slow ? ' · takes 10–20 s' : ''}</span></div>
 <button type="button" class="btn oe-btn" data-export="${esc(e.id)}"${busy === e.id ? ' disabled' : ''}>${busy === e.id ? 'Building…' : esc(e.label)}</button>
 </div>`;
   return `<p class="ob-note muted oe-top">${esc(EXPORT_NOTE)}</p>${optionsHtml(opts)}<div class="oe-list">${EXPORTS.map(row).join('')}</div>`;

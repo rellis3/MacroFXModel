@@ -520,7 +520,7 @@ test('calls against puts: a repeated (unsettled) day is dropped, a roll is flagg
   assert.equal(st.n, 32, 'the repeat is not a reading'); assert.equal(st.repeat, true); assert.equal(st.roll?.date, '2026-11-25');
   assert.equal(OPV.pcRead(st).word, 'after the roll: not comparable yet');
   const card = OPV.gaugeCard({ pair: 'XAU/USD', pcRatio: 0.56 }, h, { front: { dte: 31, code: 'OGF7' } });
-  assert.match(card, /front 31d/); assert.match(card, /whole book not read/); assert.doesNotMatch(card, /0\.56/);
+  assert.match(card, /nearest expiry with a tenth of the book: 31d/); assert.match(card, /whole book not read/); assert.doesNotMatch(card, /0\.56/);
   const f = OPV.frontOf([{ dte: 1, code: 'OG4X6', oi: 16000 }, { dte: 8, code: 'OG1Z6', oi: 7500 }, { dte: 32, code: 'OGF7', oi: 150000 }, { dte: 61, code: 'OGG7', oi: 154000 }],
     { now: Date.parse('2026-11-27T19:00:00Z'), pair: 'XAU/USD', capture: '2026-11-27' });
   assert.equal(f.code, 'OGF7'); assert.equal(f.dte, 31);
@@ -537,7 +537,7 @@ test('dealer gamma: every core market shown once, the unread ones with why, the 
 test('VIX: holidays dropped, ratio on the last date both have', () => {
   const h = { vix: { vix: [{ date: '2026-11-24', value: 26.36 }, { date: '2026-11-25', value: 28.29 }, { date: '2026-11-26', value: 26.8 }], vix3m: [{ date: '2026-11-24', value: 25.47 }, { date: '2026-11-25', value: 26.29 }] } };
   const html = OPV.vixHtml(h);
-  assert.match(html, />28\.3</, 'the Thanksgiving print is gone'); assert.match(html, />1\.08</); assert.doesNotMatch(html, />1\.02</);
+  assert.match(html, />28\.29</, 'the Thanksgiving print is gone'); assert.match(html, />1\.08</); assert.doesNotMatch(html, />1\.02</);
 });
 test('path: expiries dated from their codes, today\'s expired book dropped, days from today', () => {
   const sm = { ok: true, oanda: 'SPX500_USD', expiries: [{ expiry: '2026-11-26', code: 'EW4X6', date: '2026-11-27', dte: 0 }, { expiry: '2026-12-01', code: 'EWX6', date: '2026-11-27', dte: 4 }, { expiry: '2026-12-18', code: 'E3CZ6', date: '2026-11-27', dte: 20 }] };
@@ -593,9 +593,9 @@ test('options: two flips in one table are named by their sum; a far max pain say
   assert.equal(OPV.maxPainFar(eur), 'Max pain is 4.7% above the price, well outside the ±0.94% the options price to that expiry. It is the strike of the main expiry EUUF7 (11d) at which the fewest contracts pay out, and open interest left at strikes the price has moved away from can put it this far off. It is not a target.');
   assert.equal(OPV.maxPainFar({ ...eur, maxPain: 1.0715 }), ''); assert.equal(OPV.maxPainFar({ spot: 1 }), ''); assert.equal(OPV.maxPainFar(null), '');
   const core = { data: { markets: { 'EUR/USD': { key: 'EUR/USD', ...eur, callWall: 1.07153, putWall: 1.06903 } } } };
-  assert.match(OPV.pairCard('EURUSD', { oi: { pairs: [] }, core }), /max pain 1\.11653.*Max pain is 4\.7% above the price/s);
+  assert.match(OPV.pairCard('EURUSD', { oi: { pairs: [] }, core }), /max pain 1\.1165.*Max pain is 4\.7% above the price/s);
   const now = Date.UTC(2026, 11, 28, 23, 55), sm = OPV.smileSourceHtml({ ok: true, source: 'ibkr', asOfMs: 1798094874755, ageH: 113.1, cboeError: 'Cboe _SPX 403' }, { now });
-  assert.match(sm, /data-smile-why[^>]*>Cboe refused its option chain \(error 403\), so this smile is the laptop&#39;s own IBKR pull of 24 Dec,? 06:47 London, the last time that pull ran\. It is 5 days old: read the shape, not the levels\./);
+  assert.match(sm, /data-smile-why[^>]*>Cboe refused its option chain \(error 403\), so this smile is the laptop&#39;s own IBKR pull of 24 Dec,? 06:47 London, the last time that pull ran\. It is 5 days old: read the shape, not the levels, and expect its vols to differ from the skew table/);
   assert.doesNotMatch(OPV.smileSourceHtml({ ok: true, source: 'cboe', asOfMs: now, ageH: 0.2 }, { now }), /data-smile-why/);
   assert.match(OPV.gammaChip('GOLD'), /title="The range test on gold was too uncertain to call: positioning only\. Evidence Book: gex-range-gold\."/);
 });

@@ -16,7 +16,7 @@ export const LAYERS = [
   { id: 'sessions', label: 'Session opens', on: true, title: 'The London 08:00 open (marked under its candle; L when zoomed out) and the New York 09:30 cash open (marked over its candle; NY), each day (candles of one hour or less)' },
   { id: 'touches', label: 'Line reached', on: false, title: 'The bar where today first reached each forecast line (high and low p50, p75, p90)' },
   { id: 'range', label: 'Session range', on: false, title: 'Today\'s session open, high and low as lines' },
-  { id: 'walls', label: 'Option walls', on: false, title: 'The biggest option levels within 3% of price, where an option book is held for this market' },
+  { id: 'walls', label: 'Option walls', on: false, title: 'The option levels of the Options tab within 3% of price: walls, max pain and flips, each with the expiry it is read from. A star marks the headline ones' },
 ];
 export const LAYER_IDS = LAYERS.map(l => l.id);
 export const LAYERS_KEY = 'deskKchartLayers:v1';
@@ -113,13 +113,13 @@ export function mergeMarkers(list) {
  * Today's level lines for the switched-on line layers. replayDay = the /api/replay/day reply when the Replay covers the market (it carries the option book), else the
  * day is built from the 5-minute bars. Returns { lines: [{ price, title, color, lineStyle, lineWidth, layer }], ql (the forecast lines, for touches), dayBars, stale }.
  */
-export function eventLines(inst, bars5, qb, now, replayDay, on = {}, tok = {}) {
+export function eventLines(inst, bars5, qb, now, replayDay, on = {}, tok = {}, market = null) {
   const day = replayDay?.ok && Array.isArray(replayDay.bars) && replayDay.bars.length ? replayDay : dayFromBars(inst, bars5, now);
-  const L = levelsFromDay(day, now, qb?.ok ? qb : null), col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray', lines = [];
+  const L = levelsFromDay(day, now, qb?.ok ? qb : null, { market }), col = k => (tok?.[k] && String(tok[k]).trim()) || 'gray', lines = [];
   for (const l of L.lines ?? []) {
     if (on.range && (l.kind === 'open' || l.kind === 'range')) lines.push({ price: l.price, title: l.label, color: col('tx3'), lineStyle: 3, lineWidth: 1, layer: 'range' });
-    if (on.walls && l.kind === 'oi') lines.push({ price: l.price, title: `${l.label}${l.stale ? ' (older capture)' : ''}`, color: col('pur2'), lineStyle: 0, lineWidth: 1, layer: 'walls' });
+    if (on.walls && l.kind === 'oi') lines.push({ price: l.price, title: `${l.label}${l.stale ? ' (older capture)' : ''}`, color: col('pur2'), lineStyle: 0, lineWidth: l.headline ? 2 : 1, layer: 'walls' });
   }
   const win = day?.win, dayBars = (day?.bars ?? []).filter(b => !win || (b[0] >= win.start && b[0] <= now));
-  return { lines, ql: (L.lines ?? []).filter(l => l.kind === 'ql'), dayBars, hasBook: (day?.oi?.entries ?? []).length > 0 };
+  return { lines, ql: (L.lines ?? []).filter(l => l.kind === 'ql'), dayBars, hasBook: !!market || (day?.oi?.entries ?? []).length > 0 };
 }

@@ -70,3 +70,14 @@ test('event lines: the session range and the option walls come only when their l
   assert.deepEqual(eventLines('NQ', bars5, null, now, null, { walls: true }, {}).lines, [], 'no option book, no walls');
   assert.deepEqual(eventLines('NQ', null, null, now, { ok: false }, { range: true, walls: true }, {}).lines, []);
 });
+
+// 2026-12-29 (B04-188 to B04-191): the chart drew the euro's call wall as "Put wall" and a flip the Pair card did not have. Today's lines are the core option book's list.
+test('option walls: today\'s lines are the core option list, named for this price and this book, headline starred, one line per price', () => {
+  const now = T * 1000 + 3600e3, bars5 = rowsFrom(T - 7 * 3600, 90, 300).map(b => ({ ...b, open: 100, high: 101, low: 99, close: 100 }));
+  const market = { key: 'X', gamma: { state: 'short', switchPrice: 101.2 }, levels: [
+    { kind: 'gamma_switch', book: 'whole', price: 101.2, headline: true }, { kind: 'call_wall', book: 'main', code: 'A', dte: 10, price: 101, headline: true },
+    { kind: 'put_wall', book: 'main', code: 'A', dte: 10, price: 101, headline: false }, { kind: 'put_wall', book: 'main', code: 'A', dte: 10, price: 99.5, headline: true }, { kind: 'max_pain', book: 'main', code: 'A', dte: 10, price: 120, headline: true }] };
+  const r = eventLines('NQ', bars5, null, now, null, { walls: true }, {}, market);
+  assert.deepEqual(r.lines.map(l => l.title), ['★ Gamma sign change · whole book', '★ Call wall · main 10d + Put OI above price · main 10d', '★ Put wall · main 10d']);
+  assert.equal(r.hasBook, true); assert.equal(r.lines[0].lineWidth, 2);
+});
