@@ -40,7 +40,7 @@ const name = id => esc(M.labelOf(id));
 export function asOfHtml(r) {
   const p = r?.panel; if (!p) return '';
   const t = new Date(p.generated), when = Number.isFinite(t.getTime()) ? t.toLocaleString('en-GB', { timeZone: LONDON, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
-  return `<span class="muted">as of <b class="mono">${esc(when)}</b> London · refreshed every ${esc(r.refreshEveryH ?? 6)} h · daily closes (17:00 New York) through <b class="mono">${esc(p.to)}</b>${p.to && Number.isFinite(t.getTime()) && p.to >= new Date(t.getTime() + 3 * 3600_000).toISOString().slice(0, 10) ? ' (that day so far)' : ''} · ${esc(p.syms?.length ?? 0)} markets, ${esc(p.dates?.length ?? 0)} days</span>${r.stale ? ' <span class="chip gold" title="older than two refresh cycles: the scheduled build may be failing">stale</span>' : ''}${r.building ? ' <span class="chip pur">rebuilding</span>' : ''}`;
+  return `<span class="muted">as of <b class="mono">${esc(when)}</b> London · refreshed every ${esc(r.refreshEveryH ?? 6)} h · finished daily closes (17:00 New York) to <b class="mono">${esc(p.to)}</b>${p.partDay ? ` (${esc(p.partDay)} is not in the figures until it closes)` : ''} · ${esc(p.syms?.length ?? 0)} markets, ${esc(p.dates?.length ?? 0)} days</span>${r.stale ? ' <span class="chip gold" title="older than two refresh cycles: the scheduled build may be failing">stale</span>' : ''}${r.building ? ' <span class="chip pur">rebuilding</span>' : ''}`;
 }
 
 // ═════════════════════ MATRIX ═════════════════════
@@ -57,7 +57,7 @@ export function heatmapSvg(mx, { marks = {}, cell = 34 } = {}) {
     const r = mx.m[i][j], x = lab + j * cell, y = lab + i * cell, mk = i !== j ? marks[`${mx.ids[i]}|${mx.ids[j]}`] ?? marks[`${mx.ids[j]}|${mx.ids[i]}`] : null;
     const tl = i === j ? M.labelOf(mx.ids[i]) : `${M.labelOf(mx.ids[i])} vs ${M.labelOf(mx.ids[j])}: ${sg(r)} over ${mx.w} days${mk ? ` · ${mk} vs the 120-day` : ''}`;
     s += `<g class="ct-cell${i !== j ? ' ct-click' : ''}" ${i !== j ? `data-a="${esc(mx.ids[i])}" data-b="${esc(mx.ids[j])}" tabindex="0" role="button" aria-label="${esc(tl)}"` : ''}><rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="4" fill="${i === j ? 'var(--bg3)' : corrColor(r)}"${mk ? ' stroke="var(--tx)" stroke-width="1.6" stroke-dasharray="3 2"' : ''}><title>${esc(tl)}</title></rect>`;
-    if (i !== j && fin(r)) s += `<text x="${x + cell / 2}" y="${y + cell / 2 + 4}" text-anchor="middle" class="ct-v" fill="${Math.abs(r) > 0.55 ? 'var(--bg)' : 'var(--tx)'}">${mk ? sym[mk] ?? '' : ''}${Math.round(r * 100)}</text>`;
+    if (i !== j && fin(r)) s += `<text x="${x + cell / 2}" y="${y + cell / 2 + 4}" text-anchor="middle" class="ct-v"${cell >= 40 ? ` style="font-size:${Math.min(14, Math.round(cell * 0.29))}px"` : ''} fill="${Math.abs(r) > 0.55 ? 'var(--bg)' : 'var(--tx)'}">${mk ? sym[mk] ?? '' : ''}${Math.round(r * 100)}</text>`;
     s += '</g>';
   }
   return s + '</svg>';
@@ -68,14 +68,16 @@ export function shiftBar(now, base, w = 120) {
   return `<svg viewBox="0 0 ${w} 14" width="${w}" height="14" aria-hidden="true"><rect x="0" y="6" width="${w}" height="2" rx="1" fill="var(--line)"/><line x1="${w / 2}" x2="${w / 2}" y1="2" y2="12" stroke="var(--line2)"/><line x1="${X(base)}" x2="${X(now)}" y1="7" y2="7" stroke="var(--tx2)" stroke-width="1.5"/><circle cx="${X(base)}" cy="7" r="3.5" fill="none" stroke="var(--tx2)"/><circle cx="${X(now)}" cy="7" r="4" fill="${corrColor(now)}" stroke="var(--tx)" stroke-width=".8"/></svg>`;
 }
 const LCLS = { strengthening: 'pur', weakening: '', flipped: 'gold', steady: '' };
+/** The word on the pill. A pair that changed sign with one side under 0.2 is neither a flip nor "weakening": it crossed zero (site review 2026-12-29: "-0.15 -> +0.07 WEAKENING"). */
+export const changeWord = c => (c.label !== 'steady' && c.label !== 'flipped' && fin(c.now) && fin(c.base) && Math.sign(c.now) !== Math.sign(c.base) ? 'crossed zero' : c.label);
 export function changesHtml(list, w, noise = null) {
   if (!list.length) return '<p class="muted">Not enough history for the comparison.</p>';
-  return `<div class="ct-chg">${list.map(c => `<div class="ct-chgrow ct-click" data-a="${esc(c.a)}" data-b="${esc(c.b)}" tabindex="0"><b class="mono">${name(c.a)} · ${name(c.b)}</b><span class="mono">${sg(c.base)} → <b>${sg(c.now)}</b></span>${shiftBar(c.now, c.base)}<span class="chip ${LCLS[c.label] ?? ''}">${esc(c.label)}</span></div>`).join('')}</div><p class="tt-note">${esc(w)}-day against 120-day correlation. Flipped = the sign changed with both at least 0.2; otherwise strengthening / weakening = it moved by more than luck usually gives and is now larger / smaller in size; steady = inside that.${noise ? ` <b>${noise.moved} of ${noise.pairs} pairs</b> moved further than 95% of random shuffles of the same 120 days; about ${Math.round(noise.chance.mean)} would by luck alone (up to ${Math.round(noise.chance.p95)} in one shuffle of 20).` : ''} Hollow dot = 120-day, filled = ${esc(w)}-day.</p>`;
+  return `<div class="ct-chg">${list.map(c => `<div class="ct-chgrow ct-click" data-a="${esc(c.a)}" data-b="${esc(c.b)}" tabindex="0"><b class="mono">${name(c.a)} · ${name(c.b)}</b><span class="mono ct-nw">${sg(c.base)} → <b>${sg(c.now)}</b></span>${shiftBar(c.now, c.base)}<span class="chip ${LCLS[c.label] ?? ''}">${esc(changeWord(c))}</span></div>`).join('')}</div><p class="tt-note">${esc(w)}-day against 120-day correlation. Flipped = the sign changed with both at least 0.2; crossed zero = the sign changed but one side is under 0.2; otherwise strengthening / weakening = it moved by more than luck usually gives and is now larger / smaller in size; steady = inside that.${noise ? ` <b>${noise.moved} of ${noise.pairs} pairs</b> moved further than 95% of random shuffles of the same 120 days; about ${Math.round(noise.chance.mean)} would by luck alone (up to ${Math.round(noise.chance.p95)} in one shuffle of 20).` : ''} Hollow dot = 120-day, filled = ${esc(w)}-day.</p>`;
 }
 /** Pairs at an extreme against their own year (corrMath.extremes): the 60-day outside its 1-year p10-p90 band. */
-export function extremesHtml(list, w = 60) {
+export function extremesHtml(list, w = 60, count = null) {
   if (!list.length) return `<p class="muted">No pair's ${esc(w)}-day correlation is outside its own 1-year p10–p90 band.</p>`;
-  return `<div class="ct-chg">${list.map(c => `<div class="ct-chgrow ct-click" data-a="${esc(c.a)}" data-b="${esc(c.b)}" tabindex="0"><b class="mono">${name(c.a)} · ${name(c.b)}</b><span class="mono"><b>${sg(c.now)}</b></span><span class="mono muted">1y p10–p90 ${sg(c.p10)} to ${sg(c.p90)}</span><span class="chip ${c.side === 'below' ? 'gold' : 'pur'}">${c.side === 'below' ? 'below its p10' : 'above its p90'}</span></div>`).join('')}</div><p class="tt-note">The ${esc(w)}-day correlation now against where its own ${esc(w)}-day correlation sat over the last year (every 5 days). The band leaves out about a fifth of days by design, so on any day roughly one pair in five sits outside it; not a forecast that it reverts.</p>`;
+  return `<div class="ct-chg">${list.map(c => `<div class="ct-chgrow ct-click" data-a="${esc(c.a)}" data-b="${esc(c.b)}" tabindex="0"><b class="mono">${name(c.a)} · ${name(c.b)}</b><span class="mono"><b>${sg(c.now)}</b></span><span class="mono muted">1y p10–p90 ${sg(c.p10)} to ${sg(c.p90)}</span><span class="chip ${c.side === 'below' ? 'gold' : 'pur'}">${c.side === 'below' ? 'below its p10' : 'above its p90'}</span></div>`).join('')}</div><p class="tt-note">The ${esc(w)}-day correlation now against where its own ${esc(w)}-day correlation sat over the last year (every 5 days). ${count ? `<b>${count.out} of ${count.pairs} pairs</b> are outside their band now, the ${list.length} furthest out shown; about ${Math.round(count.pairs / 5)} would be on an ordinary day, because the band leaves out about a fifth of days by design.` : 'The band leaves out about a fifth of days by design, so on any day roughly one pair in five sits outside it.'} Not a forecast that it reverts.</p>`;
 }
 
 // ═════════════════════ ROLLING (d3) ═════════════════════
@@ -87,13 +89,16 @@ export function rollingSvg(S, a, b, { from = 0, width = 900, regimes = null } = 
   const lines = M.WINDOWS.map(w => ({ w, pts: M.rolling(S, a, b, w, { from }).filter(p => fin(p.v)) }));
   const x = d3.scaleLinear().domain([from, S.n - 1]).range([m.l, width - m.r]), y = d3.scaleLinear().domain([-1, 1]).range([H - m.b, m.t]);
   const line = d3.line().x(p => x(p.i)).y(p => y(p.v)).defined(p => fin(p.v));
-  const shade = regimes ? M.regimeRuns(regimes, from).filter(r => SHADE[r.label]).map(r => `<rect x="${x(r.from - 0.5)}" y="${m.t}" width="${Math.max(1, x(r.to + 0.5) - x(r.from - 0.5))}" height="${H - m.t - m.b}" fill="${SHADE[r.label]}"><title>${esc(r.label)} ${esc(S.dates[r.from])} to ${esc(S.dates[r.to])}</title></rect>`).join('') : '';
+  // many short runs behind the lines read as a barcode: past 40 they become a strip along the bottom, in the same colours
+  const runs = regimes ? M.regimeRuns(regimes, from).filter(r => SHADE[r.label]) : [], strip = runs.length > 40, sh = strip ? 12 : H - m.t - m.b;
+  const shade = runs.length ? runs.map(r => `<rect x="${x(r.from - 0.5)}" y="${H - m.b - sh}" width="${Math.max(1, x(r.to + 0.5) - x(r.from - 0.5))}" height="${sh}" fill="${strip ? SHADE[r.label].replace(/,\.\d+\)/, ',.55)') : SHADE[r.label]}"><title>${esc(r.label)} ${esc(S.dates[r.from])} to ${esc(S.dates[r.to])}</title></rect>`).join('') : '';
   const nt = width < 520 ? 4 : 8, span = S.n - 1 - from, ticks = []; for (let k = 0; k <= nt; k++) { const i = Math.round(from + span * k / nt); if (!ticks.length || String(S.dates[i]).slice(0, 7) !== String(S.dates[ticks.at(-1)]).slice(0, 7)) ticks.push(i); }
   return `<svg class="ct-roll" viewBox="0 0 ${width} ${H}" width="100%" role="img" aria-label="${esc(M.labelOf(a))} against ${esc(M.labelOf(b))}: rolling correlation">${shade}
 ${[-1, -0.5, 0, 0.5, 1].map(v => `<line x1="${m.l}" x2="${width - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? 'var(--line2)' : 'var(--line)'}"/><text x="${m.l - 6}" y="${y(v) + 3}" text-anchor="end" class="ct-ax">${v}</text>`).join('')}
-${ticks.map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" class="ct-ax">${esc(String(S.dates[i] ?? '').slice(0, 7))}</text>`).join('')}
+${ticks.map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="${x(i) > width - m.r - 22 ? 'end' : 'middle'}" class="ct-ax">${esc(String(S.dates[i] ?? '').slice(0, 7))}</text>`).join('')}
 ${lines.map(L => `<path d="${line(L.pts) ?? ''}" fill="none" stroke="${RCOL[L.w]}" stroke-width="${L.w === 120 ? 2.2 : L.w === 60 ? 1.7 : 1.1}" opacity="${L.w === 20 ? 0.85 : 1}"/>`).join('')}
 ${lines.map(L => { const p = L.pts.at(-1); return p ? `<circle cx="${x(p.i)}" cy="${y(p.v)}" r="3.5" fill="${RCOL[L.w]}"/>` : ''; }).join('')}
+${lines.map((L, k) => `<g transform="translate(${m.l + 8 + k * 78},${m.t + 10})"><line x1="0" x2="16" y1="0" y2="0" stroke="${RCOL[L.w]}" stroke-width="2.4"/><text x="21" y="3.5" class="ct-ax">${L.w}-day</text></g>`).join('')}
 </svg>`;
 }
 
@@ -108,17 +113,17 @@ export function factorTile(S, row, w, from) {
   const bar = F.map(f => (row.shares[f.k] ? `<i style="flex:${(row.shares[f.k] * 100).toFixed(1)};background:${FCOL[f.k]}" title="${esc(f.label)} ${Math.round(row.shares[f.k] * 100)}% of the explained variance"></i>` : '')).join('');
   return `<div class="ct-ftile"><div class="ch" style="margin-bottom:6px"><b class="mono">${name(row.id)}</b><span class="r">${self ? `<span class="chip" style="color:${FCOL[self.k]};border-color:${FCOL[self.k]}66" title="this market is the factor; the bar splits the other factors">is the ${esc(self.k.toLowerCase())} factor</span>` : dom ? `<span class="chip" style="color:${FCOL[dom.k]};border-color:${FCOL[dom.k]}66">${esc(dom.label)}</span>` : '<span class="muted">no data</span>'}</span></div>
 <div class="gauge ct-share">${bar}</div>
-${F.map(f => { const b = row.f[f.k] ?? {}; return `<div class="ct-frow"><span style="color:${FCOL[f.k]}">${esc(f.k)}</span><span class="mono">${b.self ? 'self' : b.beta == null ? sg(null) : `${sg(M.shownBeta(f, b.beta))}${f.unit ? `<span class="muted" title="% move ${esc(f.per)}">${esc(f.unit)}</span>` : ''}`}</span><span class="mono muted">${b.self ? '' : `r ${sg(b.r)}`}</span>${b.self ? '<span></span>' : spark(M.betaSeries(S, row.id, f, w, { from, step: 5 }), { col: FCOL[f.k] })}</div>`; }).join('')}</div>`;
+${F.map(f => { const b = row.f[f.k] ?? {}; return `<div class="ct-frow"><span style="color:${FCOL[f.k]}">${esc(f.k)}</span><span class="mono">${b.self ? 'self' : b.beta == null ? sg(null) : `${sg(M.shownBeta(f, b.beta))}<span class="muted" title="% move in this market ${esc(f.per ?? 'per 1% move in the factor')}">%</span>`}</span><span class="mono muted">${b.self ? '' : `r ${sg(b.r)}`}</span>${b.self ? '<span></span>' : spark(M.betaSeries(S, row.id, f, w, { from, step: 5 }), { col: FCOL[f.k] })}</div>`; }).join('')}</div>`;
 }
 
 // ═════════════════════ REGIMES ═════════════════════
-export function regimeTableHtml(rows, def, counts) {
+export function regimeTableHtml(rows, def, counts, { now = null, today = null } = {}) {
   const L = def.labels;
-  return `<div class="scroll ct-scroll"><table class="ct-rt"><thead><tr><th>Pair</th>${L.map(l => `<th class="n">${esc(l)}<br><span class="muted" style="font-weight:400">${esc(counts[l] ?? 0)} days</span></th>`).join('')}<th class="n">Spread</th></tr></thead><tbody>${rows.map(r => `<tr class="ct-click" data-a="${esc(r.a)}" data-b="${esc(r.b)}" tabindex="0"><td class="mono">${name(r.a)} · ${name(r.b)}</td>${L.map(l => { const c = r.c[l]; return `<td class="n" style="background:${corrColor(c.r, 0.45)}" title="${esc(`${c.n} days`)}">${sg(c.r)}</td>`; }).join('')}<td class="n"><b>${fin(r.spread) ? r.spread.toFixed(2) : '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll ct-scroll"><table class="ct-rt"><thead><tr><th>Pair</th>${L.map(l => `<th class="n"${l === now ? ' style="color:var(--pur2)"' : ''}>${esc(l)}${l === now ? ' · now' : ''}<br><span class="muted" style="font-weight:400">${esc(counts[l] ?? 0)} days</span></th>`).join('')}${today ? '<th class="n">Last 60 days</th>' : ''}<th class="n">Spread</th></tr></thead><tbody>${rows.map(r => `<tr class="ct-click" data-a="${esc(r.a)}" data-b="${esc(r.b)}" tabindex="0"><td class="mono">${name(r.a)} · ${name(r.b)}</td>${L.map(l => { const c = r.c[l]; return `<td class="n" style="background:${corrColor(c.r, 0.45)}" title="${esc(`${c.n} days`)}">${sg(c.r)}</td>`; }).join('')}${today ? `<td class="n">${sg(today(r.a, r.b))}</td>` : ''}<td class="n"><b>${fin(r.spread) ? r.spread.toFixed(2) : '–'}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 // ═════════════════════ THE TAB ═════════════════════
-const ST = { view: 'matrix', win: 60, set: 'key', a: 'EURUSD', b: 'GOLD', range: 250, shade: 'vol', fset: 'key', reg: 'vol', resp: null, S: null, loading: null };
+const ST = { view: 'matrix', win: 60, hwin: 60, set: 'key', a: 'EURUSD', b: 'GOLD', range: 250, shade: 'vol', fset: 'key', reg: 'vol', resp: null, S: null, loading: null };
 try { const v = localStorage.getItem('deskTerminalCorrView'); if (VIEWS.some(([k]) => k === v)) ST.view = v; } catch { /* storage blocked */ }
 
 export function idsFor(S, set) {
@@ -130,7 +135,7 @@ export const allIds = S => [...M.SETS.ccy, 'DXY', ...S.ids].filter((id, i, a) =>
 
 function load(getJson, force = false) {
   if (force) ST.loading = null;
-  return (ST.loading ??= getJson('/api/corr-terminal').then(r => { ST.resp = r; ST.S = r?.ok && r.panel ? M.series(r.panel, { yields: r.yields }) : null; if (!ST.S) ST.loading = null; return r; }));
+  return (ST.loading ??= getJson('/api/corr-terminal').then(r => { ST.resp = r; if (r?.ok && r.panel) r.panel = M.finishedPanel(r.panel); ST.S = r?.ok && r.panel ? M.series(r.panel, { yields: r.yields }) : null; if (!ST.S) ST.loading = null; return r; }));
 }
 
 export async function render(root, { getJson, book = () => ({}) } = {}) {
@@ -141,9 +146,9 @@ export async function render(root, { getJson, book = () => ({}) } = {}) {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Correlations &amp; hedges</span><h2 style="flex-basis:100%">How markets are moving together, and what has offset what</h2><span id="ct-asof"></span></div>
 <div class="ct-bar">${pills('view', VIEWS.filter(([k]) => k !== 'hedges' || globalThis.deskSurfaceOn?.('panel.corr.hedges') !== false), ST.view)}</div>
-<p class="tt-note">Daily log-return correlations over trailing 20, 60 and 120 trading days. Descriptive: what has moved together, not what will. The web of today's published calls is on Analytics. ${ownerOnly(`The earlier, fuller version of this board is still there: ${ownerLink('correlations.html', 'open the full correlations page')}.`)}</p></div>
+<p class="tt-note">Daily log-return correlations over trailing 20, 60 and 120 trading days. <b>Descriptive, not a signal:</b> what has moved together, not what will. Each view says at its foot what has been tested. The web of today's published calls is on ${globalThis.document?.querySelector?.('#tabs button[data-t="ana"]:not([hidden])') ? '<button type="button" class="ct-golink" data-tabgo="ana">Analytics</button>' : 'Analytics'}. ${ownerOnly(`The earlier, fuller version of this board is still there: ${ownerLink('correlations.html', 'open the full correlations page')}.`)}</p></div>
 <div id="ct-body" style="margin-top:14px"><div class="tt-load">Loading the correlation panel…</div></div>
-${globalThis.deskIsViewer?.() ? '' : '<details class="ct-admin"><summary>Admin</summary><p class="muted">The panel is rebuilt by the server every 6 hours (5 years of OANDA H4 bars, worker thread). Force a rebuild only if the time above is stale.</p><button class="btn" data-rebuild>Rebuild now</button> <span class="muted" id="ct-rb"></span></details>'}`;
+${globalThis.deskIsViewer?.() ? '' : '<details class="ct-admin"><summary>Admin</summary><p class="muted">The server rebuilds this every 6 hours from OANDA four-hour prices; the tab uses the last 780 daily closes, about three years. Force a rebuild only if the time above is stale.</p><button class="btn" data-rebuild>Rebuild now</button> <span class="muted" id="ct-rb"></span></details>'}`;
     root.addEventListener('click', e => onClick(e, root, getJson, book));
     root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.ct-click')) { e.preventDefault(); onClick(e, root, getJson, book); } });
     root.addEventListener('change', e => onChange(e, root, getJson, book));
@@ -163,7 +168,9 @@ function onClick(e, root, getJson, book) {
   const t = e.target.closest('button,[data-a]'); if (!t) return;
   const ds = t.dataset;
   if (ds.view) { setView(root, ds.view); return draw(root, getJson, book); }
-  if (ds.win) { ST.win = +ds.win; return draw(root, getJson, book); }
+  if (ds.tabgo) { document.querySelector(`#tabs button[data-t="${ds.tabgo}"]`)?.click(); return; }
+  // the hedge views keep their own window: they used to open on whatever was last pressed on Factors
+  if (ds.win) { if (ST.view === 'hedges') ST.hwin = +ds.win; else ST.win = +ds.win; return draw(root, getJson, book); }
   if (ds.set) { ST.set = ds.set; return draw(root, getJson, book); }
   if (ds.fset) { ST.fset = ds.fset; return draw(root, getJson, book); }
   if (ds.range) { ST.range = +ds.range; return draw(root, getJson, book); }
@@ -199,10 +206,13 @@ function draw(root, getJson, book) {
     // the dashed marks compare the shorter window with the 120-day, so the 120-day map itself carries none
     const nz = M.changeNoise(S, ids, { w: cw, base: 120 }), all = M.changes(S, ids, { w: cw, base: 120, top: Infinity, noise: nz }), moved = all.filter(c => c.label !== 'steady'), ch = all.slice(0, 10);
     const marks = ST.win === 120 ? {} : Object.fromEntries(moved.map(c => [`${c.a}|${c.b}`, c.label]));
+    const xt = M.extremes(S, ids, { w: 60, top: Infinity }), room = (body.clientWidth || 1200) - 150;
+    // All takes the full row and fills it; the two smaller sets sit beside the change cards on a wide screen
+    const wide = ids.length <= 16 && room >= 1000, cell = window.innerWidth < 600 ? 28 : ids.length > 16 ? Math.max(28, Math.min(46, Math.floor(room / ids.length))) : ids.length <= 8 ? 60 : 40;
     body.innerHTML = `<div class="ct-bar">${pills('set', [['ccy', 'Currencies'], ['key', 'Key markets'], ['all', 'All']], ST.set)}${winPills(ST.win)}</div>
-<div class="ct-grid ct-mx"><div class="card"><div class="ch"><span class="lbl">Correlation matrix · ${esc(ST.win)}-day</span><span class="r muted">purple = move together · gold = move against${ST.win === 120 ? '' : ' · dashed = changed vs 120d by more than luck'} · tap a cell for its history</span></div><div class="ct-scroll">${heatmapSvg(mx, { marks, cell: ids.length > 16 || window.innerWidth < 600 ? 28 : 34 })}</div>${ST.set === 'ccy' ? '<p class="tt-note">Currencies = each currency against an equal-weighted basket of the other seven, built from the USD legs. The eight baskets sum to zero, so they lean negative together.</p>' : ''}${chipsFor('matrix')}</div>
-<div class="card"><div class="ch"><span class="lbl">Changed most vs 120d</span><span class="r muted">${esc(cw)}-day now against the 120-day</span></div>${changesHtml(ch, cw, { ...nz, moved: moved.length })}</div>
-<div class="card"><div class="ch"><span class="lbl">At an extreme for the pair</span><span class="r muted">60-day now against its own last year</span></div>${extremesHtml(M.extremes(S, ids, { w: 60 }))}</div></div>`;
+<div class="ct-grid ct-mx${wide ? ' ct-side' : ''}" style="--mxw:${Math.max(560, 112 + ids.length * cell + 38)}px"><div class="card"><div class="ch"><span class="lbl">Correlation matrix · ${esc(ST.win)}-day</span><span class="r muted">purple = move together · gold = move against · 90 = a correlation of +0.90${ST.win === 120 ? '' : ' · dashed = changed vs 120d by more than luck'} · tap a cell for its history</span></div><div class="ct-scroll">${heatmapSvg(mx, { marks, cell })}</div>${ST.set === 'ccy' ? '<p class="tt-note">Currencies = each currency against an equal-weighted basket of the other seven, built from the USD legs. The eight baskets sum to zero, so they lean negative together.</p>' : ''}${chipsFor('matrix')}</div>
+<div class="card"><div class="ch"><span class="lbl">Changed most vs 120d</span><span class="r muted">${esc(cw)}-day now against the 120-day</span></div>${ST.win === 120 ? '<p class="muted">The 120-day is the yardstick here, so with 120d pressed this card shows the 20-day against it.</p>' : ''}${changesHtml(ch, cw, { ...nz, moved: moved.length })}</div>
+<div class="card"><div class="ch"><span class="lbl">At an extreme for the pair · always 60-day</span><span class="r muted">against its own last year; the window pills do not change it</span></div>${extremesHtml(xt.slice(0, 6), 60, { out: xt.length, pairs: ids.length * (ids.length - 1) / 2 })}</div></div>`;
   } else if (v === 'rolling') {
     const ids = allIds(S), from = Math.max(0, S.n - ST.range), regs = ST.shade === 'none' ? null : M.regimeOf(S, ST.shade);
     const opts = cur => ids.map(id => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${name(id)}</option>`).join('');
@@ -218,17 +228,18 @@ function draw(root, getJson, book) {
     const domCount = {}; for (const r of rows) if (r.dom) domCount[r.dom] = (domCount[r.dom] ?? 0) + 1;
     body.innerHTML = `<div class="ct-bar">${pills('fset', [['key', 'Key markets'], ['ccy', 'Currencies'], ['all', 'All']], ST.fset)}${winPills(ST.win)}</div>
 <div class="card"><div class="ch"><span class="lbl">Factor betas · ${esc(ST.win)}-day</span><span class="r">${M.factorsOf(S).map(f => `<span class="chip" style="color:${FCOL[f.k]};border-color:${FCOL[f.k]}66" title="${esc(f.note)}">${esc(f.label)} ${esc(domCount[f.k] ?? 0)}</span>`).join('')}</span></div>
-<p class="tt-note" style="margin-top:0">Each tile: beta of the market's daily return to each factor (one factor at a time), its correlation, and the beta over the last year (every 5 days). The bar splits the explained variance (r²) between the factors; the chip is the factor that explains most now. Factors: ${M.factorsOf(S).map(f => `${esc(f.label)} = ${esc(f.note)}`).join('; ')}.</p>
+<p class="tt-note" style="margin-top:0">Each tile: beta of the market's daily return to each factor (one factor at a time), its correlation, and the beta over the last year (every 5 days). The bar splits the explained variance (r²) between the factors; the chip is the factor that explains most now. Every beta is a % move: for ${M.factorsOf(S).some(f => f.k === 'RATES' && f.unit) ? 'RATES per 10bp rise in the 2-year yield, for the others per 1% move in the factor' : 'a 1% move in the factor'}. Each small line has its own scale; the faint line is zero. These are what moved together, not causes: "RATES +2%" on an equity index says yields and shares rose on the same days in this window, not that a rate rise lifts shares. Gold's dollar beta on Insight &gt; Gold is a different fit (the dollar and the real yield together, over about a year), so the two figures differ. Factors: ${M.factorsOf(S).map(f => `${esc(f.label)} = ${esc(f.note)}`).join('; ')}.</p>
 <div class="ct-ftiles">${rows.map(r => factorTile(S, r, ST.win, from)).join('')}</div>${chipsFor('factors')}</div>`;
   } else if (v === 'hedges') {
-    body.innerHTML = `<div class="ct-hedges">${HV.html(S, { win: ST.win, book: book(), getJson, winPills })}</div>`;
+    body.innerHTML = `<div class="ct-hedges">${HV.html(S, { win: ST.hwin, book: book(), getJson, winPills })}</div>`;
     HV.after(body.querySelector('.ct-hedges'), S, { getJson, redraw: () => { if (ST.view === 'hedges') draw(root, getJson, book); } });
   } else if (v === 'regimes') {
     const def = M.REGIMES[ST.reg], regs = M.regimeOf(S, ST.reg), ids = M.SETS.key.filter(id => M.has(S, id));
     const pairs = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([ids[i], ids[j]]);
     const rows = M.regimeTable(S, pairs, regs, def.labels).slice(0, 18), counts = {}; for (const g of regs) if (g) counts[g] = (counts[g] ?? 0) + 1;
+    const now = regs.at(-1) ?? null;
     body.innerHTML = `<div class="ct-bar">${pills('reg', [['vol', 'S&P volatility'], ['trend', 'EUR/USD trend']], ST.reg)}</div>
-<div class="card"><div class="ch"><span class="lbl">Correlation by regime · ${esc(def.name)}</span><span class="r muted">key-market pairs whose correlation differs most between regimes · tap a row for its history</span></div>${regimeTableHtml(rows, def, counts)}
+<div class="card"><div class="ch"><span class="lbl">Correlation by regime · ${esc(def.name)}</span><span class="r muted">key-market pairs whose correlation differs most between regimes · tap a row for its history</span></div>${now ? `<p class="tt-sum">Now: <b>${esc(now)}</b> on ${esc(S.dates.at(-1))}. Read that column against the last 60 days beside it.</p>` : ''}${regimeTableHtml(rows, def, counts, { now, today: (a, b) => M.corrAt(S, a, b, 60) })}
 <p class="tt-note">Each cell pools the daily returns of the days in that regime over the panel (${esc(S.dates[0])} to ${esc(S.dates.at(-1))}) and correlates them. Regime: ${esc(def.note)}. Days without a regime (the first year of the vol regime, or a day with no snapshot) are left out.</p>${chipsFor('regimes')}</div>`;
   }
 }

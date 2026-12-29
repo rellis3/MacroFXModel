@@ -19,10 +19,10 @@ export const VIEW_EVIDENCE = {
   },
   rolling: {
     ids: [['stock-bond-flip', 'Episodes of a flipped 20-day correlation: median 5 sessions. Description, not a forecast.'],
-      ['cross-iv', 'A trailing leg correlation is a working INPUT to the cross range lines; it is not a trading signal.']],
+      ['cross-iv', 'An input to the cross range lines: a trailing leg correlation works there; it is not a trading signal.']],
   },
   factors: {
-    ids: [['spread-sleeve-factor-audit', 'The shared USD / risk factors behind the USD pairs, from a book audit since deflated.'],
+    ids: [['spread-sleeve-factor-audit', 'Shared dollar and risk factors: what sits behind the USD pairs, from a book audit since deflated.'],
       ['fx-factor-book-v2', 'A correlation-factor overlay on trend: no large improvement, realistic ones untestable here.'],
       ['fx-dollar-funding-exposure-hit', 'Which currencies get hit in risk-off weeks: the dollar-funding ranking banked null, unverified by the code audit.']],
   },
@@ -53,7 +53,7 @@ export const VIEW_EVIDENCE = {
 const CLS = { validated: 'up', null: 'dn', underpowered: 'gold', context: '' };
 const WORD = { validated: 'VALIDATED', null: 'TESTED: NULL', underpowered: 'UNDERPOWERED', context: 'BASE RATE' };
 
-/** One chip for an entry id: the verdict word (plus "unconfirmed" when the code audit did not clear it), the claim
+/** One chip for an entry id: the verdict word (plus what the code audit made of it when it did not clear it), the claim
  *  and the citable tag in the tooltip. '' for an unknown id. */
 /** opts.word / opts.cls (2026-12-29): the pill's own verdict words where the entry's verdict would overstate it. 'positioning-into-release-direction' is
  *  banked VALIDATED (it passed as registered) while its own prereg and USE line call it a hypothesis awaiting held-out years: the pill said "VALIDATED"
@@ -61,11 +61,13 @@ const WORD = { validated: 'VALIDATED', null: 'TESTED: NULL', underpowered: 'UNDE
 export function chipFor(id, why = '', list = DESK_EVIDENCE, opts = {}) {
   list = list ?? DESK_EVIDENCE;
   const e = list.find(x => x.id === id); if (!e) return '';
-  const c = citable(e), unconf = opts.word ? '' : c.audit && c.audit.status !== 'stands' ? ' · unconfirmed' : '';
+  const c = citable(e), audit = opts.word || !c.audit || c.audit.status === 'stands' ? null : c.audit.status;
+  // 2026-12-29: "VALIDATED · unconfirmed" on one pill reads as a contradiction. A pass the code audit has not cleared says what happened to it instead.
+  const word = !audit ? null : e.verdict === 'validated' ? 'PASSED ONCE' : null, unconf = !audit ? '' : audit === 'reopened' ? ' · REOPENED BY OUR AUDIT' : audit === 'resolved' ? ' · RE-RUN SINCE' : ' · NOT YET RE-CHECKED';
   // a pill with its own plain name keeps its hover plain too: the claim, what it means here and the date, not the registry's audit wording
   const title = opts.name ? `${e.claim}. ${why} Tested ${e.date}.` : `${e.id} (${e.date}): ${e.claim}. ${why ? why + ' ' : ''}${c.tag}. USE: ${e.use ?? ''}`;
   // the pill reads the test in plain words (its id stays in the tooltip and data-ev): review 2026-11-27, "Evidence Book ids on every pill"
-  return `<span class="chip ${opts.cls ?? CLS[e.verdict] ?? ''} ct-ev" style="white-space:normal" title="${esc(title)}" data-ev="${esc(e.id)}">${esc(opts.word ?? WORD[e.verdict] ?? String(e.verdict).toUpperCase())}${esc(unconf)} · ${esc(opts.name ?? plainName(e.id, why))}</span>`;
+  return `<span class="chip ${opts.cls ?? CLS[e.verdict] ?? ''} ct-ev" style="white-space:normal" title="${esc(title)}" data-ev="${esc(e.id)}">${esc(opts.word ?? word ?? WORD[e.verdict] ?? String(e.verdict).toUpperCase())}${esc(unconf)} · ${esc(opts.name ?? plainName(e.id, why))}</span>`;
 }
 /** A short plain name for a test: the lead of its why line up to a colon ("Sizing the hedge"), else its first words, else its id in words. */
 export function plainName(id, why = '') {

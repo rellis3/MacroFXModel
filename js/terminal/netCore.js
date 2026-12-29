@@ -2,7 +2,7 @@
 // Input is the daily-close panel /api/corr-terminal serves. Everything here DESCRIBES how markets moved together over a trailing window of daily returns;
 // a correlation is a description of the past window, not a relationship that persists, and nothing here forecasts anything.
 import { spokenName } from './jarvisNames.js';
-import { series, matrix, labelOf, retOf, corrWin, sdWin } from './corrMath.js';
+import { series, finishedPanel, matrix, labelOf, retOf, corrWin, sdWin } from './corrMath.js';
 
 export const WINDOW = 60, DEFAULT_THR = 0.5, MAX_LINKS = 260;
 /** The time scrub: window lengths offered, the step between scrub dates (5 trading days = a week), and the look-back for "the biggest change" (~3 months). */
@@ -183,7 +183,7 @@ export function stepState(net, scan, s, prevP = null) {
  */
 export function buildNet(resp, { w = WINDOW, seed = 7 } = {}) {
   const panel = resp?.ok === false ? null : resp?.panel ?? resp; if (!panel?.syms?.length || !panel?.dates?.length || !panel.closes) return null;
-  const S = series(panel); if (S.n < w + 5) return null;
+  const S = series(finishedPanel(panel)); if (S.n < w + 5) return null;
   const ids = S.ids.filter(k => S.ret[k]?.some(v => v != null));
   if (ids.length < 6) return null;
   const { m } = matrix(S, ids, w);
