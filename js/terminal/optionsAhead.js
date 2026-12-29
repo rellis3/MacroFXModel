@@ -55,7 +55,7 @@ export function mergeWalls(walls = []) {
 }
 
 /** The level's names, short enough for the edge of the drawing: the simulation's own type words where the list gave none. */
-const shortType = types => { const t = [...new Set((types ?? []).map(x => ({ call_wall: 'call wall', put_wall: 'put wall', max_pain: 'max pain' }[x] ?? x)))].map(x => x.replace(/, main expiry \S+, /, ', main ').replace(", today's expiry", ', today').replace(', whole book', '')); return t.slice(0, 2).join(' + ') + (t.length > 2 ? ' +' : ''); };
+const shortType = types => { const t = [...new Set((types ?? []).map(x => ({ call_wall: 'call wall', put_wall: 'put wall', max_pain: 'max pain' }[x] ?? x)))].map(x => x.replace(/, main expiry \S+, /, ', main ').replace(", today's expiry", ', today').replace(', whole book', '')); const two = t.slice(0, 2).join(' + '); return two.length <= 30 ? two + (t.length > 2 ? ` +${t.length - 2}` : '') : t[0] + (t.length > 1 ? ` +${t.length - 1}` : ''); };
 /** The vertical window: the wide band, with breathing room, centred on the anchor. */
 export function priceWindow(anchor, steps = []) {
   if (!fin(anchor)) return null;
@@ -130,7 +130,7 @@ export function dayAheadHtml(R, { ref = null, width = 860, horizon = DEFAULT_H, 
   for (const m of [0, hm / 2, hm]) h += `<text x="${X(m).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--tx3)" font-size="10">${m === 0 ? 'now' : `+${Math.round(m)}m`}</text>`;
 
   const lab = HORIZONS.find(x => x.h === pickHorizon(horizon))?.label ?? '', end = steps.at(-1), at = fin(R.asOf) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).format(R.asOf) : null;
-  const half = (u, d) => (fin(end?.[u]) && fin(end?.[d]) ? `${px(end[d], dp)} to ${px(end[u], dp)}` : null), h50 = half('p50Up', 'p50Dn'), h75 = half('p75Up', 'p75Dn');
+  const half = (u, d) => (fin(end?.[u]) && fin(end?.[d]) ? `${px(end[d], dp)} and ${px(end[u], dp)}` : null), h50 = half('p50Up', 'p50Dn'), h75 = half('p75Up', 'p75Dn');
   const nums = h50 || h75 ? `<p class="mono" style="margin:4px 0;font-size:12.5px">${at ? `From ${px(anchor, dp)} at ${at} London, ` : ''}${esc(lab)}: ${[h50 ? `half the paths end between ${h50}` : null, h75 ? `three quarters between ${h75}` : null].filter(Boolean).join('; ')}.</p>` : '';
   return `${nums}<svg class="ob-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Where the simulated paths put price over the ${esc(lab)}">${h}</svg>`
     + `<div class="ob-key"><span><i style="background:var(--blue);opacity:.22"></i>half the simulated paths</span><span><i style="background:var(--blue);opacity:.14"></i>three quarters</span><span><i style="background:var(--pur2)"></i>an option level, sized by how often paths reach it</span></div>`

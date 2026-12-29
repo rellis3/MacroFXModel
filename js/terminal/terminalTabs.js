@@ -1243,7 +1243,7 @@ ${OSE.navHtml(OSE.DEFAULT_SECTION)}<p class="opt-secnote" id="opt-sec-note"></p>
     const smSym = SMILE_SYMS.find(k => OPV.idOf(k) === id), smBox = el('opt-smile'), smNone = el('opt-smile-none');
     if (smBox && smNone) {
       smBox.hidden = !smSym; smNone.hidden = !!smSym;
-      smNone.textContent = smSym ? '' : `No IV smile for ${name}. The smile needs a live Cboe chain with many strikes: S&P 500, Nasdaq 100 and Russell 2000 only. CME books carry one vol per expiry; the terrain above shows gamma by strike instead.`;
+      smNone.textContent = smSym ? '' : `No IV smile for ${name}. The smile needs a live Cboe chain with many strikes: S&P 500, Nasdaq 100 and Russell 2000 only. The CME book saved for this panel carries one vol per expiry (the skew table reads its few points from CME settlements); the terrain above shows gamma by strike instead.`;
       if (smSym) { if (!T.smile) { try { T.smile = mountSmile(smBox.querySelector('[data-sm="root"]'), { sym: smSym, fixed: true, sourceHtml: j => OPV.smileSourceHtml(j),
         // no Cboe chain: the CME at-the-money term structure from the same nightly capture, labelled as such
         fallback: k => { const ts = store?.[k]?.ivTermStructure; return ts?.points?.length ? { points: ts.points.map(p => [p.dte, p.iv]), asOf: store[k].savedAt ?? null } : null; } }); } catch (e) { console.warn('smile', e); } } else T.smile.setSym(smSym); }
