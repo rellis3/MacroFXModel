@@ -292,35 +292,47 @@ export function listHtml(items, { now, limit = 120, printed = null } = {}) {
   if (!items?.length) return '<p class="muted" style="margin:8px 0">No headlines match. Try a wider tier or clear the filters.</p>';
   return items.slice(0, limit).map(h => rowHtml(h, { now, printed })).join('') + (items.length > limit ? `<p class="muted">${items.length - limit} older headlines not shown; narrow the filters.</p>` : '');
 }
+/** Two ready-made views of the wire (nothing to save first): who is speaking for a central bank, and war, sanctions and tariffs. Matched on the words of the title. */
+export const PRESETS = {
+  cb: { label: 'Central banks', title: 'Headlines that name a central bank, its head or a rate decision', rx: /\b(Fed(?:eral Reserve)?|FOMC|ECB|BoE|Bank of England|BoJ|Bank of Japan|BoC|Bank of Canada|RBA|RBNZ|SNB|Swiss National Bank|PBOC|Powell|Lagarde|Bailey|Ueda|Macklem|Bullock|Schlegel|Waller|Bowman|Jefferson|Barr|Goolsbee|Logan|Kashkari|Daly|Bostic|Schnabel|Lane|Nagel|Mann|Pill|policymakers?|central banks?|(?:rate|policy) (?:decision|meeting)|minutes)\b/i },
+  geo: { label: 'Geopolitics', title: 'Headlines about war, strikes, sanctions, tariffs and shipping', rx: /\b(war|wars|strikes?|attacks?|missiles?|military|troops|ceasefire|sanctions?|tariffs?|invasion|hostages?|nuclear|Hormuz|Red Sea|Iran\w*|Israel\w*|Russia\w*|Ukrain\w*|Cuba\w*|Taiwan\w*|Gaza|Houthi\w*|OPEC\+?)\b/i },
+};
+export const inPreset = (h, key) => !PRESETS[key] || PRESETS[key].rx.test(String(h?.title ?? ''));
+
 /**
  * The list grouped by story (js/terminal/newsStories.js, site review 2026-12-29): one card per story with its count, its first print and its latest headline in full;
  * the rest open underneath. A headline on its own is drawn as before. `open` = the story names the reader has opened (kept across the two-minute refresh).
  */
-export function storyListHtml(items, { now, limit = 120, printed = null, open = null } = {}) {
+export function storyListHtml(items, { now, limit = 120, printed = null, open = null, board = false, singlesOpen = false } = {}) {
   if (!items?.length) return listHtml(items, { now, limit, printed });
-  const entries = groupStories(items), parts = []; let shown = 0, left = 0;
+  const entries = groupStories(items), parts = [], lone = [], loneHs = []; let shown = 0, left = 0;
   for (const e of entries) {
     if (shown >= limit) { left += e.items.length; continue; }
     shown += e.items.length;
-    if (!e.story) { parts.push(rowHtml(e.latest, { now, printed })); continue; }
+    // the board view: a tier-1 headline of the last day stays in the open; the other lone ones go under one fold
+    if (!e.story) { const r = rowHtml(e.latest, { now, printed }), top = board && tierOf(e.latest) === 1 && now - +e.latest.ms < 864e5; if (!board) parts.push(r); else if (top) lone.unshift(r); else { lone.push(r); loneHs.push(e.latest); } continue; }
     const rest = e.items.slice(1);
     parts.push(`<div class="nt-story" data-story="${esc(e.name)}"><div class="nt-story-h"><span class="chip gold">story</span> <b>${esc(e.label)}</b> <span class="muted">${e.count} headlines · first print ${esc(whenTxt(e.firstMs, now))} · latest ${esc(whenTxt(e.lastMs, now))}</span></div>${rowHtml(e.latest, { now, printed })}<details class="nt-story-more"${open?.has?.(e.name) ? ' open' : ''}><summary>the other ${rest.length} headline${rest.length === 1 ? '' : 's'} on this story</summary>${rest.map(h => rowHtml(h, { now, printed })).join('')}</details></div>`);
   }
-  return parts.join('') + (left ? `<p class="muted">${left} older headlines not shown; narrow the filters.</p>` : '');
+  const more = left ? `<p class="muted">${left} older headlines not shown; narrow the filters.</p>` : '';
+  if (!board) return parts.join('') + more;
+  const openRows = lone.slice(0, lone.length - loneHs.length), folded = lone.slice(lone.length - loneHs.length), nw = loneHs[0];
+  return `${parts.length ? `<div class="nt-board">${parts.join('')}</div>` : ''}${openRows.join('')}${folded.length ? `<details class="nt-singles" data-fold="nt-singles"${singlesOpen ? ' open' : ''}><summary><b>${folded.length} headline${folded.length === 1 ? '' : 's'} on ${folded.length === 1 ? 'its' : 'their'} own</b> <span class="muted">newest ${esc(whenTxt(nw.ms, now))}: ${esc(nw.title)}</span></summary>${folded.join('')}</details>` : ''}${more}`;
 }
 export { groupStories, storyCountText };
 export function topStripHtml(items, now) {
   const xs = topStories(items, now);
   if (!xs.length) return '<div class="nt-top muted">No tier-1 headlines in the last 24 hours.</div>';
-  return `<div class="nt-top"><span class="lbl">Top stories · tier 1, last 24 h</span>${xs.map(h => `<div class="nt-topi"><span class="mono muted">${esc(whenTxt(h.ms, now))}</span> ${link(h, 'nt-toph')} ${impactChips(h)}</div>`).join('')}</div>`;
+  return `<details class="nt-top" data-fold="nt-top"><summary><span class="lbl">Top stories · tier 1, last 24 h</span> <span class="muted">same headlines, another view: ${xs.length} in time order · newest ${esc(whenTxt(xs[0].ms, now))}: ${esc(xs[0].title)}</span></summary>${xs.map(h => `<div class="nt-topi"><span class="mono muted">${esc(whenTxt(h.ms, now))}</span> ${link(h, 'nt-toph')} ${impactChips(h)}</div>`).join('')}</details>`;
 }
 /** The filter bar. state = { tier, keys, market, onlyBook, q } */
 export function filtersHtml(st = {}) {
   const keys = new Set(st.keys ?? []);
   const tb = (v, l) => `<button type="button" data-nt-tier="${v}" aria-pressed="${(st.tier ?? 2) === v}">${l}</button>`;
   const kb = k => `<button type="button" data-nt-key="${k}" aria-pressed="${keys.has(k)}">${esc(keyLabel(k))}</button>`;
-  return `<div class="filters nt-f"><span class="lbl">Tier</span>${tb(1, '1')}${tb(2, '1-2')}${tb(3, 'All')}</div>
-<div class="filters nt-f"><button type="button" data-nt-key="" aria-pressed="${!keys.size}">All</button>${NEWS_KEYS.map(kb).join('')}${st.market ? `<span class="chip pur" title="filtered to this market's currencies">${esc(st.market)} <button type="button" data-nt-clear aria-label="Clear market filter" style="all:unset;cursor:pointer">✕</button></span>` : ''}</div>
+  const pb = k => `<button type="button" data-nt-preset="${k}" aria-pressed="${st.preset === k}" title="${esc(PRESETS[k].title)}">${esc(PRESETS[k].label)}</button>`;
+  return `<div class="nt-frow"><div class="filters nt-f"><span class="lbl">Tier</span>${tb(1, '1')}${tb(2, '1-2')}${tb(3, 'All')}</div><div class="filters nt-f"><span class="lbl">Quick view</span>${pb('cb')}${pb('geo')}</div>
+<div class="filters nt-f"><button type="button" data-nt-key="" aria-pressed="${!keys.size}">All</button>${NEWS_KEYS.map(kb).join('')}${st.market ? `<span class="chip pur" title="filtered to this market's currencies">${esc(st.market)} <button type="button" data-nt-clear aria-label="Clear market filter" style="all:unset;cursor:pointer">✕</button></span>` : ''}</div></div>
 <div class="nt-f2"><label class="nt-book"><input type="checkbox" data-nt-book${st.onlyBook ? ' checked' : ''}> Only headlines on today's book</label><input type="search" data-nt-q placeholder="Search headlines" value="${esc(st.q ?? '')}" aria-label="Search headlines"><span class="chip nt-ctx" title="The arrows are the news analyst's reading of the first move a headline implies. The Evidence Book holds no validated headline-direction rule (the bad-versus-good surprise test, news-asymmetry, is null), so they describe what the wire says. They are not a signal.">arrows: context only</span></div>${st.record ? `<p class="muted" style="margin:4px 0 0;font-size:12.5px">${esc(st.record)}. <a href="#" data-nt-rec>Full record</a></p>` : ''}`;
 }
 
