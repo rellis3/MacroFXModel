@@ -67,7 +67,7 @@ export function noChanceNotes(s) {
 export function sheetHtml(s, { foot = '' } = {}) {
   if (!s) return '';
   const notes = [s.clock.line, !s.lines.ok ? `Today's forecast lines are not here yet: ${dated(s.lines.why)}. They come with the morning desk run (from 06:55 London on weekdays)${s.lines.date ? `; until then the last run's lines (${dayText(s.lines.date)}) are shown greyed and never count as a nearest level` : ''}.` : '', s.optionsWhy ? `Option levels: ${s.optionsWhy}.` : '', ...(s.flags ?? []), ...noChanceNotes(s)].filter(Boolean);
-  return `<div class="ms-h"><b>Morning sheet</b><span class="chip">${E(nice(s.market))}</span><span class="muted">${dayText(s.date)}${s.priceAt ? ` · price ${hm(s.priceAt)} London` : ''}</span>${s.rows.some(r => fin(r.p)) ? `<span class="chip" title="${E(s.chance.plain)}">chances: ${E(s.chance.word.toLowerCase())}, how far only</span>` : ''}</div>
+  return `<div class="ms-h"><b>Morning sheet</b><span class="chip">${E(nice(s.market))}</span><span class="muted">${dayText(s.date)}${s.priceAt ? ` · price ${hm(s.priceAt)} London` : ''}</span>${s.rows.some(r => fin(r.p)) ? (s.gap ? `<span class="chip gold" title="${E(s.gap.words)}">chances: read loosely, two models disagree</span>` : `<span class="chip" title="${E(s.chance.plain)}">chances: ${E(s.chance.word.toLowerCase())}, how far only</span>`) : ''}</div>
 ${usedLine(s)}${notes.length ? `<div class="ms-notes">${notes.map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
 <div class="ms-g"><div class="ms-left">${ladderHtml(s)}</div><div class="ms-right">${sizesHtml(s)}${eventsHtml(s)}${readHtml(s)}<div class="ms-b" data-ms="words"><span class="lbl">In words</span>${s.says.map(t => `<p>${E(t)}</p>`).join('') || '<p class="muted">Nothing to say until there is a price.</p>'}</div></div></div>
 <p class="ms-foot muted">${E(foot)} <span>Left strip: Asia, London, then today's range so far, in true price distance. u = a usual day's reach from its open.</span></p>`;
@@ -75,7 +75,7 @@ ${usedLine(s)}${notes.length ? `<div class="ms-notes">${notes.map(t => `<p>${E(t
 
 /** One line of the board. */
 export function boardRow(s) {
-  const n = s.market, side = (r, w) => (r ? `<span class="ms-bl" title="${E(r.labels.join(' · '))}"><i>${w > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><small>${E(r.labels[0])}${r.labels.length > 1 ? ` +${r.labels.length - 1}` : ''}</small><em class="${r.traded ? 'done' : 'mono'}">${r.traded ? 'traded' : fin(r.p) ? pcText(r.p) : ''}</em></span>` : `<span class="ms-bl"><i>${w > 0 ? '▲' : '▼'}</i><small>none on the list</small></span>`);
+  const n = s.market, side = (r, w) => (r ? `<span class="ms-bl" title="${E(r.labels.join(' · '))}"><i>${w > 0 ? '▲' : '▼'}</i><b class="mono">${px(r.price)}</b><small>${E(r.labels[0])}${r.labels.length > 1 ? ` +${r.labels.length - 1}` : ''}</small><em class="${r.traded ? 'done' : 'mono'}"${!r.traded && fin(r.p) && s.gap ? ` title="${E(s.gap.words)}"` : ''}>${r.traded ? 'traded' : fin(r.p) ? `${s.gap ? '~' : ''}${pcText(r.p)}` : ''}</em></span>` : `<span class="ms-bl"><i>${w > 0 ? '▲' : '▼'}</i><small>none on the list</small></span>`);
   const nx = s.events.next, z = s.sizes, mx = Math.max(z.forecast?.pct ?? 0, z.implied?.pct ?? 0) || 1, today = nx && dayText(nx.ms) === dayText(s.date), used = fin(s.used) ? s.used : null;
   return `<button type="button" class="ms-br" data-ms-open="${E(n)}" aria-label="${E(`Open the morning sheet for ${nice(n)}`)}">
 <span class="ms-bn"><b>${E(nice(n))}</b><span class="mono">${fin(s.price) ? px(s.price) : 'no price'}</span></span>

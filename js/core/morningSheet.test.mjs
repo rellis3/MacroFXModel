@@ -89,6 +89,8 @@ test('the two days are compared on one basis, one standard deviation, and the wi
   // NQ: the lines are the chosen forecast's, so the size is too (0.8). Against the standard one (1.2) the sheet said options were 25% smaller, the opposite of the truth
   assert.equal(S('NQ').sizes.forecast.pct, 0.8); assert.equal(S('NQ').sizes.words, 'Options price a day 13% bigger than the forecast.'); assert.equal(S('NQ').sizes.note, LEANS);
   assert.equal(S('GBPJPY').sizes.note, undefined); assert.equal(S('SILVER').sizes.forecast.family, 'standard'); assert.equal(S('SILVER').sizes.forecast.pct, 2.2);
+  // the chances assume a day 50% bigger than the lines (1.2 against 0.8): the sheet says the two disagree; EURUSD (0.33 both) says nothing
+  assert.equal(S('NQ').gap.ratio, 1.5); assert.ok(S('NQ').flags.some(t => /50% bigger/.test(t) && /may be too high/.test(t))); assert.equal(S('EURUSD').gap, null);
   const none = S('NQ', { chosen: { date: null, instruments: {} } }); assert.equal(none.sizes.forecast, null); assert.match(none.sizes.words, /chosen forecast for today is not held/); assert.ok(none.rows.some(r => r.p > 0), 'the chance reads its own input');
   assert.deepEqual(S('NQ').rows.map(r => r.p), none.rows.map(r => r.p), 'the chosen size never touches a chance');
  assert.equal(S('GOLD').sizes.wider, 'same');

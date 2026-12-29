@@ -175,6 +175,16 @@ export function leadOf(it) {
     words: `${LED[it.state] ?? it.state}: ${pct}% of its daily movement over the last ${it.n ?? 63} sessions went with yields, the dollar and risk mood${lead ? `, most of it with ${/^risk/i.test(lead.name) ? 'risk mood' : lead.id === 'dollar' ? 'the dollar' : lead.name.replace(/^2-year/, 'the 2-year')}` : ''} (to ${dayText(it.asOf)})` };
 }
 
+export const APART = 0.2;
+/**
+ * The chance model works from the older day size (sigma_daily_pct, what it was fitted and tested on); the sheet's lines come from the chosen forecast. Where the two are more than a fifth
+ * apart the sheet would print "about one day in ten" and "23%" for one line (Nasdaq, 2026-12-29: 1.60% against 1.04%). Which is nearer in that case is untested, so it is said, not hidden.
+ */
+export function sizeGap(size, fc) {
+  const a = fc?.ladder?.sigma_daily_pct, b = size?.pct; if (size?.family !== 'chosen' || !fin(a) || !fin(b) || !(a > 0) || !(b > 0)) return null;
+  const ratio = r3(a / b), by = Math.round(Math.abs(ratio - 1) * 100); if (Math.abs(ratio - 1) <= APART) return null;
+  return { ratio, chance: a, lines: b, words: `Two of our models disagree on the size of this day. The chances assume a day ${by}% ${ratio > 1 ? 'bigger' : 'smaller'} than the forecast the lines come from, so they may be too ${ratio > 1 ? 'high' : 'low'}. Which is right has not been tested: read the chances loosely.` };
+}
 const slimFc = f => (f ? { ladder: f.ladder ? { sigma_daily_pct: f.ladder.sigma_daily_pct, sigma_used_pct: f.ladder.sigma_used_pct, event_tag: f.ladder.event_tag ?? null, oh: f.ladder.oh, ol: f.ladder.ol } : null, harLog: f.harLog ?? null } : null);
 /**
  * One market's sheet. inp: the sources, each as its own route answers ({ live, run: { date, instruments }, fc: { date, instruments }, ru, calls, oi: { MARKET: row }, refs, cal, implied, horizon }).
@@ -188,13 +198,15 @@ export function sheetOf(market, inp, now, { board = false } = {}) {
   const flags = [];
   if (ev.holidays.length) flags.push(`Bank holiday today: ${ev.holidays.join(' and ')}. Trading can be thin.`);
   if (market === 'GOLD' && live.rows.some(r => fin(r.p))) flags.push('Gold\'s chances have run about 3 points high in testing.');
+  const size = daySizeOf(market, { levels: src.runDate === date ? src.levels : null, chosen: inp.chosen, fc, date }), gap = sizeGap(size, fc);
+  if (gap && live.rows.some(r => fin(r.p))) flags.push(gap.words);
   const late = [];
   for (const [k, w] of [['live', 'the live price'], ['run', 'the desk run'], ['fc', 'the forecast'], ['chosen', 'the chosen forecast'], ['ru', 'the range used'], ['calls', 'the call'], ['oi', 'the option levels'], ['cal', 'the calendar']]) if (inp[k] == null) late.push(w);
   return { market, version: VERSION, ...live, median: rr && fin(rr.medianPct) && rr.forecastDate === date ? { pct: rr.medianPct, date: rr.forecastDate, dist: fin(src.m?.open) ? distText(market, src.m.open * rr.medianPct / 100) : null } : null,
     chance: { word: COMPONENTS.m1.verdict, id: COMPONENTS.m1.ev, plain: COMPONENTS.m1.plain }, sessions: ref ? { asia: ref.asia0006 ?? null, london: ref.london0712 ?? null, partial: ref.partial ?? null } : null,
     optionDay: book?.oiAsOf ?? null, optionsWhy: inp.oi == null ? 'the option book has not answered yet' : !src.options.length ? (book?.withheld ? 'the option levels of this market are withheld today' : 'no option levels are held for this market') : null,
-    sizes: sizesOf({ market, size: daySizeOf(market, { levels: src.runDate === date ? src.levels : null, chosen: inp.chosen, fc, date }), fcDate: date, implied: inp.implied?.[impliedKeyFor(market)], bookDay: book?.oiAsOf ?? null, price: lm?.last ?? null, now, loading: inp.implied == null }),
-    events: ev, call: callOf(inp.calls?.data?.calls?.[market], !!inp.calls?.data?.calls), lead: leadOf((inp.horizon?.data?.items ?? []).find(x => x.id === market)), flags, late, src };
+    sizes: sizesOf({ market, size, fcDate: date, implied: inp.implied?.[impliedKeyFor(market)], bookDay: book?.oiAsOf ?? null, price: lm?.last ?? null, now, loading: inp.implied == null }),
+    events: ev, call: callOf(inp.calls?.data?.calls?.[market], !!inp.calls?.data?.calls), lead: leadOf((inp.horizon?.data?.items ?? []).find(x => x.id === market)), gap, flags, late, src };
 }
 /** The same sheet read again at the page's own live price (and the page's own option rows and calendar when it holds them). */
 export function withLive(sheet, { m = null, liveDate = null, optionRows = null, board = false } = {}, now = Date.now()) {
