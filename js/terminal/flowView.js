@@ -52,6 +52,10 @@ export function mountFlow({ doc = document, win = window } = {}) {
     if (target.startsWith('panel.insight.')) return openInsight(target);
     if (target === 'macro.policy') { if (!goTab('macro')) return false; try { win.location.hash = '#macro/policy'; } catch { /* a sandboxed frame */ } return true; }
     if (target === 'ov.desk') { try { win.deskOverviewSections?.show?.('desk'); } catch { /* the pills are off: the block is further down the same page */ } const e = doc.querySelector('[data-surface="panel.ov.book"]'); e?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); return true; }
+    // tiles 1 and 5 both open Markets, each on its own sort (net move / range used); tile 7 opens Positioning at the CFTC table it quotes (2026-12-29:
+    // the three landed at the top of their tab, tiles 1 and 5 in the same place and tile 7 with the retail card first in view)
+    if (target === 'assets.move' || target === 'assets.range') { if (!goTab('assets')) return false; win.setTimeout(() => win.deskAssetSort?.(target.slice(7)), 60); return true; }
+    if (target === 'pos.cot') { if (!goTab('pos')) return false; const at = n => { const e = doc.getElementById('poscot'); if (e) { const y = e.getBoundingClientRect().top + (win.scrollY ?? 0) - (doc.querySelector('header')?.offsetHeight ?? 0) - 12; win.scrollTo?.({ top: Math.max(0, y), behavior: 'smooth' }); } else if (n > 0) win.setTimeout(() => at(n - 1), 250); }; win.setTimeout(() => at(12), 80); return true; }
     if (target.startsWith('tab.')) return goTab(target.slice(4));
     return false;
   }

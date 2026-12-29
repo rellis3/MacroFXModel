@@ -65,7 +65,8 @@ export const LAYERS = [
 ];
 export const LAYER_IDS = LAYERS.map(l => l.id);
 /** The layers this module colours itself (the page keeps its own code for bias, rates, credit and value). */
-export const OWN_LAYERS = ['level', 'priced', 'tone', 'y10', 'gap', 'macro'];
+// 'today' joined the list on 2026-12-29: its fill and hover were written here but the page never asked for them, so the Today (live) map stayed uncoloured under a legend describing green and red.
+export const OWN_LAYERS = ['today', 'level', 'priced', 'tone', 'y10', 'gap', 'macro'];
 export const isOwn = id => OWN_LAYERS.includes(id);
 export const surfaceOf = id => { const m = /data-surface="([^"]+)"/.exec(LAYERS.find(l => l.id === id)?.attr ?? ''); return m ? m[1] : null; };
 
@@ -116,7 +117,7 @@ const noFeed = (esc, nm, what) => `<b>${esc(nm)}</b><br><span class="muted">no f
 /** The hover tip for a country on one of this module's layers. */
 export function layerTip(layer, id, nm, ctx) {
   const esc = ctx.h?.esc ?? defEsc, sg = ctx.h?.sgn ?? sgnD, ccy = ctx.zone?.[id] ?? null;
-  if (layer === 'today') { const r = ccy ? liveOf(ccy, ctx) : null; if (!ccy) return noFeed(esc, nm, 'live strength covers the eight desk currencies'); return r ? `<b>${esc(nm)} · ${esc(ccy)}</b><br>since 00:00 London <b>${sg(r.score)}×</b> · ${r.rank} of 8<br><span class="muted">one fit across the 28 pairs, in normal moves</span>` : noFeed(esc, nm, 'no live read yet'); }
+  if (layer === 'today') { const r = ccy ? liveOf(ccy, ctx) : null; if (!ccy) return noFeed(esc, nm, 'live strength covers the eight desk currencies'); return r ? `<b>${esc(nm)} · ${esc(ccy)}</b><br>since 00:00 London <b>${sg(r.score, 1)}×</b> · ${r.rank} of 8<br><span class="muted">one fit across the 28 pairs, in normal moves</span>` : noFeed(esc, nm, 'no live read yet'); }
   if (layer === 'level') { const b = bankOf(id, ctx); return b ? `<b>${esc(nm)}</b><br>${esc(b.name)} policy rate <b>${b.rate}%</b> (${esc(b.asOf)})${b.stale ? '<br><span class="muted">stale</span>' : ''}<br><span class="muted">${esc(b.cycle)} · 12m ${sg(b.change12m)}pp</span>` : noFeed(esc, nm, 'no BIS policy rate'); }
   if (layer === 'priced') { const x = ccy ? ctx.cbx?.[ccy] : null; if (!x) return noFeed(esc, nm, ccy ? 'no futures pull for this bank' : 'only the eight desk banks have a futures-priced path'); const f = h => (h && fin(h.bp) ? `${sg(h.bp, 0)}bp` : '–'); return `<b>${esc(nm)} · ${ccy}</b><br>futures price <b>${f(x.m6)}</b> by ~6 months<br><span class="muted">~3m ${f(x.m3)} · ~12m ${f(x.m12)} · 25bp = one standard move</span>`; }
   if (layer === 'tone') { const b = ccy ? cbBank(ccy, ctx) : null; if (!ccy) return noFeed(esc, nm, 'statement tone is read for the eight desk banks only'); if (!b) return noFeed(esc, nm, 'no statement board'); if (b.status === 'read') return `<b>${esc(nm)} · ${esc(b.bank)}</b><br>tone <b>${sg(b.read.score)}</b> ${esc(String(b.read.regime ?? '').toLowerCase())}<br><span class="muted">${esc(b.read.date ?? '')}${b.change ? ` · ${sg(b.change.delta)} vs the meeting before` : ''}</span>`; return `<b>${esc(nm)} · ${esc(b.bank)}</b><br><span class="muted">${b.status === 'headline_only' ? esc(b.decision?.title ?? 'headline only') + ': statement blocked, no tone score' : 'no read for the latest meeting'}</span>`; }
@@ -140,6 +141,10 @@ export function legendHtml(layer) {
   return '';
 }
 
+/** "17 Dec" from an ISO date. */
+const dm = iso => { const t = Date.parse(`${String(iso ?? '').slice(0, 10)}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : String(iso ?? ''); };
+/** Which of the eight desk currencies a yields layer has no row for, as a sentence (never silently absent). */
+const absent = (ctx, has) => { const m = Object.keys(CCY_BANK).filter(c => !(ctx.gy?.rows ?? []).some(r => r.ccy === c && has(r))); return m.length ? ` No series on this layer for ${m.join(', ')}.` : ''; };
 const ageH = iso => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 3600e3)) : null; };
 /** The date/age chip for any layer, and an evidence stamp where the source board carries one. */
 export function metaHtml(layer, ctx) {
@@ -148,9 +153,9 @@ export function metaHtml(layer, ctx) {
   const ctxChip = `<span class="chip gold" title="a description of where each country stands, not a forecast and not a signal">context, not a signal</span>`;
   if (layer === 'today') { const t = Date.parse(ctx.liveAt ?? ''); return ctx.live?.length ? `${chip(Number.isFinite(t) ? `live · ${new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })} London` : 'live')}<span class="chip gold" title="what the day has done, not a forecast">description, not a forecast</span>` : chip('no live read yet', 'dn'); }
   if (layer === 'rates' || layer === 'level') return ctx.wr?.ok ? `${chip(`BIS, monthly, to ${ctx.wr.asOf}`)}${ctxChip}` : chip('no BIS rates feed', 'dn');
-  if (layer === 'priced') { const a = ctx.cbxMeta?.ageH; return ctx.cbx ? `${chip(a != null ? `futures pulled ${a}h ago` : 'futures pull')}${a != null && a > 36 ? chip('old pull', 'dn') : ''}${ctxChip}` : chip('no futures pull yet', 'dn'); }
-  if (layer === 'tone') { const c = ctx.cbBoard?.counts; return ctx.cbBoard?.ok ? `${chip(c ? `${c.read} of ${c.total} banks have a current read` : 'statement board')}<span class="chip gold" title="Evidence Book cb-tone-direction: the statement's tone is priced within 30 minutes and does not predict the next-day dollar (NULL, 82 FOMC meetings)">description only</span>` : chip('no statement board', 'dn'); }
-  if (layer === 'y10' || layer === 'gap') { const a = ageH(ctx.gy?.fetchedAt); return ctx.gy?.ok ? `${chip(a != null ? `yields checked ${a}h ago` : 'daily yields')}${ctxChip}` : chip('no yields feed', 'dn'); }
+  if (layer === 'priced') { const a = ctx.cbxMeta?.ageH; return ctx.cbx ? `${chip(a != null ? `futures pulled ${a}h ago` : 'futures pull')}${a != null && a > 36 ? chip('old pull', 'dn') : ''}${ctxChip}` : chip(ctx.cbxMeta?.loading ? 'loading the priced paths…' : ctx.cbxMeta?.error ? 'the priced paths did not load: the Rates board has them' : 'no futures pull yet', ctx.cbxMeta?.loading ? '' : 'dn'); }
+  if (layer === 'tone') { const bs = (ctx.cbBoard?.banks ?? []).filter(b => !String(b.id ?? '').startsWith('beige')), nr = bs.filter(b => b.status === 'read').length; return ctx.cbBoard?.ok ? `${chip(bs.length ? `${nr} of ${bs.length} banks have a current read` : 'statement board')}<span class="chip gold" title="The desk's test on 82 Fed meetings: the statement's tone is priced within 30 minutes and did not predict the next-day dollar (no link found; Evidence Book entry cb-tone-direction)">description only</span>` : chip('no statement board', 'dn'); }
+  if (layer === 'y10' || layer === 'gap') { const a = ageH(ctx.gy?.fetchedAt), ds = (ctx.gy?.rows ?? []).map(r => r.asOf).filter(Boolean).sort(), old = ds.length && ds[0] !== ds.at(-1); return ctx.gy?.ok ? `${chip(ds.length ? `prints of ${dm(ds[0])}${old ? ` to ${dm(ds.at(-1))}` : ''}${a != null ? ` · looked for ${a}h ago` : ''}` : a != null ? `yields checked ${a}h ago` : 'daily yields')}${old ? '<span class="chip dn" title="Each row carries the date of its own newest print: a holiday or a late publisher leaves a row behind the others">rows differ in date</span>' : ''}${ctxChip}` : chip('no yields feed', 'dn'); }
   if (layer === 'macro') return ctx.me?.ok ? `${chip(`${ctx.me.scoredReleases ?? 0} scored releases`)}<span class="chip pur" title="the Macro engines board's stamp: surprise size, not direction">size, not direction</span>` : chip('no macro board', 'dn');
   if (layer === 'credit') return ctx.bc?.ok ? chip(`BIS, to ${ctx.bc.latest}`) : chip('no bank-credit feed', 'dn');
   if (layer === 'value') return ctx.fv?.ok ? `${chip(`BIS, to ${ctx.fv.asOf}`)}<span class="chip" title="a slow anchor, not timing">a slow anchor</span>` : chip('no fair-value feed', 'dn');
@@ -181,8 +186,8 @@ export function layerRanking(layer, ctx) {
     return { title: 'Highest policy rates', sub: `${banks.length} central banks`, rows, foot: banks.length ? `Lowest: ${banks.slice(-3).reverse().map(b => `${b.name} ${b.rate}%`).join(', ')}.` : '' };
   }
   if (layer === 'today') {
-    for (const r of ctx.live ?? []) rows.push({ id: home(r.ccy, ctx), name: r.ccy, sub: CCY_BANK[r.ccy] ?? '', value: `${sg(r.score)}u`, note: `${r.pairs} pair${r.pairs === 1 ? '' : 's'}`, cls: r.score > 0.05 ? 'up' : r.score < -0.05 ? 'dn' : '' });
-    return { title: 'Strongest to weakest today', sub: 'since the open, live', rows, foot: 'Each currency\'s strength since 00:00 London, in typical moves (×: the median move for the time of day), from one fit across the 28 pairs (the core, /api/core/ccy-strength today). It describes the day so far and changes every minute.' };
+    for (const r of ctx.live ?? []) rows.push({ id: home(r.ccy, ctx), name: r.ccy, sub: CCY_BANK[r.ccy] ?? '', value: `${sg(r.score, 1)}×`, note: `${r.pairs} pair${r.pairs === 1 ? '' : 's'}`, cls: r.score > 0.05 ? 'up' : r.score < -0.05 ? 'dn' : '' });
+    return { title: 'Strongest to weakest today', sub: 'since the open, live', rows, foot: 'Each currency\'s strength since 00:00 London, in typical moves (×: the median move for the time of day), from one fit across the 28 pairs (the same measure as the Currencies board and tile 6). It describes the day so far and changes every minute.' };
   }
   if (layer === 'priced') {
     const r = Object.entries(ctx.cbx ?? {}).map(([c, x]) => ({ c, m6: x?.m6?.bp, m3: x?.m3?.bp, m12: x?.m12?.bp })).filter(x => fin(x.m6)).sort((a, b) => b.m6 - a.m6);
@@ -190,17 +195,17 @@ export function layerRanking(layer, ctx) {
     return { title: 'What the futures price by ~6 months', sub: 'change against today\'s policy rate, the eight desk banks', rows, foot: 'Hikes priced (gold) and cuts priced (blue); 25bp is one standard move. What the market expects, not what the bank will do.' };
   }
   if (layer === 'tone') {
-    for (const x of ctx.cbBoard?.ranking ?? []) rows.push({ id: home(x.ccy, ctx), name: x.bank, sub: x.ccy, value: sg(x.score), note: `${String(x.regime ?? '').toLowerCase()}${fin(x.delta) ? ` · ${sg(x.delta)} vs last` : ''}`, cls: /HAWK/i.test(x.regime ?? '') ? 'gold' : /DOV/i.test(x.regime ?? '') ? 'pur' : '' });
+    for (const x of ctx.cbBoard?.ranking ?? []) rows.push({ id: home(x.ccy, ctx), name: x.bank, sub: x.ccy, value: sg(x.score), note: `${String(x.regime ?? '').toLowerCase()}${fin(x.delta) ? ` · ${sg(x.delta)} vs last` : ''}${cbBank(x.ccy, ctx)?.read?.date ? ` · statement of ${dm(cbBank(x.ccy, ctx).read.date)}` : ''}`, cls: /HAWK/i.test(x.regime ?? '') ? 'gold' : /DOV/i.test(x.regime ?? '') ? 'pur' : '' });
     const miss = (ctx.cbBoard?.banks ?? []).filter(b => b.status !== 'read' && !String(b.id ?? '').startsWith('beige')).map(b => b.bank);
-    return { title: 'Hawkish to dovish', sub: 'banks with a read for their latest meeting', rows, foot: `${miss.length ? `No current read: ${miss.join(', ')}. ` : ''}Tone of the last statement, -1 dovish to +1 hawkish. It is priced within 30 minutes and does not predict the next-day dollar (Evidence Book cb-tone-direction, NULL).` };
+    return { title: 'Hawkish to dovish', sub: 'banks with a read for their latest meeting', rows, foot: `${miss.length ? `No current read: ${miss.join(', ')}. ` : ''}Tone of the last statement, -1 dovish to +1 hawkish. It is priced within 30 minutes and did not predict the next-day dollar in the desk's test on 82 Fed meetings (no link found).` };
   }
   if (layer === 'y10') {
-    for (const r of [...(ctx.gy?.rows ?? [])].filter(x => fin(x.y10)).sort((a, b) => b.y10 - a.y10)) rows.push({ id: home(r.ccy, ctx), name: r.short ?? r.ccy, sub: r.ccy, value: `${(+r.y10).toFixed(2)}%`, note: fin(r.chg10y20d) ? `20d ${sg(r.chg10y20d, 0)}bp` : '', spark: r.sparkGap });
-    return { title: '10-year yields', sub: 'highest first', rows, foot: 'Daily from each issuer. Sparkline = the gap to the US over 60 days.' };
+    for (const r of [...(ctx.gy?.rows ?? [])].filter(x => fin(x.y10)).sort((a, b) => b.y10 - a.y10)) rows.push({ id: home(r.ccy, ctx), name: r.short ?? r.ccy, sub: r.ccy, value: `${(+r.y10).toFixed(2)}%`, note: [fin(r.chg10y20d) ? `20d ${sg(r.chg10y20d, 0)}bp` : '', r.asOf ? `print of ${dm(r.asOf)}` : ''].filter(Boolean).join(' · '), spark: r.sparkGap });
+    return { title: '10-year yields', sub: 'highest first', rows, foot: `Daily from each issuer; each row says the date of its newest print. Sparkline = the gap to the US over 60 days (so the US row has none).${absent(ctx, r => fin(r.y10))}` };
   }
   if (layer === 'gap') {
-    for (const r of [...(ctx.gy?.rows ?? [])].filter(x => fin(x.gapToUs) && x.ccy !== 'USD').sort((a, b) => b.gapToUs - a.gapToUs)) rows.push({ id: home(r.ccy, ctx), name: r.short ?? r.ccy, sub: r.ccy, value: `${sg(r.gapToUs, 0)}bp`, note: fin(r.gapChg20d) ? `20d ${sg(r.gapChg20d, 0)}bp` : '', spark: r.sparkGap, cls: r.gapToUs > 0 ? 'gold' : 'blue' });
-    return { title: '2-year gap to the US', sub: 'pays more than the US first', rows, foot: 'The 2-year gap is a core FX driver, but nothing here tests it as a daily signal: a widening gap in a currency\'s favour has tended to lift it, loosely.' };
+    for (const r of [...(ctx.gy?.rows ?? [])].filter(x => fin(x.gapToUs) && x.ccy !== 'USD').sort((a, b) => b.gapToUs - a.gapToUs)) rows.push({ id: home(r.ccy, ctx), name: r.short ?? r.ccy, sub: r.ccy, value: `${sg(r.gapToUs, 0)}bp`, note: [fin(r.gapChg20d) ? `20d ${sg(r.gapChg20d, 0)}bp` : '', r.asOf ? `print of ${dm(r.asOf)}` : ''].filter(Boolean).join(' · '), spark: r.sparkGap, cls: r.gapToUs > 0 ? 'gold' : 'blue' });
+    return { title: '2-year gap to the US', sub: 'pays more than the US first', rows, foot: `Each gap is measured on the date of that row's own newest 2-year print (the Rates overnight card marks the stale ones).${absent(ctx, r => fin(r.gapToUs) || r.ccy === 'USD')} ` + 'The 2-year gap is a core FX driver, but nothing here tests it as a daily signal: a widening gap in a currency\'s favour has tended to lift it, loosely.' };
   }
   if (layer === 'macro') {
     const r = Object.keys(ctx.me?.composite ?? {}).map(c => ({ c, v: compositeOf(c, ctx), cv: ctx.me.composite[c] })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
