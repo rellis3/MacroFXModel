@@ -7,6 +7,7 @@ import { rankBundle, expectedByChance, groupCounts, trustNote } from './unusualC
 import { unusualPast, standing, standingText, togetherGroups } from './boardHistory.js';
 import { GROUPS } from './insightSeries.js';
 import { esc } from './boardViz.js';
+import { memFold } from './memFold.js';
 
 const TOP = 20;
 const nth = p => { const n = Math.round(p * 100), s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'); return `${n}${s}`; };
@@ -62,11 +63,14 @@ export function unusualHtml(rank, { group = 'all', all = false, open = null, thr
   const shown = (group === 'all' ? rows : rows.filter(r => r.group === group)), list = all ? shown : shown.slice(0, TOP);
   const sky = rows.map(r => `<button type="button" class="in-cell" data-key="${esc(r.key)}" style="--s:${r.score.toFixed(3)}" title="${esc(`${r.label}: ${r.driver.text}`)}" aria-label="${esc(`${r.label}, rank ${r.rank}`)}"></button>`).join('');
   const st = standing(chance.hits, past ?? []), label = k => rows.find(r => r.key === k)?.label ?? k, many = (groups ?? []).filter(g => g.length > 1);
+  const lead = g => rows.find(r => g.includes(r.key));
+  // the stories as headlines: the most unusual series of each group that moves together, in its own sentence, then the rest of the group by name
+  const stories = (groups ?? []).map(g => [g, lead(g)]).filter(([, r]) => r).sort((a, b) => a[1].rank - b[1].rank).slice(0, 4).map(([g, r]) => `<li><b>${esc(r.label)}</b> ${esc(r.driver.text)}${g.length > 1 ? ` <span class="muted">· moving with ${g.filter(k => k !== r.key).slice(0, 3).map(k => esc(label(k))).join(', ')}${g.length > 4 ? ` and ${g.length - 4} more` : ''}</span>` : ''}</li>`).join('');
   const together = many.length ? ` The hot series are ${groups.length} separate ${groups.length === 1 ? 'story' : 'stories'}, not ${groups.flat().length}: ${many.map(g => `${g.slice(0, 3).map(k => esc(label(k))).join(', ')}${g.length > 3 ? ` and ${g.length - 3} more` : ''} have been moving together`).join('; ')}.` : '';
   const pills = [`<button type="button" class="in-pill" data-group="all" aria-pressed="${group === 'all'}">All <b>${rows.length}</b></button>`,
     ...gc.map(g => `<button type="button" class="in-pill" data-group="${esc(g.group)}" aria-pressed="${group === g.group}">${esc(g.label)} <b>${g.n}</b>${g.hot ? ` <span class="in-hot">${g.hot} hot</span>` : ''}</button>`)].join('');
-  return `<div class="in-head"><div class="in-asof">${asOfText(rows, rank.refDate)} ${rows.length} series, each against its own history since ${esc(niceDate(rank.windowFrom))}. A reading is "hot" at the ${ordinal(Math.round(threshold * 100))} percentile or beyond.</div>
-<div class="in-chance ${st?.word === 'high' ? 'busy' : 'quiet'}"><b>${chance.hits}</b> of ${chance.measures} readings are hot, on <b>${rows.filter(r => r.score >= threshold).length}</b> series (a series is read up to four ways: its 1, 5 and 20-day move, and its level). ${esc(standingText(st))}${together}</div></div>
+  return `${stories ? `<div class="in-stories"><span class="lbl">Today's stories</span><ol>${stories}</ol></div>` : ''}${memFold({ id: 'insight.unusual.count', title: 'Is that a lot?', cls: 'mf-lite', preview: `${chance.hits} of ${chance.measures} readings hot${st ? `: ${st.word === 'high' ? 'more than usual' : st.word === 'low' ? 'fewer than usual' : 'an ordinary count'} for this board` : ''} · newest close ${esc(niceDate(rank.refDate ?? rows[0]?.to))}`, body: `<div class="in-head"><div class="in-asof">${asOfText(rows, rank.refDate)} ${rows.length} series, each against its own history since ${esc(niceDate(rank.windowFrom))}. A reading is "hot" at the ${ordinal(Math.round(threshold * 100))} percentile or beyond.</div>
+<div class="in-chance ${st?.word === 'high' ? 'busy' : 'quiet'}"><b>${chance.hits}</b> of ${chance.measures} readings are hot, on <b>${rows.filter(r => r.score >= threshold).length}</b> series (a series is read up to four ways: its 1, 5 and 20-day move, and its level). ${esc(standingText(st))}${together}</div></div>` })}
 <p class="in-cap in-skyc">One square for each series, most unusual first; the brighter, the more unusual. Point at one for its name, press it to open its row.</p>
 <div class="in-sky" role="group" aria-label="Every series, brightest = most unusual">${sky}</div>
 <div class="in-pills" role="group" aria-label="Filter by group">${pills}</div>

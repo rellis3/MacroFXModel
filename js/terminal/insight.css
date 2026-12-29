@@ -6,7 +6,12 @@
 .in-tab:hover { border-color: rgba(var(--purrgb), .6); color: var(--tx); }
 .in-tab[aria-selected="true"] { color: var(--pur2); border-color: rgba(var(--purrgb), .7); box-shadow: 0 0 0 1px rgba(var(--purrgb), .3), 0 0 14px rgba(var(--purrgb), .18); }
 .in-tab:focus-visible, .in-row:focus-visible, .in-pill:focus-visible, .in-cell:focus-visible { outline: 2px solid var(--pur2); outline-offset: 2px; }
-.in-intro { margin: 2px 0 12px; font-size: 12.5px; max-width: 80ch; }
+.in-intro { margin: 2px 0 12px; font-size: 12.5px; }
+.in-stories { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line2); border-left: 3px solid var(--pur2); border-radius: 10px; background: var(--bg1); }
+.in-stories ol { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.in-stories li::marker { color: var(--tx3); font: 600 11px var(--mono); }
+.in-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px; align-items: start; }
+@media (max-width: 1100px) { .in-two { grid-template-columns: minmax(0, 1fr); } }
 .in-empty { padding: 28px 8px; color: var(--tx2); font-size: 13px; }
 .in-head { display: grid; gap: 8px; margin-bottom: 12px; }
 .in-asof { font-size: 12.5px; color: var(--tx2); max-width: 90ch; }

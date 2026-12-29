@@ -13,7 +13,7 @@ export function memFold({ id, title, preview = '', body = '', open = false, cls 
   return `<details class="ct-acc mfold ${cls}" data-mf="${esc(id)}"${attrs ? ` ${attrs}` : ''}${foldIsOpen(id, open) ? ' open' : ''}><summary><b>${title}</b><span class="mf-pre" data-mf-pre="${esc(id)}">${preview}</span></summary><div class="ct-acc-body">${body}</div></details>`;
 }
 export function setPreview(id, html, doc = globalThis.document) { for (const e of doc?.querySelectorAll?.(`[data-mf-pre="${id}"]`) ?? []) if (e.innerHTML !== html) e.innerHTML = html; }
-export const MF_CSS = '.mfold>summary>b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx)}.mf-pre{font-size:12.5px;color:var(--tx2);font-weight:400;letter-spacing:0;text-transform:none;min-width:0;overflow-wrap:anywhere}.mf-pre:empty{display:none}.mfold>.ct-acc-body>.card:first-child{margin-top:0}';
+export const MF_CSS = '.mfold>summary>b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx)}.mf-pre{font-size:12.5px;color:var(--tx2);font-weight:400;letter-spacing:0;text-transform:none;min-width:0;overflow-wrap:anywhere}.mf-pre:empty{display:none}.mfold>.ct-acc-body>.card:first-child{margin-top:0}details.ct-acc.mfold.mf-lite{border:0;background:none;box-shadow:none;padding:0;margin:0 0 10px}.mf-lite>summary{padding:2px 0;min-height:0}';
 try { globalThis.deskMemFold = memFold; } catch { /* the page script draws its folds with this one */ }
 if (typeof document !== 'undefined' && !globalThis.__deskMemFold) {
   globalThis.__deskMemFold = true;

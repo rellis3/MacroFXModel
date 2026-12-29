@@ -27,10 +27,12 @@ export const DEEP_SECTIONS = [
   { key: 'behaviour', label: 'How it behaves', words: ['behaviour', 'behavior', 'hours', 'behaves'], cards: ['hours', 'ac', 'll'] },
   { key: 'context', label: 'Context', words: ['context', 'news', 'research'], cards: ['gr', 'news', 'prec', 'res'] },
 ];
+/** Every card on one page, in the sections' own order, for a read-through (2026-12-29). Not one of the sections, so a card still belongs to its own. */
+export const DEEP_ALL = { key: 'all', label: 'All sections', words: ['all', 'everything'], cards: DEEP_SECTIONS.flatMap(s => s.cards) };
 export const cardSurface = k => `panel.deep.${k}`;
 export const sectionOf = word => {
   const w = String(word ?? '').trim().toLowerCase(); if (!w) return null;
-  return DEEP_SECTIONS.find(s => s.key === w) ?? DEEP_SECTIONS.find(s => s.words.includes(w)) ?? null;
+  return DEEP_SECTIONS.find(s => s.key === w) ?? DEEP_SECTIONS.find(s => s.words.includes(w)) ?? (DEEP_ALL.words.includes(w) ? DEEP_ALL : null);
 };
 export const sectionOfCard = k => DEEP_SECTIONS.find(s => s.cards.includes(k)) ?? null;
 
