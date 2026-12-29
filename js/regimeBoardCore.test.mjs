@@ -43,8 +43,9 @@ test('the payload keeps the lenses, risk flags, vol counts, the HMM tally and th
 test('the sentence reports readings, says what quiet means, and never forecasts', () => {
   const s = describeRegime(RB());
   assert.match(s, /Growth × inflation reads Goldilocks/);
-  assert.match(s, /risk state is calm \(0 of 5 flags on\)/);
-  assert.match(s, /correlations are (about normal|unusually)/);
+  // 2026-12-29: "risk state" is the header's word (the risk-on / risk-off score); this counts daily stress alarms and now says so
+  assert.match(s, /No daily stress alarm is on \(0 of 5 read\)/);
+  assert.match(s, /Correlations are (about normal|unusually)/);
   assert.match(s, /not which way price goes next/);
   assert.doesNotMatch(s, /forecast|will|buy|sell|long|short|signal/i);
 });

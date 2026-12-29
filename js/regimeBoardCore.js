@@ -58,17 +58,21 @@ export function buildRegimeBoard({ state, hmm = null, hist = null, hedge = null,
     frames, overall: state?.playbook?.overall ?? null,
     quadrant: q ? { name: q.state, why: q.why, basis: q.basis ?? null, ...quadrantCell(q.state) } : null,
     risk: risk ? { level: risk.level, active: risk.active, available: risk.available, asOf: risk.asOf ?? null, note: risk.note ?? null,
-      flags: (risk.flags ?? []).map(f => ({ key: f.key, label: f.label, on: f.on, value: f.value ?? null, detail: f.detail ?? '' })), move: risk.move ?? null } : null,
+      flags: (risk.flags ?? []).map(f => ({ key: f.key, label: f.label, on: f.on, value: f.value ?? null, detail: f.detail ?? '', asOf: f.asOf ?? null })), move: risk.move ?? null } : null,
     regimeLine: state?.global?.regime?.describe ?? null,
     corr: correlationRegime(hedge),
     vol: vol.length ? { n: vol.length, hot: vol.filter(r => r.volPct >= 80).length, cold: vol.filter(r => r.volPct <= 20).length,
       top: [...vol].sort((a, b) => b.volPct - a.volPct).slice(0, 5).map(r => ({ sym: r.sym, pct: r.volPct, ann: r.volAnnual })),
       bottom: [...vol].sort((a, b) => a.volPct - b.volPct).slice(0, 5).map(r => ({ sym: r.sym, pct: r.volPct, ann: r.volAnnual })) } : null,
     hmm: hmmRows.length ? { n: hmmRows.length, quiet: hmmRows.filter(r => r.regime === 'RANGE').length, active: hmmRows.filter(r => r.regime === 'TREND').length, rows: hmmRows } : null,
-    hist: strips.length ? { days: hist.days ?? [], rows: strips } : null,
+    hist: strips.length ? { days: hist.days ?? [], rows: strips, recordedSince: hist.recordedSince ?? null } : null,
     edges: (state?.edges ?? []).map(e => ({ id: e.id, label: e.label, applies: e.applies, active: e.active, grade: e.grade, standing: e.standing, why: e.why })),
   };
 }
+
+/** A market as a reader names it: the feed's code never reaches the page. */
+const NAMES = { NAS100_USD: 'the Nasdaq 100', SPX500_USD: 'the S&P 500', UK100_GBP: 'the FTSE 100', US30_USD: 'the Dow', US2000_USD: 'the Russell 2000', DE30_USD: 'the DAX', DE30_EUR: 'the DAX', 'XAU/USD': 'gold', XAU_USD: 'gold' };
+export const marketName = s => NAMES[s] ?? String(s ?? '').replace(/^([A-Z]{3})_([A-Z]{3})$/, '$1/$2');
 
 /** One paragraph by rule. Every claim is a reading; the quiet/active sentence says what the state is and is not. */
 export function describeRegime(rb) {
@@ -76,9 +80,10 @@ export function describeRegime(rb) {
   const p = [], f = id => rb.frames.find(x => x.id === id);
   const lens = ['quadrant', 'vol', 'curve', 'credit'].map(id => f(id)).filter(x => x?.state);
   if (lens.length) p.push(`${lens.map(x => `${x.name.toLowerCase()} reads ${x.state}`).join(', ')}`);
-  if (rb.risk) p.push(`the risk state is ${String(rb.risk.level).replace('_', ' ').toLowerCase()} (${rb.risk.active} of ${rb.risk.available} flags on)`);
+  if (rb.risk) p.push(`${rb.risk.active ? `${rb.risk.active} of ${rb.risk.available} daily stress alarms ${rb.risk.active === 1 ? 'is' : 'are'} on` : `no daily stress alarm is on (0 of ${rb.risk.available} read)`}`);
   if (rb.corr) p.push(`correlations are ${rb.corr.state === 'HIGH' ? 'unusually high' : rb.corr.state === 'LOW' ? 'unusually low' : 'about normal'} (mean |ρ| ${rb.corr.mean.toFixed(2)}${rb.corr.z != null ? `, z ${rb.corr.z >= 0 ? '+' : '−'}${Math.abs(rb.corr.z).toFixed(2)}` : ''})`);
-  let out = p.length ? `${p[0][0].toUpperCase()}${p.join('; ').slice(1)}.` : '';
-  if (rb.hmm) out += ` ${rb.hmm.quiet} of ${rb.hmm.n} markets are in the quiet state and ${rb.hmm.active} in the active one: that describes how big recent moves have been, not which way price goes next.`;
+  let out = p.map(x => `${x[0].toUpperCase()}${x.slice(1)}.`).join(' ');
+  const act = (rb.hmm?.rows ?? []).filter(r => r.regime === 'TREND').map(r => marketName(r.sym));
+  if (rb.hmm) out += ` ${rb.hmm.quiet} of ${rb.hmm.n} markets are in the quiet state and ${rb.hmm.active} in the active one${act.length && act.length <= 6 ? ` (${act.join(', ')})` : ''}: that describes how big recent moves have been, not which way price goes next.`;
   return out.trim() || null;
 }

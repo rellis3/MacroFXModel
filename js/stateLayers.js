@@ -122,15 +122,21 @@ export function isMonthEndSession(date) {
   return i >= 0 && (i < 2 || i >= days.length - 2);
 }
 
+/** which of the five are on, by name (2026-12-29: "1 of 5 stress conditions on" did not say which) */
+const COND = { spx5Fall: 'S&P 5-day fall', vixRise: 'VIX 5-day rise', vixHigh: 'VIX high', vixInverted: 'VIX inverted', spx60Fall: 'S&P 60-day fall' };
+const condOn = c => { const on = Object.keys(COND).filter(k => c?.[k] === true).map(k => COND[k]); return on.length ? `: ${on.join(', ')}` : ''; };
+/** the next month-end session after a date (calendar only) */
+function nextMonthEnd(date) { let t = Date.parse(`${date}T12:00:00Z`); if (!Number.isFinite(t)) return null; for (let i = 0; i < 40; i++) { t += 864e5; const d = new Date(t).toISOString().slice(0, 10); if (isMonthEndSession(d)) return d; } return null; }
+
 export const EDGE_RULES = [
   { id: 'forecast-miss-shock-fx', label: 'Equity/vol stress → FX ranges beat the forecast', applies: 'FX',
-    when: ({ stress }) => stress?.conditions ? { active: (stress.conditions.fxCount ?? 0) >= 4, why: `${stress.conditions.fxCount ?? 0} of 5 stress conditions on (S&P 5d fall, VIX 5d rise, VIX high, VIX inverted, S&P 60d fall); the shadow scales FX bands ×${stress.factor?.fx ?? '?'}` } : null },
+    when: ({ stress }) => stress?.conditions ? { active: (stress.conditions.fxCount ?? 0) >= 4, why: `${stress.conditions.fxCount ?? 0} of 5 conditions on${condOn(stress.conditions)} (the five: S&P 5-day fall, VIX 5-day rise, VIX high, VIX inverted, S&P 60-day fall; counts as on from 4. A different five from the daily stress flags); the shadow scales FX bands ×${stress.factor?.fx ?? '?'}` } : null },
   { id: 'forecast-miss-shock-idx', label: 'S&P fall or VIX rise → index ranges beat the forecast', applies: 'Indices',
     when: ({ stress }) => stress?.conditions ? { active: (stress.conditions.idxCount ?? 0) >= 1, why: `${stress.conditions.idxCount ?? 0} of 2 on (S&P 5d fall, VIX 5d rise); index bands ×${stress.factor?.idx ?? '?'}` } : null },
   { id: 'forecast-miss-month-end-fx', label: 'Month-end sessions → FX ranges beat the forecast', applies: 'FX',
     when: ({ stress, sessionDate }) => {
       const me = stress && typeof stress.monthEnd === 'boolean' ? { on: stress.monthEnd, d: stress.sessionDate } : sessionDate ? { on: isMonthEndSession(sessionDate), d: sessionDate } : null;
-      return me ? { active: me.on, why: me.on ? `session ${me.d} is in the last 2 / first 2 of the month` : `session ${me.d ?? '?'} is not a month-end session` } : null;
+      return me ? { active: me.on, why: me.on ? `session ${me.d} is in the last 2 / first 2 of the month` : `session ${me.d ?? '?'} is not a month-end session${me.d && nextMonthEnd(me.d) ? `; the next one is ${nextMonthEnd(me.d)}` : ''}` } : null;
     } },
   { id: 'vix-inversion', label: 'VIX above VIX3M → a wider week', applies: 'S&P, Nasdaq, USDJPY, gold',
     when: ({ stress, vixTerm }) => {

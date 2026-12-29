@@ -13,6 +13,7 @@
  * run ahead of the index tended to give back about 7% of VIX over the month (a vol read, not an index call); skew-fade is NULL. Vol here is
  * size, never direction.
  */
+import { dayMon } from './creditWords.js';
 const fin = v => v != null && Number.isFinite(+v);
 const r1 = v => (fin(v) ? Math.round(v * 10) / 10 : null);
 const r2 = v => (fin(v) ? Math.round(v * 100) / 100 : null);
@@ -60,11 +61,13 @@ const ord = n => { const k = Math.abs(n) % 100, j = k % 10; return `${n}${k >= 1
 export function describeVol(vb) {
   if (!vb?.ok) return null;
   const g = id => vb.gauges.find(x => x.id === id), p = [];
-  for (const id of ['VIX', 'VVIX', 'SKEW', 'MOVE']) { const x = g(id); if (x && x.pct5y != null) p.push(`${x.label} ${x.last} (${ord(x.pct5y)} percentile of five years)`); }
-  let out = p.length ? `${p.join(', ')}.` : '';
+  for (const id of ['VIX', 'VVIX', 'SKEW', 'MOVE']) { const x = g(id); if (x && x.pct5y != null) p.push([`${x.label} ${x.last} (${ord(x.pct5y)} percentile of five years`, x.asOf]); }
+  // the closes are dated in the sentence itself: once when they agree, each by its own when they do not (2026-12-29: "VIX 14.82" with no date beside a later close elsewhere)
+  const days = [...new Set(p.map(x => x[1]).filter(Boolean))], one = days.length === 1;
+  let out = p.length ? `${one ? `Closes of ${dayMon(days[0])}: ` : ''}${p.map(([t, d]) => `${t}${one || !d ? '' : `, close of ${dayMon(d)}`})`).join(', ')}.` : '';
   const ranked = vb.gauges.filter(x => x.pct5y != null).sort((a, b) => b.pct5y - a.pct5y);
   if (ranked.length >= 3) out += ` Dearest against its own history: ${ranked[0].label} (${ord(ranked[0].pct5y)}); cheapest: ${ranked.at(-1).label} (${ord(ranked.at(-1).pct5y)}).`;
-  if (vb.term) out += ` The VIX curve (VIX over VIX3M) is ${vb.term.ratio.toFixed(2)}: ${vb.term.inverted ? 'inverted, near-term fear above the three-month' : 'not inverted'}.`;
+  if (vb.term) out += ` The VIX curve (VIX over VIX3M) is ${vb.term.ratio.toFixed(2)}${vb.term.asOf && !(one && vb.term.asOf === days[0]) ? ` on ${dayMon(vb.term.asOf)}` : ''}: ${vb.term.inverted ? 'inverted, near-term fear above the three-month' : 'not inverted'}.`;
   const hot = vb.realised.rows.filter(r => r.pct >= 90).length;
   if (vb.realised.n) out += ` ${hot} of ${vb.realised.n} markets have the desk's volatility estimate above its 90th percentile.`;
   return `${out.trim()} This is how big moves are priced and running, not which way.`;

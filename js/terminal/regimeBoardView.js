@@ -6,7 +6,8 @@
  * which way; the theory's expected asset reactions are NOT shown (tested only as a descriptor), and the correlation regime is a sizing fact.
  */
 import { ordinal } from './ordinal.js';
-import { describeRegime } from '../regimeBoardCore.js';
+import { describeRegime, marketName } from '../regimeBoardCore.js';
+import { creditWords, dayMon } from '../creditWords.js';
 import { arcGauge, stateStrip, esc, fin, uid } from './boardViz.js';
 import { chipFor } from './corrEvidence.js';
 import { ownerLink, ownerOnly } from './links.js';
@@ -31,30 +32,39 @@ ${CELLS.map(cell).join('')}
 <text x="${L + cw + 2}" y="${H - 5}" text-anchor="middle" font-size="9" fill="var(--tx3)">inflation low · high</text></svg>`;
 }
 
+// every light prints its number with its unit and the line that turns it on (2026-12-29: "-18" and "0.12" had neither)
+const FLAG = { vix_level: ['VIX', '', 'on at 25'], vix_term: ['VIX/VIX3M', '', 'on at 1.00'], hy_speed: ['', 'bp in 5 sessions', 'on at +25bp'], jpy_bid: ['USD/JPY', '% in 5 sessions', 'on at −1.5%'], stock_bond_corr: ['correlation', '', ''], evz_stress: ['EUR/USD implied vol', '', 'on at the 80th percentile'] };
+const flagNum = f => { const u = FLAG[f.key], v = +f.value; if (!u || !Number.isFinite(v)) return String(f.value); return `${u[0] ? `${u[0]} ` : ''}${/^(hy_speed|jpy_bid)$/.test(f.key) ? sg(v, f.key === 'hy_speed' ? 0 : 2) : v}${u[1]}`; };
 function lights(risk) {
   if (!risk?.flags?.length) return '';
-  return `<div class="bv-lights">${risk.flags.map(f => `<span class="bv-light ${f.on ? 'on' : f.on === null ? 'na' : ''}" title="${esc(f.detail)}"><i></i>${esc(f.label)}${f.value != null ? ` <b class="mono">${esc(String(f.value))}</b>` : ''}${f.asOf ? ` <span class="muted mono" style="font-size:10.5px">${esc(String(f.asOf).slice(5, 10))}</span>` : ''}</span>`).join('')}</div>`;
+  return `<div class="bv-lights">${risk.flags.map(f => `<span class="bv-light ${f.on ? 'on' : f.on === null ? 'na' : ''}" title="${esc(f.detail)}"><i></i>${esc(f.label)}${f.value != null ? ` <b class="mono">${esc(flagNum(f))}</b>` : f.on === null ? ' <span class="muted">not counted: no history held to rank it</span>' : ''}${f.value != null && FLAG[f.key]?.[2] ? ` <span class="muted" style="font-size:10.5px">${esc(FLAG[f.key][2])}</span>` : ''}${f.asOf ? ` <span class="muted mono" style="font-size:10.5px">${esc(String(f.asOf).slice(5, 10))}</span>` : ''}</span>`).join('')}</div>`;
 }
 
+const nowcastAsOf = E => { const n = E?.nowcast; if (!n?.ok) return ''; const cpi = n.cleveland?.asOf, day = n.at ? new Date(n.at).toISOString() : null; return cpi || day ? `. ${[cpi ? `Inflation nowcast of ${esc(dayMon(cpi))}` : '', day ? `both read on ${esc(dayMon(day))}` : ''].filter(Boolean).join(', ')}` : ''; };
+const cap = s => String(s).replace(/^the /, '').replace(/^gold$/, 'Gold');
 const LVL = { CALM: 'up', CAUTION: 'gold', RISK_OFF: 'dn' };
-function topTiles(rb) {
+function topTiles(rb, E = null) {
   const q = rb.quadrant, c = rb.corr, r = rb.risk;
   const corrG = c && fin(c.z) ? arcGauge({ value: Math.max(-3, Math.min(3, c.z)), min: -3, max: 3, label: 'Correlation regime', sub: `mean |ρ| ${c.mean.toFixed(2)} · ${Math.round(c.highShare * 100)}% of pairs above 0.7`, w: 260,
     zones: [{ from: -3, to: -1, tone: 'gold' }, { from: -1, to: 1, tone: 'flat' }, { from: 1, to: 3, tone: 'dn' }], ticks: [{ v: -2, label: 'low' }, { v: 0, label: '0' }, { v: 2, label: 'high' }] }) : '';
   return `<div class="bv-g3">
-<div class="card"><div class="ch"><span class="lbl">US growth × inflation: levels now</span><span class="r"><span class="chip gold">${esc(q?.name ?? 'not available')}</span></span></div>${quadrantSvg(q)}<p class="muted bv-note">${esc(q?.why ?? 'not available')}. This compares today's levels with fixed lines. The monthly regime elsewhere on the site asks whether growth and inflation are improving or fading, so the two can carry different names. A description of the macro backdrop; the theory's expected asset moves are not shown (tested only as a descriptor).</p></div>
-<div class="card"><div class="ch"><span class="lbl">Correlation regime</span><span class="r">${c ? `<span class="chip ${c.state === 'HIGH' ? 'dn' : c.state === 'LOW' ? 'gold' : ''}">${esc(c.state.toLowerCase())}</span>` : ''}</span></div>${corrG || '<p class="muted">The pair correlations are not built yet.</p>'}
-<p class="muted bv-note">Mean absolute correlation across ${c?.n ?? '–'} tracked pair combinations against each one's own five-year normal. High means several setups are really one bet and hedges hedge less; it is a sizing fact, not a direction.</p></div>
-<div class="card"><div class="ch"><span class="lbl">Risk state</span><span class="r">${r ? `<span class="chip ${LVL[r.level] ?? ''}">${esc(String(r.level).replace('_', ' ').toLowerCase())}</span>` : ''}</span></div>${lights(r)}
+<div class="card"><div class="ch"><span class="lbl">US growth × inflation: levels now</span><span class="r"><span class="chip gold">${esc(q?.name ?? 'not available')}</span></span></div>${quadrantSvg(q)}<p class="muted bv-note">${esc(q?.why ?? 'not available')}${nowcastAsOf(E)}. This word and the risk word answer different questions: this one is where growth and inflation stand, the risk word in the header is what markets are buying. They often differ. This compares today's levels with fixed lines. The monthly regime elsewhere on the site asks whether growth and inflation are improving or fading, so the two can carry different names. A description of the macro backdrop; the theory's expected asset moves are not shown (tested only as a descriptor).</p></div>
+<div class="card"><div class="ch"><span class="lbl">Correlation regime</span><span class="r">${c ? `<span class="chip ${c.state === 'HIGH' ? 'dn' : c.state === 'LOW' ? 'gold' : ''}">all markets: ${esc(c.state.toLowerCase())}</span>${c.asOf ? ` <span class="muted">${esc(dayMon(c.asOf))}</span>` : ''}` : ''}</span></div>${corrG ? `${corrG}<div class="muted" style="font-size:11px;text-align:center">the dial is a z-score: 0 = each pair's own five-year normal</div>` : '<p class="muted">The pair correlations are not built yet.</p>'}
+<p class="muted bv-note">Mean absolute correlation across ${c?.n ?? '–'} tracked pair combinations against each one's own five-year normal. High means several setups are really one bet and hedges hedge less; it is a sizing fact, not a direction. Two other cards measure something else: <b>Correlation of the majors</b> is seven dollar pairs over the last five days (the one to read before holding several FX positions at once), and <b>Who is moving whom</b> is how much of each market's swings come from the others.</p></div>
+<div class="card"><div class="ch"><span class="lbl" title="One-sided alarms on daily closes. Calm means no alarm is on, not risk-on. The site's risk word is the core risk state on the header chip.">Daily stress flags</span><span class="r">${r ? `<span class="chip ${LVL[r.level] ?? ''}">${r.level === 'CALM' ? 'calm: no alarm on' : esc(String(r.level).replace('_', ' ').toLowerCase())}</span> <span class="muted">${r.active} of ${r.available} on${r.flags?.length > r.available ? `, ${r.flags.length - r.available} not counted` : ''}</span>` : ''}</span></div>${lights(r)}
 ${r?.move ? `<div class="bv-stats" style="margin-top:8px"><div><span class="lbl">Bond vol (MOVE)</span><div class="mono bv-kv">${r.move.level}</div></div><div><span class="lbl">1y percentile</span><div class="mono bv-kv">${ordinal(r.move.pct1y ?? '–')}</div></div><div><span class="lbl">20 days</span><div class="mono bv-kv">${sg(r.move.chg20, 1)}</div></div></div>` : ''}
-<p class="muted bv-note">${esc(r?.note ?? '')} Lit flags are the conditions that are on today.</p></div></div>`;
+<p class="muted bv-note">${esc(r?.note ?? '')} Lit flags are the alarms that are on. They count trouble only: the risk-on or risk-off word is the core risk state in the header, a different measure.${r?.move ? ' Bond vol is ranked against one year here and against five years on the fear complex below.' : ''}</p></div></div>`;
 }
 
-function lensesCard(rb) {
-  const rows = rb.frames.map(f => `<tr><td><b>${esc(f.name)}</b></td><td><span class="chip">${esc(f.state)}</span></td><td class="bv-why" title="${esc(f.why ?? '')}">${esc(String(f.why ?? '').length > 120 ? `${String(f.why).slice(0, 118)}…` : (f.why ?? ''))}</td><td class="n mono muted">${f.conformity && f.conformity.judged ? `${f.conformity.met} of ${f.conformity.judged}` : '–'}</td></tr>`).join('');
+function lensesCard(rb, E = null) {
+  // the credit lens quotes the credit board's own figures (js/creditWords.js), so its percentile is the one on the Credit page; a textbook label the market is not acting out says so
+  const cw = creditWords(E?.['credit-board']?.ok ? E['credit-board'] : null);
+  const why = f => (f.id === 'credit' && cw ? `${cw.line}; the name is the textbook's` : f.why ?? '');
+  const notMet = f => f.conformity?.judged > 0 && f.conformity.met === 0;
+  const rows = rb.frames.map(f => `<tr><td><b>${esc(f.name)}</b></td><td><span class="chip" style="white-space:normal${notMet(f) ? ';opacity:.6' : ''}">${esc(f.state)}</span>${notMet(f) ? `<div style="font-size:10.5px;color:var(--gold)">textbook not met${f.id === 'smile' ? ': the theory calls for a soft dollar here; it is not a reading of the dollar' : ''}</div>` : ''}</td><td class="bv-why" style="min-width:240px">${esc(why(f))}</td><td class="n mono muted">${f.conformity && f.conformity.judged ? `${f.conformity.met} of ${f.conformity.judged}` : '–'}</td></tr>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Seven lenses on where the market is</span><span class="r muted">${esc(String(rb.asOf ?? '').slice(0, 10))}</span></div>
 <div class="scroll"><table><thead><tr><th>Lens</th><th>Reading</th><th>Why</th><th class="n" title="of the judgeable moves the textbook regime expects, how many the market made">Met</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="muted bv-note">${esc(rb.regimeLine ?? '')} "Textbook met" counts how many of the moves the regime's theory expects the market actually made; the expected moves themselves are not shown because they are theory, not a tested lean.</p></div>`;
+<p class="muted bv-note">${rb.regimeLine ? `The backdrop in one line: ${esc(rb.regimeLine)}. ` : ''}Each reading is the name a textbook gives to the data beside it. "Met" counts how many of the moves the theory expects the market actually made; the expected moves themselves are not shown because they are theory, not a tested lean.</p></div>`;
 }
 
 function hmmCard(rb) {
@@ -66,41 +76,49 @@ function hmmCard(rb) {
   const noToday = h && m?.rows?.length ? h.rows.filter(r => !todaySet.has(norm(r.sym))).map(r => r.sym) : [];
   let lastIx = -1; for (const r of h?.rows ?? []) { const s = String(r.s ?? ''); for (let i = s.length - 1; i > lastIx; i--) if (s[i] === 'a' || s[i] === 'q') { lastIx = i; break; } }
   const lastDay = lastIx >= 0 ? h.days?.[lastIx] : null, gapDays = lastIx >= 0 ? (h.days?.length ?? 0) - 1 - lastIx : 0;
-  const rows = h ? h.rows.slice(0, 40).map(r => `<div class="bv-hrow"><span class="bv-hl">${esc(r.sym)}</span>${stateStrip([...r.s].map((ch, i) => ({ tone: ch === 'a' ? 'gold' : ch === 'q' ? 'pur' : null, title: `${r.sym} ${h.days[i] ?? ''}: ${ch === 'a' ? 'active' : ch === 'q' ? 'quiet' : 'not recorded'}` })), { cell: 7, gap: 1 })}<span class="mono muted bv-hn" title="${r.active} active and ${r.quiet ?? 0} quiet days recorded in the window">${r.active} act.</span></div>`).join('') : '';
-  return `<div class="card"><div class="ch"><span class="lbl">Quiet or active · the last ${h?.days?.length ?? 30} days</span><span class="r">${m ? `<span class="chip pur">${m.quiet} quiet</span> <span class="chip gold">${m.active} active</span>` : ''}</span></div>
-<div class="bv-hhead"><span><i class="bv-dot" style="background:var(--pur2)"></i>quiet (RANGE)</span><span><i class="bv-dot" style="background:var(--gold)"></i>active (TREND)</span><span class="muted">oldest left · today right · gaps are weekends</span></div>
-${rows}<p class="muted bv-note">${m ? `The chips count today's state for ${m.n} markets; the strips list ${h?.rows?.length ?? 0} with a recorded history${noToday.length ? ` (${esc(noToday.join(', '))}: no state today)` : ''}. ` : ''}${lastDay && gapDays > 2 ? `<b>The history was last recorded ${esc(lastDay)}</b>; the empty cells after it are days not recorded, not quiet days. ` : ''}The daily two-state model's read of each market. <b>Quiet means moves have been small and mean-reverting, not that price has no direction; active means moves have been big, and says nothing about which way.</b> Most active first.</p></div>`;
+  const nowOf = new Map((m?.rows ?? []).map(r => [norm(r.sym), r])), pct = r => (r.regime === 'TREND' ? r.trendProb : r.rangeProb), nm = s => { const t = nowOf.get(norm(s)); return t ? cap(marketName(t.sym)) : s; };
+  const active = (m?.rows ?? []).filter(r => r.regime === 'TREND');
+  // today's state first, one tile per market with the model's own probability; the 30-day strips are the record and sit under a fold until there is one to read
+  const today = m?.rows?.length ? `<div class="bv-lights" style="margin:8px 0">${[...m.rows].sort((a, b) => (b.regime === 'TREND') - (a.regime === 'TREND') || (b.trendProb ?? 0) - (a.trendProb ?? 0)).map(r => `<span class="bv-light ${r.regime === 'TREND' ? 'on' : ''}" title="${esc(`${marketName(r.sym)}: ${r.regime === 'TREND' ? 'active' : 'quiet'} today, probability ${fin(pct(r)) ? Math.round(pct(r) * 100) : '?'}%${r.reliable ? '' : '; the two states are close together for this market, so read it loosely'}`)}"><i></i>${esc(cap(marketName(r.sym)))} <b class="mono">${fin(pct(r)) ? `${Math.round(pct(r) * 100)}%` : ''}</b></span>`).join('')}</div>` : '';
+  const recorded = h ? h.days.filter((_, i) => h.rows.some(r => r.s[i] === 'a' || r.s[i] === 'q')).length : 0;
+  const rows = h ? h.rows.slice(0, 40).map(r => `<div class="bv-hrow"><span class="bv-hl">${esc(nm(r.sym))}</span>${stateStrip([...r.s].map((ch, i) => ({ tone: ch === 'a' ? 'gold' : ch === 'q' ? 'pur' : null, title: `${r.sym} ${h.days[i] ?? ''}: ${ch === 'a' ? 'active' : ch === 'q' ? 'quiet' : 'not recorded'}` })), { cell: 7, gap: 1 })}<span class="mono muted bv-hn" title="${r.active} active and ${r.quiet ?? 0} quiet days recorded in the window">${r.active} act.</span></div>`).join('') : '';
+  return `<div class="card"><div class="ch"><span class="lbl">Quiet or active today</span><span class="r">${m ? `<span class="chip pur">${m.quiet} quiet</span> <span class="chip gold">${m.active} active</span>` : ''}</span></div>
+${active.length ? `<p style="margin:0;font-size:12.5px">Active now: <b>${active.map(r => esc(marketName(r.sym))).join(', ')}</b>. The % is how sure the model is of the state shown.</p>` : ''}${today}<details${recorded >= 10 ? ' open' : ''}><summary class="muted" style="cursor:pointer;font-size:12px">The last ${h?.days?.length ?? 30} days: ${recorded} recorded</summary><div class="bv-hhead"><span><i class="bv-dot" style="background:var(--pur2)"></i>quiet (RANGE)</span><span><i class="bv-dot" style="background:var(--gold)"></i>active (TREND)</span><span class="muted">oldest left · today right · gaps are weekends</span></div>
+${rows}<p class="muted bv-note">${h?.recordedSince ? `The server has recorded every session since ${esc(dayMon(h.recordedSince))}.` : 'Until 29 Dec 2026 a day was kept only if someone opened the old morning page, which is why almost none are here; the server now records each session itself.'} Days missed before that are left empty, not filled in: an empty cell is not a quiet day.${lastDay && gapDays > 2 ? ` Last recorded ${esc(dayMon(lastDay))}.` : ''}${noToday.length ? ` No state today for ${esc(noToday.join(', '))}.` : ''}</p></details><p class="muted bv-note">The daily two-state model's read of each market. <b>Quiet means moves have been small and mean-reverting, not that price has no direction; active means moves have been big, and says nothing about which way.</b></p></div>`;
 }
 
+// the measured size of each effect, from its Evidence Book entry (2026-12-29: the row said a condition mattered, not by how much)
+const EDGE_SIZE = { 'forecast-miss-shock-fx': 'FX ranges ran 6% beyond the forecast with 4 of the 5 on, 15% with all 5 (2020 to 2026)', 'forecast-miss-shock-idx': 'index ranges ran 6% beyond the forecast with both on, 4% inside it with neither (2020 to 2026)', 'forecast-miss-month-end-fx': 'FX ranges ran about 7% beyond the forecast on these sessions (2020 to 2026)', 'vix-inversion': 'on the first day it inverts, the next week was wider by 0.8 average days on the S&P 500 and Nasdaq, 0.4 on USD/JPY and gold (86 cases since 2008)' };
 function edgesCard(rb) {
   if (!rb.edges?.length) return '';
   const GR = { ROBUST: 'up', PLAUSIBLE: 'gold', FRAGILE: '' };
   // a broker's symbol never reaches the reader (site review 2026-12-29: "SPX500_USD" in a reading)
   const SYM = { SPX500_USD: 'the S&P 500', NAS100_USD: 'the Nasdaq 100', US30_USD: 'the Dow', US2000_USD: 'the Russell 2000', XAU_USD: 'gold', XAG_USD: 'silver', DE30_EUR: 'the DAX', UK100_GBP: 'the FTSE 100', WTICO_USD: 'WTI crude', BCO_USD: 'Brent crude' };
   const plain = t => String(t ?? '').replace(/\b[A-Z0-9]{2,8}_[A-Z]{3}\b/g, m => SYM[m] ?? (/^[A-Z]{3}_[A-Z]{3}$/.test(m) ? m.replace('_', '/') : m));
-  const rows = rb.edges.map(e => `<tr><td>${esc(plain(e.label))}</td><td><span class="chip ${GR[e.grade] ?? ''}">${esc(String(e.grade ?? '').toLowerCase())}</span></td><td>${e.active === true ? '<span class="chip gold">on today</span>' : e.active === false ? '<span class="chip">off today</span>' : '<span class="chip">not scored</span>'}</td><td class="bv-why">${esc(plain(e.why ?? ''))}</td></tr>`).join('');
+  const rows = rb.edges.map(e => `<tr><td>${esc(plain(e.label))}</td><td><span class="chip ${GR[e.grade] ?? ''}">${esc(String(e.grade ?? '').toLowerCase())}</span></td><td>${e.active === true ? '<span class="chip gold">on today</span>' : e.active === false ? '<span class="chip">off today</span>' : '<span class="chip">not scored</span>'}</td><td class="bv-why">${esc(plain(e.why ?? ''))}${EDGE_SIZE[e.id] ? `<div class="muted" style="font-size:11px">Measured: ${esc(EDGE_SIZE[e.id])}.</div>` : ''}</td></tr>`).join('');
   return `<div class="card"><div class="ch"><span class="lbl">Registered range edges</span><span class="r muted">conditions that have been shown to change the size of the day</span></div>
 <div class="scroll"><table><thead><tr><th>Condition</th><th>Grade</th><th>Today</th><th>Reading</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="muted bv-note">These are range effects (how wide the day tends to run), never direction. "On today" means the condition is met now.</p></div>`;
+<p class="muted bv-note">These are range effects (how wide the day tends to run), never direction. "On today" means the condition is met now. How often the plain range lines held is measured in "Did the range lines hold?" further down.</p></div>`;
 }
 
 /** The whole board. rb = /api/regime-board. */
-export function boardHtml(rb) {
-  const head = `<div class="sec"><h2>Where the market is</h2><span class="lbl">the regime stack: seven lenses, the correlation regime, risk state and which markets are quiet or active · descriptions, not directions</span></div>`;
+export function boardHtml(rb, extra = {}) {
+  const E = extra?.E ?? null;
+  const head = `<div class="sec"><h2>Where the market is</h2><span class="lbl">the regime stack: seven lenses, the correlation regime, the daily stress flags and which markets are quiet or active · descriptions, not directions</span></div>`;
   if (!rb?.ok) return `<div class="sfc" data-surface="panel.macro.regime">${head}<div class="card"><p class="muted">${esc(rb?.error ?? 'not loaded yet')}.</p></div></div>`;
   const say = describeRegime(rb);
   const ev = [
-    chipFor('gr-hmm-trend-direction', 'The two-state label as a next-day call: tested, null; it describes the last fortnight.'),
-    chipFor('vix-inversion', 'VIX above VIX3M and the next week: wider, not directional.'),
-    chipFor('forecast-miss-shock-fx', 'Stacked stress conditions and FX ranges: wider than forecast, not directional.'),
-    chipFor('regime-divergence-fx', 'A regime divergence as an FX direction: banked null, reopened by a code audit (lookahead in the labels), not settled.'),
+    chipFor('gr-hmm-trend-direction', 'The two-state label as a next-day call: tested, null; it describes the last fortnight.', undefined, { name: 'Quiet or active as a next-day call' }),
+    chipFor('vix-inversion', 'VIX above VIX3M and the next week: wider, not directional.', undefined, { name: 'VIX curve inverted, next week' }),
+    chipFor('forecast-miss-shock-fx', 'Stacked stress conditions and FX ranges: wider than forecast, not directional.', undefined, { name: 'Stacked stress and FX ranges' }),
+    chipFor('regime-divergence-fx', 'A regime divergence as an FX direction: banked null, reopened by a code audit (lookahead in the labels), not settled.', undefined, { name: 'Regime gap as an FX direction' }),
   ].filter(Boolean).join('');
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Regimes here describe size and backdrop. Where a regime has been tested it changed how wide the day runs; none has been shown to call direction.</span></div>`;
   const links = ownerOnly(` ${ownerLink('regime.html', 'Regime page')} · ${ownerLink('state.html', 'Market State page')}.`);
   return `<div class="sfc" data-surface="panel.macro.regime">${head}
 ${say ? `<div class="card bv-say"><p>${esc(say)}</p></div>` : ''}
-<div style="margin-top:14px">${topTiles(rb)}</div>
-<div class="grid g2" style="margin-top:14px">${lensesCard(rb)}${hmmCard(rb)}</div>
+<div style="margin-top:14px">${topTiles(rb, E)}</div>
+<div class="grid g2" style="margin-top:14px;align-items:start">${lensesCard(rb, E)}${hmmCard(rb)}</div>
 <div style="margin-top:14px">${edgesCard(rb)}</div>
 <p class="muted bv-note" style="margin-top:8px">${links}</p>${stamp}</div>`;
 }
