@@ -686,7 +686,7 @@ async function renderPair() {
   root.innerHTML = `<div class="pl-pick">${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}</div>
 <div data-lv-pstrip="${h(n)}"></div>
 <div class="card glow"><div class="pl-head"><h2>${h(nice(n))}</h2><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}</div><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
-<div data-pl-lead="${h(n)}"></div><div class="pl-row" data-pl-row></div><div class="pl-news" data-pl-news></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
+<div data-pl-lead="${h(n)}"></div><div class="sfc" data-surface="panel.pair.sheet"><div class="ms" data-ms-sheet="${h(n)}"><p class="muted" style="margin:0">Loading the morning sheet…</p></div></div><div class="pl-row" data-pl-row></div><div class="pl-news" data-pl-news></div>${c ? impactLineHtml(D.impact?.[n], { full: true }) : ''}
 <div class="tt-lead"><div class="tt-lead-c"><div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div><p class="tt-note" id="tt-lc-note" role="status"></p>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full data-lv-rest></div><div class="lv" data-sr-asset="${h(n)}"></div>
 ${memFold({ id: 'pair.events', title: 'Releases ahead', body: '<div data-pl-events></div>', attrs: 'style="margin-top:12px"' })}

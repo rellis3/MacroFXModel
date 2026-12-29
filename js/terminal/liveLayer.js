@@ -16,6 +16,7 @@ import { last as lastStrength } from './ccyStrengthRead.js';   // the terminal's
 import { ccyStrength } from '../marketLive.js';
 import { distText } from './pairLead.js';
 import { optionLevels } from './textFacts.js';
+import { ccysOf, evCcy } from '../core/marketCcys.js';   // which currencies a market answers to (moved to the core 2026-12-29)
 import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -57,17 +58,8 @@ export function shapeHtml(m) {
 }
 
 const DIRN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
-const IDX_CCY = { NQ: 'USD', SPX500: 'USD', US30: 'USD', US2000: 'USD', DE30: 'EUR', UK100: 'GBP' };
-/** The currencies a market answers to, for its events: an FX pair's two legs, an index's home currency, the dollar for commodities. */
-export function ccysOf(n) {
-  const m = /^([A-Z]{3})([A-Z]{3})$/.exec(String(n ?? ''));
-  if (m && ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'].includes(m[1])) return [m[1], m[2]];
-  return [IDX_CCY[n] ?? 'USD'];
-}
+export { ccysOf, evCcy };
 /** Why the day is against the book's call (the current card), or [] : the move since the open at least 0.75u against it. */
-/** The currency a calendar row belongs to. The rows carry a country ("US"), the markets a currency ("USD"): matched on the country alone, the FOMC minutes
- *  33 hours away read "none in 48h" on the Silver row (2026-12-29) while the Releases card and the Silver card both named them. */
-export const evCcy = e => e?.ccy ?? ({ US: 'USD', EU: 'EUR', EZ: 'EUR', DE: 'EUR', FR: 'EUR', UK: 'GBP', GB: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD', CA: 'CAD', CH: 'CHF', CN: 'CNY' })[e?.country] ?? e?.country ?? null;
 export function againstCall(rating, m) {
   const d = DIRN[rating] ?? 0; if (!d) return [];
   const out = [];

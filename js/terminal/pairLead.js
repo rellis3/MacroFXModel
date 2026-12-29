@@ -12,7 +12,7 @@ import { ordinal } from './ordinal.js';
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const sg = (v, d = 2) => { if (!fin(v)) return '–'; const t = Math.abs(v).toFixed(d); return `${Number(t) === 0 ? '' : v > 0 ? '+' : '−'}${t}`; };
-const px = v => (fin(v) ? v.toFixed(v >= 1000 ? 1 : v >= 100 ? 2 : v >= 10 ? 3 : 5) : '–');
+export const px = v => (fin(v) ? v.toFixed(v >= 1000 ? 1 : v >= 100 ? 2 : v >= 10 ? 3 : 5) : '–');
 const tone = v => (!fin(v) ? '' : v > 0.05 ? 'up' : v < -0.05 ? 'dn' : '');
 const FX = /^(USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|NOK|SEK){2}$/;
 

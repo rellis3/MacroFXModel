@@ -24869,6 +24869,53 @@ const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _co
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
   'session-refs': _coreSessionRefsStore, 'range-used': () => _coreRuStore(), 'range-pressure': () => _coreRpStore(), 'nq-rates': () => _coreNqrStore(), 'line-touch': () => _coreLtStore(), 'laptop-jobs': _coreLaptopJobsStore, 'state-horizon': _coreStateHorizonStore, 'state-risk': _coreStateRiskStore, 'state-policy': _coreStatePolicyStore, 'state-liquidity': _coreStateLiquidityStore, 'state-catalyst': _coreStateCatalystStore, 'state-vol': _coreStateVolStore, 'tech-structure': () => _techStore('tech-structure'), 'tech-room': () => _techStore('tech-room'), 'market-stats': () => _coreMarketStatsIndex(), 'rates-read': () => _coreRatesReadStore() });
+// ── THE MORNING SHEET (js/core/morningSheet.js, layer 4 read; owner 2026-12-29): one market on one screen, composed from what the site already serves. ──
+// No pull and no maths of its own: each input is the store behind its own route. A store that has not answered in 4 seconds (after a restart) is sent as "not
+// answered yet" while it goes on warming, and it is never asked twice at once. Inputs are kept 20 seconds.
+//   GET /api/core/morning-sheet?market=EURUSD   the full sheet     ?markets=EURUSD,GOLD   the board rows (at most 24)     no query: the board for the desk's main markets
+let _msIn = { at: 0, p: null }; const _msPend = new Map(), _msOut = new Map();
+const _msAsk = (k, fn) => {
+  if (!_msPend.has(k)) _msPend.set(k, Promise.resolve().then(fn).catch(e => { console.warn(`[morning-sheet] ${k}: ${e.message}`); return null; }).finally(() => _msPend.delete(k)));
+  let t; return Promise.race([_msPend.get(k), new Promise(r => { t = setTimeout(() => r(null), 4000); })]).finally(() => clearTimeout(t));
+};
+async function _msForecast(date) {
+  // after about 22:00 London the newest forecast is tomorrow's, so today's is read from the dated store (the rule core range-used follows)
+  if (forecastState.latest?.session_date === date) return { date, instruments: forecastState.latest.instruments };
+  const p = await _coreVfDay(kv, date, { kvSafe: true, jsonSafe: true });
+  return p?.instruments ? { date: p.session_date ?? date, instruments: p.instruments } : { date: forecastState.latest?.session_date ?? null, instruments: {} };
+}
+let _msFc = { date: null, at: 0, body: null };
+function _msInputs() {
+  if (_msIn.p && Date.now() - _msIn.at < 20_000) return _msIn.p;
+  const now = Date.now(), date = _dpLondonDate(now);
+  const p = (async () => {
+    const { idOf } = await import('./js/terminal/optionsView.js'), days = date === _msFc.date && now - _msFc.at < 10 * 60_000 ? _msFc.body : null;
+    const [live, run, fc, ru, calls, oi, refs, cal, implied, horizon] = await Promise.all([
+      _msAsk('live', async () => { if (!_ml.at) await _mlTick().catch(() => {}); return _ml.at ? { date: _ml.date, at: _ml.at, markets: _ml.view } : null; }),
+      _msAsk('run', async () => { const last = _drLatest ? null : (await _drLoadIndex()).at(-1), r = _drLatest ? await _drPublic(_drLatest) : last ? await _drPublic(await _drLoad(last.date)) : null; return r ? { date: r.date, instruments: r.head?.book?.instruments ?? {} } : { date: null, instruments: {} }; }),
+      days ?? _msAsk('fc', async () => { const f = await _msForecast(date); if (f.date === date) _msFc = { date, at: Date.now(), body: f }; return f; }),
+      _msAsk('ru', () => _coreRuStore()), _msAsk('calls', () => _coreBiasCallStore()),
+      _msAsk('oi', async () => { const m = (await _coreOiStore())?.data?.markets; return m ? Object.fromEntries(Object.values(m).map(x => [idOf(x.key), x])) : null; }),
+      _msAsk('refs', () => _coreSessionRefsStore()), _msAsk('cal', () => _coreEventCalendarStore()),
+      _msAsk('implied', async () => _oiImplied((await _coreOiRead(kv, { kvSafe: true })) ?? {})), _msAsk('horizon', () => _coreStateHorizonStore())]);
+    return { live, run, fc, ru, calls, oi, refs, cal, implied, horizon };
+  })();
+  _msIn = { at: now, p }; p.catch(() => { _msIn = { at: 0, p: null }; });
+  return p;
+}
+app.get('/api/core/morning-sheet', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const MS = await import('./js/core/morningSheet.js'), one = String(req.query.market ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    const list = one ? [one] : [...new Set(String(req.query.markets ?? '').toUpperCase().split(',').map(s => s.replace(/[^A-Z0-9]/g, '').slice(0, 12)).filter(Boolean))].slice(0, 24);
+    const markets = list.length ? list : MS.BOARD_DEFAULT, key = `${one ? 'one' : 'board'}|${markets.join(',')}`, hit = _msOut.get(key);
+    if (hit && Date.now() - hit.at < 20_000) return res.json(hit.body);
+    const body = MS.answer(markets, await _msInputs(), Date.now(), { board: !one });
+    if (_msOut.size > 60) _msOut.clear();
+    if (!body.late.length) _msOut.set(key, { at: Date.now(), body });
+    res.json(body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── THE MORNING, REPLAYED (js/core/morningReplay.js, layer 5: explaining work the desk has already done) ──────────────────
 // morning-replay.html walks one stored morning scene by scene, in the desk's own top-down order. Nothing is re-run and nothing
 // is invented: every scene is a quotation from `desk_run_<date>`, which keeps each analyst's report and what it was handed,
@@ -31962,6 +32009,13 @@ app.get('/api/oi-today', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+// The options-implied day per market, one function for /api/oi-levels and the morning sheet (js/core/morningSheet.js), so the two cannot differ.
+const _oiKeyOf = pair => (() => { try { return resolveKey(pair); } catch { return null; } })() || String(pair).toLowerCase().replace(/[/_]/g, '');
+function _oiImplied(store) {
+  const out = {};
+  for (const [pair, inst] of Object.entries(store ?? {})) { const im = impliedDayMove(inst?.ivTermStructure?.points); if (im) out[_oiKeyOf(pair)] = { ...im, savedAtMs: inst.ivSavedAtMs ?? inst.savedAtMs ?? null }; }
+  return out;
+}
 app.get('/api/oi-levels', async (_req, res) => {
   try {
     const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};   // core read, same parse
@@ -31970,15 +32024,12 @@ app.get('/api/oi-levels', async (_req, res) => {
     // numbers each, so vol-forecast-v3's cards can show it beside the O-C row without
     // pulling the ~1MB oi_store. From the term structure, NOT expectedMove (that runs to
     // the primary expiry, 5-69 DTE, so it is not a one-day number).
-    const implied = {};
+    const implied = _oiImplied(store);
     for (const [pair, inst] of Object.entries(store || {})) {
-      const key = (() => { try { return resolveKey(pair); } catch { return null; } })()
-                  || String(pair).toLowerCase().replace(/[/_]/g, '');
+      const key = _oiKeyOf(pair);
       const levels = oiStoreToLevels(_oiForBots(inst, pair));   // each expiry on the future it settles into, as the desk shows it (owner, 2026-12-25)
       if (levels.length) byInstrument[key] = levels;
       if (key === 'nq') recordNqGexFlip = oiStoreToLevels(inst).find(l => l.type === 'gex_flip')?.price ?? null;   // the stored one: the global read is recorded forward on it
-      const im = impliedDayMove(inst?.ivTermStructure?.points);
-      if (im) implied[key] = { ...im, savedAtMs: inst.ivSavedAtMs ?? inst.savedAtMs ?? null };
     }
     res.json({ ok: true, byInstrument, instruments: Object.keys(byInstrument), implied, recordNqGexFlip });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -42703,6 +42754,9 @@ async function _pcRun() {
   for (const r of fxp?.rows ?? []) for (const w of ['1d', '1w', '1m', 'ytd']) { const m = fxp.matrix?.[w], i = m?.ccys?.indexOf(r.name.slice(0, 3)) ?? -1, j = m?.ccys?.indexOf(r.name.slice(3)) ?? -1;
     if (i >= 0 && j >= 0 && m.to === r.lastDate && Number.isFinite(r[w]) && Math.abs(m.cells[i][j] - r[w]) > 0.0051) fxBad.push(`${r.name} ${w} ${r[w]} in the table, ${m.cells[i][j]} in the matrix`); }
   for (const r of wmFx) { const t = (fxp?.rows ?? []).find(x => x.name === r.id); if (t?.ok && t.lastDate === r.asOf) for (const w of ['d1', 'ytd']) same.push({ key: `fx:${r.id}:${w}`, label: `${r.label} ${w === 'd1' ? '1D close to close' : 'year to date'} (%)`, tol: 0.011, items: [{ route: '/api/world-monitor', value: r[w], date: r.asOf }, { route: '/api/fx-performance', value: t[w === 'd1' ? '1d' : w], date: t.lastDate }] }); }
+  // the morning sheet (2026-12-29): every figure on it against the route it is copied from (js/jarvis/morningSheetCheck.js)
+  const [mSh, mOl, mRu, mBc, mCl] = await Promise.all(['core/morning-sheet', 'oi-levels', 'core/range-used', 'core/bias-call', 'core/event-calendar'].map(soft)), mRun = await soft('desk-run');
+  const mCk = (await import('./js/jarvis/morningSheetCheck.js')).sheetChecks({ sheet: mSh, run: mRun, oi: coi, live: mlv, used: mRu, levels: mOl, calendar: mCl, calls: mBc, now }); same.push(...mCk.same);
   const wdL = new Date(`${day}T12:00:00Z`).getUTCDay();
   // site review 2026-12-29 (Correlations and Insight): the correlation tab counted the day in progress and read EUR/USD against USD/JPY at -0.62 beside -0.59 on the Cross-asset
   // board. Both on finished days now, held when the two end on the same close; VIX, and the day the ETF and share closes end on.
@@ -42729,6 +42783,7 @@ async function _pcRun() {
   same.push(...calC.same);
   const rules = [
     ...calC.rules,
+    ...mCk.rules,
     { id: 'drill-partday', ok: spyDay && spyNy ? !(spyDay > spyNy || (spyDay === spyNy && spyHr < 17)) : null, text: `The daily bundle holds a ${spyDay} close for the S&P 500 ETF though it was built at ${spyHr}:00 New York that day, before the close` },
     { id: 'boe-curve-day', ok: boeP?.asOf && boeDay ? boeP.asOf === boeDay : null, text: `The Bank of England curve is dated ${boeP?.asOf} on its own board and ${boeDay} on the pricing boards` },
     { id: 'rr-sign', ok: skb?.rows && coi?.data?.markets ? rrBad.length === 0 : null, text: `The risk reversal points opposite ways on two panels: ${rrBad.join('; ')}` },

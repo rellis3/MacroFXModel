@@ -95,6 +95,8 @@ export const ENGINES = {
   'hedge-today': E('/api/hedge-today', 4, 'Hedge today (session hedge card)', 72),
   'trade-watch': E('/api/trade-watch', 4, 'Trade Watch', 72),
   'weekmap': E('/api/weekmap', 4, 'The week, scored', 72),
+  // the morning sheet (js/core/morningSheet.js, 2026-12-29): one market on one screen, composed from the routes that already hold each figure; no pull and no maths of its own
+  'morning-sheet': E('/api/core/morning-sheet', 4, 'Morning sheet (one market on one screen)', 24),
   // layer 5: narrative (explains the calls, originates no numbers)
   'helix-bundle': E('/api/helix/bundle', 5, 'H.E.L.I.X. bundle (what each broadcast reads)', 48),
   'helix-week': E('/api/helix/week', 5, 'H.E.L.I.X. week', 24 * 8, false),
