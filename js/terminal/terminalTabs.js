@@ -472,8 +472,8 @@ function drawTimeline() {
 <div class="col"><h4>Three weeks ago → last week</h4><div class="muted" style="font-size:11px">20 to 5 sessions ago (${h(md(from20))} → ${h(md(cut))})</div><div class="lead">${h(rates(v20, cut) + dollar(v20, cut))}.</div>${logLines(5, 21)}</div>
 <div class="col"><h4>This week</h4><div class="muted" style="font-size:11px">the last 5 sessions (${h(md(cut))} → ${h(md(last))})</div><div class="lead">${h(rates(v5, last) + dollar(v5, last) + fear(v5))}.</div>${logLines(0, 5)}</div>
 <div class="col now"><h4>Today</h4><div class="lead">${chainNowN.length ? `${chainNowN.length} chain link${chainNowN.length === 1 ? '' : 's'} broken` : 'Nothing broken in the chain'}; ${firing.length ? `${firing.length} watch condition${firing.length === 1 ? '' : 's'} on` : 'no watch condition on'}.</div>${chainNowN.length ? `<div><span class="lbl">broken</span> ${chainNowN.map(t => h(String(t.label).replace('Chain link broken: ', ''))).join(' · ')}</div>` : ''}${book.length ? `<div><span class="lbl">book</span> ${book.map(([n, c]) => `<a href="#" data-pair="${h(n)}" class="${(DIR[c.rating] ?? 0) > 0 ? 'up' : 'dn'}" style="text-decoration:none">${h(n)} ${(DIR[c.rating] ?? 0) > 0 ? '▲' : '▼'}</a>`).join(' · ')}</div>` : ''}</div>
-<div class="col ahead"><h4>Next week</h4>${evLines(evIn(0, 7))}</div>
-<div class="col ahead"><h4>The month after</h4>${evLines(evIn(7, 28))}<div class="muted" style="margin-top:6px">Tested here: quiet stretches stay quiet and wild ones stay wild, more often than not.</div></div></div>
+<div class="col ahead"><h4>The next 7 days</h4>${evLines(evIn(0, 7))}</div>
+<div class="col ahead"><h4>Days 8 to 28</h4>${evLines(evIn(7, 28))}<div class="muted" style="margin-top:6px">Tested here: quiet stretches stay quiet and wild ones stay wild, more often than not.</div></div></div>
 <p class="tt-note">The left is measured (moves, watch fires); the right is the calendar. Nothing here predicts direction.</p>`;
 }
 function drawWeek(es) {

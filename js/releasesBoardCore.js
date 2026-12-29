@@ -94,7 +94,8 @@ export function buildReleasesBoard({ events = [], cot = null, reactions = null, 
 }
 
 export const ord = n => { const k = Math.abs(n) % 100, j = k % 10; return `${n}${k >= 11 && k <= 13 ? 'th' : j === 1 ? 'st' : j === 2 ? 'nd' : j === 3 ? 'rd' : 'th'}`; };
-const fmtT = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' });
+// the date as well as the weekday (2026-12-29: "What the last releases did" listed "Wed 13:30" three times, for three different weeks)
+const fmtT = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 export { fmtT as londonTime };
 
 /** One paragraph by rule: how many releases are ahead, which currencies are crowded, and what the finding does and does not say. */

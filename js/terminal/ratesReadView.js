@@ -40,7 +40,10 @@ function chgCell(r, env) {
   const usd = r.ccy === 'USD', c = usd ? r.y2?.chg : r.gap?.chg, d1 = c?.d1, label = usd ? '2y, 1-day change' : 'Gap, 1-day change';
   if (!d1 || !fin(d1.bp)) return cell(label, `<span class="muted">${esc(d1?.why ?? 'no change held')}</span>`);
   const more = ['d5', 'd20'].filter(k => fin(c?.[k]?.bp)).map(k => `${k === 'd5' ? '5d' : '20d'} <span class="mono">${sg(c[k].bp, 1)}</span>${fin(c[k].z) ? ` <span class="rr-z${isUnusual(c[k].z, env) ? ' rr-zbig' : ''}">z ${sg(c[k].z, 1)}</span>` : ''}`).join(' · ');
-  return cell(label, `<span class="mono rr-n">${sg(d1.bp, 1)} bp</span> ${zHtml(d1.z, d1.n, env) || `<span class="rr-sub" title="${esc(d1.zWhy ?? '')}">no z</span>`} ${dateTag(d1.fromDate, env, 'from')}${more ? `<div class="rr-sub">${more} bp</div>` : ''}`,
+  // 2026-12-29: each figure says what it is. The column held the 2y yield's change on the USD row and the GAP's change on the others under one heading, so
+  // EUR read +0.5bp here (its gap to USD) beside -0.5bp on World (its own 2y yield).
+  const what = usd ? '<span class="rr-sub" title="The US 2-year yield\'s own change: the dollar has no gap to itself.">2y yield</span> ' : `<span class="rr-sub" title="The change in ${esc(r.ccy)}'s 2-year gap to the US 2-year, not in ${esc(r.ccy)}'s own yield (that is on the World tab).">gap</span> `;
+  return cell(label, `${what}<span class="mono rr-n">${sg(d1.bp, 1)} bp</span> ${zHtml(d1.z, d1.n, env) || `<span class="rr-sub" title="${esc(d1.zWhy ?? '')}">no z</span>`} ${dateTag(d1.fromDate, env, 'from')}${more ? `<div class="rr-sub">${more} bp</div>` : ''}`,
     isUnusual(d1.z, env) ? ' rr-hot' : '');
 }
 function policyCell(r, env) {
@@ -91,7 +94,7 @@ export function panelHtml(env, { title = 'Rates overnight' } = {}) {
   const px = env.sources?.find(s => s.id === 'cb-pricing')?.asOf, staleN = order.filter(c => d.ccys[c].stale).length;
   const sub = [`as of ${esc(dShort(d.today, null))} ${esc(String(d.today ?? '').slice(0, 4))}`, px ? `pricing ${esc(dShort(px, y))} ${esc(String(px).slice(11, 16))} UTC` : '', d.snapshots?.previous ? `previous snapshot ${esc(dShort(d.snapshots.previous, y))}` : 'no earlier snapshot stored yet',
     staleN ? `${staleN} stale` : ''].filter(Boolean).join(' · ');
-  const hdr = `<div class="rr-row rr-hdr"><div class="rr-c">Currency</div><div class="rr-c">2y yield</div><div class="rr-c">Gap to USD</div><div class="rr-c">1-day change</div><div class="rr-c">Policy rate</div><div class="rr-c">Priced, next meeting</div></div>`;
+  const hdr = `<div class="rr-row rr-hdr"><div class="rr-c">Currency</div><div class="rr-c">2y yield</div><div class="rr-c">Gap to USD</div><div class="rr-c" title="USD row: the change in the US 2-year yield. Every other row: the change in that currency's 2-year gap to the US, on the dates both printed.">1-day change <span class="rr-sub">USD: its 2y yield · others: the gap</span></div><div class="rr-c">Policy rate</div><div class="rr-c">Priced, next meeting</div></div>`;
   const foot = ['2y against 2y on a date both legs hold, in basis points; nothing is carried forward, a stale row keeps its own date', `z = the change against its own past changes (n up to ${Math.max(0, ...order.map(c => d.ccys[c].gap?.chg?.d1?.n ?? d.ccys[c].y2?.chg?.d1?.n ?? 0))} days held)`,
     'priced, not forecast'].join(' · ');
   return `<div class="card rr-card">${head(sub)}${movesHtml(env)}<div class="rr-grid">${hdr}${order.map(c => rowHtml(d.ccys[c], env)).join('')}</div>

@@ -20,6 +20,11 @@ const CSS = `
 #mwBtn{border-color:var(--gold);color:var(--gold)}
 #mwBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;width:min(900px,calc(100vw - 24px));background:var(--bg1);border:1px solid var(--gold);border-radius:14px;padding:11px 14px 12px;box-shadow:0 10px 36px rgba(0,0,0,.5);font-size:13px;line-height:1.45}
 #mwBar[hidden]{display:none}
+/* 2026-12-29: the bar (about 170px tall, 14px off the bottom) sat over the last panel of the page. While it is open the page keeps that much room at its foot,
+   on top of the time bar's own room when both are open, so the last panel scrolls clear. */
+body:has(#mwBar:not([hidden])){padding-bottom:214px}
+html.asof-dock-open body:has(#mwBar:not([hidden])){padding-bottom:calc(var(--asof-dock-h,96px) + 214px)}
+html.asof-dock-open #mwBar{bottom:calc(var(--asof-dock-h,96px) + 14px)}
 #mwBar .mw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #mwBar .mw-n{font:600 10.5px var(--mono);letter-spacing:.16em;color:var(--gold);white-space:nowrap}
 #mwBar .mw-q{font-weight:600;font-size:15px;color:var(--tx);flex:1;min-width:200px}
