@@ -97,6 +97,8 @@ export const ENGINES = {
   'weekmap': E('/api/weekmap', 4, 'The week, scored', 72),
   // the morning sheet (js/core/morningSheet.js, 2026-12-29): one market on one screen, composed from the routes that already hold each figure; no pull and no maths of its own
   'morning-sheet': E('/api/core/morning-sheet', 4, 'Morning sheet (one market on one screen)', 24),
+  // rate gap against price (js/core/rateGap.js, 2026-12-29): one pair's 2-year and 10-year yield gap and its closes on one dated chart; the reading is core rates-read's
+  'rate-gap': E('/api/core/rate-gap', 4, 'Rate gap against price (one pair, one dated chart)', 72),
   // layer 5: narrative (explains the calls, originates no numbers)
   'helix-bundle': E('/api/helix/bundle', 5, 'H.E.L.I.X. bundle (what each broadcast reads)', 48),
   'helix-week': E('/api/helix/week', 5, 'H.E.L.I.X. week', 24 * 8, false),
