@@ -111,5 +111,5 @@ export function stripHtml(b, { beige = null, compact = false } = {}) {
   const hist = `${svg ? `<div class="tt-head"><span class="lbl">Tone, last ${tl.length} ${unit}</span><span class="muted tt-cov">${esc(cov)}</span></div>${svg}` : ''}${phrasesHtml(b)}${compact ? '' : themesHtml(b)}`;
   // the board (not the Currency modal) folds the history and the wording swaps away: four screens of statement cards were mostly this part
   const fold = !compact && hist ? `<details class="tt-more"><summary class="muted" style="cursor:pointer;font-size:12px">Tone history, wording and weight changes</summary>${hist}</details>` : hist;
-  return `<div class="tt-wrap">${fold}${frozenHtml(b)}${beige ? beigeChipHtml(beige) : ''}<p class="tt-ctx">Context for tone and timing, not a direction signal: tone is priced in within 30 minutes (cb-tone-direction, tested, no next-day lean).</p></div>`;
+  return `<div class="tt-wrap">${fold}${frozenHtml(b)}${beige ? beigeChipHtml(beige) : ''}<p class="tt-ctx">Context for tone and timing, not a direction signal: tone is priced in within 30 minutes (tested: no next-day lean).</p></div>`;
 }

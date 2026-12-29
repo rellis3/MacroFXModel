@@ -389,7 +389,7 @@ ${(g.scenarios ?? []).length ? `<div class="lbl" style="margin-top:14px">Scenari
 <div class="lbl" style="margin-top:14px">Currencies — pairs rolled up · tap for the currency card</div><div class="scroll"><table style="min-width:760px"><thead><tr><th>Ccy</th><th class="n" title="The Global Read's figure: the average chance that this currency's pairs run past their 75th-percentile day range today (25% is an ordinary day). Not the bigger-day signals on the Overview, which count tested daily-close signals.">Avg chance past p75</th><th class="n">20d</th><th class="n">CB</th><th class="n">COT</th><th class="n">Real 10Y</th><th class="n">2Y spread z</th><th>State</th></tr></thead><tbody>${ccys}</tbody></table></div>
 <div class="lbl" style="margin-top:14px">Pairs — ranked by clarity · tap for the pair page</div><div class="scroll"><table style="min-width:680px"><thead><tr><th>Market</th><th>Stance</th><th class="n" title="P(today's high-low beyond the ladder's p75); 25% is a normal day">Beyond p75</th><th class="n">Range ×</th><th>Plan</th></tr></thead><tbody>${pairs}</tbody></table></div>
 ${(g.invalidation ?? []).length ? `<div class="lbl" style="margin-top:14px">What would change this read</div>${g.invalidation.map(x => `<div class="tt-row">${h(x)}</div>`).join('')}` : ''}
-<details><summary>Data problems (${probs.length})</summary>${probs.map(p => `<div class="tt-row muted">${h(p)}</div>`).join('')}</details>
+<details><summary>Data problems (${probs.length})</summary>${probs.map(p => `<div class="tt-row muted" title="${h(p)}">${h(CT.plainProblem(p))}</div>`).join('')}</details>
 <details><summary>Context — read, not weighted (${(g.context ?? []).length})</summary>${(g.context ?? []).map(x => `<div class="tt-row muted">${h(x)}</div>`).join('')}</details>
 <p class="tt-note">Weight = P(real | evidence tier) × predictive value × sample-size shrink × freshness. A null is read and shown, never dropped; it carries no weight. Day-level continuation against reversal is a banked coin flip, so the read names the range regime and leaves continuation to the intraday rules.</p></div>`;
 }
@@ -668,7 +668,7 @@ async function pairChart(n, c) {
     // Lightweight-Charts parses colours itself and throws on a CSS var(): read the live theme values instead (the same way the other desk charts do)
     const tc = k => (typeof themeColor === 'function' ? themeColor(k) : getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim());
     const up = tc('up'), dn = tc('dn'), grid = `rgba(${tc('line2rgb')},.35)`;
-    v = createLevelChart(box, { height: 340, priceDigits: dp, chartOptions: { layout: { background: { color: tc('bg1') }, textColor: tc('tx2'), fontFamily: 'JetBrains Mono' }, grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: tc('line2') }, timeScale: { borderColor: tc('line2'), timeVisible: true } },
+    v = createLevelChart(box, { height: 340, priceDigits: dp, quietAxis: true, chartOptions: { layout: { background: { color: tc('bg1') }, textColor: tc('tx2'), fontFamily: 'JetBrains Mono' }, grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: tc('line2') }, timeScale: { borderColor: tc('line2'), timeVisible: true } },
       candleColors: { upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn } });
     T.pairChart = v;
     v.setCandles(b); shade?.attach(v.chart, v.series);

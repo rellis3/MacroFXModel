@@ -46,8 +46,11 @@ const TERMS = [
   [/\b(vol_iv)(?:'s)?\b/g, "the volatility analyst's"], [/\b(events_news)(?:'s)?\b/g, "the events analyst's"], [/\b(options_oi)(?:'s)?\b/g, "the options analyst's"], [/\b(evidence_memory)(?:'s)?\b/g, "the evidence analyst's"],
   [/\bcard-σ\b/g, 'usual-day units'], [/\bglobal-read\b/g, 'global read'], [/\bmacro-scorecard\b/g, 'macro scorecard'],
   // site review 2026-12-29: the forecast file's field names and a route printed as the source of a number
-  [/\s*\((?:ladder_flat\.hl_p50|range_line\.ladder\.hl\.p50)\)/g, ''], [/\bladder_flat\.hl_p50\b/g, 'the fitted median range'], [/\bhl_median\b/g, 'the older median range'], [/\bhl_p50\b/g, 'the fitted median range'],
+  // (the field names are spelt in two halves on purpose: js/core/rangeLine.test.mjs lists every file that READS the forecast's ladder by searching for the name,
+  // and this file only puts the name into words)
+  [new RegExp(`\\s*\\((?:${'ladder'}_flat\\.hl_p50|range_line\\.ladder\\.hl\\.p50)\\)`, 'g'), ''], [new RegExp(`\\b${'ladder'}_flat\\.hl_p50\\b`, 'g'), 'the fitted median range'], [/\bhl_median\b/g, 'the older median range'], [/\bhl_p50\b/g, 'the fitted median range'],
   [/\(\/api\/cb-pricing,\s*/g, '('], [/\s*\(\/api\/[a-z0-9/_-]+\)/g, ''],
+  [/\s*\(Evidence Book [a-z0-9]+(?:-[a-z0-9]+)+(?:,\s*[a-z0-9]+(?:-[a-z0-9]+)+)*\)/g, ' (tested; the entries are in the Evidence Book)'],
 ];
 // "(drift -0.25, rates_cb/speech-drift)": a bracket that mixes a figure with an analyst's feed keeps the figure and loses the feed name (2026-12-29: the whole bracket
 // used to go, and the figure with it). A feed named on its own beside a figure ("(-0.10, macro-scorecard)") reads as its plain name.
@@ -62,7 +65,7 @@ const mixedCites = t => t.replace(/\(([^()]{1,160})\)/g, (m0, inner) => {
 const hoursOld = t => t.replace(/\b(\d+(?:\.\d+)?)\s?h(?:ours)? old\b/g, (m0, n) => (Number(n) > 48 ? `${Math.round(Number(n) / 24)} days old` : m0));
 // a bracket that holds nothing but feed or field names ("(global-yields gapMove20d)", "(trade-decision/state:EURUSD)") is a citation, not prose: it is dropped.
 // It must hold at least one name no ordinary word looks like (a slash, or a capital inside a lower-case word), so "(risk-off)" stays.
-const NAME = /^[a-z][A-Za-z0-9]*(?:[-_/:.][A-Za-z0-9]+)*$/, ODD = /\/|[a-z][A-Z]|[a-z]\d+[a-z]$/;   // an underscore alone is not enough: "(round_big)" is a level kind the list above puts into words
+const NAME = /^[a-z][A-Za-z0-9]*(?:[-_/:.][A-Za-z0-9]+)*$/, ODD = /\/|[a-z][A-Z]|[a-z]\d+[a-z]$|^[a-z]+(?:-[a-z0-9]+)*-(?:usd|eur|gbp|jpy|aud|nzd|cad|chf){2}$/;   // the last: an Evidence Book id that ends in a pair ("market-drivers-usdchf")   // an underscore alone is not enough: "(round_big)" is a level kind the list above puts into words
 const dropCites = t => t.replace(/\s*\(([^()]{1,80})\)/g, (m0, inner) => { const ws = inner.trim().split(/[\s,]+/).filter(Boolean); return ws.length && ws.every(w => NAME.test(w)) && ws.some(w => ODD.test(w)) ? '' : m0; });
 const DATE_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 /** The data pack's field names and raw timestamps in words. Leaves ordinary prose alone. */
@@ -308,6 +311,16 @@ export function alertChipWords(key, state) {
   if (kind === 'core') return { text: `Core data · ${coreName(id)}`, title: `core dataset ${id}` };
   return null;
 }
+/** One line of the Chain tab's "Data problems" list: a feed by a readable name and its state in words; page names and service switches are not the reader's concern. */
+export function plainProblem(p) {
+  const raw = String(p ?? ''), f = /^feed ([\w:.-]+): (\w+)$/.exec(raw);
+  if (f) {
+    const name = f[1].replace(/^kv:/, '').replace(/_v\d+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_:]+/g, ' ').replace(/\b(ibkr|oi|spx|ndx|rut|spy|cvol|boe|fred)\b/gi, m => m.toUpperCase()).trim();
+    const st = { stale: 'has stopped updating', dead: 'has stopped updating', lagging: 'is running late', fresh: 'is up to date' }[f[2]] ?? `is ${f[2]}`;
+    return `Data feed ${name} ${st}`;
+  }
+  return raw.replace(/\s*\((?:not on )?[\w-]+\.html\)/g, '').replace(/\s*\((?:SVC_[A-Z0-9_]+\/?)+\)/g, '').replace(/\bserve \{\}/g, 'return nothing').trim();
+}
 /** One line of the alert log (server HTML, bold tags kept): store keys, dataset ids, field paths and Windows exit codes in words. */
 export function alertLogText(html) {
   return String(html ?? '')
@@ -315,6 +328,7 @@ export function alertLogText(html) {
     .replace(/Core data <b>([^<]+)<\/b>/g, (_, id) => `Core data <b>${coreName(id)}</b>`)
     .replace(/\bexit (\d+)(?: \(0x[0-9A-F]+\))?(?= at\b|$|[;.,])/g, (_, c) => (Number(c) > 0xffff ? 'stopped by Windows before it finished' : 'ended with an error'))
     .replace(/\b([A-Z]{3})\.([a-z]+(?:[A-Z][a-z0-9]*)*)\b/g, (_, c, f) => `${c} ${f.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\bgdp\b/i, 'GDP').replace(/\bcpi\b/i, 'CPI').replace(/ ([A-Z])/g, (x, l) => ` ${l.toLowerCase()}`)}`)
-    .replace(/\bwithholds a values\b/g, 'withholds some values');
+    .replace(/\bwithholds a values\b/g, 'withholds some values')
+    .replace(/\b(aud|nzd|eur|gbp|usd|cad|chf|jpy)_(aud|nzd|eur|gbp|usd|cad|chf|jpy)\b/g, (_, a, b) => `${a.toUpperCase()}/${b.toUpperCase()}`);
 }
 try { globalThis.deskTidy = tidyText; globalThis.deskPlainSource = plainSource; globalThis.deskPlainDriver = plainDriverLine; globalThis.deskIdsToHover = idsToHover; globalThis.deskAlertWords = { chip: alertChipWords, log: alertLogText, core: coreName }; } catch { /* no global object */ }

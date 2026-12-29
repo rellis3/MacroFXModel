@@ -806,12 +806,13 @@ async function assetChart(el, inst, c) {
       try {
         if (p === lastPx || Math.abs(p * k10 - Math.round(p * k10)) > 1e-6) return fmtPx(p);
         const a = s.priceToCoordinate(p); let near = false;
+        if (lastPx != null) { const yl = s.priceToCoordinate(lastPx); if (a != null && yl != null && Math.abs(a - yl) < 19) near = true; }
         for (const [ln] of plines) { const o = ln.options(); if (o.price === p) return fmtPx(p); if (o.axisLabelVisible === false) continue; const y = s.priceToCoordinate(o.price); if (a != null && y != null && Math.abs(a - y) < 19) near = true; }
         return near ? '' : fmtPx(p);
       } catch { return fmtPx(p); }
     };
     // the axis keeps its numbers once drawn, so they are worked out again when the chart has its size (the first pass has no pixel positions yet) and when the plan's lines are shown or hidden
-    const reAxis = () => { if (!el.isConnected) return; try { ch.applyOptions({ localization: { priceFormatter: p => axisFmt(p) } }); } catch { /* the chart has gone */ } };
+    const reAxis = () => { if (!el.isConnected) return; try { ch.applyOptions({ localization: { priceFormatter: p => axisFmt(p) } }); s.applyOptions({ priceFormat: { type: 'price', precision: dp, minMove: 1 / 10 ** dp } }); } catch { /* the chart has gone */ } };
     reAxis(); requestAnimationFrame(() => requestAnimationFrame(reAxis)); setTimeout(reAxis, 600); window.addEventListener('tradefold', () => setTimeout(reAxis, 0));
     const z = priceNums(c.plan?.zone).filter(v => L ? v > L.down.p90 * 0.97 && v < L.up.p90 * 1.03 : true);
     // the plan's lines are the trade layer: drawn only while "Levels & trade plan" is open (js/terminal/biasLead.js), and redrawn when it is toggled
@@ -1387,7 +1388,7 @@ function regimeCard() {
 ${regimeStamp(v)}
 ${v.drivers?.length ? `<div class="drv">${v.drivers.slice(0, 5).map(d => `<span title="${esc(d)}">${esc(clipText(plainDriver(d), 90))}</span>`).join('')}</div>` : ''}</div>
 <div class="sfc" data-surface="panel.ov.regime-lists"><div class="lists"><div><span class="lbl up">${V ? 'Leans bullish' : 'Leans long'}${cnt(T?.long)}</span><ul>${top(1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bullish lean.' : 'No long lean.'}</li>`}</ul></div><div><span class="lbl dn">${V ? 'Leans bearish' : 'Leans short'}${cnt(T?.short)}</span><ul>${top(-1).map(li).join('') || `<li class="muted">${D.calls?.unavailable ? 'Call unavailable.' : V ? 'No bearish lean.' : 'No short lean.'}</li>`}</ul></div></div></div></div>
-${v.flip?.length ? `<details><summary>What would flip it</summary><ul>${v.flip.map(x => `<li class="muted">${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>`;
+${v.flip?.length ? `<details><summary>What would flip it</summary><ul>${v.flip.map(x => `<li class="muted">${esc((globalThis.deskTidy ?? (t => t))(x))}</li>`).join('')}</ul></details>` : ''}</div>`;
 }
 // since 2026-11-29 (declutter) one line with the link: the desk's ranking is the Currencies tab's cards (in this order), the price read is its strength board
 function strengthStrip() {
@@ -1866,7 +1867,7 @@ function cbPathHtml(x, K) {
 <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center"><span class="muted" style="font-size:12px">Each 3-month contract's average rate, against today's overnight rate:</span>${q}</div></div>`;
   };
   return `<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:6px"><div class="ch"><span class="lbl">The ECB, BoE and BoJ, meeting by meeting</span><span class="r"><span class="chip gold" title="The futures price a path; it is not a forecast of what the bank will do">RATE PATH: PRICED, NOT FORECAST</span></span></div>${ccys.map(one).join('')}
-<p class="muted" style="font-size:12px">Meeting rows: the core central-bank pricing store (the same rows as the meeting-by-meeting board above); the Bank of England's rows are its own OIS curve. ${esc(x.banks[ccys[0]].path.method)} * = the meeting shares its 3-month contract with another: the futures fix the pair's move, not how it splits, and this reading gives the earlier meeting the larger share. A contract marked running has started, so its average includes days already fixed. Probabilities treat every move as 25bp. A proxy for an OIS curve: 3-month contracts are coarse around a meeting, prices are delayed daily closes. The BoE and BoJ dates are the banks' own calendars.${boe ? '' : ' The Bank of England\'s own OIS path, meeting by meeting, is in Rates &amp; curve.'}</p></div>`;
+<p class="muted" style="font-size:12px">Meeting rows: the core central-bank pricing store (the same rows as the meeting-by-meeting board above); the Bank of England's rows are its own OIS curve. ${esc((t => (/^meeting rows from the core central-bank pricing store; the BoE from its own OIS curve$/i.test(t) ? '' : `Method: ${t}.`))((globalThis.deskTidy ?? (t => t))(x.banks[ccys[0]].path.method ?? '')))} * = the meeting shares its 3-month contract with another: the futures fix the pair's move, not how it splits, and this reading gives the earlier meeting the larger share. A contract marked running has started, so its average includes days already fixed. Probabilities treat every move as 25bp. A proxy for an OIS curve: 3-month contracts are coarse around a meeting, prices are delayed daily closes. The BoE and BoJ dates are the banks' own calendars.${boe ? '' : ' The Bank of England\'s own OIS path, meeting by meeting, is in Rates &amp; curve.'}</p></div>`;
 }
 
 // what the market prices for each bank by about 3, 6 and 12 months, against the policy rate. CORE BRAIN (2026-12-03): every number reads the core central-bank
@@ -1886,7 +1887,7 @@ function cbExpectCoreCard(x, K) {
   const wk = b => b.m3?.w1Bp;
   return `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">What the futures price</span><span class="r muted">change priced vs today's policy rate, by about 3, 6 and 12 months, meeting by meeting · ${globalThis.dataAge?.tileChip('cb-expectations', { ageH: age?.ageH ?? null, asOf: age?.asOf ?? null }) ?? ''}</span></div>
 <div class="scroll"><table><thead><tr><th>Bank</th><th>Policy</th><th>~3 months</th><th>~6 months</th><th>~12 months</th><th title="the week's change in what is priced by about 3 months (the core's week change)">1 week, ~3m</th><th>Source</th></tr></thead><tbody>${banks.map(([c, b]) => `<tr><td class="n">${FLAG[c] ?? ''} ${BANKSHORT[c] ?? c}</td><td class="n"${pol(c)?.lower != null ? ` title="target range; the futures are read against its midpoint, ${pct(pol(c).rate)}"` : ''}>${pol(c) ? polTxt(c) : b.policy != null ? pct(b.policy) : '–'}</td>${bar(b.m3)}${bar(b.m6)}${bar(b.m12)}<td class="n ${dirCls(wk(b))}">${Number.isFinite(wk(b)) ? `${wk(b) > 0 ? '+' : ''}${wk(b)}bp` : '–'}</td><td class="muted" style="font-size:11.5px" title="${esc(b.source?.label ?? '')}">${b.status === 'priced' ? esc(String(b.source?.label ?? '').replace(/\s*\([A-Z0-9.]+, ?[A-Z.]+\)\s*$/, '')) : 'no market pricing source held'}</td></tr>`).join('')}</tbody></table></div>
-${x?.ok && Object.keys(x.errors ?? {}).length ? `<p class="muted">Not pulled: ${Object.entries(x.errors).map(([c, e]) => `${esc(c)} (${esc(e.join('; '))})`).join(' · ')}</p>` : ''}<p class="muted">Green = hikes priced, red = cuts; 25bp = one standard move. Each cell is the change priced by the last meeting inside about 3, 6 and 12 months (the core central-bank pricing store, the same numbers as the meeting-by-meeting board and /api/core/cb-pricing; a horizon with no meeting in it is 0bp). Futures pricing, not a forecast.</p>${x?.ok ? cbPathHtml(x, K) : ''}</div>`;
+${x?.ok && Object.keys(x.errors ?? {}).length ? `<p class="muted">Not pulled: ${Object.entries(x.errors).map(([c, e]) => `${esc(c)} (${esc(e.join('; '))})`).join(' · ')}</p>` : ''}<p class="muted">Green = hikes priced, red = cuts; 25bp = one standard move. Each cell is the change priced by the last meeting inside about 3, 6 and 12 months (the core central-bank pricing store, the same numbers as the meeting-by-meeting board; a horizon with no meeting in it is 0bp). Futures pricing, not a forecast.</p>${x?.ok ? cbPathHtml(x, K) : ''}</div>`;
 }
 
 // ── POSITIONING ──

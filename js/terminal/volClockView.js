@@ -106,7 +106,7 @@ ${fin(r.expect) ? `<path d="M${x(r.expect).toFixed(1)},${y - 7}l4,7l-4,7l-4,-7z"
 export function rangeUsedNote(vc) {
   const r = vc?.rangeUsed; if (!r?.definition && !r?.check?.text) return '';
   const fd = r.forecastDate ? ` Forecast of ${esc(r.forecastDate)}.` : '';
-  return `<p class="muted bv-note" data-ru-note><b>Range used</b>, the one definition on this site: ${esc(r.definition ?? '')}.${vc.closed ? ' While the market is shut each dial shows the last finished session against that day\'s forecast median.' : fd}${r.check?.text ? ` <span data-ru-check>${esc(r.check.text[0].toUpperCase() + r.check.text.slice(1))}.</span>` : ''}</p>`;
+  return `<p class="muted bv-note" data-ru-note><b>Range used</b>, the one definition on this site: ${esc((globalThis.deskTidy ?? (t => t))(r.definition ?? ''))}.${vc.closed ? ' While the market is shut each dial shows the last finished session against that day\'s forecast median.' : fd}${r.check?.text ? ` <span data-ru-check>${esc((globalThis.deskTidy ?? (t => t))(r.check.text[0].toUpperCase() + r.check.text.slice(1)))}.</span>` : ''}</p>`;
 }
 export function boardHtml(vc) {
   const head = `<div class="sec"><h2>Implied vol against the forecast</h2><span class="lbl">what the options price for the day against what the forecast lines assume, and how much of the day's range the session has used · size, never direction</span></div>`;

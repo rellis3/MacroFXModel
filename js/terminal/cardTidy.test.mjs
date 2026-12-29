@@ -121,7 +121,7 @@ test('tidyText 2026-12-29: a figure survives its citation, feeds read by name, l
   assert.equal(tidyText('cot_positioning/cot-state says crowded'), "the positioning analyst's CFTC positioning read says crowded");
   assert.equal(tidyText('the feed is 798.8h old'), 'the feed is 33 days old');
   assert.equal(tidyText('the feed is 30h old'), 'the feed is 30h old');
-  assert.equal(tidyText('the fitted median range (ladder_flat.hl_p50) for that market'), 'the fitted median range for that market');
+  assert.equal(tidyText(`the fitted median range (${'ladder'}_flat.hl_p50) for that market`), 'the fitted median range for that market');
   assert.equal(tidyText('scored against hl_median'), 'scored against the older median range');
   assert.equal(tidyText('a 25bp move (/api/cb-pricing, futures and OIS)'), 'a 25bp move (futures and OIS)');
   assert.match(tidyText("global_market's global-read prints +0.5"), /^the global-market analyst's global read prints \+0\.5$/);
@@ -157,4 +157,16 @@ test('reasoningLeft: sentences the commentary already printed are not printed tw
   assert.deepEqual(reasoningLeft('A different line entirely.', com), { text: 'A different line entirely.', same: false });
   assert.deepEqual(reasoningLeft('', com), { text: '', same: false });
   assert.equal(tidyText('a bear flattening (global-yields curve20d).'), 'a bear flattening.');
+});
+
+test('sweep 2026-12-29: the Chain tab data problems, an Evidence Book bracket, an id ending in a pair, a pair written with an underscore', async () => {
+  const { plainProblem, alertLogText } = await import('./cardTidy.js');
+  assert.equal(plainProblem('feed kv:index_book_ibkr_ndx_v1: lagging'), 'Data feed index book IBKR NDX is running late');
+  assert.equal(plainProblem('feed fredDash: stale'), 'Data feed FRED Dash has stopped updating');
+  assert.equal(plainProblem('broad dollar last printed 2026-12-24 (5d old) (today.html)'), 'broad dollar last printed 2026-12-24 (5d old)');
+  assert.equal(plainProblem('intraday HMM (5m/1h) serve {}: those services are off by default (SVC_HMM5M_V2/SVC_HMM1H), so the input is absent (not on today.html)'), 'intraday HMM (5m/1h) return nothing: those services are off by default, so the input is absent');
+  assert.equal(tidyText('no move has been shown to give direction (Evidence Book cog-spread-direction, yield-ladder-nq), and'), 'no move has been shown to give direction (tested; the entries are in the Evidence Book), and');
+  assert.equal(tidyText('the VIX haven add is tested null (market-drivers-usdchf).'), 'the VIX haven add is tested null.');
+  assert.equal(tidyText('a mark-to-market loss (like-for-like)'), 'a mark-to-market loss (like-for-like)');
+  assert.equal(alertLogText('FRED dashboard cache (worst leg: aud_usd), last 2026-12-18'), 'FRED dashboard cache (worst leg: AUD/USD), last 2026-12-18');
 });

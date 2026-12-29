@@ -94,7 +94,7 @@ export function footer(payload, key) {
     parts.push(h.adjusted ? 'This window is adjusted for the time of day.' : `This window is ${h.adjustedNote ?? 'not adjusted for time of day'}.`);
     if (h.noise) parts.push(`A leader or laggard is named only when its gap to the next currency is over ${h.noise.floor.toFixed(2)}${UNIT.short}, the noise floor: ${h.noise.basis === 'm5-bars' ? 'the typical 5-minute move of a pair in this window\'s unit, measured from the last 5-minute bars' : 'a fixed 0.25 (the 5-minute bars were not available to measure it)'}.`);
   }
-  parts.push('One read: the core dataset (/api/core/ccy-strength), every strength figure on the terminal comes from it. Ordering and size only, not a trade.');
+  parts.push('One read: the core strength dataset; every strength figure on the terminal comes from it. Ordering and size only, not a trade.');
   return parts.join(' ');
 }
 

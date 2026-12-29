@@ -170,12 +170,32 @@ export function createLevelChart(container, opts = {}) {
   });
 
   let priceLines = [];
+  // opts.quietAxis (2026-12-29, the Desk Terminal's Pair chart): the price axis printed its own number under a level's tag ("1.07300" showing from under
+  // "up p75 1.07336"). With this on, an axis number that would sit within a label's height of a drawn level is left blank. The level tags, the live price and the
+  // crosshair keep their numbers: an axis number is a round price, those are not. Off by default, so every other page that uses this chart is unchanged.
+  let lastClose = null, axisTimer = null;
+  const digits = Number.isFinite(opts.priceDigits) ? opts.priceDigits : 2, k10 = 10 ** digits, fmtPx = p => p.toFixed(digits);
+  const axisFmt = p => {
+    try {
+      if (p === lastClose || Math.abs(p * k10 - Math.round(p * k10)) > 1e-6) return fmtPx(p);
+      const a = series.priceToCoordinate(p); let near = false;
+      if (lastClose != null) { const yl = series.priceToCoordinate(lastClose); if (a != null && yl != null && Math.abs(a - yl) < 19) near = true; }   // the live price's own tag
+      for (const pl of priceLines) { const o = pl.options(); if (o.price === p) return fmtPx(p); if (o.axisLabelVisible === false) continue; const y = series.priceToCoordinate(o.price); if (a != null && y != null && Math.abs(a - y) < 19) near = true; }
+      return near ? '' : fmtPx(p);
+    } catch { return fmtPx(p); }
+  };
+  // the axis keeps its numbers once drawn, so they are worked out again after the levels change and once the chart has its size
+  const reAxisNow = () => { try { chart.applyOptions({ localization: { priceFormatter: p => axisFmt(p) } }); if (priceFormat) series.applyOptions({ priceFormat }); } catch { /* the chart has gone */ } };
+  const reAxis = () => { if (!opts.quietAxis) return; reAxisNow(); if (typeof setTimeout === 'function') { clearTimeout(axisTimer); axisTimer = setTimeout(reAxisNow, 400); } };
   const clearLines = () => { for (const pl of priceLines) { try { series.removePriceLine(pl); } catch { /* ignore */ } } priceLines = []; };
 
   return {
     chart, series,
     setCandles(bars) {
-      series.setData((bars ?? []).map(toLwcBar).sort((a, b) => a.time - b.time));
+      const rows = (bars ?? []).map(toLwcBar).sort((a, b) => a.time - b.time);
+      lastClose = rows.length ? rows[rows.length - 1].close : null;
+      series.setData(rows);
+      reAxis();
       return this;
     },
     setLevels(levels, lineOpts = {}) {
@@ -184,6 +204,7 @@ export function createLevelChart(container, opts = {}) {
         if (!Number.isFinite(lv.price)) continue;
         priceLines.push(series.createPriceLine(levelToPriceLineOptions(lv, lineOpts)));
       }
+      reAxis();
       return this;
     },
     setZones(zones, lineOpts = {}) {
@@ -195,6 +216,6 @@ export function createLevelChart(container, opts = {}) {
     },
     clearLevels() { clearLines(); return this; },
     fit() { try { chart.timeScale().fitContent(); } catch { /* ignore */ } return this; },
-    destroy() { clearLines(); try { chart.remove(); } catch { /* ignore */ } },
+    destroy() { clearLines(); if (typeof clearTimeout === 'function') clearTimeout(axisTimer); try { chart.remove(); } catch { /* ignore */ } },
   };
 }

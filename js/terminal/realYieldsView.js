@@ -41,6 +41,6 @@ export function boardHtml(ry, { open = false } = {}) {
 <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Series</th><th class="n">Now</th><th class="n">1 print, bp</th><th class="n">5 prints</th><th class="n">20 prints</th><th class="n">1y pct</th><th>60 prints</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table></div>
 ${splits ? `<p class="lbl" style="margin-top:10px">Nominal = real + breakeven (the last 20 prints all three series share; each line gives its dates, which can end before the curve card's)</p><ul class="muted" style="font-size:12.5px;margin:4px 0 0 16px">${splits}</ul>` : ''}
 <p class="muted" style="font-size:12px">${esc(ry.uk?.note ?? '')} The nominal yields on the boards above are unchanged; this layer only sits beside them.</p>
-<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)"><span class="lbl">Evidence Book</span>${ev}<span class="muted" style="font-size:11.5px">${esc(ry.note ?? '')}</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)"><span class="lbl">Evidence Book</span>${ev}<span class="muted" style="font-size:11.5px">${esc((globalThis.deskTidy ?? (t => t))(ry.note ?? ''))}</span></div>
 </details></div>`;
 }
