@@ -21,6 +21,7 @@
  */
 
 import { gammaLine } from '../gammaWords.js';
+import { bookWords } from '../optionLevels.js';
 
 const fin = Number.isFinite;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,8 +34,9 @@ export const ZONES_NOTE = 'Tier is distance from spot only, and nearer zones bei
 /** One zone's price range, at the instrument's own digits. A zone can be a single price. */
 export function rangeOf(z, digits = 2, offset = 0) {
   if (!z || !fin(z.lo) || !fin(z.hi)) return '–';
-  const f = v => (v + offset).toFixed(digits);
-  return Math.abs(z.hi - z.lo) < 1e-12 ? f(z.lo) : `${f(z.lo)}–${f(z.hi)}`;
+  const f = v => (v + offset).toFixed(digits), a = f(z.lo), b = f(z.hi);
+  // 2026-12-29: two ends that print alike are one price (the S&P showed "7376.7–7376.7")
+  return a === b ? a : `${a}–${b}`;
 }
 
 /** The read cell: 50/50 unless the narrow candidate fires, and then it says it is being tested, never a rate. */
@@ -65,17 +67,39 @@ export function oneStrikeBoth(z) {
   return puts.some(p => calls.some(c => Math.abs(c.price - p.price) <= Math.abs(p.price) * 1e-7));
 }
 
+/**
+ * One source in the site's words, with the book it came from (js/optionLevels.js), 2026-12-29. The route tags an option line with its days to expiry ("put wall 28d", "gamma flip 0d")
+ * and the paste keeps that text; on the page the main expiry and today's are named, and a flip says which of the two sums it is.
+ */
+export function sourceWords(label, it) {
+  const s = String(label ?? ''), m = /^(.*?) (\d+)d$/.exec(s), main = it?.mainExpiry, kind = (m ? m[1] : s).replace(/^gamma flip$/, 'flip, strike by strike').replace(/^GEX flip$/i, 'flip, re-priced');
+  if (/^gamma peak/.test(s)) return 'largest gamma strike (OI Profile)';
+  if (/GEX peak \(accelerant/.test(s)) return 'largest short-gamma strike';
+  if (/GEX peak \(pin/.test(s)) return 'largest long-gamma strike';
+  if (s === 'HVN') return 'busy price in the volume profile';
+  if (s === 'LVN') return 'quiet price in the volume profile';
+  if (!m) return kind;
+  const dte = +m[2]; return `${kind}, ${fin(main?.dte) && dte === main.dte ? bookWords('main', { dte }) : bookWords('day', { dte })}`;
+}
+/** The families of a zone, and how many of them are separate evidence: the implied-vol lines are the forecast ladder scaled, so the two count once. */
+export function familyWords(z) {
+  const f = z?.families ?? [], n = fin(z?.nFamilies) ? z.nFamilies : f.length;
+  return `${f.length} · ${f.join(', ')}${n < f.length ? ` (${n} separate: iv is the forecast scaled)` : ''}`;
+}
+
 /** Context line: the day's state around the ladder. */
-export function contextLine(it, f) {
+export const contextLine = (it, f) => contextParts(it, f).join(' · ');
+/** The same facts one by one, for the row of chips. The positioning percentile is said once: the stretch text repeats it as "oversold" or "overbought", a turn our own test did not find. */
+export function contextParts(it, f) {
   return [
     it?.gamma ? gammaLine(it.gamma) : null,
     it?.cot ? `COT ${it.cot}` : null,
     it?.desk ? `site call ${it.desk}` : null,
-    it?.stretch?.text ? `stretch: ${it.stretch.text}` : null,
+    it?.stretch?.text ? `today: ${String(it.stretch.text).split(' · ').filter(x => !(it.cot && /^COT/.test(x))).join(' · ')}` : null,
     it?.gammaPeak != null ? `largest gamma strike ${f(it.gammaPeak)}` : null,
     it?.basis != null ? `futures basis ${it.basis >= 0 ? '+' : ''}${f(it.basis)}${it.basisAgeH != null ? ` (${it.basisAgeH > 48 ? `${Math.round(it.basisAgeH / 24)} days old` : `${it.basisAgeH}h old`})` : ''}` : 'no futures basis',
     it?.missing?.length ? `not in today's ladder: ${missingWords(it.missing).join(', ')}` : null,
-  ].filter(Boolean).join(' · ');
+  ].filter(x => x && x !== 'today: ');
 }
 
 /** ── OI Lab 05s: resistance above, spot, support below. `it` is one item of /api/sr-zones. */
@@ -93,18 +117,18 @@ export function srZonesHtml(it) {
       + `<td>${esc(rangeOf(z, d))}</td>`
       + `<td class="muted">${it.basis == null ? '–' : esc(rangeOf(z, d, it.basis))}</td>`
       + `<td>${fin(z.dist) ? `${z.dist.toFixed(2)}&sigma;` : '–'}</td>`
-      + `<td class="muted">${esc(String(z.nFamilies ?? (z.families ?? []).length))} · ${esc((z.families ?? []).join(', '))}</td>`
-      + `<td class="muted">${esc((z.sources ?? []).join(' + '))}${oneStrikeBoth(z) ? ' <span title="One strike holds large open interest in both calls and puts, so it is named on both sides: a strike, not two levels.">· one strike, calls and puts both large there</span>' : ''}</td>`
+      + `<td class="muted">${esc(familyWords(z))}</td>`
+      + `<td class="muted">${esc([...new Set((z.sources ?? []).map(s => sourceWords(s, it)))].join(' + '))}${oneStrikeBoth(z) ? ' <span title="One strike holds large open interest in both calls and puts, so it is named on both sides: a strike, not two levels.">· one strike, calls and puts both large there</span>' : ''}</td>`
       + readCell(z) + '</tr>';
   };
   const none = what => `<tr><td colspan="7" class="muted">no ${what} zone in range</td></tr>`;
   const spotRow = `<tr class="ol-spot"><td colspan="7">spot ${f(it.spot)}${fin(it.sigma) ? ` · ${esc(sigmaWords(it, f))}` : ''}${it.date ? ` · ${esc(it.date)}` : ''}</td></tr>`;
-  const ctx = contextLine(it, f);
+  const ctx = contextParts(it, f);
 
-  return (ctx ? `<p class="ol-ctx muted">${esc(ctx)}</p>` : '')
+  return (ctx.length ? `<div class="ol-ctx">${ctx.map(x => `<span class="chip">${esc(x)}</span>`).join(' ')}</div>` : '')
     + '<div class="ol-wrap"><table class="ob-t ol-t"><thead><tr>'
-    + '<th>Zone</th><th>Spot terms</th><th>Futures</th><th>Distance</th><th>Families</th><th>Sources</th>'
+    + '<th>Zone</th><th>Spot terms</th><th>Futures</th><th title="How far from the price, in one-day sizes: the vol forecast\'s one-day σ after its event adjustment, printed on the spot row. The σ column of Option lines uses the same one.">Distance, one-day σ</th><th>Families</th><th>Sources</th>'
     + '<th title="State since the London open, and the hold/break evidence for the next touch.">Read today</th>'
     + `</tr></thead><tbody>${res.length ? res.map(z => row(z, 'R')).join('') : none('resistance')}${spotRow}${sup.length ? sup.map(z => row(z, 'S')).join('') : none('support')}</tbody></table></div>`
-    + `<p class="ob-note muted">The option lines here are the main expiry's${it.mainExpiry?.code ? ` (${esc(it.mainExpiry.code)}${fin(it.mainExpiry.dte) ? `, ${it.mainExpiry.dte}d` : ''})` : ''} and the nearest expiry's, each tagged with its days to expiry; the gamma peak is the OI Profile's, from the expiry group holding the most gamma near the price. "Forecast" here is the standard daily forecast ladder off the 00:00 London open${it.date ? ` of ${esc(it.date)}` : ''}, and "IV-adj" the same ladder scaled by implied vol: not the desk card's ladder on the Pair page or the best-per-line lines on the Chart tab, so a rung can sit a little apart. ${esc(ZONES_NOTE)}</p>`;
+    + `<p class="ob-note muted">The option lines here are the main expiry's${it.mainExpiry?.code ? ` (${esc(it.mainExpiry.code)}${fin(it.mainExpiry.dte) ? `, ${it.mainExpiry.dte}d` : ''})` : ''} and the nearest expiry's, each named with its book; the largest gamma strike is the OI Profile's, from the expiry group holding the most gamma near the price. "Forecast" here is the standard daily forecast ladder off the 00:00 London open${it.date ? ` of ${esc(it.date)}` : ''}, and "IV-adj" the same ladder scaled by implied vol: not the desk card's ladder on the Pair page or the best-per-line lines on the Chart tab, so a rung can sit a little apart. ${esc(ZONES_NOTE)}</p>`;
 }

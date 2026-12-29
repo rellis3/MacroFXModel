@@ -441,15 +441,16 @@ html[data-market="closed"] [data-mktboard],html[data-market="closed"] #tt-chain 
 .ob-note{font-size:11.5px;line-height:1.5;margin:10px 0 0}
 
 /* ── S/R zones (js/terminal/optionsLevels.js) and the export panel (js/terminal/optionsExport.js). ── */
+.ol-ctx .chip{white-space:normal;margin:0 2px 4px 0}
 .ol-ctx{font-size:11.5px;margin:0 0 10px;line-height:1.5}
 .ol-wrap{overflow-x:auto}
 .ol-t{min-width:720px}
 .ol-t td{white-space:nowrap}
-.ol-t td:nth-child(5),.ol-t td:nth-child(6){white-space:normal}
+.ol-t td:nth-child(5),.ol-t td:nth-child(6),.ol-t td:nth-child(7){white-space:normal}
 .ol-s{color:var(--up);font-weight:600}
 .ol-r{color:var(--dn);font-weight:600}
 .ol-cand{color:var(--gold);font-weight:600}
-.ol-t tr.ol-spot td{background:rgba(var(--goldrgb),.07);color:var(--gold);text-align:center;border-top:1px dashed var(--line2)}
+.ol-t tr.ol-spot td{white-space:normal;background:rgba(var(--goldrgb),.07);color:var(--gold);text-align:center;border-top:1px dashed var(--line2)}
 .oe-top{margin:0 0 12px}
 .oe-opts{margin:0 0 12px}
 .oe-list{display:flex;flex-direction:column;gap:2px}
