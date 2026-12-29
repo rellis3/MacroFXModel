@@ -35,6 +35,9 @@ const TERMS = [
   // site review 2026-12-28: the analysts' notes carried the data pack's own names onto the page ("hawkishScore 0.75", "global-yields gapMove20d", "credit_funding's")
   // site review 2026-12-29: "carry +0.80, ratesMom +0.79 and priceMom +1.65 in the scorecard" on the USD card
   [/\bratesMom\b/g, 'rates momentum'], [/\bpriceMom\b/g, 'price momentum'],
+  // site review 2026-12-29 (Overview): "risk-flags has 0 of 5 flags on", "(credit_funding/funding-read)", "clears edge" in the regime card and its hovers
+  [/\brisk-flags has\b/g, 'the risk flags have'], [/\brisk-flags\b/g, 'the risk flags'], [/\bfunding-read\b/g, 'the funding read'], [/\bworld-stress\b/g, 'the world stress tiles'], [/\bwider-market\b/g, 'the wider-market read'],
+  [/\bclears edge\b/gi, 'is past the score a call needs'], [/\bevz_stress\b/g, 'the euro-vol stress flag'],
   [/\bhawkishScore\b/g, 'tone score'], [/\bgapMove20d\b/g, 'the 20-day move in the 2-year gap'], [/\bgapChg20d\b/g, '20-day gap change'],
   [/\bgapC(1|5|20)\b/g, 'the $1-day gap change'], [/\bgapDate\b/g, 'gap date'], [/\bpolicyAsOf\b/g, 'policy rate date'], [/\bnextBp\b/g, 'priced for the next meeting'],
   [/\bageH\b/g, 'hours old'], [/\bperSigma\b/g, 'per usual day'], [/\bpctToFlip\b/g, 'distance to the flip'], [/\brangeUsed\b/g, 'range used'], [/\bhl_vs_med\b/g, 'range against its median'],
@@ -316,7 +319,7 @@ export function alertChipWords(key, state) {
     return { text: `${name} · ${m ? `its last run failed (${+m[3]} ${MON[+m[2] - 1]}, ${m[4]} UTC) and it has not run since` : String(state ?? '')}`,
       title: 'A programme the laptop makes on a schedule (the themed podcasts are weekly). The run named here is its most recent one, and it failed; the alert clears when the next run succeeds.' };
   }
-  if (kind === 'core') return { text: `Core data · ${coreName(id)}`, title: `core dataset ${id}` };
+  if (kind === 'core') return { text: `Core data · ${coreName(id)}`, title: `The store every panel reads ${coreName(id)} from. "Failed the quality check" is about single values (a print too old, a count too low), not the whole store: Data status lists which and why.` };
   return null;
 }
 /** A long line cut to about n characters at a word, never inside a bracket it cannot close ("... found (yen-funding-squ" was a cut in the middle of a name), with an ellipsis. */
@@ -344,6 +347,7 @@ export function alertLogText(html) {
     .replace(/\bexit (\d+)(?: \(0x[0-9A-F]+\))?(?= at\b|$|[;.,])/g, (_, c) => (Number(c) > 0xffff ? 'stopped by Windows before it finished' : 'ended with an error'))
     .replace(/\b([A-Z]{3})\.([a-z]+(?:[A-Z][a-z0-9]*)*)\b/g, (_, c, f) => `${c} ${f.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\bgdp\b/i, 'GDP').replace(/\bcpi\b/i, 'CPI').replace(/ ([A-Z])/g, (x, l) => ` ${l.toLowerCase()}`)}`)
     .replace(/\bwithholds a values\b/g, 'withholds some values')
+    .replace(/\bDownlaod\b/g, 'Download')
     .replace(/\b(aud|nzd|eur|gbp|usd|cad|chf|jpy)_(aud|nzd|eur|gbp|usd|cad|chf|jpy)\b/g, (_, a, b) => `${a.toUpperCase()}/${b.toUpperCase()}`);
 }
-try { globalThis.deskTidy = tidyText; globalThis.deskPlainSource = plainSource; globalThis.deskPlainDriver = plainDriverLine; globalThis.deskIdsToHover = idsToHover; globalThis.deskAlertWords = { chip: alertChipWords, log: alertLogText, core: coreName }; } catch { /* no global object */ }
+try { globalThis.deskTidy = tidyText; globalThis.deskPlainSource = plainSource; globalThis.deskPlainDriver = plainDriverLine; globalThis.deskIdsToHover = idsToHover; globalThis.deskAlertWords = { chip: alertChipWords, log: alertLogText, core: coreName, feed: prettyFeed }; } catch { /* no global object */ }

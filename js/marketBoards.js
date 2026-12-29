@@ -211,7 +211,8 @@ const LV = { ok: 0, watch: 1, stress: 2 };
  */
 export function worldStress(i = {}) {
   const tiles = [];
-  const add = (id, label, level, detail) => { if (level) tiles.push({ id, label, level, detail }); };
+  // asOf (2026-12-29): the date of the print behind the tile, where the board carries one. The strip read as current with a 24 Dec credit print on it.
+  const add = (id, label, level, detail, asOf = null) => { if (level) tiles.push({ id, label, level, detail, ...(asOf ? { asOf: String(asOf).slice(0, 10) } : {}) }); };
   if (i.risk?.level) add('risk', 'Risk flags', i.risk.level === 'RISK_OFF' ? 'stress' : i.risk.level === 'CAUTION' ? 'watch' : 'ok', `${i.risk.active ?? 0} of ${i.risk.available ?? 0} flags on`);
   // every tile prints the number that set its colour (2026-12-22): credit went amber on a 1-year percentile while its text showed only a 20-day change
   // that was tightening; the basis went amber on a currency its text did not show
@@ -219,17 +220,17 @@ export function worldStress(i = {}) {
     add('credit', 'Credit', lvl, (() => { const h = i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2'); if (!h) return '';
       const base = `HY ${h.oas}bp (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)`, pc = h.pctile1y != null ? `${ordinal(h.pctile1y)} percentile of 1 year` : null;
       const byLevel = lvl !== 'ok' && !(h.chg20d >= (lvl === 'stress' ? 75 : 30));   // the colour came from the level against the year, not from the 20-day move
-      return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })()); }
-  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} plumbing flag${fl > 1 ? 's' : ''}` : 'plumbing quiet'); }
+      return byLevel && pc ? `${i.credit.stateName ?? i.credit.state}: HY ${h.oas}bp at the ${pc} (${h.chg20d >= 0 ? '+' : ''}${h.chg20d} in 20d)` : lvl !== 'ok' ? `${i.credit.stateName ?? i.credit.state}: ${base}` : base; })(), i.credit.rows.find(r => r.id === 'BAMLH0A0HYM2')?.asOf); }
+  if (i.funding?.items) { const fl = i.funding.flags?.length ?? 0; add('funding', 'Dollar funding', fl >= 2 ? 'stress' : fl === 1 ? 'watch' : 'ok', fl ? `${fl} plumbing flag${fl > 1 ? 's' : ''}: ${i.funding.flags.map(id => i.funding.items.find(x => x.id === id)?.label ?? String(id)).join('; ')}` : 'plumbing quiet'); }
   if (i.basis?.state) { const lvl = i.basis.state === 'dollar squeeze' ? 'stress' : i.basis.state === 'dollars dear' ? 'watch' : 'ok', b = i.basis;
     const shown = [b.eur != null ? `EUR ${b.eur}bp` : '', b.jpy != null ? `JPY ${b.jpy}bp` : ''].filter(Boolean);
     // the state comes from the most negative of EUR, GBP, JPY and CHF: when that is not one of the two printed, print it and say it set the colour
     const wc = b.worstCcy ?? (Array.isArray(b.rows) ? [...b.rows].filter(r => Number.isFinite(r.basis)).sort((x, y) => x.basis - y.basis)[0]?.ccy : null), wv = b.worst ?? b.rows?.find(r => r.ccy === wc)?.basis;
     if (lvl !== 'ok' && wc && Number.isFinite(wv)) { if (wc === 'EUR' || wc === 'JPY') shown[wc === 'EUR' ? 0 : shown.length - 1] += ' (sets the colour)'; else shown.push(`${wc} ${wv}bp (sets the colour)`); }
-    add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`); }
+    add('basis', BASIS_NAME, lvl, `${lvl !== 'ok' ? `${basisSays(b.state)}: ` : ''}${shown.join(', ')}`, b.asOf); }
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
-  if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '');
-  if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`);
+  if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '', i.liquidity.items?.[0]?.asOf);
+  if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`, i.termPremium.asOf);
   if (i.cycle?.summary) { const s = i.cycle.summary, h = s.banks ? s.hiking / s.banks : 0; const asOf = i.cycle.asOfDay ?? i.cycle.asOf; add('cycle', 'Global rate cycle', h >= 0.4 ? 'watch' : 'ok', `${s.hiking} hiking, ${s.cutting} cutting of ${s.banks}${asOf ? ` (BIS, as of ${asOf}; decisions since then not in it)` : ''}`); }
   const score = tiles.reduce((a, t) => a + LV[t.level], 0), reds = tiles.filter(t => t.level === 'stress').length;
   const overall = !tiles.length ? null : reds >= 2 || score >= tiles.length ? 'stress' : reds === 1 || score >= 2 ? 'watch' : 'calm';

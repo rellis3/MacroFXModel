@@ -50,7 +50,11 @@ function policyCell(r, env) {
   const p = r.policy ?? {};
   if (!fin(p.rate)) return cell('Policy rate', '<span class="muted">not held</span>');
   const dec = p.fromDecision ? ' <span class="rr-sub" title="the decision print, until the publisher series catches up">decision print</span>' : '';
-  return cell('Policy rate', `<span class="mono rr-n" title="${esc(p.source ?? '')}">${+(+p.rate).toFixed(3)}%</span> ${dateTag(p.asOf, env)}${dec}${p.warning ? ` <span class="chip gold" title="${esc(p.warning)}">check</span>` : ''}`);
+  // ONE FORM FOR THE FED RATE (2026-12-29): the site writes it as its target range ("4.00–4.25%", as on the map and the Rates board); the midpoint the gaps
+  // and the priced path are measured from is named beside it. This card printed the bare midpoint "4.125%" 700 px under the map's range.
+  const range = r.ccy === 'USD' && /target range/i.test(p.source ?? '');
+  const rateTxt = range ? `${(+p.rate - 0.125).toFixed(2)}–${(+p.rate + 0.125).toFixed(2)}%` : `${+(+p.rate).toFixed(3)}%`;
+  return cell('Policy rate', `<span class="mono rr-n" title="${esc(p.source ?? '')}">${rateTxt}</span>${range ? ` <span class="rr-sub" title="The Fed sets a target range; one number is needed to measure a priced path against, and that is the midpoint.">target range · midpoint ${+(+p.rate).toFixed(3)}%</span>` : ''} ${dateTag(p.asOf, env)}${dec}${p.warning ? ` <span class="chip gold" title="${esc(p.warning)}">check</span>` : ''}`);
 }
 function pricedCell(r, env) {
   const p = r.pricing ?? {}, y = yearOf(env);
@@ -80,7 +84,7 @@ function movesHtml(env) {
   const d = env.data ?? {}, moves = d.moves ?? [], un = d.unranked ?? [], any = moves.some(m => m.unusual);
   const li = m => `<li class="${m.unusual ? 'rr-mhot' : 'rr-mord'}">${m.unusual ? '<span class="chip gold">unusual</span> ' : ''}${esc(m.text)}</li>`;
   const lead = !moves.length ? `<p class="rr-quiet">No dated rates move can be ranked yet${d.movesNote ? ` (${esc(d.movesNote)})` : ''}.</p>`
-    : any ? '' : `<p class="rr-quiet"><b>Nothing unusual.</b> No rates move since the previous close is ${unusualZ(env)} or more of its own typical moves; the three largest:</p>`;
+    : any ? '' : `<p class="rr-quiet"><b>Nothing unusual.</b> No rates move since the previous close is ${unusualZ(env)} or more of its own typical moves; ${moves.length >= 3 ? 'the three largest' : moves.length === 1 ? 'only one row has a fresh enough print to rank' : `only ${moves.length} rows have a fresh enough print to rank`}${moves.length < 3 && d.movesNote ? ` (${esc(d.movesNote)})` : ''}:</p>`;
   const unHtml = un.length ? `<div class="rr-un"><span class="lbl">Priced paths, not ranked yet</span><ul class="rr-moves">${un.map(m => `<li class="rr-mord">${esc(m.text)}</li>`).join('')}</ul></div>` : '';
   return `<div class="rr-top"><span class="lbl">What moved in rates</span>${lead}${moves.length ? `<ol class="rr-moves">${moves.map(li).join('')}</ol>` : ''}${unHtml}</div>`;
 }
@@ -92,7 +96,9 @@ export function panelHtml(env, { title = 'Rates overnight' } = {}) {
   if (!env.data?.ccys) return `<div class="card rr-card">${head('')}<p class="muted">${esc(env.error ?? 'The rates read is not available.')}</p></div>`;
   const d = env.data, y = yearOf(env), order = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'NZD', 'CHF'].filter(c => d.ccys[c]);
   const px = env.sources?.find(s => s.id === 'cb-pricing')?.asOf, staleN = order.filter(c => d.ccys[c].stale).length;
-  const sub = [`as of ${esc(dShort(d.today, null))} ${esc(String(d.today ?? '').slice(0, 4))}`, px ? `pricing ${esc(dShort(px, y))} ${esc(String(px).slice(11, 16))} UTC` : '', d.snapshots?.previous ? `previous snapshot ${esc(dShort(d.snapshots.previous, y))}` : 'no earlier snapshot stored yet',
+  // "overnight" and "as of today" over yields that print a day late: the header says how new the newest official 2-year print is
+  const y2d = order.map(c => d.ccys[c].y2?.date).filter(Boolean).sort().at(-1);
+  const sub = [`as of ${esc(dShort(d.today, null))} ${esc(String(d.today ?? '').slice(0, 4))}`, y2d && y2d < String(d.today ?? '') ? `<span title="Official 2-year yields are published after the close, so the newest on this card is a day or more behind the card's date; each row carries its own date.">newest 2-year print ${esc(dShort(y2d, y))}</span>` : '', px ? `pricing ${esc(dShort(px, y))} ${esc(String(px).slice(11, 16))} UTC` : '', d.snapshots?.previous ? `previous snapshot ${esc(dShort(d.snapshots.previous, y))}` : 'no earlier snapshot stored yet',
     // what the count is of (2026-12-29: "7 stale" here beside "7 to fix · 6 waiting · 3 ended" in the top bar read as the same seven; they are not)
     staleN ? `<span title="Rows on this card whose newest official 2-year print, or the date both legs share, is more than two business days old. A count of this card's rows, not the Data status count in the top bar.">${staleN} of the ${order.length} rows on this card stale</span>` : ''].filter(Boolean).join(' · ');
   const hdr = `<div class="rr-row rr-hdr"><div class="rr-c">Currency</div><div class="rr-c">2y yield</div><div class="rr-c">Gap to USD</div><div class="rr-c" title="USD row: the change in the US 2-year yield. Every other row: the change in that currency's 2-year gap to the US, on the dates both printed.">1-day change <span class="rr-sub">USD: its 2y yield · others: the gap</span></div><div class="rr-c">Policy rate</div><div class="rr-c">Priced, next meeting</div></div>`;
