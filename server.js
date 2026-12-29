@@ -13619,7 +13619,7 @@ async function _buildCotState() {
     if (st) out[inst] = { sym, ...st, priced: bars.length > 0, ..._cotCcyView(sym, st) };   // JPY / CAD / CHF also in currency terms (js/cotState.js ccyView)
   }));
   const data = { ok: true, reportDate, generated: new Date().toISOString(), study: 'cot-crowding-programme',
-    note: 'Where speculators sit relative to the trend, and what the desk\'s registered study found for that state. Context, never a direction. Fields are in the terms of the instrument quoted (USDJPY, USDCAD, USDCHF: long = long USD, SHORT the currency); ccySide / ccyPct / ccyShare / ccyReads give those three in currency terms.',
+    note: 'Where speculators sit relative to the trend, and what the desk\'s registered study found for that state. Context, never a direction. Fields are in the terms of the instrument quoted (USDJPY, USDCAD, USDCHF: long = long USD, SHORT the currency); the reply also carries those three turned round into the currency\'s own terms.',
     instruments: out, errors: errors.length ? errors : undefined };
   _cotStateCache = { ts: Date.now(), reportDate, sig, data };
   return data;
@@ -33829,7 +33829,7 @@ async function _hedgingPlanOiPayload(fresh = false) {
         plan: _hpoBuild({ spot: p.spot, sigma, regime: p.regime, levels: p.levels || [] }) };
     });
     _hpoCache = { at: Date.now(), v: { date: new Date().toISOString().slice(0, 10), markets, config: _HPO_CFG,
-      evidence: 'Textbook structure, not a validated edge. The forecast-line version averaged -0.03R on NQ and -0.08R on EURUSD/GBPUSD/AUDUSD after costs; walls and flips did not beat placebo levels. Shadow only, scored forward (forge/HEDGING_PLAN_OI_PREREG.md).' } };
+      evidence: 'Textbook structure, not a validated edge. The forecast-line version averaged -0.03R on NQ and -0.08R on EURUSD/GBPUSD/AUDUSD after costs; walls and flips did not beat placebo levels. Shadow only, scored forward under a rule written down before the record began.' } };
   }
   return _hpoCache.v;
 }
@@ -42501,7 +42501,7 @@ async function _pcRun() {
   // ONE ANSWER ACROSS PANELS (site review 2026-12-28): every quantity more than one route serves, held against itself (js/jarvis/publishedCheck.js checkSame / checkRules).
   // Each route is the panel's own, read as a viewer's browser reads it; a route that does not answer is skipped here.
   const soft = p => get(p).catch(() => null), FX6 = ['EUR', 'GBP', 'JPY', 'CAD', 'AUD'];
-  const [rb, vb, wm, dm, gy, rr, coi, oit, prt, cbp, rfl, dal, sdr, fci] = await Promise.all(['regime-board', 'vol-board', 'wider-market', 'drill-series?keys=move&tail=3', 'global-yields', 'core/rates-read', 'core/oi', 'oi-today', 'policy-rates', 'core/cb-pricing', 'risk-flags', 'desk-alerts', 'speech-drift', 'fci-board'].map(soft));
+  const [rb, vb, wm, dm, gy, rr, coi, oit, prt, cbp, rfl, dal, sdr, fci, srz] = await Promise.all(['regime-board', 'vol-board', 'wider-market', 'drill-series?keys=move&tail=3', 'global-yields', 'core/rates-read', 'core/oi', 'oi-today', 'policy-rates', 'core/cb-pricing', 'risk-flags', 'desk-alerts', 'speech-drift', 'fci-board', 'sr-zones?pair=XAU%2FUSD,SPX500_USD,EUR%2FUSD,NAS100_USD'].map(soft));
   const mvG = (vb?.gauges ?? []).find(g => g.id === 'MOVE'), mvI = (dm?.series?.move ?? []).findLastIndex(v => Number.isFinite(v)), mvD = mvI >= 0 ? { value: dm.series.move[mvI], date: dm.dates?.[mvI] } : null;   // the last day MOVE itself printed (the date row is shared with other series)
   const same = [{ key: 'move', label: 'The MOVE index', tol: 0.05, items: [{ route: '/api/regime-board', value: rb?.risk?.move?.level, date: rb?.risk?.move?.asOf }, { route: '/api/vol-board', value: mvG?.last, date: mvG?.asOf }, { route: '/api/drill-series', value: mvD?.value, date: mvD?.date }, { route: '/api/wider-market', value: wm?.tiles?.bondVol?.last }] }];
   for (const c of FX6) { const r = (gy?.rows ?? []).find(x => x.ccy === c), k = rr?.data?.ccys?.[c]; if (!r || !k) continue;
@@ -42511,7 +42511,12 @@ async function _pcRun() {
   const oiId = s => String(s ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
   for (const m of Object.values(coi?.data?.markets ?? {})) { const o = (oit?.pairs ?? []).find(x => oiId(x.pair) === oiId(m.key)); if (!o) continue;
     for (const [f, lab] of [['callWall', 'call wall'], ['putWall', 'put wall'], ['maxPain', 'max pain']]) same.push({ key: `oi:${m.key}:${f}`, label: `${m.key} ${lab} (main expiry)`, pctTol: 0.0005, items: [{ route: '/api/core/oi', value: m[f] }, { route: '/api/oi-today', value: o[f] }] });
-    same.push({ key: `oi:${m.key}:switch`, label: `${m.key} whole-book gamma sign change`, pctTol: 0.0005, items: [{ route: '/api/core/oi', value: m.gamma?.switchPrice }, { route: '/api/oi-today', value: o.gamma?.switchPrice }] }); }
+    same.push({ key: `oi:${m.key}:switch`, label: `${m.key} whole-book gamma sign change`, pctTol: 0.0005, items: [{ route: '/api/core/oi', value: m.gamma?.switchPrice }, { route: '/api/oi-today', value: o.gamma?.switchPrice }] });
+    // site review 2026-12-28: one expiry read "29d" in the option lines and "30d" in the S/R ladder (gold), "3d" and "4d" on the S&P; and the ladder's walls came from the stored
+    // record while the tiles came from the core. The main expiry's day count, walls and max pain are held across the core, the option lines and the ladder (four markets of it).
+    const z = (srz?.items ?? []).find(x => oiId(x.key) === oiId(m.key))?.mainExpiry ?? null;
+    same.push({ key: `oi:${m.key}:dte`, label: `${m.key} days to the main expiry`, tol: 0.01, items: [{ route: '/api/core/oi', value: m.dte }, { route: '/api/oi-today', value: o.dte }, { route: '/api/sr-zones', value: z?.dte }] });
+    if (z) for (const [f, lab] of [['callWall', 'call wall'], ['putWall', 'put wall'], ['maxPain', 'max pain']]) same.push({ key: `oi:${m.key}:${f}:ladder`, label: `${m.key} ${lab} (main expiry, S/R ladder)`, pctTol: 0.0005, items: [{ route: '/api/core/oi', value: m[f] }, { route: '/api/sr-zones', value: z[f] }] }); }
   const cbBanks = Array.isArray(cbp?.data?.banks) ? cbp.data.banks : Object.values(cbp?.data?.banks ?? {});
   for (const b of cbBanks) same.push({ key: `policy:${b.ccy}`, label: `${b.ccy} policy rate`, tol: 0.0011, items: [{ route: '/api/policy-rates', value: prt?.rates?.[b.ccy]?.rate }, { route: '/api/core/cb-pricing', value: b.policy }] });
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);

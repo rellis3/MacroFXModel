@@ -7,7 +7,7 @@
 import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 import { oiStoreToLevels } from './oiConfluence.js';
 import { readKey as readOiKey } from './core/oi.js';
-import { oiFuturesTermsPrice } from './oi.js';
+import { oiFuturesTermsPrice, oiPlacedByFuture } from './oi.js';
 import { priceDigits } from './hedgingBooks.js';
 import { tvTickers } from './deskBookPine.js';
 import { wallReachability, reachLabel } from './oiReachability.js';
@@ -91,7 +91,11 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
     const open = done.length ? londonOpen(done, today) : null;
     const legs = [];
     // OI + gamma
-    const oi = [...oiLegs((oiStoreToLevels(inst) || []).filter(l => Number.isFinite(l?.price) && l.price > 0), inst), ...gexPeakLegs(inst, spot)];
+    // The option legs come from the book as the Options tab draws it (js/oi.js oiPlacedByFuture, the same call /api/oi-store and the core make): each expiry on the future
+    // it settles into, days to expiry counted to the expiry date. The raw record rounds an index or gold expiry up a day, which is how this ladder said "30d" and "4d"
+    // beside the tab's "29d" and "3d" (site review 2026-12-28). The OI Profile's gamma peak below keeps the stored record: its pin is scored forward on that basis.
+    const instP = (() => { try { return oiPlacedByFuture({ ...inst, pair: inst.pair || k }) || inst; } catch (e) { log.warn?.('[sr-zones] placed', k, e.message); return inst; } })();
+    const oi = [...oiLegs((oiStoreToLevels(instP) || []).filter(l => Number.isFinite(l?.price) && l.price > 0), instP, spot), ...gexPeakLegs(instP, spot)];
     // the OI Profile's gamma peak (the one line with a candidate read) as its own gamma leg
     let prof = null;
     try { prof = oiProfileFor(k, inst); } catch (e) { log.warn?.('[sr-zones] profile', k, e.message); }
@@ -130,9 +134,19 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
     const basis = basisOk ? fut - spot : null;
     let aliases = [...new Set([...tvTickers(name), ...(EXTRA_ALIASES[name] || []), norm(k)])];
     if (!basisOk) aliases = aliases.filter(a => !a.includes('!') && !aliases.includes(`${a}1!`));
-    const basisAgeH = Number.isFinite(inst.basisAtMs) ? +((Date.now() - inst.basisAtMs) / 3.6e6).toFixed(1) : null;
+    // the capture writes basisAtMs and the intraday re-basis writes basisAt: the age is from the newer of the two (the ladder said "17.2h old" for a gap re-read minutes before, 2026-12-28)
+    const basisAt = Math.max(...[inst.basisAt, inst.basisAtMs].filter(Number.isFinite)), basisAgeH = Number.isFinite(basisAt) ? +((Date.now() - basisAt) / 3.6e6).toFixed(1) : null;
     return {
       key: k, name, aliases, spot, sigma, basis, basisAgeH, date: today, digits: priceDigits(k, spot),
+      // which one-day size `sigma` is, so the page can say it (three "one-day" figures for gold stood side by side on 2026-12-28): the vol forecast's σ for `session`,
+      // after its event multiplier, times the live price; or the option book's implied daily move when there is no forecast
+      sigmaOf: fc?.ladder?.sigma_used_pct > 0
+        ? { source: 'forecast', pct: fc.ladder.sigma_used_pct, dailyPct: fc.ladder.sigma_daily_pct ?? null, eventMult: fc.ladder.event_mult ?? null, session: ctx.forecast?.session_date ?? null }
+        : { source: 'implied', pct: +(sigma / spot * 100).toFixed(2), dailyPct: null, eventMult: null, session: null },
+      // the main expiry the ladder's option legs are read from, as this route holds it: its code, day count, walls and max pain. The live check (server.js _pcRun)
+      // holds these against the core option book, so the ladder and the Options tiles cannot drift apart unseen.
+      mainExpiry: { code: instP.primaryExpiry?.code ?? null, dte: Number.isFinite(instP.dte) ? instP.dte : null,
+        callWall: instP.callWall > 0 ? instP.callWall : null, putWall: instP.putWall > 0 ? instP.putWall : null, maxPain: instP.maxPain > 0 ? instP.maxPain : null },
       gamma: ctx.core?.[k]?.gamma ?? null, regime: prof?.regime ?? null, gammaPeak: prof?.gammaPeak ?? null, gpSince: fresh ? inst.savedAtMs : null,
       gex: gexContext(ctx.core?.[k]), cot: cotContext(fk ? ctx.cot?.[fk] : null), desk: dk?.rating || null,
       stretch: stretchContext({ spot, open, sigma, ladder: fc?.ladder, cot: fk ? ctx.cot?.[fk] : null }),

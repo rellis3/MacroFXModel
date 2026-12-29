@@ -114,11 +114,15 @@ export function volumeProfileLevels(bars, opts = {}) {
 const leg = (price, family, type, label) => ({ price, kind: family, family, type, label });
 
 /** OI + gamma legs: oiStoreToLevels(inst) output plus the charm/vanna flips and implied-move edges on the record (js/oiConf.js oiLevelList). */
-export function oiLegs(levels, inst) {
+export function oiLegs(levels, inst, spot = null) {
   const out = [];
   for (const l of oiLevelList(levels, inst, SRZ_OI_TYPES)) {
-    const dte = Number.isFinite(l.dte) ? ` ${Math.max(0, Math.round(l.dte))}d` : '';
-    out.push(leg(l.price, OI_FAMILY[l.type], l.type, `${OI_LABEL[l.type]}${dte}`));
+    // whole days, counted down as the Options tab counts them (the implied move's own count is a fraction: 29.49 is 29 days, not 30)
+    const dte = Number.isFinite(l.dte) ? ` ${Math.max(0, Math.floor(l.dte + 1e-9))}d` : '';
+    // spot given (the live ladder): a call wall below the price is call open interest already in the money, and a put wall above it likewise. The option-lines table
+    // names them that way; the ladder printed "put wall 30d + call wall 30d" at one price with nothing to say one strike held both (site review 2026-12-28).
+    const itm = Number.isFinite(spot) ? (l.type === 'call_wall' && l.price < spot ? 'call OI below price' : l.type === 'put_wall' && l.price > spot ? 'put OI above price' : null) : null;
+    out.push(leg(l.price, OI_FAMILY[l.type], l.type, `${itm ?? OI_LABEL[l.type]}${dte}`));
   }
   return out;
 }

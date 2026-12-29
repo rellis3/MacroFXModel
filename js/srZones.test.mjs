@@ -58,6 +58,10 @@ t('oiLegs: families, implied move, charm flip; volume/hvl dropped', () => {
   assert.deepEqual(L.map(l => l.type).sort(), ['call_wall', 'charm_flip', 'exp_move_hi', 'exp_move_lo', 'gex_flip', 'hvl', 'put_wall']);
   assert.equal(L.find(l => l.type === 'gex_flip').family, 'gamma');
   assert.equal(L.find(l => l.type === 'put_wall').label, 'put wall 1d');
+  // 2026-12-28: with the live price, a call wall below it (or a put wall above it) is named as open interest in the money, the way the option-lines table names it;
+  // a fractional count is whole days counted down (the implied move's 3.6 days is the 3-day expiry, not "4d")
+  const live = oiLegs([{ price: 4111.6, type: 'put_wall', dte: 29 }, { price: 4111.6, type: 'call_wall', dte: 29 }, { price: 4150, type: 'put_wall', dte: 0 }], { spot: 4130, expectedMove: { upper: 4200, lower: 4060, dte: 3.6 } }, 4130);
+  assert.deepEqual(live.map(l => l.label), ['put wall 29d', 'call OI below price 29d', 'put OI above price 0d', 'implied-move high 3d', 'implied-move low 3d']);
 });
 t('forecast / iv legs anchored at the open', () => {
   const lad = { oh: { p50: 1, p75: 2, p90: 3 }, ol: { p50: 1, p75: 2, p90: 3 } };
