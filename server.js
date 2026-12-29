@@ -43090,7 +43090,7 @@ app.get('/api/event-moves', async (_req, res) => {
 // The rules live in js/terminal/movedWhyCore.js (tested). This is the I/O: the World tab's shared OANDA daily pull (_wbBars), OANDA M15 bars of the session
 // (every market for "today so far", where the price now comes from; only the top movers for the last full day), the global-yields series, the eco-grid rows
 // (held-back rows marked, never used as a cause), the news wire plus its day records, and the speech log. Template text only, no model call. Cached 10 minutes.
-import { buildMovedWhy as _mwBuild, pickSession as _mwPick, universe as _mwUniverse } from './js/terminal/movedWhyCore.js';
+import { buildMovedWhy as _mwBuild, pickSession as _mwPick, universe as _mwUniverse, withLiveDay as _mwLive } from './js/terminal/movedWhyCore.js';
 const _MW_TTL_MS = 10 * 60_000, _mw0 = new Map();
 const _mwSym = n => _WB_OANDA[n] ?? _dsOanda[n] ?? null;
 async function _mwM15(ids, session, today) {
@@ -43144,7 +43144,8 @@ app.get('/api/moved-why', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const mode = ['today', 'last'].includes(String(req.query.session)) ? String(req.query.session) : 'auto';
-    res.json(await _mwGet(mode));
+    // the swings and the since-00:00 figures are read from the live layer's own state at request time, so they are the numbers /api/market-live serves
+    res.json(_mwLive(await _mwGet(mode), { date: _ml.date, markets: _ml.view }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // ══ end of the World tab and the Calendar grid ══

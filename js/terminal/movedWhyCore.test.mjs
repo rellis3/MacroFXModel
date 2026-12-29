@@ -295,3 +295,25 @@ test('the recap ranks every market the live layer shows, says which it could not
   assert.doesNotMatch(html, /118% of the move/);
   assert.match(html, /came after its biggest part/);
 });
+
+// 2026-12-29: platinum rose 4.9% and came back to +1.2% and the panel, which ranks the net move only, said nothing.
+test('a round trip is a second fact beside the ranking, and a late headline is never what moved it', async () => {
+  const { daySwings, withLiveDay, rankCauses, moverLine } = await import('./movedWhyCore.js');
+  const markets = { PLATINUM: { open: 100, hi: 104.9, lo: 99.8, highU: 4.2, lowU: -0.2, chgPct: 1.2, nowU: 1.0 }, EURUSD: { open: 1, hi: 1.001, lo: 0.9995, highU: 0.5, lowU: -0.2, chgPct: 0.1, nowU: 0.5 },
+    WHEAT: { open: 100, hi: 100.1, lo: 98, highU: 0.1, lowU: -2.1, chgPct: -1.9, nowU: -2 } };
+  const sw = daySwings(markets);
+  assert.deepEqual(sw.rows.map(r => r.id), ['PLATINUM', 'WHEAT'], 'a market inside its usual move is not a swing');
+  assert.equal(sw.rows[0].pct, 4.9); assert.equal(sw.rows[0].roundTrip, true); assert.equal(sw.rows[1].roundTrip, false); assert.equal(sw.rows[1].dir, -1);
+  const data = { ok: true, session: { mode: 'today', date: '2026-12-29' }, movers: [{ id: 'EURUSD', label: 'EUR/USD', group: 'fx', unit: 'pct', move: 0.3, z: 0.6, causes: [] }] };
+  const out = withLiveDay(data, { date: '2026-12-29', markets });
+  assert.equal(out.movers[0].sinceMidnight, 0.1); assert.equal(out.movers[0].move, 0.3, 'the ranking and its figure are untouched');
+  assert.equal(withLiveDay(data, { date: '2026-12-28', markets }).swings, undefined, 'never two different days on one panel');
+  const h = movedWhyHtml(out, { max: 0 });
+  assert.match(h, /Platinum<\/b> rose as much as <span class="mono">4\.90%/); assert.match(h, /76% given back/); assert.match(h, /since 00:00 London\)/);
+  // GBP/CAD: the biggest part was 07:15 to 08:15; the market moved again after an 11:26 headline
+  const T = h2 => Date.UTC(2026, 11, 29, 0) + h2 * 3600e3, pts = [[7.25, 100], [8.25, 100.3], [11.25, 100.3], [11.75, 100.42], [12, 100.42]].map(([t, p]) => ({ t: T(t), p }));
+  const m = { group: 'fx', ccys: ['GBP', 'CAD'], news: [/Britain/], unit: 'pct' }, peak = { from: T(7.25), to: T(8.25) };
+  const [c] = rankCauses([{ kind: 'news', ms: T(11.43), timed: true, title: 'Britain says', text: 'Britain says', weight: 0.5 }], m, { pts, peak, dir: 1, dayMove: 0.4 });
+  assert.equal(c.after, true); assert.equal(c.laterPush, true); assert.equal(c.timing, 'later in the session');
+  assert.match(moverLine({ label: 'GBP/CAD', move: 0.4, unit: 'pct', z: 1.1, causes: [c], peak: { fromHm: '07:15', toHm: '08:15' } }), /came after the biggest part of the move \(07:15 to 08:15\)/);
+});

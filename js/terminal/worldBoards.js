@@ -45,6 +45,7 @@ export function mountWorld() {
       on('panel.world.movedwhy') ? movedGet() : null]);
     if (w) wm.innerHTML = worldMonitorHtml(w); else wm.innerHTML = '';
     if (m) mw.innerHTML = movedWhyHtml(m, { max: 0, callOf: callOfLive, surface: 'panel.world.movedwhy' }); else mw.innerHTML = '';
+    wireMovedWhy(mw);
     if (f) fx.set(f);
     loaded = true;
   }

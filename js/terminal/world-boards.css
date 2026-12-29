@@ -71,5 +71,7 @@
 .mw-ord .mw-hd b{font-weight:500;color:var(--tx2)}
 .mw-quiet{margin:6px 0 2px;font-size:13px;line-height:1.5;color:var(--tx2)}
 .mw-quiet b{color:var(--tx)}
+.mw-swing{margin:8px 0 4px;font-size:13px;line-height:1.7;color:var(--tx)}
+.mw-swing .chip{font-size:10px;padding:0 5px}
 .mw-div{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line2);font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .mw-div+.mw-row{border-top:0}
