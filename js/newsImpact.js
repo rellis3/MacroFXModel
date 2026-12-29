@@ -106,6 +106,7 @@ export function statedMove(title, key) { const m = MOVE_RX[key]?.exec(String(tit
 const STATE_RX = Object.fromEntries(Object.entries(PRICE_WORD).map(([k, w]) => [k, new RegExp(`(?<![/\\w])(?:${w})(?: prices?)? (?:(?:stands?|stays?|holds?|remains?|is|looks?) )?(?:(strong|firm|bid)|(weak|soft|subdued|lingers?|languish\\w*|under pressure))\\b`, 'i')]));
 // a statistics bulletin whose title carries only its name and its period: "Average Contract Interest Rates on Loans and Discounts (Nov.)"
 const BULLETIN_RX = /\((?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?(?: \d{4})?\)\s*$/i;
+const RISK_MOOD_RX = /\brisk[- ]?(?:off|aversion)\b/i;
 /** +1 / -1 when a title prints a trade or current-account balance better / worse than the figure it was set against, else 0. */
 export function balanceMiss(title) {
   const m = /balance\b[^\d+-]*([+-]?\d[\d.,]*)\s*[a-z]*\s+(?:vs\.?|versus|against)\s+([+-]?\d[\d.,]*)/i.exec(String(title ?? '')); if (!m) return 0;
@@ -123,7 +124,9 @@ export function carriedImpact(impact, { title, why = '' } = {}) {
     if (!+v) continue;
     const s = STATE_RX[k]?.exec(t), said = statedMove(t, k) || (s ? (s[1] ? 1 : -1) : 0) || (miss && FX_KEYS.includes(k) ? miss : 0);
     const named = !TITLE_RX[k] || TITLE_RX[k].test(t) || TITLE_RX[k].test(String(why ?? ''));
-    if (bulletin || !named || (said && Math.sign(+v) !== said)) unsaid.push(k); else out[k] = v;
+    // risk-off is itself the reason for a haven (yen, franc) or risk markets to move: the headline need not name them
+    const mood = RISK_MOOD_RX.test(t) && /^(JPY|CHF|EQUITIES)$/.test(k);
+    if (bulletin || !(named || mood) || (said && Math.sign(+v) !== said)) unsaid.push(k); else out[k] = v;
   }
   return { impact: out, unsaid };
 }

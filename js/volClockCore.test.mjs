@@ -109,7 +109,7 @@ test('the board: sentence, tiles, a sortable ranking, the forward record and the
   assert.match(boardHtml(null), /Reading the vol surface/);
   assert.match(boardHtml({ ok: false, error: 'not built' }), /not built/);
   assert.match(rankHtml(vc), /<th class="n"><button type="button" class="vc-sort" data-k="vrp"/);
-  assert.match(tileHtml(vc.tiles[0]), /FAIR/);
+  assert.match(tileHtml(vc.tiles[0]), /IN LINE/);   // 2026-12-29: the chip says what options price (FAIR / CONTINUE / EXHAUST read as direction calls)
 });
 
 test('the ranking puts markets with an IV over sigma first, highest first, then the rest by realised-vol percentile', () => {

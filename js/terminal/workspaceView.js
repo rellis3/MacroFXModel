@@ -12,6 +12,8 @@ import { createWorkspaceState } from './workspaceState.js';
 import { createAdopter } from './panelAdopter.js';
 
 export const ROW = 44;               // px per grid row
+export const GROW = 1.7;             // a panel this much taller than its frame is still shown whole
+export const PARK_MS = 15 * 60e3;     // a parked copy older than this is drawn again on the next visit
 export const NARROW = 720;           // below this width the tiles stack
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const label = id => tileLabel(id);
@@ -45,6 +47,7 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
   const grid = $('#ws-grid'), pick = $('#ws-pick'), add = $('#ws-add'), noteEl = $('#ws-note');
   const adopter = createAdopter({ doc, homeOf: homeSection });
   const tileEls = new Map();    // id -> tile element
+  const full = new Set();       // tiles the reader asked to see whole
   let open = false, obs = null, flash = '', preview = null;
   const narrow = () => (win.innerWidth ?? 1200) < NARROW;
   const tiles = () => preview ?? state.current.tiles;
@@ -72,13 +75,17 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
     const top = bd.getBoundingClientRect().top, rg = doc.createRange?.(); if (!rg) return t.h * ROW;
     rg.selectNodeContents(bd);
     const reach = rg.getBoundingClientRect().bottom - top + bd.scrollTop + 8;
-    const need = hd.offsetHeight + reach + 10;
-    return need > 60 ? Math.min(t.h * ROW, need) : t.h * ROW;
+    const need = hd.offsetHeight + reach + 22;
+    if (need <= 60) return t.h * ROW;
+    // a panel up to GROW times its frame is shown whole; a longer one keeps the frame and says there is more (site review 2026-12-29: panels ended mid-sentence with no cue)
+    const cap = full.has(t.id) || need <= t.h * ROW * GROW ? Infinity : t.h * ROW;
+    el.classList.toggle('more', need > cap); const mb = el.querySelector('.ws-more'); if (mb) { mb.hidden = !(need > cap || full.has(t.id)); mb.textContent = full.has(t.id) ? 'Show less ▲' : 'More below: show all ▼'; }
+    return Math.min(cap, need + (mb && !mb.hidden ? 24 : 0));
   }
   function place(el, t) {
     if (narrow()) { el.style.cssText = `min-height:${Math.min(t.h * ROW, fit(el, t))}px`; return; }
     el.style.cssText = `left:${(t.x / COLS) * 100}%;width:${(t.w / COLS) * 100}%;top:${t.y * ROW}px;height:${t.h * ROW}px`;
-    if (preview == null) { const h = fit(el, t); if (h < t.h * ROW) el.style.height = `${h}px`; }
+    if (preview == null) el.style.height = `${fit(el, t)}px`;
   }
   function placeAll() {
     const ts = tiles();
@@ -105,7 +112,7 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
       if (tileEls.has(t.id)) continue;
       const el = doc.createElement('div');
       el.className = 'ws-tile'; el.dataset.id = t.id;
-      el.innerHTML = `<div class="ws-head" tabindex="0" role="group" aria-label="${esc(label(t.id))}: arrow keys move, shift and arrows resize"><b>${esc(label(t.id))}</b><button type="button" class="ws-x" data-rm="${esc(t.id)}" aria-label="Remove ${esc(label(t.id))}">×</button></div><div class="ws-body"></div><i class="ws-rs" aria-hidden="true"></i>`;
+      el.innerHTML = `<div class="ws-head" tabindex="0" role="group" aria-label="${esc(label(t.id))}: arrow keys move, shift and arrows resize"><b>${esc(label(t.id))}</b><span class="ws-at muted" title="This board's tab shows one section at a time, so this is the copy read when the Workspace loaded; it is read again after 15 minutes."></span><button type="button" class="ws-x" data-rm="${esc(t.id)}" aria-label="Remove ${esc(label(t.id))}">×</button></div><div class="ws-body"></div><button type="button" class="ws-more" data-more="${esc(t.id)}" hidden></button><i class="ws-rs" aria-hidden="true"></i>`;
       grid.appendChild(el); tileEls.set(t.id, el);
       if (open) adopt(t.id);
     }
@@ -116,13 +123,18 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
   // ── adopting the live panels ──
   function adopt(id) {
     const b = body(id); if (!b) return;
-    if (adopter.adopt(id, b) === 'missing' && !adopter.has(id)) b.innerHTML = missingHtml(id);
+    if (adopter.adopt(id, b) === 'missing' && !adopter.has(id)) { b.innerHTML = missingHtml(id); return; }
+    // a panel that is one closed fold would be an empty frame: open it (once, so the reader can close it again)
+    const d = b.querySelector('details'); if (d && !d.open && !d.dataset.wsOpened && (b.firstElementChild?.innerText ?? '').trim().length < 400) { d.dataset.wsOpened = '1'; d.open = true; }
+    const at = adopter.parkedAt(id), tag = tileEls.get(id)?.querySelector('.ws-at');
+    if (tag) tag.textContent = at ? `read ${new Date(at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })}` : '';
   }
   const release = id => adopter.release(id);
   let timer = null;
   const refreshAdoption = () => { clearTimeout(timer); timer = win.setTimeout(() => { if (open) { for (const t of state.current.tiles) if (tileEls.has(t.id) && (!adopter.has(t.id) || adopter.stale(t.id))) adopt(t.id); placeAll(); } }, 150); };
   function enter() {
     if (open) return; open = true; state.refresh();
+    if (!loading) for (const t of state.current.tiles) { const at = adopter.parkedAt(t.id); if (at && Date.now() - at > PARK_MS) { adopter.unpark(t.id); tried.delete(t.id); } }
     for (const t of state.current.tiles) adopt(t.id);
     if (win.MutationObserver) {
       obs = new win.MutationObserver(refreshAdoption);
@@ -144,18 +156,24 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
   function autoLoad() {
     if (!open || loading) return;
     const miss = state.current.tiles.map(t => t.id).filter(id => on(win, id) && !adopter.has(id) && homeSection(id) && homeSection(id) !== 'overview' && !tried.has(id));      // the Overview is drawn with the page: a tile of it that is missing has no data to show, and a visit would not change that
-    const homes = [...new Set(miss.map(homeSection))]; if (!homes.length) return;
+    if (!miss.length) return;
+    // Macro builds one of its sections at a time: visit each section this screen needs, and park what each one drew before opening the next
+    const subOf = id => win.macroSubs?.subOfBlock?.(id) ?? '', macroIds = miss.some(id => homeSection(id) === 'macro') ? state.current.tiles.map(t => t.id).filter(id => on(win, id) && homeSection(id) === 'macro') : [];
+    const visits = [...new Set(miss.map(homeSection))].filter(h => h !== 'macro').map(h => ({ h, ids: miss.filter(id => homeSection(id) === h) }));
+    for (const s of new Set(macroIds.map(subOf))) visits.push({ h: 'macro', ids: macroIds.filter(id => subOf(id) === s) });
+    visits.forEach((v, i) => { v.park = v.h === 'macro' && visits.slice(i + 1).some(w => w.h === 'macro'); });
     const back = doc.querySelector('#tabs [data-t="workspace"]'); if (!back) return;
     loading = true; for (const id of miss) tried.add(id);      // each panel is asked for once per page load: one that still is not there has no data to show
     flash = 'Loading the panels this screen needs…'; drawBar();
     let k = 0;
     const step = () => {
-      if (k >= homes.length) { loading = false; flash = ''; back.click(); return; }
-      const h = homes[k++], first = miss.find(id => homeSection(id) === h);
+      if (k >= visits.length) { loading = false; flash = ''; back.click(); return; }
+      const { h, ids: want, park } = visits[k++], first = want[0];
       if (h === 'macro' && win.openMacroBoard) win.openMacroBoard(first); else doc.querySelector(`#tabs [data-t="${h}"]`)?.click();
       // stay until every missing panel of this tab is in the page (some are drawn only after their data arrives), at least 0.9 s and at most 6 s
-      const want = miss.filter(id => homeSection(id) === h), t0 = Date.now();
-      const wait = () => { const el = Date.now() - t0; if ((el >= 900 && want.every(id => adopter.findLive(id))) || el >= 6000) step(); else win.setTimeout(wait, 250); };
+      // a panel to be parked must also have finished filling: it is out of its tab from then on
+      const t0 = Date.now(), settled = id => { const e = adopter.findLive(id); return !!e && (!park || ((e.innerText ?? '').trim().length > 80 && !/(^|\n)\s*(Reading|Loading|Drawing)\b/.test(e.innerText))); };
+      const wait = () => { const el = Date.now() - t0; if ((el >= (park ? 2500 : 900) && want.every(settled)) || el >= (park ? 9000 : 6000)) { if (park) for (const id of want) adopter.park(id); step(); } else win.setTimeout(wait, 250); };
       win.setTimeout(wait, 250);
     };
     step();
@@ -200,6 +218,7 @@ export function mountWorkspace({ doc = document, win = window, api = httpApi(win
   });
   grid.addEventListener('click', e => {
     const rm = e.target.closest?.('[data-rm]'); if (rm) { state.removeTile(rm.dataset.rm); return; }
+    const mo = e.target.closest?.('[data-more]'); if (mo) { const id = mo.dataset.more; if (full.has(id)) full.delete(id); else full.add(id); placeAll(); return; }
     const ld = e.target.closest?.('[data-load]'); if (ld) loadIt(ld.dataset.load);
   });
 
