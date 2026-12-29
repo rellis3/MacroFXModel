@@ -1360,7 +1360,11 @@ ${v.lastWeek ? `<details><summary>Last week</summary><p class="muted">${esc(v.la
 function dayShape() {
   const d = D.dfc; if (!d) return '';
   // no forecast for the day: the block stays folded to one line that says why (review 2026-11-27: the slot sat empty with no reason)
-  if (!d.ok || !d.forecast) return `<p class="muted" style="font-size:12px;margin:8px 0">The day's shape: no day forecast for ${esc(d.date ?? 'today')}${d.record?.days ? '' : ' (none written yet)'}. ${esc(String(d.error ?? '').replace(/^no day forecast for this date:?\s*/i, 'It ').replace(/^It it /, 'It ').replace(/([^.])$/, '$1.'))}</p>`;
+  // 2026-12-29: "none written yet" at 22:55 gave no reason and no date. The writer makes one model call after each full morning run; when it has never produced
+  // a forecast the line says so, gives the last attempt's own reason where the server still holds it, and says when the next attempt is.
+  if (!d.ok || !d.forecast) { const la = d.lastAttempt, never = !d.record?.days;
+    const why = la && !la.ok ? ` Its last attempt (${esc(la.date)}) did not produce one: ${esc(String(la.error ?? 'no reason given').slice(0, 160))}.` : never ? ' The reason is not on the page: the server keeps the last attempt\'s outcome only until its next restart.' : '';
+    return `<p class="muted" style="font-size:12px;margin:8px 0" data-dayfc-none>The day's shape: no day forecast for ${esc(d.date ?? 'today')}${never ? '. None has been written on any day so far' : ''}. It is written by one model call after the full morning run (about 06:50 London), not during the day.${why} The next attempt follows the next full morning run.</p>`; }
   const f = d.forecast, res = d.result?.score?.rows ? Object.fromEntries(d.result.score.rows.map(r => [r.inst, r])) : {};
   const ICON = { narrow: '▭ narrow', normal: '▬ normal', wide: '█ wide', trend: '↗ trend', range: '↔ range', london: '🇬🇧 London', ny: '🇺🇸 New York', split: '⇄ split' };
   const cell = (n, k) => { const v = f.markets[n]?.[k]; if (!v) return '<td class="muted">–</td>'; const r = res[n]?.[k]; return `<td><span class="chip ${r ? (r.hit ? 'up' : 'dn') : ''}">${esc(ICON[v] ?? v)}</span>${r && !r.hit ? ` <span class="muted" style="font-size:11px">was ${esc(r.was)}</span>` : ''}</td>`; };
