@@ -52,19 +52,22 @@ export function sanitizeStore(raw) {
 export const COLUMNS = [
   { id: 'inst', label: 'Market', help: 'Click a row to select it: the Pair page, chart and Replay follow when linked selection is on.', align: 'l' },
   { id: 'last', label: 'Last', help: 'The latest price from the terminal\'s own OANDA bars (mid).', align: 'r' },
-  { id: 'chg', label: '24h', help: 'Change against the close 24 hours before the latest bar (the price tape at the top shows the move since today\'s open, so the two differ). While a market is shut it is the last day of trading.', align: 'r' },
+  { id: 'day', label: 'Since 00:00 London', help: 'Today\'s move from the 00:00 London open, in % and in u (the day\'s usual move from the open for that market): the same figure as the asset cards and the price tape (/api/market-live).', align: 'r' },
+  { id: 'chg', label: 'Past 24h', help: 'Change against the close 24 hours before the latest bar (a different start from the column before it, so the two can have opposite signs). While a market is shut it is the last day of trading.', align: 'r' },
   { id: 'used', label: 'Range used', help: 'The site\'s one definition (the core, /api/core/range-used): today\'s high minus low since 00:00 London, divided by the forecast\'s fitted median daily high-low range for that market and day (100% = the forecast median day). The same number as the asset cards. While a market is shut: the last finished session. Only for markets the forecast covers.', align: 'r' },
   { id: 'iv', label: 'IV / σ', help: 'The options-implied daily sigma divided by the forecast sigma. Above the band: options price more movement than the lines assume; below: less. How much, not which way. Only the markets with an implied-vol number.', align: 'r' },
   { id: 'call', label: 'The call', help: 'The site\'s one call for this market: the kept bias system (swing book and asset bias), with its evidence grade (validated rule, or untested lean with no measured edge). A dash when there is no card for it. Direction is context only (null in the Evidence Book), never a signal.', align: 'l' },
   { id: 'entry', trade: true, label: 'To entry', help: 'How far price is from the card\'s entry zone, in u (the day\'s usual move from the open: half the p50 range). "in zone" when price is inside it. Only markets with a sized card.', align: 'r' },
   { id: 'inval', trade: true, label: 'To invalid', help: 'How much room price has before the card\'s invalidation level, in u. "through" when price is already past it. Only markets with a sized card.', align: 'r' },
-  { id: 'next', label: 'Next release', help: 'The next release for either currency of the pair (US for indices, metals and energy), at the importance picked beside the monitor: headline releases only (rate decisions, CPI, jobs, GDP, ISM/PMI, retail sales), every high-impact one, or high and medium.', align: 'l' },
+  { id: 'next', label: 'Next release', help: 'The next release for either currency of the pair (an index\'s home currency first, then US; US for metals, energy and bitcoin), at the importance picked beside the monitor: headline releases only (rate decisions, CPI, jobs, GDP, ISM/PMI, retail sales), every high-impact one, or high and medium.', align: 'l' },
   { id: 'age', label: 'Quote age', help: 'How old the last price is. Amber after 10 minutes and red after an hour while the market is open; "shut" at the weekend.', align: 'r' },
 ];
 
 const CCY_OF = { US: 'USD', EU: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', GB: 'GBP', UK: 'GBP', JP: 'JPY', CH: 'CHF', AU: 'AUD', CA: 'CAD', NZ: 'NZD' };
-/** The currencies whose releases matter for a market: both legs of an FX pair, otherwise USD. */
-export function eventCcys(inst) { const l = legsOf(inst); return l && l[0] ? [l[0], l[1]] : ['USD']; }
+/** The home currency of an index outside the US (2026-12-29: the DAX and FTSE rows named only a US release). */
+const HOME_CCY = { DE30: 'EUR', EU50: 'EUR', UK100: 'GBP', JP225: 'JPY', AU200: 'AUD' };
+/** The currencies whose releases matter for a market: both legs of an FX pair, an index's own currency, otherwise USD. */
+export function eventCcys(inst) { const l = legsOf(inst); return l && l[0] ? [l[0], l[1]] : [HOME_CCY[inst] ?? 'USD']; }
 
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 /** The close of the latest bar, and the close of the bar at or before 24h earlier. bars = [{ time (s), close, forming? }] ascending. */
@@ -83,7 +86,11 @@ export function fmtPrice(n) {
   const a = Math.abs(+n);
   return (+n).toLocaleString('en-GB', { minimumFractionDigits: a >= 1000 ? 1 : a >= 100 ? 2 : a >= 10 ? 3 : 5, maximumFractionDigits: a >= 1000 ? 1 : a >= 100 ? 2 : a >= 10 ? 3 : 5 });
 }
-export const fmtPct = (n, d = 2) => (fin(n) ? `${+n >= 0 ? '+' : '−'}${Math.abs(+n).toFixed(d)}%` : '–');
+// a figure that rounds to nothing carries no sign ("−0.00%" read as a fall)
+const signOf = (n, d) => (!+Math.abs(+n).toFixed(d) ? '' : +n > 0 ? '+' : '−');
+export const fmtPct = (n, d = 2) => (fin(n) ? `${signOf(n, d)}${Math.abs(+n).toFixed(d)}%` : '–');
+
+export const fmtU = n => (fin(n) ? `${signOf(n, 1)}${Math.abs(+n).toFixed(1)}u` : '–');
 
 /** Age of a quote in plain words and a state: shut (market closed), fresh, amber, red. */
 export function ageOf(atMs, now, closed) {
@@ -158,11 +165,11 @@ export function planDistance(card, last) {
 }
 
 /**
- * One row per market. in: { items, bars: { INST: { bars, asOf } }, vc: /api/vol-clock (IV / sigma, and the last finished session's range while shut),
+ * One row per market. in: { live: /api/market-live's markets (the move since 00:00 London, the figure on the cards and the tape), items, bars: { INST: { bars, asOf } }, vc: /api/vol-clock (IV / sigma, and the last finished session's range while shut),
  * ru: the core range-used data (/api/core/range-used .data: range used so far today, the one definition; js/core/rangeUsed.js), cards: the desk book's cards (rating, conviction, size, planCheck), events: [...], now, closed, impact }
  * Missing pieces are null, never invented: a market the forecast does not cover shows a dash with the reason in `why`.
  */
-export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, events = [], now = Date.now(), closed = false, impact = 'high' } = {}) {
+export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, live: liveM = null, events = [], now = Date.now(), closed = false, impact = 'high' } = {}) {
   const tiles = new Map((vc?.tiles ?? []).map(t => [t.sym, t]));
   return (items ?? []).map(inst => {
     const b = bars[inst], lc = lastAndChange(b?.bars), t = tiles.get(inst);
@@ -174,13 +181,14 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
     const ev = nextEventFor(inst, events, now, impact);
     return {
       inst, label: instLabel(inst), last: lc.last, chgPct: lc.chgPct,
+      dayPct: fin(liveM?.[inst]?.chgPct) ? +liveM[inst].chgPct : null, dayU: fin(liveM?.[inst]?.nowU) ? +liveM[inst].nowU : null,
       used, usedMode, usedOf: usedMode === 'live' ? { forecastDate: live.forecastDate ?? null, basis: live.basis ?? null, ...(live.line ? { line: live.line } : {}) } : usedMode === 'last' ? { forecastDate: last.date ?? null, basis: 'hl_p50' } : null, ratio: fin(t?.ratio) ? +t.ratio : null, tag: t?.tag ?? null,
       call: deskCallOf(cards?.[inst]), dist: planDistance(cards?.[inst], lc.last),
       next: ev ? { ...ev, when: inWords(ev.ms, now) } : null,
       // the age of the QUOTE, not of the bar it sits in: a forming hourly bar opened up to an hour ago while its close is the price just read (site review
       // 2026-12-28: every row said "57m" in amber beside a live price). Forming bar = when the bars were read; a finished bar = when it closed.
       age: ageOf(lc.forming && b?.asOf ? b.asOf : lc.at != null ? (lc.forming ? lc.at : lc.at + 3600e3) : b?.asOf, now, closed),
-      why: { used: used != null ? null : live?.why ?? (ru?.markets || t ? 'no range reading for this market yet' : 'the forecast does not cover this market'), iv: t && !fin(t.ratio) ? 'no implied-vol number for this market' : t ? null : 'no implied-vol number for this market' },
+      why: { chg: lc.chgPct != null ? null : lc.last == null ? 'no price loaded' : 'shut 24h ago', used: used != null ? null : live?.why ?? (ru?.markets || t ? 'no range reading for this market yet' : 'the forecast does not cover this market'), iv: t && !fin(t.ratio) ? 'no implied-vol number for this market' : t ? null : 'no implied-vol number for this market' },
     };
   });
 }
@@ -188,7 +196,7 @@ export function buildRows({ items, bars = {}, vc = null, ru = null, cards = {}, 
 /** Sort rows by a column id; empty values always last. dir = 1 ascending, -1 descending. */
 export function sortRows(rows, col, dir = 1) {
   const key = {
-    inst: r => r.inst, last: r => r.last, chg: r => r.chgPct, used: r => r.used, iv: r => r.ratio,
+    inst: r => r.inst, last: r => r.last, day: r => r.dayPct, chg: r => r.chgPct, used: r => r.used, iv: r => r.ratio,
     call: r => (r.call ? r.call.sign * (r.call.rank ?? r.call.size ?? 0.01) : null), entry: r => r.dist?.entry?.u ?? null, inval: r => r.dist?.invalid ?? null,
     next: r => r.next?.ms ?? null, age: r => r.age?.min ?? null,
   }[col];
@@ -213,7 +221,7 @@ export const invalText = d => (d?.invalid == null ? '' : d.invalid <= 0 ? 'throu
 export function rowsToTable(rows) {
   const head = COLUMNS.map(c => c.label);
   const body = rows.map(r => [
-    `${r.inst} (${r.label})`, fmtPrice(r.last), fmtPct(r.chgPct), r.used == null ? '' : `${Math.round(r.used * 100)}%`,
+    `${r.inst} (${r.label})`, fmtPrice(r.last), r.dayPct == null ? '' : `${fmtPct(r.dayPct)}${r.dayU == null ? '' : ` (${fmtU(r.dayU)})`}`, fmtPct(r.chgPct), r.used == null ? '' : `${Math.round(r.used * 100)}%`,
     r.ratio == null ? '' : r.ratio.toFixed(2), r.call ? callText(r.call) : '', entryText(r.dist), invalText(r.dist),
     r.next ? `${r.next.ccy} ${r.next.label} ${r.next.when}` : '', r.age.text,
   ]);

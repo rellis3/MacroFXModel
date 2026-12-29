@@ -1,6 +1,8 @@
 /* js/terminal/world-boards.css: the World tab (world monitor, FX performance, currency matrix) and the Calendar tab's economic calendar grid.
    Dense tables; each scrolls sideways inside its own box so the page never does (390px phones). */
 .fxp-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+/* the short matrix keeps beside the long table as it scrolls, so there is no empty half page under it */
+@media (min-width:1101px){.fxp-grid>[data-surface="panel.world.fxmatrix"]{position:sticky;top:150px}}
 @media (max-width:1100px){.fxp-grid{grid-template-columns:minmax(0,1fr)}}
 .fxp-card,.wm-card,.eco-card{min-width:0}
 .fxp-box{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}

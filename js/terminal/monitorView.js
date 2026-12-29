@@ -4,7 +4,7 @@
 // Everything shown is a description (size, age, the morning card as written); the Desk call column says in its tooltip that direction is context only.
 //
 // A PREVIEW feature (registry id tab.monitor): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
-import { VIEW_COLUMNS as COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
+import { VIEW_COLUMNS as COLUMNS, TRADE_COLUMNS, IMPACTS, buildRows, sortRows, fmtPrice, fmtPct, fmtU, rowsToTable, callText, sizeText, entryText, invalText } from './monitorCore.js';
 import { createMonitorState, FAV_MONITOR } from './monitorState.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { TAGS } from '../volClockCore.js';
@@ -49,7 +49,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
 <span class="mon-sep"></span><label class="mon-l" for="mon-imp">Next release</label><select id="mon-imp">${IMPACTS.map(i => `<option value="${i.id}">${esc(i.label)}</option>`).join('')}</select>
 <span class="mon-sep"></span><span id="mon-tools" class="mon-tools"></span><span id="mon-stamp" class="mon-stamp muted"></span>
 </div><div id="mon-note" class="mon-note" role="status" aria-live="polite"></div><div class="mon-wrap"><table class="mon-t" id="mon-t" aria-label="Monitor"></table></div><div id="mon-tf"></div>
-<p class="tt-note">Every column describes size, age or the desk card as it stands (the morning book with the session updates): how big a move is expected and how much is used, not which way; u is the day's usual move from the open. Direction is context only. Click a row to select the market; Enter opens its Pair page.</p>`;
+<p class="tt-note">Every column describes size, age or the desk card as it stands (the morning book with the session updates): how big a move is expected and how much is used, not which way; u is the day's usual move from the 00:00 London open for that market, as on the asset cards. Direction is context only. Click a row to select the market; Enter opens its Pair page.</p>`;
   const $ = s => sec.querySelector(s);
   const pick = $('#mon-pick'), table = $('#mon-t'), noteEl = $('#mon-note'), stampEl = $('#mon-stamp'), addEl = $('#mon-add'), impEl = $('#mon-imp');
   let data = { bars: {}, vc: null, events: [], at: 0 }, sortCol = null, sortDir = 1, open = false, timer = null, flash = '', busy = false, selInst = null;
@@ -58,9 +58,10 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
 
   const rows = () => {
     const closed = !clockState(now()).open;
-    const r = buildRows({ items: state.current.items, bars: data.bars, vc: data.vc, ru: data.ru, cards: win.deskCardsAll?.() ?? {}, events: data.events, now: now(), closed, impact });
+    const r = buildRows({ items: state.current.items, bars: data.bars, vc: data.vc, ru: data.ru, cards: win.deskCardsAll?.() ?? {}, live: win.liveLayer?.payload?.()?.markets ?? data.live ?? null, events: data.events, now: now(), closed, impact });
     return sortCol ? sortRows(r, sortCol, sortDir) : r;
   };
+  const hm = ms => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
   function drawBar() {
     const cur = state.current;
     pick.innerHTML = `<optgroup label="Built in">${state.allNames().slice(0, 2).map(n => `<option value="${esc(n)}"${n === cur.name && cur.source === 'starter' ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`
@@ -74,7 +75,8 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     switch (id) {
       case 'inst': return `<th scope="row" class="l"><b class="mono">${esc(r.inst)}</b> <span class="muted">${esc(r.label)}</span></th>`;
       case 'last': return `<td class="n mono">${fmtPrice(r.last)}</td>`;
-      case 'chg': return `<td class="n mono ${r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'dn' : ''}">${fmtPct(r.chgPct)}</td>`;
+      case 'day': return `<td class="n mono ${r.dayPct > 0 ? 'up' : r.dayPct < 0 ? 'dn' : ''}"${r.dayPct == null ? ' title="no live price for this market since 00:00 London"' : ''}><b>${fmtPct(r.dayPct)}</b>${r.dayU == null ? '' : ` <span class="muted">${fmtU(r.dayU)}</span>`}</td>`;
+      case 'chg': return r.chgPct == null ? `<td class="n muted" title="There is no price 24 hours before this one: the market was shut then.">${esc(r.why.chg ?? '–')}</td>` : `<td class="n mono ${r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'dn' : ''}">${fmtPct(r.chgPct)}</td>`;
       case 'used': return `<td class="n mono" data-ru title="${esc(r.used == null ? (r.why.used ?? '') : `${r.usedMode === 'last' ? 'The last finished session' : 'So far today'}: range used ${Math.round(r.used * 100)}% of the forecast median day (high-low)${r.usedOf?.forecastDate ? `, forecast of ${r.usedOf.forecastDate}` : ''}${r.usedOf?.line ? ` (${tagWords(r.usedOf.line)})` : ''}${r.usedOf?.basis === 'hl_median' ? ' (older median line: no fitted ladder for this market)' : ''}. The same number as the asset cards (the core's one definition).`)}">${r.used == null ? '–' : `<span class="mon-bar-u"><i style="width:${Math.min(100, Math.round(r.used * 50))}%"></i></span>${Math.round(r.used * 100)}%`}</td>`;
       case 'iv': { const t = TAGS[r.tag]; return `<td class="n mono" title="${esc(r.ratio == null ? (r.why.iv ?? '') : `${t?.plain ?? ''}. How much, not which way.`)}">${r.ratio == null ? '–' : r.ratio.toFixed(2)}${t ? ` <span class="mon-tag">${esc(t.label.toLowerCase())}</span>` : ''}</td>`; }
       case 'call': return r.call ? `<td class="l mono ${r.call.sign > 0 ? 'up' : r.call.sign < 0 ? 'dn' : ''}" title="The desk book's card as it stands (with any session update). Direction is context only, never a signal.">${r.call.sign > 0 ? '▲' : r.call.sign < 0 ? '▼' : '◆'} ${esc(callText(r.call))}</td>` : '<td class="l muted" title="The desk book has no card for this market today.">no card</td>';
@@ -91,7 +93,7 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     const ctl = r => `<td class="mon-ctl"><button type="button" class="mon-x" data-up="${esc(r.inst)}" aria-label="Move ${esc(r.inst)} up" title="Move up">↑</button><button type="button" class="mon-x" data-dn="${esc(r.inst)}" aria-label="Move ${esc(r.inst)} down" title="Move down">↓</button><button type="button" class="mon-x" data-rm="${esc(r.inst)}" aria-label="Remove ${esc(r.inst)}" title="Remove">✕</button></td>`;
     table.innerHTML = `<thead><tr>${th}<th class="mon-ctl" scope="col"><span class="sr">Move or remove</span></th></tr></thead><tbody>${rs.length ? rs.map(r => `<tr tabindex="0" data-inst="${esc(r.inst)}" aria-selected="${r.inst === selInst}">${COLUMNS.map(c => cell(r, c.id)).join('')}${ctl(r)}</tr>`).join('') : `<tr><td colspan="${COLUMNS.length + 1}" class="muted">Nothing here yet: add a market above.</td></tr>`}</tbody>`;
     drawTrade(rs);
-    stampEl.textContent = data.at ? `${clockState(now()).open ? 'updated' : 'market shut · as at'} ${new Date(data.at).toISOString().slice(11, 16)} UTC` : 'loading…';
+    stampEl.textContent = data.at ? `${clockState(now()).open ? 'updated' : 'market shut · as at'} ${hm(data.at)} London` : 'loading…';
   }
   // bias first (owner 2026-11-29): the size and the distances to the plan's entry and invalidation are the trade layer, in the one
   // "Levels & trade plan" fold under the table (js/terminal/biasLead.js), closed unless this viewer opened it
@@ -108,9 +110,10 @@ ${owner ? '<button type="button" class="btn" data-mon="save">Save</button><butto
     if (busy || !open) return; busy = true;
     try {
       const items = state.current.items;
-      const [bars, vc, cal, ru] = await Promise.all([loadBars(win, items), getJson(win, '/api/vol-clock'), getJson(win, '/api/core/event-calendar'), getJson(win, '/api/core/range-used')]);
+      const noLive = !win.liveLayer?.payload?.()?.markets;
+      const [bars, vc, cal, ru, ml] = await Promise.all([loadBars(win, items), getJson(win, '/api/vol-clock'), getJson(win, '/api/core/event-calendar'), getJson(win, '/api/core/range-used'), noLive ? getJson(win, '/api/market-live') : null]);
       // the one calendar (core event-calendar); the page's own copy when this read failed
-      data = { bars, vc: vc?.ok === false ? null : vc, ru: ru?.data ?? null, events: (cal?.data?.rows ?? win.deskEvents?.() ?? []).filter(e => e.certainty !== 'expected'), at: now() };
+      data = { bars, vc: vc?.ok === false ? null : vc, ru: ru?.data ?? null, live: ml?.markets ?? null, events: (cal?.data?.rows ?? win.deskEvents?.() ?? []).filter(e => e.certainty !== 'expected'), at: now() };
     } catch { /* keep what we had */ }
     busy = false; if (open) drawTable();
   }
