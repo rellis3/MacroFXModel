@@ -693,14 +693,14 @@ async function drawMap(el, mode = 'bias') {
     const r = mode === 'cb' && pol(c) ? 3.5 + Math.max(0, pol(c).rate) * 0.9 : 4.5;
     const n = g.append('g').attr('class', 'cb').attr('transform', `translate(${x},${y})`).attr('tabindex', 0)
       .on('click', () => dotOpen(el, c)).on('keydown', e => { if (e.key === 'Enter') dotOpen(el, c); })
-      .on('mousemove', e => tip(e, `<b>${BANK[c]}</b> · ${city}<br>${pol(c) ? `policy ${pct(pol(c).rate)} (${esc(pol(c).asOf)}) · ` : ''}${cb[c] ? `${esc(cb[c].regime.toLowerCase())}, hawkishness ${cb[c].score}` : ''}<br><span class="muted">tap for the ${c} card</span>`)).on('mouseleave', () => tip(null));
+      .on('mousemove', e => tip(e, `<b>${BANK[c]}</b> · ${city}<br>${pol(c) ? `policy ${polTxt(c)} (${esc(pol(c).asOf)}) · ` : ''}${cb[c] ? `${esc(cb[c].regime.toLowerCase())}, hawkishness ${cb[c].score}` : ''}<br><span class="muted">tap for the ${c} card</span>`)).on('mouseleave', () => tip(null));
     n.append('circle').attr('class', 'pulse').attr('r', r).attr('fill', col).attr('opacity', .6);
     n.append('circle').attr('r', r).attr('fill', col).attr('filter', 'url(#glow)');
     n.append('circle').attr('r', Math.max(1.6, r * 0.35)).attr('fill', 'var(--tx)');
     // label placement per bank: Europe's three banks sit close together, so each gets its own side and a leader line
     const sm = W < 600 ? 0.6 : 1, [lx, ly] = ({ USD: [-16, 20], CAD: [-16, -16], GBP: [-34, -26], EUR: [30, -30], CHF: [30, 26], JPY: W < 600 ? [-14, -12] : [14, -8], AUD: [-14, -6], NZD: [-16, 18] }[c]).map(v => v * sm), left = lx < 0;
     if (Math.abs(lx) > 20 || Math.abs(ly) > 18) n.append('line').attr('x1', 0).attr('y1', 0).attr('x2', lx * 0.8).attr('y2', ly * 0.8).attr('stroke', 'rgba(var(--txrgb),.35)').attr('stroke-width', 1);
-    n.append('text').attr('class', 'lab').attr('x', lx).attr('y', ly).attr('text-anchor', left ? 'end' : 'start').text(`${BANKSHORT[c]} ${pol(c) ? pct(pol(c).rate) : ''}`);
+    n.append('text').attr('class', 'lab').attr('x', lx).attr('y', ly).attr('text-anchor', left ? 'end' : 'start').text(`${BANKSHORT[c]} ${pol(c) ? polTxt(c) : ''}`);
     if (mode === 'bias' && W >= 600) n.append('text').attr('class', 'lab2').attr('x', lx).attr('y', ly + 12).attr('text-anchor', left ? 'end' : 'start').attr('fill', col).text(`${c} ${D.ccy[c]?.bias == null ? '– no data' : `${D.ccy[c].bias > 0 ? '▲ +' : D.ccy[c].bias < 0 ? '▼ −' : '● '}${Math.abs(D.ccy[c].bias)} of ±2`}`);
   }
   el.innerHTML = ''; el.append(svg.node());
@@ -736,7 +736,7 @@ async function drawGlobe(el) {
     g.append('circle').attr('class', 'pulse').attr('r', 5).attr('fill', col).attr('opacity', .6); g.append('circle').attr('r', 5).attr('fill', col).attr('filter', 'url(#gglow)'); g.append('circle').attr('r', 1.8).attr('fill', 'var(--tx)');
     const [lx, ly] = LABEL_OFF[c] ?? [10, -8], left = lx < 0;
     if (Math.abs(lx) > 20 || Math.abs(ly) > 18) g.append('line').attr('x1', 0).attr('y1', 0).attr('x2', lx * 0.8).attr('y2', ly * 0.8).attr('stroke', 'rgba(var(--txrgb),.35)');
-    g.append('text').attr('class', 'lab').attr('x', lx).attr('y', ly).attr('text-anchor', left ? 'end' : 'start').text(`${BANKSHORT[c]} ${pol(c) ? pct(pol(c).rate) : ''}`);
+    g.append('text').attr('class', 'lab').attr('x', lx).attr('y', ly).attr('text-anchor', left ? 'end' : 'start').text(`${BANKSHORT[c]} ${pol(c) ? polTxt(c) : ''}`);
     g.append('text').attr('class', 'lab2').attr('x', lx).attr('y', ly + 12).attr('text-anchor', left ? 'end' : 'start').attr('fill', col).text(`${c} ${bb > 0 ? '▲' : bb < 0 ? '▼' : '●'}`);
     return { c, g }; });
   const render = () => {

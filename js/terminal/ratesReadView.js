@@ -93,7 +93,8 @@ export function panelHtml(env, { title = 'Rates overnight' } = {}) {
   const d = env.data, y = yearOf(env), order = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'NZD', 'CHF'].filter(c => d.ccys[c]);
   const px = env.sources?.find(s => s.id === 'cb-pricing')?.asOf, staleN = order.filter(c => d.ccys[c].stale).length;
   const sub = [`as of ${esc(dShort(d.today, null))} ${esc(String(d.today ?? '').slice(0, 4))}`, px ? `pricing ${esc(dShort(px, y))} ${esc(String(px).slice(11, 16))} UTC` : '', d.snapshots?.previous ? `previous snapshot ${esc(dShort(d.snapshots.previous, y))}` : 'no earlier snapshot stored yet',
-    staleN ? `${staleN} stale` : ''].filter(Boolean).join(' · ');
+    // what the count is of (2026-12-29: "7 stale" here beside "7 to fix · 6 waiting · 3 ended" in the top bar read as the same seven; they are not)
+    staleN ? `<span title="Rows on this card whose newest official 2-year print, or the date both legs share, is more than two business days old. A count of this card's rows, not the Data status count in the top bar.">${staleN} of the ${order.length} rows on this card stale</span>` : ''].filter(Boolean).join(' · ');
   const hdr = `<div class="rr-row rr-hdr"><div class="rr-c">Currency</div><div class="rr-c">2y yield</div><div class="rr-c">Gap to USD</div><div class="rr-c" title="USD row: the change in the US 2-year yield. Every other row: the change in that currency's 2-year gap to the US, on the dates both printed.">1-day change <span class="rr-sub">USD: its 2y yield · others: the gap</span></div><div class="rr-c">Policy rate</div><div class="rr-c">Priced, next meeting</div></div>`;
   const foot = ['2y against 2y on a date both legs hold, in basis points; nothing is carried forward, a stale row keeps its own date', `z = the change against its own past changes (n up to ${Math.max(0, ...order.map(c => d.ccys[c].gap?.chg?.d1?.n ?? d.ccys[c].y2?.chg?.d1?.n ?? 0))} days held)`,
     'priced, not forecast'].join(' · ');
