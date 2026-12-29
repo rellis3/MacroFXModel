@@ -40,7 +40,8 @@ test('mergedLevels: every level once, highest first, near ones merged, distance 
   const rows = mergedLevels(card, m);
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].price > rows[i].price);
   const at = p => rows.find(r => r.price === p);
-  assert.ok(at(208.7).labels.includes('forecast p50 up'));
+  // 2026-12-29: the label names the ladder and the line ("card forecast high p50"), no longer "forecast p50 up"
+  assert.ok(at(208.7).labels.some(l => /forecast high p50$/.test(l)));
   assert.ok(at(208.7).labels.includes("today's high"));      // 208.66 is within 0.08u of 208.7
   assert.match(ladderHtml(rows, m), /today&#39;s high 208\.66|today's high 208\.66/, 'a merged level keeps its own price in the label (27 Nov: "today\'s open" drawn at 1.42483, true 1.42464)');
   assert.ok(rows.some(r => r.labels.includes('plan invalidation')));

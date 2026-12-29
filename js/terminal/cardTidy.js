@@ -118,7 +118,12 @@ export function mergedLevels(card, m) {
   const L = card?.levels, raw = [], add = (price, label, kind) => { if (fin(price)) raw.push({ price, label, kind }); };
   if (L) {
     add(L.open, "today's open", 'open');
-    for (const q of ['p50', 'p75', 'p90']) { add(L.up?.[q], `forecast ${q} up`, 'line'); add(L.down?.[q], `forecast ${q} down`, 'line'); }
+    // 2026-12-29: the label says WHICH forecast line this is. The site draws three forecast ladders: the desk card's (this one: open-to-high and open-to-low
+    // from the "chosen" forecast, or the standard one where the chosen does not cover the market, frozen at the morning run), the best-per-line ladder on the
+    // Chart tab and the live gamma chart, and the standard ladder in the S/R zones. "forecast p50 up 1.06931" here beside "high p50 1.06956" on the Chart
+    // read as one line with two prices.
+    const fam = L.source === 'plain' ? 'standard forecast' : L.source === 'chosen' ? 'chosen forecast' : 'card forecast';
+    for (const q of ['p50', 'p75', 'p90']) { add(L.up?.[q], `${fam} high ${q}`, 'line'); add(L.down?.[q], `${fam} low ${q}`, 'line'); }
   } else if (m) add(m.open, "today's open", 'open');
   const p = planLevels(card, m?.last ?? m?.ref?.pdc);
   if (p.zone) { if (p.zone[0] === p.zone[1]) add(p.zone[0], 'plan entry', 'plan'); else { add(p.zone[0], 'plan entry zone (low)', 'plan'); add(p.zone[1], 'plan entry zone (high)', 'plan'); } }
@@ -155,7 +160,8 @@ export function ladderHtml(rows, m) {
     out.push(`<div class="ct-lad-row ct-${k}"><span class="mono">${px(r.price)}</span><span class="${KIND_CLS[k] ?? ''}"${r.labels.length > 1 ? ' title="levels this close together are drawn as one row; each keeps its own price"' : ''}>${E(lab)}</span><span class="mono muted">${fin(r.dU) ? `${sg(r.dU)}u` : ''}</span></div>`);
   }
   if (!placed) out.push(priceRow());
-  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Every level once, highest first; levels within 0.08u are one row, and a merged level shows its own price. The right column is the distance from the price now, in u (the day's p50 distance). Yesterday's levels and the week open are from completed daily bars.</p>`;
+  const fam = (rows.flatMap(r => r.labels).map(l => /^(chosen|standard|card) forecast /.exec(l)?.[1]).find(Boolean) ?? '').replace('card', 'card\'s own');
+  return `<div class="ct-ladder" role="list" aria-label="levels, highest first">${out.join('')}</div><p class="muted" style="font-size:11.5px;margin:6px 0 0">Every level once, highest first; levels within 0.08u are one row, and a merged level shows its own price. The right column is the distance from the price now, in u (the day's p50 distance). Yesterday's levels and the week open are from completed daily bars. ${fam ? `The forecast lines are the desk card's: how far the day's high and low usually reach from the 00:00 London open, from the ${fam} forecast as it stood at the morning run. The Chart tab and the live gamma chart draw the best-per-line forecast and the S/R zones the standard one: three ladders, so the same rung can sit a little apart between them.` : ''}</p>`;
 }
 
 /** The nearest level above and below price (not today's own high or low), for "what changes the read". */

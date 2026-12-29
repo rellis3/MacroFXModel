@@ -617,7 +617,7 @@ async function renderPair() {
 <div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div><div class="lv" data-sr-asset="${h(n)}"></div>
 ${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderBox(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
-<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and today's forecast lines (open, up and down p50 / p75 / p90); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p>
+<p class="tt-note">Chart: candles in the size you pick (5m to 1d; the choice is remembered) and the desk card's forecast lines (the open, and the high and low p50 / p75 / p90 from it: the same ladder as the level list above, not the best-per-line lines the Chart tab draws); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p>
 ${c ? pairCallFold(n, c) : '<div class="muted" style="margin-top:10px">There is no card for this market today.</div>'}</div>
 ${deep ? `<div class="tt-grid2" style="margin-top:14px">${deepCardsHtml(PAIR_LEAD)}</div>` : ''}
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
