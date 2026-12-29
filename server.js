@@ -42521,6 +42521,14 @@ async function _pcRun() {
     const z = (srz?.items ?? []).find(x => oiId(x.key) === oiId(m.key))?.mainExpiry ?? null;
     same.push({ key: `oi:${m.key}:dte`, label: `${m.key} days to the main expiry`, tol: 0.01, items: [{ route: '/api/core/oi', value: m.dte }, { route: '/api/oi-today', value: o.dte }, { route: '/api/sr-zones', value: z?.dte }] });
     if (z) for (const [f, lab] of [['callWall', 'call wall'], ['putWall', 'put wall'], ['maxPain', 'max pain']]) same.push({ key: `oi:${m.key}:${f}:ladder`, label: `${m.key} ${lab} (main expiry, S/R ladder)`, pctTol: 0.0005, items: [{ route: '/api/core/oi', value: m[f] }, { route: '/api/sr-zones', value: z[f] }] }); }
+  // site review 2026-12-29: the reverse repo balance read 0.8, 0.9 and 1 on one page (two routes, three roundings), and the Fear complex measured the VIX's
+  // 20-day change over 20 calendar days beside Insight's 20 sessions. One balance to the cent on both routes; one 20-session change, held when both ends are the same close.
+  const [lqb, frd, dvx] = await Promise.all(['liquidity-board', 'funding-read?spark=0', 'drill-series?keys=vix&tail=40'].map(soft));
+  const rrpL = (lqb?.items ?? []).find(i => /^Reverse repo/.test(i.label ?? '')), rrpF = (frd?.items ?? []).find(i => i.id === 'rrp')?.stat;
+  same.push({ key: 'rrp', label: 'The Fed reverse repo balance ($bn)', tol: 0.011, items: [{ route: '/api/liquidity-board', value: rrpL?.value, date: rrpL?.asOf }, { route: '/api/funding-read', value: rrpF?.value, date: rrpF?.date }] });
+  const vxG = (vb?.gauges ?? []).find(g => g.id === 'VIX'), vxP = (dvx?.series?.vix ?? []).map((v, i) => [dvx.dates?.[i], v]).filter(p => Number.isFinite(p[1]));
+  if (vxG?.chg20Window === '20 sessions' && vxP.length >= 21 && vxP.at(-1)[0] === vxG.asOf && vxP.at(-21)[0] === vxG.chg20From)
+    same.push({ key: 'vix20', label: 'The VIX change over 20 sessions (%)', tol: 0.11, items: [{ route: '/api/vol-board', value: vxG.chg20Pct, date: vxG.asOf }, { route: '/api/drill-series', value: (vxP.at(-1)[1] / vxP.at(-21)[1] - 1) * 100, date: vxP.at(-1)[0] }] });
   const cbBanks = Array.isArray(cbp?.data?.banks) ? cbp.data.banks : Object.values(cbp?.data?.banks ?? {});
   for (const b of cbBanks) same.push({ key: `policy:${b.ccy}`, label: `${b.ccy} policy rate`, tol: 0.0011, items: [{ route: '/api/policy-rates', value: prt?.rates?.[b.ccy]?.rate }, { route: '/api/core/cb-pricing', value: b.policy }] });
   const readable = (rfl?.flags ?? []).filter(f => f.on != null).length, driftOn = (dal?.alerting ?? []).filter(a => /^drift:/.test(a.key) && a.state !== 'inline').map(a => a.key.slice(6)).filter(b => sdr?.banks && sdr.banks[b]?.big !== true);
