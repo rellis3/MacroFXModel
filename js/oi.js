@@ -1636,7 +1636,8 @@ function _shiftLevels(inst, sh, shOf) {
   if (Array.isArray(inst.gexFlips)) out.gexFlips = inst.gexFlips.map(f => ({ ...f, price: sh(f.price) }));
   if (Array.isArray(inst.perExpiry)) out.perExpiry = inst.perExpiry.map(e => { const s = shOf(e); return { ...e, maxPain: s(e.maxPain), callWall: s(e.callWall), putWall: s(e.putWall) }; });
   if (inst.expectedMove) out.expectedMove = { ...inst.expectedMove, upper: sh(inst.expectedMove.upper), lower: sh(inst.expectedMove.lower) };
-  if (inst.greeksFlow) out.greeksFlow = { ...inst.greeksFlow, charmFlip: sh(inst.greeksFlow.charmFlip), vannaFlip: sh(inst.greeksFlow.vannaFlip) };
+  if (inst.greeksFlow) out.greeksFlow = { ...inst.greeksFlow, charmFlip: sh(inst.greeksFlow.charmFlip), vannaFlip: sh(inst.greeksFlow.vannaFlip),
+    ...('charmFlipScan' in inst.greeksFlow ? { charmFlipScan: sh(inst.greeksFlow.charmFlipScan), vannaFlipScan: sh(inst.greeksFlow.vannaFlipScan) } : {}) };
   if (inst.dayExpiry && typeof inst.dayExpiry === 'object') {
     const de = inst.dayExpiry, s = shOf(de), sw = a => Array.isArray(a) ? a.map(w => ({ ...w, strike: s(w.strike) })) : a;
     out.dayExpiry = { ...de, maxPain: s(de.maxPain), callWall: s(de.callWall), putWall: s(de.putWall),
@@ -2170,9 +2171,13 @@ export async function buildOIEntry({
   // (max pain is deterministic — same expiry + same chain ⇒ identical number).
   const _shiftToSpot = (s) => !Number.isFinite(s) ? null
     : (basis === 0 ? s : (futuresIsInverted(pair) ? 1 / s - basis : s - basis));
+  // INVERTED PAIRS (6J/6C/6S): termStructure is in the contract's own terms, where a call pays when the FOREIGN currency rises, i.e. when the pair falls.
+  // The primary book below has its calls and puts turned into pair terms (cpSwapped); these per-expiry walls were not, so a USD/JPY "put wall" here was
+  // CME puts = USD/JPY calls, sitting above the price (found 2026-12-29: 444 lots at 162.907 printed as "put OI above price"). Same switch as the primary.
+  const _cpSwapPE = futuresIsInverted(pair) && (swapCP !== false);
   const perExpiry = (termStructure || []).map(e => ({
     dte: e.dte, maxPain: _shiftToSpot(e.maxPain),
-    callWall: _shiftToSpot(e.callWall), putWall: _shiftToSpot(e.putWall), totalOI: e.totalOI,
+    callWall: _shiftToSpot(_cpSwapPE ? e.putWall : e.callWall), putWall: _shiftToSpot(_cpSwapPE ? e.callWall : e.putWall), totalOI: e.totalOI,
   }))
     // A column with NO wall ≥ minOI is empty/thin — its max pain is computed on a handful of
     // stray strikes and is garbage (e.g. a 9DTE reading 0.908 on EUR/USD). Require at least
@@ -2299,8 +2304,12 @@ export async function buildOIEntry({
 
       if (dteYrs > 0) {
         const ivBy = new Map(ivKs.map((s, i) => [s, ivp.iv[i]]));
-        const ex = charmVannaExposure(ivKs, ivp.calls, ivp.puts, spot, { sigmaFn: k => ivBy.get(k), T: dteYrs, mult: cs });
+        // inverted pairs: the chain's calls and puts are the contract's; in pair terms they swap (cpSwapped), as the OI matrix's do above. Without it the
+        // SIGN of the charm and vanna totals (and so the vanna state read off it) was reversed on USD/JPY, USD/CAD and USD/CHF. The flip prices do not depend on it.
+        const [ivC, ivP] = cpSwapped ? [ivp.puts, ivp.calls] : [ivp.calls, ivp.puts];
+        const ex = charmVannaExposure(ivKs, ivC, ivP, spot, { sigmaFn: k => ivBy.get(k), T: dteYrs, mult: cs });
         if (ex) greeksFlow = { cex: ex.cex, vex: ex.vex, charmFlip: ex.charmFlip, vannaFlip: ex.vannaFlip,
+          charmFlipScan: ex.charmFlipScan, vannaFlipScan: ex.vannaFlipScan,   // the pre-2026-12-29 per-strike scan, kept only for the forward record's replay
           source: 'iv', ivStrikes: ivp.strikes.length, dteDays,
           vanna: vannaState(ex.vex, ivDyn?.atmChg != null ? ivDyn.atmChg / 100 : null) };
       }
@@ -2435,14 +2444,18 @@ export async function buildOIEntry({
     };
     if (legs && legs.length >= 2) {
       for (const l of legs) l.sigma = atmFor(l.dte);
+      // fullBook keeps the contract-terms legs: its stored sign is known to be reversed on inverted pairs and js/gammaState.js corrects for exactly that.
       fullBook = fullBookGex(legs, spot, { mult: cs, flatSigma: flatSig });
+      // The DAY set is drawn and named beside the primary book, so it takes the primary's convention: calls and puts in PAIR terms on inverted pairs.
+      // Until 2026-12-29 it did not: its call wall, put wall, net-gamma sign, regime and flip directions were the contract's (reversed) on USD/JPY, USD/CAD, USD/CHF.
+      const pairLegs = cpSwapped ? legs.map(l => ({ ...l, calls: l.puts, puts: l.calls })) : legs;
       if (fullBook) fullBook.volSource = (Array.isArray(tsRows) && tsRows.length) ? 'atm-iv' : 'flat';
 
       // NEAR-DATED "day" level set — the shortest-DTE expiry with real near-money OI, so the
       // bot trades levels price can reach in a day while the far primary stays as context.
       // Same wall/greek bricks as the primary (computeExpiryLevels), its own DTE + ATM IV.
       const primDte = Number.isFinite(dteEff) ? dteEff : (primaryExpiry?.dte ?? Infinity);
-      const pick = pickNearExpiry(legs, spot, { belowDte: primDte });
+      const pick = pickNearExpiry(pairLegs, spot, { belowDte: primDte });
       dayExpiryReason = pick.reason;
       if (pick.leg) {
         const nearLeg = pick.leg;
@@ -2462,7 +2475,8 @@ export async function buildOIEntry({
           const legsAll = oiMatrixExpiryLegs(rawOI, { basis, inverted: futuresIsInverted(pair), minOI: 0 });
           const allLeg = (legsAll || []).find(l => l.dte === nearLeg.dte);
           if (allLeg && allLeg.strikes.length >= 2) {
-            const mpAll = oiCalcMaxPain(allLeg.strikes, allLeg.calls, allLeg.puts);
+            // strikes are in pair terms, so the calls and puts must be too (cpSwapped), or the pain is summed on the wrong side of every strike
+            const mpAll = cpSwapped ? oiCalcMaxPain(allLeg.strikes, allLeg.puts, allLeg.calls) : oiCalcMaxPain(allLeg.strikes, allLeg.calls, allLeg.puts);
             if (Number.isFinite(mpAll)) dayExpiry.maxPain = mpAll;
           }
         }
