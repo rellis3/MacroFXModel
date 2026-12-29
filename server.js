@@ -8474,12 +8474,19 @@ async function _wkRun() {
 function _wkStart() {
   if (_wkJob?.status === 'running') return null;
   const job = _wkJob = { status: 'running', startedAt: Date.now(), finishedAt: null, error: null };
-  _wkRun().then(r => { job.status = r.ok ? 'done' : 'error'; job.error = r.ok ? null : r.error; }).catch(e => { job.status = 'error'; job.error = e.message; }).finally(() => { job.finishedAt = Date.now(); });
+  // a write that fails is logged with its reason and counted for the day: until 2026-12-29 it left no trace (no week view has ever been stored, and nothing said why)
+  const fail = why => { job.status = 'error'; job.error = why; const d = _dpLondonDate(Date.now()); _wkFails = { date: d, n: (_wkFails.date === d ? _wkFails.n : 0) + 1, error: why }; console.warn(`[desk-weekly] not written (attempt ${_wkFails.n} today): ${why}`); };
+  _wkRun().then(r => { if (r.ok) { job.status = 'done'; job.error = null; } else fail(r.error ?? 'no reply'); }).catch(e => fail(e.message)).finally(() => { job.finishedAt = Date.now(); });
   return job;
 }
+// failed writes today: the Sunday timer stops after two (each attempt is up to two paid model calls, and it used to retry every half hour until midnight)
+let _wkFails = { date: null, n: 0, error: null };
+const _WK_MAX_FAILS = 2;
+/** The week the newest view should be for (the ISO week of the London day), and what is held: for the panel's "this week's is missing" line. */
+const _wkStatus = () => { const today = _dpLondonDate(Date.now()); return { currentWeek: _wkIso(today), writes: 'Sunday from 16:00 London, once a week', failsToday: _wkFails.date === today ? _wkFails.n : 0, lastError: _wkFails.error ? { date: _wkFails.date, error: String(_wkFails.error).slice(0, 200) } : null }; };
 // GET /api/desk-weekly: the latest week view (also the Desk Pack feed desk-weekly). POST /api/desk-weekly/run: write it now.
 app.get('/api/desk-weekly', async (_req, res) => {
-  try { res.set('Cache-Control', 'no-store'); const raw = await kv.get(_WK_KEY).catch(() => null); res.json(raw ? { ..._wkPublic(JSON.parse(raw)), job: _wkJob } : { ok: false, error: 'no week view yet: the strategist writes on Sunday afternoons, or run it now', job: _wkJob }); }
+  try { res.set('Cache-Control', 'no-store'); const raw = await kv.get(_WK_KEY).catch(() => null); res.json(raw ? { ..._wkPublic(JSON.parse(raw)), job: _wkJob, status: _wkStatus() } : { ok: false, error: 'no week view yet: the strategist writes on Sunday afternoons, or run it now', job: _wkJob, status: _wkStatus(), never: true }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/desk-weekly/run', (_req, res) => {
@@ -8492,6 +8499,7 @@ svcInterval('deskWeekly', async () => {
   if (new Date(_dsLondonMs(date, 12)).getUTCDay() !== 0 || now < _dsLondonMs(date, 16) || _wkJob?.status === 'running' || !_aiAnyKey()) return;
   const raw = await kv.get(_WK_KEY).catch(() => null);
   if (raw && JSON.parse(raw).week === _wkIso(_dpLondonDate(now + 864e5))) return;
+  if (_wkFails.date === date && _wkFails.n >= _WK_MAX_FAILS) return;
   _wkStart();
 }, 30 * 60_000);
 // ── Agent 21: the news analyst (js/newsAnalyst.js, js/newsImpact.js, js/newsOps.js, desk/roles/news_analyst.md, plan §9z) ──

@@ -1344,10 +1344,14 @@ function releasesCard() {
 function weekSection() {
   const w = D.wk; if (!w) return '';
   // no week view (the strategist writes on Sunday afternoons): say so instead of an empty slot (review 2026-11-27)
-  if (!w.ok) return `<div class="sec"><h2>This week</h2><span class="lbl">the weekly strategist</span></div><div class="card"><p class="muted" style="margin:0">No week view yet${w.error ? `: ${esc(String(w.error).replace(/^no week view yet:?\s*/i, ''))}` : ''}.</p></div>`;
+  // 2026-12-29: on a Monday the panel said "No week view yet: the strategist writes on Sunday afternoons", as if Sunday were still to come. It now says which
+  // week is missing, whether any earlier view is held, and the write's own failure reason where the server still holds it.
+  const wkNow = w.status?.currentWeek ?? null, wkErr = w.job?.error ?? w.status?.lastError?.error ?? null;
+  if (!w.ok) return `<div class="sec"><h2>This week</h2><span class="lbl">the weekly strategist</span></div><div class="card"><p class="muted" style="margin:0" data-wk-none>No week view for this week${wkNow ? ` (${esc(wkNow)})` : ''}, and no earlier one is stored: the strategist's Sunday write (from 16:00 London) has not produced one.${wkErr ? ` Its last attempt failed: ${esc(String(wkErr).slice(0, 160))}.` : ' The reason is not on the page: the server keeps a failed write\'s reason only until its next restart.'} The next write is due on Sunday from 16:00 London.</p></div>`;
+  const wkOld = wkNow && w.week && w.week !== wkNow ? `<div class="card" data-wk-old style="margin-bottom:10px"><p style="margin:0;color:var(--gold);font-size:12.5px">This is the view for ${esc(w.week)}${w.writtenOn ? `, written ${esc(w.writtenOn)}` : ''}. This week's (${esc(wkNow)}) is missing: Sunday's write did not produce one${wkErr ? ` (${esc(String(wkErr).slice(0, 120))})` : ''}.</p></div>` : '';
   const v = w.view, today = D.ranking ?? [];
   const pos = c => today.indexOf(c), moved = c => (pos(c) < 0 ? 0 : v.ranking.indexOf(c) - pos(c));
-  return `<div class="sec"><h2>This week</h2><span class="lbl">the weekly strategist · ${esc(w.week)} · ${esc(w.label)}</span></div>
+  return `<div class="sec"><h2>This week</h2><span class="lbl">the weekly strategist · ${esc(w.week)}${w.writtenOn ? ` · written ${esc(w.writtenOn)}` : ''} · ${esc(w.label)}</span></div>${wkOld}
 <div class="grid g2"><div class="card glow"><span class="lbl">The week's view</span><div class="thesis" style="font-size:15px">${esc(v.headline)}</div>
 <div class="strength" style="margin-top:10px">${v.ranking.map(c => { const b = numOrNull(v.currencies[c]?.bias), m = moved(c); return `<div class="sbox" tabindex="0" data-ccy="${c}" title="${esc(v.currencies[c]?.why ?? '')}"><b>${FLAG[c] ?? ''} ${c}</b><div class="v ${dirCls(b)}">${b == null ? '–' : `${b > 0 ? '+' : ''}${b}`}</div><span class="muted">${pos(c) < 0 ? '' : m === 0 ? 'same today' : `#${pos(c) + 1} today`}</span></div>`; }).join('')}</div>
 ${v.themes.map(t => `<div style="margin-top:12px"><b>${esc(t.title)}</b><div class="muted">${esc(t.body)}</div></div>`).join('')}
