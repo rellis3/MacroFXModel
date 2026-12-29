@@ -46,11 +46,14 @@ export function spxParts(parts, rp) {
     window: 'the figure on Bigger-day signals and the Wider market board. The score\'s input above differs because its 20 bars include Sunday evenings' });
   return out;
 }
+// A figure quoted in the folded line carries its own date (2026-12-29: the line's "to 28 Dec" is the engine's newest input, while the VIX it quoted closed on
+// 24 Dec and the high-yield spread printed on 23 Dec: "355bp, -22bp" beside the Credit page's newer 353bp, -24bp looked like two answers).
+const dated = (c, word) => { const t = day(iso(c?.asOf)); return t ? ` (${word} ${t})` : ''; };
 const riskRow = (e, now, envs) => { const d = e.data, C = Object.fromEntries((d.components ?? []).map(c => [c.id, c]));
   const by = w => (d.components ?? []).filter(c => c.held && c.state === w).map(c => ({ vixLevel: 'the VIX', vixTerm: 'the VIX curve', credit: 'credit', spxTrend: 'shares' }[c.id] ?? c.name));
   const bits = ['calm', 'neutral', 'worried'].map((t, i) => [by(d.words?.[i]), t])   // the engine's own word list, in its order
     .filter(([a]) => a.length).map(([a, t]) => `${list(a)} ${t}`);
-  return { word: d.state ? cap(d.state) : 'Withheld', say: `${cap(bits.join('; '))}.${C.vixLevel?.held ? ` ${C.vixLevel.reading}.` : ''}`, changed: since(d.changed), parts: spxParts(partsOf(d.components), envs?.['range-pressure']) }; };
+  return { word: d.state ? cap(d.state) : 'Withheld', say: `${cap(bits.join('; '))}.${C.vixLevel?.held ? ` ${C.vixLevel.reading}${dated(C.vixLevel, 'close of')}.` : ''}${C.credit?.held && C.credit.reading ? ` ${C.credit.reading}${dated(C.credit, 'print of')}.` : ''}`, changed: since(d.changed), parts: spxParts(partsOf(d.components), envs?.['range-pressure']) }; };
 const policyRow = e => { const its = e.data.items ?? [], G = [['priced-to-hike', 'Hike priced'], ['live-hike', 'Hike possible'], ['priced-to-hold', 'Hold priced'], ['live-cut', 'Cut possible'], ['priced-to-cut', 'Cut priced']];
   const old = its.map(i => ({ n: i.name, d: iso(i.components?.[0]?.asOf) })).filter(x => x.d).sort((a, b) => (a.d < b.d ? -1 : 1));
   return { word: 'Bank by bank', say: `Next meeting. ${G.map(([w, t]) => [its.filter(i => i.state === w).map(i => i.name), t]).filter(([a]) => a.length).map(([a, t]) => `${t}: ${a.join(', ')}`).join('. ')}.`,
