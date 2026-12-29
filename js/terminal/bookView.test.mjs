@@ -6,7 +6,7 @@ import * as BV from './bookView.js';
 import { netExposure } from '../deskExposure.js';
 import { scenarioMatrix, matrixHtml, worstRow, cellBg } from './scenarioMap.js';
 import { bookIntel } from './bookIntel.js';
-import { rankRows, rankHistory, rankTableHtml, rankHeatHtml, rankColour } from './rankReality.js';
+import { rankRows, rankHistory, rankTableHtml, rankHeatHtml, rankColour, deskRanks, rankRho, chanceNote } from './rankReality.js';
 import { rankCorr } from '../thesisReality.js';
 
 const card = (rating, size, extra = {}) => ({ rating, conviction: 'medium', why: '', size, ...extra });
@@ -226,4 +226,12 @@ test('bookIntel on the published calls: one book, named, the core risk state, an
   assert.match(x.bullets[0], /^One book is measured here: the 5 published calls, 3 bearish on metals and 2 bullish on stock indices, one equal unit each\. They are calls, not positions\./);
   assert.equal(x.tiles[0].k, 'Risk state'); assert.equal(x.tiles[0].s, 'the core risk state'); assert.doesNotMatch(all, /high conviction|EURJPY|GBPJPY/);
   assert.match(x.tiles[1].v, /USD 3/); assert.match(x.tiles[1].s, /priced in dollars: none of the calls is on a currency/); assert.doesNotMatch(all, /against the currency view:/i);
+});
+
+test('desk ranks: the same bias is the same rank, and the Spearman counts a tie as a tie (site review, 2026-12-29)', () => {
+  const c = { ranking: ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'NZD', 'CHF', 'AUD'], realisedRanking: ['AUD', 'GBP', 'NZD', 'JPY', 'USD', 'CAD', 'CHF', 'EUR'], biases: { USD: 1, EUR: -1, GBP: 0, JPY: 0, AUD: -1, NZD: 0, CAD: 0, CHF: -1 } };
+  const r = deskRanks(c); assert.deepEqual([r.USD.text, r.GBP.text, r.EUR.text, r.EUR.rank], ['1', '2=', '6=', 7]);
+  assert.equal(rankRows({ date: '2026-12-28', currencies: c }).rows.at(-1).deskText, '6='); assert.equal(rankRho(c), 0.196);
+  assert.equal(rankRho({ ...c, biases: Object.fromEntries(c.ranking.map(k => [k, 0])) }), null);
+  assert.match(chanceNote({ n: 60, right: 35 }), /within what chance gives \(30, give or take 8\)/); assert.match(chanceNote({ n: 60, right: 45 }), /outside/); assert.equal(chanceNote({ n: 4, right: 4 }), '');
 });

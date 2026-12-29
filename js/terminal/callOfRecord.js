@@ -153,7 +153,7 @@
   }
   /** "Rates and policy +0.21 · Dollar −0.08": the layers pushing the call hardest. */
   function layersText(card) {
-    return (card && card.topLayers || []).map(function (l) { return l.name + ' ' + (fin(l.contribution) ? (l.contribution > 0 ? '+' : '−') + Math.abs(l.contribution) : ''); }).join(' · ');
+    return (card && card.topLayers || []).map(function (l) { return l.name + ' ' + (fin(l.contribution) ? (l.contribution > 0 ? '+' : '−') + +Math.abs(l.contribution).toFixed(2) : ''); }).join(' · ');
   }
   /** The lines under the call, in words: the read and grade, the layers, what changed, stale. For a card face and for the expanded card. */
   function callLines(card) {
