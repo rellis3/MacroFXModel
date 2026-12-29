@@ -507,6 +507,9 @@ function openPair(inst, { replace = false, fromHistory = false } = {}) {
   if (T.tab !== 'pair') T.pairFrom = T.tab ?? null;
   const want = pairHash(T.pair), act = historyAction({ want, current: location.hash, replace, fromHistory });
   try { if (act === 'push') history.pushState(null, '', want); else if (act === 'replace') history.replaceState(null, '', want); } catch { /* a sandboxed frame */ }
+  // Back / Forward onto a market: the linked selection takes that market too. Otherwise the Pair tab, on opening, "follows" the selection's last market and writes
+  // it over the history entry just returned to (2026-12-29: Forward onto #pair=EURUSD showed GBP/USD and changed the entry).
+  if (fromHistory) { try { const s = globalThis.deskSelection; if (s?.linked?.() && s.get?.().inst !== T.pair) s.set({ inst: T.pair }, 'ui'); } catch { /* no shared selection on this page */ } }
   const b = document.querySelector('#tabs [data-t="pair"]');
   if (b && b.getAttribute('aria-selected') !== 'true') b.click(); else renderPair();
   window.scrollTo?.({ top: 0 });
@@ -704,6 +707,7 @@ function openDeep(inst, section, { replace = false, fromHistory = false } = {}) 
   if (T.tab !== 'deep') T.deepFrom = T.tab ?? null;
   const want = deepHash(T.pair, sec.key), act = historyAction({ want, current: location.hash, replace, fromHistory });
   try { if (act === 'push') history.pushState(null, '', want); else if (act === 'replace') history.replaceState(null, '', want); } catch { /* a sandboxed frame */ }
+  if (fromHistory) { try { const s = globalThis.deskSelection; if (s?.linked?.() && s.get?.().inst !== T.pair) s.set({ inst: T.pair }, 'ui'); } catch { /* no shared selection on this page */ } }
   const b = document.querySelector('#tabs [data-t="deep"]');
   if (b && b.getAttribute('aria-selected') !== 'true') b.click(); else renderDeep();
   window.scrollTo?.({ top: 0 });

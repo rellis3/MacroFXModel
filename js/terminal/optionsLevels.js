@@ -73,7 +73,7 @@ export function contextLine(it, f) {
     it?.desk ? `site call ${it.desk}` : null,
     it?.stretch?.text ? `stretch: ${it.stretch.text}` : null,
     it?.gammaPeak != null ? `largest gamma strike ${f(it.gammaPeak)}` : null,
-    it?.basis != null ? `futures basis ${it.basis >= 0 ? '+' : ''}${f(it.basis)}${it.basisAgeH != null ? ` (${it.basisAgeH}h old)` : ''}` : 'no futures basis',
+    it?.basis != null ? `futures basis ${it.basis >= 0 ? '+' : ''}${f(it.basis)}${it.basisAgeH != null ? ` (${it.basisAgeH > 48 ? `${Math.round(it.basisAgeH / 24)} days old` : `${it.basisAgeH}h old`})` : ''}` : 'no futures basis',
     it?.missing?.length ? `not in today's ladder: ${missingWords(it.missing).join(', ')}` : null,
   ].filter(Boolean).join(' · ');
 }
