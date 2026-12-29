@@ -13,17 +13,21 @@
 // THE GAMMA STATE (2026-12-23): data.markets[KEY].gamma is the site's ONE answer to "are dealers estimated long or short gamma here now"
 // (js/gammaState.js: definition, book, price and time it was evaluated at, switch price, evidence). It is the one field this file computes; `regime` is the
 // same answer in the old machine codes (PIN = long, BREAKOUT = short) for readers that still branch on them. fullBookGex stays the stored number.
+// THE LEVEL LIST (2026-12-29): data.markets[KEY].levels is every option level of the market, each with its kind, the book (which expiries) it was read from, its price, the
+// exchange strike and whether it is one of the site's headline levels (js/core/oiLevels.js; the names are js/optionLevels.js). Option lines, the Pair card, the gamma chart and the
+// Chart tab read it.
 // Commodities from oi_store_cmdty are added only where oi_store has no such key (the rule /api/oi-store?cmdty=1 uses).
 //
 // The answer is the standard core envelope (js/core/registry.js). Pure: no fetch, no clock (now passed in). Tested in js/core/oi.test.mjs.
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 import { gammaStateOf } from '../gammaState.js';
-import { oiExpiryBasis, oiPlacedByFuture } from '../oi.js';
+import { oiExpiryBasis, oiPlacedByFuture, oiFuturesTermsPrice } from '../oi.js';
+import { levelListOf } from './oiLevels.js';
 import { basisWords } from '../oiExpiryBasis.js';
 import { gammaCode, GAMMA_DEFINITION, DEALER_ASSUMPTION } from '../gammaWords.js';
 
-export const DATASET = 'oi', VERSION = 'core-oi-3';
+export const DATASET = 'oi', VERSION = 'core-oi-4';
 export const STORE_KV = 'oi_store', CMDTY_KV = 'oi_store_cmdty';
 export const STALE_H = 4 * 24;   // settlements post each CME business day; past 4 calendar days (a long weekend) a day has been missed
 
@@ -107,6 +111,7 @@ export function marketOf(key, row, now = Date.now()) {
     pcRatio: n(v.pcRatio), totalCallOI: n(v.totalCallOI), totalPutOI: n(v.totalPutOI),
     expectedMove: v.expectedMove ? { move: n(v.expectedMove.move), pct: n(v.expectedMove.pct), upper: n(v.expectedMove.upper), lower: n(v.expectedMove.lower), dte: n(v.expectedMove.dte) } : null,
     atmIV: n(v.ivDynamics?.atmIV), riskReversal: n(v.riskReversal?.rr), termShape: v.ivTermStructure?.shape ?? null,
+    levels: levelListOf(v, { gamma, futOf: (p, book) => { const de = book === 'day' ? v.dayExpiry : null, c = de ? (v.expiryBasis?.cols ?? []).find(x => (de.code ? x.code === de.code : x.dte === de.dte)) : null; return oiFuturesTermsPrice(p, { ...v, pair: row.pair || key, basis: c?.basis ?? v.basis }); } }),
     dataWarning: v.dataWarning ?? null, rollNote: basisWords(r, row.basis, row.spot) || null,
   };
 }
@@ -144,7 +149,7 @@ export function coreStore({ store, cmdty } = {}, now = Date.now()) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
     const m = marketOf(k, v, now), qi = qualityOf(m, now);
     qItems[k] = qi;
-    markets[k] = qi.status === 'fail' ? { ...m, ...Object.fromEntries(LEVELS.map(f => [f, null])), regime: null, withheld: whyFail(qi), gamma: { ...m.gamma, state: null, switchPrice: null, atCapture: null, changedSinceCapture: false, hedge1pct: null, why: /^only \d+ contracts/.test(whyFail(qi)) ? whyFail(qi) : `the book failed its check: ${whyFail(qi)}` } } : { ...m, pcRatio: lopsided(m) ? null : m.pcRatio, pcBook: fin(bookPc(m)) ? +bookPc(m).toFixed(3) : null };   // one lopsided weekly is not the market's put/call
+    markets[k] = qi.status === 'fail' ? { ...m, ...Object.fromEntries(LEVELS.map(f => [f, null])), levels: [], regime: null, withheld: whyFail(qi), gamma: { ...m.gamma, state: null, switchPrice: null, atCapture: null, changedSinceCapture: false, hedge1pct: null, why: /^only \d+ contracts/.test(whyFail(qi)) ? whyFail(qi) : `the book failed its check: ${whyFail(qi)}` } } : { ...m, pcRatio: lopsided(m) ? null : m.pcRatio, pcBook: fin(bookPc(m)) ? +bookPc(m).toFixed(3) : null };   // one lopsided weekly is not the market's put/call
   }
   const days = Object.values(markets).map(m => m.oiAsOf).filter(Boolean).sort();
   const newest = days.at(-1) ?? null, asOf = newest ? `${newest}T22:00:00.000Z` : null;
