@@ -83,3 +83,9 @@ These are the defaults a prereg uses unless it says otherwise and why. Helpers: 
   shuffled-returns placebo run through the same pipeline gave a mean of 57 and a range of 0 to 168, because overlapping
   20–60-session windows bias past-versus-future sign toward reversal and the cells are heavily correlated. **Never
   judge a grid by its count of significant cells; compare the count against a placebo run through the same pipeline.**
+- 2026-12-29 (`oi-zero-one-dte-levels`, caught by the bug audit, not by the numbers): replaying an archived option capture through `buildOIEntry` stamps
+  the entry with the RUN time and derives a futures carry at that time, so `oiExpiryBasis` places roll-week expiries as if the capture were taken today
+  (7-11 Dec FX levels sat 0.9 to 2.5 sigma out). After the build, set `savedAtMs` / `basisAt` / `basisAtMs` to the capture time and delete `basisCarry`
+  and `expiryBasis` before reading the book. And a stale-book test must compare open interest per expiry code with the previous WEEKDAY capture: the
+  pasted table's header changes daily, so comparing the whole text never fires (129 of 803 market-days were stale). Both are in
+  `scripts/oi-zero-one-dte-levels/levels.mjs`.

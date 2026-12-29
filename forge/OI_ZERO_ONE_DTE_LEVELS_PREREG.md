@@ -155,4 +155,28 @@ result is then read part by part from the descriptive cells listed in §4 (the r
 
 ## Amendments
 
-(none)
+### A1 — 2026-12-29 — POST-HOC (results seen)
+
+The first scored run (+0.62pp [−4.52, +5.60], n 425 / 1,553, 91 dates, UNDERPOWERED) went to the `bug-audit` agent before it was
+reported, and the audit returned FAULT FOUND. Each fault below was the code not doing what §3 says; each fix brings the code to
+§3, and none adds a variant. The verdict word did not change. A post-hoc amendment can only demote or describe.
+
+1. **Stale books were never dropped.** `levels.mjs` compared the whole pasted table, whose header changes daily, so the rule
+   fired 0 times. It now compares each 0–1 day expiry's calls and puts by strike with the previous weekday capture's: 129
+   market-days dropped (127 of them had been scored, 59 of the 425 real first touches).
+2. **Roll-week FX levels were on the wrong future.** `buildOIEntry` stamps an entry with the run time and derives a futures
+   carry at that time, so the 7–11 Dec FX captures (book on March, stored gap still December's) were placed 0.9 to 2.5 σ out
+   instead of being dropped as September's were. The capture time now goes in and the run-time carry comes out: 36 more
+   market-days dropped (25 had been scored). This is DATA_SPEC #31; §3 said it was handled and for those days it was not.
+3. **An unregistered 20-contract floor per strike per expiry** (the `buildOIEntry` default `minOI`) moved the sites on 71
+   market-days. Now `minOI: 1`.
+4. **Four US30 rows were not a 0–1 day book** (no per-expiry table; the code fell back to the primary expiry). Dropped and counted.
+5. **Morning-settled index quarterlies** were kept as 0-day legs (4 market-days) against §3's sentence. Left out.
+6. **Placebos are now clear of every real 0–1 day site of the market-day**, whichever set it belongs to (the `d0` / `d1`
+   cells had cleared only against their own set; 20 main placebos sat within 0.10 σ of a site under the 50 floor).
+
+Not changed, disclosed: the capture price differs from the M1 close at the capture time by more than 0.25 σ on 22 market-days
+of the first run (a blur in where the real sites sit, none in the placebos); the forecast file carries no per-day timestamp, so
+"made before the session" rests on the store's own roll time (about 22:00 London on D−1); the halves split at the median of
+dates with a scored event. Post-hoc description added to the results, no weight: H1 against the ±0.25 σ placebos alone and the
+±0.5 σ placebos alone (a ±0.25 σ placebo's break threshold lies on the real site, so that arm is not independent of it).
